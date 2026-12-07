@@ -193,6 +193,42 @@ fn seed_doc_in_root(db: &Db, root_id: i64, rel: &str) -> i64 {
     .expect("写入文档")
 }
 
+#[test]
+fn reading_history_keeps_the_five_latest_other_readable_books() {
+    let (db, path) = open_db("reading-history");
+    let root = seed_root(&db, "C:/library", "library");
+    let current = seed_doc_in_root(&db, root, "current.pdf");
+    db.with_read(|conn| {
+        assert!(SqlRepos.reading_history(conn, current)?.is_empty());
+        Ok(())
+    }).unwrap();
+    let mut opened = Vec::new();
+    for (i, time) in ["01Z", "02Z", "03Z", "04Z", "05Z", "05.800Z"].iter().enumerate() {
+        let id = seed_doc_in_root(&db, root, &format!("book-{i}.pdf"));
+        db.with_write(|conn| {
+            conn.execute("UPDATE documents SET last_opened_at = ?1 WHERE id = ?2",
+                rusqlite::params![format!("2026-01-01T00:00:{time}"), id])
+                .map_err(|e| super::db_err("设置历史时间", e))?;
+            Ok(())
+        }).unwrap();
+        opened.push(id);
+    }
+    seed_doc_in_root(&db, root, "unread.pdf");
+    let removed = seed_doc_in_root(&db, root, "removed.pdf");
+    db.with_write(|conn| {
+        SqlRepos.touch_opened(conn, current)?;
+        SqlRepos.touch_opened(conn, removed)?;
+        SqlRepos.soft_delete(conn, removed)
+    }).unwrap();
+    drop(db);
+    let reopened = Db::open(&path).unwrap();
+    let history = |current_id| reopened.with_read(|conn| SqlRepos.reading_history(conn, current_id))
+        .unwrap().into_iter().map(|book| book.id).collect::<Vec<_>>();
+    assert_eq!(history(current), opened.iter().rev().take(5).copied().collect::<Vec<_>>());
+    reopened.with_write(|conn| SqlRepos.touch_opened(conn, opened[0])).unwrap();
+    assert_eq!(history(current), [opened[0], opened[5], opened[4], opened[3], opened[2]]);
+}
+
 fn give_doc_content(db: &Db, id: i64) {
     db.with_write(|conn| {
         insert_page_with_fts(conn, id, 1, "正文", "正 文")?;

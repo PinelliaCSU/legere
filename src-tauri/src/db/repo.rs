@@ -9,7 +9,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 
 use super::{db_err, now_utc};
 use crate::contracts::dto::{
-    DocumentDto, LibraryRootDto, MetaState, PageDto, TextState,
+    DocumentDto, LibraryRootDto, MetaState, PageDto, ReadingHistoryItem, TextState,
 };
 use crate::error::{ApiError, ApiErrorCode};
 
@@ -41,6 +41,7 @@ pub struct DocFact {
 
 pub trait DocumentRepo {
     fn list_recent(&self, conn: &Connection, limit: i64) -> Result<Vec<DocumentDto>, ApiError>;
+    fn reading_history(&self, conn: &Connection, current_id: i64) -> Result<Vec<ReadingHistoryItem>, ApiError>;
     fn list_page(&self, conn: &Connection, offset: i64, limit: i64) -> Result<PageDto<DocumentDto>, ApiError>;
     fn insert_found(&self, conn: &Connection, new: NewDocument<'_>) -> Result<i64, ApiError>;
     fn find_by_abs_path_key(&self, conn: &Connection, abs_path_key: &str) -> Result<Option<i64>, ApiError>;
@@ -194,6 +195,19 @@ impl LibraryRootRepo for SqlRepos {
 }
 
 impl DocumentRepo for SqlRepos {
+    fn reading_history(&self, conn: &Connection, current_id: i64) -> Result<Vec<ReadingHistoryItem>, ApiError> {
+        // 旧版打开时间只有秒，进度时间带毫秒。按时间值排序能正确比较两种格式。
+        let mut stmt = conn.prepare(
+            "SELECT id, file_name, pdf_title FROM documents
+             WHERE last_opened_at IS NOT NULL AND deleted_at IS NULL AND id <> ?1
+             ORDER BY julianday(last_opened_at) DESC, id DESC LIMIT 5",
+        ).map_err(|e| db_err("准备阅读历史查询失败", e))?;
+        let rows = stmt.query_map([current_id], |row| {
+            Ok(ReadingHistoryItem { id: row.get(0)?, file_name: row.get(1)?, pdf_title: row.get(2)? })
+        }).map_err(|e| db_err("查询阅读历史失败", e))?;
+        rows.collect::<Result<Vec<_>, _>>().map_err(|e| db_err("读取阅读历史失败", e))
+    }
+
     fn list_recent(&self, conn: &Connection, limit: i64) -> Result<Vec<DocumentDto>, ApiError> {
         let page = self.list_page(conn, 0, limit)?;
         Ok(page.items)
@@ -418,8 +432,9 @@ impl DocumentRepo for SqlRepos {
     fn touch_opened(&self, conn: &Connection, id: i64) -> Result<(), ApiError> {
         let affected = conn
             .execute(
-                "UPDATE documents SET last_opened_at = ?1 WHERE id = ?2 AND deleted_at IS NULL",
-                params![super::now_utc(), id],
+                "UPDATE documents SET last_opened_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+                 WHERE id = ?1 AND deleted_at IS NULL",
+                [id],
             )
             .map_err(|e| db_err("更新最近打开时间失败", e))?;
         if affected == 0 {

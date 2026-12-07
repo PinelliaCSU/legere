@@ -53,6 +53,12 @@ export interface DocumentDto {
   progressPage: number | null;
 }
 
+export interface ReadingHistoryItem {
+  id: number;
+  fileName: string;
+  pdfTitle: string | null;
+}
+
 export interface DocumentDetailDto extends DocumentDto {
   absPath: string;
   pdfSubject: string | null;

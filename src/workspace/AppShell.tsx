@@ -595,6 +595,7 @@ export function AppShell(): ReactElement {
             documentId={activeDocumentId}
             initialPage={readerStartPage}
             onExit={leaveReader}
+            onOpenBook={openBook}
             onProgress={saveProgress(activeDocumentId)}
           />
         ) : null}

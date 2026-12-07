@@ -16,6 +16,7 @@ import type {
   PageDto,
   PingDto,
   ProgressDto,
+  ReadingHistoryItem,
   ScanOutcomeDto,
   ScanStartedDto,
   SearchCountDto,
@@ -39,6 +40,7 @@ export const CMD = {
   DOCUMENT_GET: "document_get",
   DOCUMENT_URL: "document_url",
   DOCUMENT_RECENT: "document_recent",
+  DOCUMENT_READING_HISTORY: "document_reading_history",
   DOCUMENT_TOUCH_OPENED: "document_touch_opened",
   DOCUMENT_RECORD_DELETE: "document_record_delete",
 
@@ -84,6 +86,7 @@ export interface CommandMap {
   document_get: { args: { id: number }; result: DocumentDetailDto };
   document_url: { args: { id: number }; result: DocumentSourceDto };
   document_recent: { args: { limit: number }; result: DocumentDto[] };
+  document_reading_history: { args: { currentId: number }; result: ReadingHistoryItem[] };
   document_touch_opened: { args: { id: number }; result: void };
   document_record_delete: { args: { id: number }; result: void };
 

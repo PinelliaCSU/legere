@@ -9,7 +9,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::contracts::dto::{
     DocumentDetailDto, DocumentDto, DocumentQuery, DocumentSourceDto, LibraryRootDto, PageDto,
-    ScanOutcomeDto, ScanStartedDto,
+    ReadingHistoryItem, ScanOutcomeDto, ScanStartedDto,
 };
 use crate::contracts::evt::{LibraryChangedEvent, LibraryChangeKind, ScanPhase, ScanProgressEvent,
     E_LIBRARY_CHANGED, E_LIBRARY_SCAN_PROGRESS};
@@ -338,6 +338,14 @@ pub async fn document_list(
     state.with_db(|db| {
         db.with_read(|conn| repos.list_filtered(conn, query.text.as_deref(), sort, order, offset, limit))
     })
+}
+
+#[tauri::command]
+pub async fn document_reading_history(
+    state: State<'_, AppState>,
+    current_id: i64,
+) -> Result<Vec<ReadingHistoryItem>, ApiError> {
+    state.with_db(|db| db.with_read(|conn| SqlRepos.reading_history(conn, current_id)))
 }
 
 #[tauri::command]

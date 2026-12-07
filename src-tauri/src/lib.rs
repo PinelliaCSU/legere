@@ -363,6 +363,7 @@ pub fn run() {
             commands::library::library_pick_folder,
             commands::library::document_list,
             commands::library::document_recent,
+            commands::library::document_reading_history,
             commands::library::document_get,
             commands::library::document_url,
             commands::library::document_touch_opened,

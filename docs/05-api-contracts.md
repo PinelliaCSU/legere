@@ -193,6 +193,7 @@ DTO ↔ 表映射（不暴露给前端，仅内部参考）：
 | 30 | `library_root_replace` | `{ id: number, path: string }` | `LibraryRootDto` | `E_NOT_FOUND`, `E_INVALID_ARG`, `E_IO`, `E_DB` | M04 |
 | 31 | `library_scan_now` | `{ rootId?: number }` | `ScanOutcomeDto { scanned, added, updated, revived, removed }` | `E_DB` | M04 |
 | 32 | `library_pick_folder` | — | `string \| null`（null = 用户取消） | `E_UNSUPPORTED`, `E_INTERNAL` | M04 |
+| 33 | `document_reading_history` | `{ currentId: number }` | `ReadingHistoryItem[]`（id、fileName、pdfTitle），按最后打开时间倒序，最多五本，排除当前、未读和已移除的文献 | `E_DB` | M04 |
 
 > #29 / #30 为后加的两条（R22 / R23），#31 / #32 为 R24 新增，一律追加在表尾而不改动既有 1–28 的编号。
 | 13 | `index_enqueue` | `{ documentId: number, priority?: number }` | `{ jobId: number }` | `E_NOT_FOUND` | M10 |

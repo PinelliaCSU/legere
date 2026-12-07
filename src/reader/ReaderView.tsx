@@ -40,6 +40,7 @@ import { useTheme } from "../theme/ThemeProvider";
 import { readerToneClass } from "../theme/theme-prefs";
 import { BookmarkDrawer } from "./BookmarkDrawer";
 import { OutlineDrawer } from "./OutlineDrawer";
+import { ReadingHistory } from "./ReadingHistory";
 import { mountHighlights } from "./highlight";
 import { createIndexYield } from "./index-yield";
 import { createSearchTextCache, scanFromOrigin, stepOccurrence, type DocSearchHit, type SearchCursor } from "./search/doc-search";
@@ -70,6 +71,7 @@ interface ReaderViewProps {
   documentId: number;
   initialPage?: number;
   onExit: () => void;
+  onOpenBook: (id: number) => void;
   onProgress: (p: { pageNo: number; scrollRatio: number; zoom: number; mode: ReadMode }) => void;
   onApiReady?: (api: ReaderApi) => void;
 }
@@ -107,7 +109,7 @@ function errorText(code: string | null): string {
   return isApiErrorCode(code) ? API_ERROR_TEXT[code] : "出现内部错误";
 }
 
-export function ReaderView({ documentId, initialPage, onExit, onProgress, onApiReady }: ReaderViewProps): ReactElement {
+export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProgress, onApiReady }: ReaderViewProps): ReactElement {
   const scheduler = useMemo(() => createRenderScheduler(), []);
   /// 阅读期间让位给前台：连续交互暂停后台索引，空闲后恢复（P2-2，docs/08 §10）。
   const indexYield = useMemo(() => createIndexYield(), []);
@@ -412,20 +414,21 @@ export function ReaderView({ documentId, initialPage, onExit, onProgress, onApiR
     if (box !== undefined) scroll.scrollTop = box.top + READER_PADDING;
   }, [mode, geos.length, pageBoxes, currentPage]);
 
-  useEffect(() => {
-    if (doc === null || resumePage !== null) return;
-    const timer = window.setInterval(() => {
-      const scroll = scrollRef.current;
-      if (scroll === null) return;
-      onProgress({
-        pageNo: currentPage,
-        scrollRatio: scroll.scrollHeight > 0 ? scroll.scrollTop / scroll.scrollHeight : 0,
-        zoom: scale,
-        mode,
-      });
-    }, 1000);
-    return () => window.clearInterval(timer);
+  const saveCurrentProgress = useCallback(() => {
+    const scroll = scrollRef.current;
+    if (!doc || resumePage !== null || !scroll) return;
+    onProgress({
+      pageNo: currentPage,
+      scrollRatio: scroll.scrollHeight > 0 ? scroll.scrollTop / scroll.scrollHeight : 0,
+      zoom: scale,
+      mode,
+    });
   }, [doc, currentPage, resumePage, scale, mode, onProgress]);
+
+  useEffect(() => {
+    const timer = window.setInterval(saveCurrentProgress, 1000);
+    return () => window.clearInterval(timer);
+  }, [saveCurrentProgress]);
 
   const goToPage = useCallback(
     (pageNo: number) => {
@@ -911,9 +914,13 @@ export function ReaderView({ documentId, initialPage, onExit, onProgress, onApiR
         })}
       </div>
 
-      <button type="button" className="lg-reader-back" title="返回主页" onClick={onExit}>
+      <button type="button" className="lg-reader-back lg-reader-corner" title="返回主页" onClick={onExit}>
         <span className="lg-arrow lg-arrow-back" aria-hidden="true" />主页
       </button>
+      <ReadingHistory currentId={documentId} onOpen={id => {
+        saveCurrentProgress();
+        onOpenBook(id);
+      }} />
       <div className="lg-reader-dock" role="group" aria-label="阅读导航">
         <button type="button" title="上一页" aria-label="上一页" disabled={!doc || currentPage <= 1}
           onClick={() => goToPage(currentPage - 1)}>

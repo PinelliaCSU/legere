@@ -306,13 +306,14 @@ button, input, select, textarea { font-size: 0.833333rem; }
 .lg-docsearch-list button { white-space: nowrap; border: 1px solid var(--lg-border-subtle); background: var(--lg-bg-surface); color: var(--lg-fg-secondary); border-radius: 6px; padding: 3px 8px; cursor: pointer; font-size: 0.75rem; }
 .lg-docsearch-list button.is-active { border-color: var(--lg-accent); color: var(--lg-fg-primary); }
 /* 阅读控件放在视口边缘，只在需要时展开面板。 */
-.lg-reader-dock, .lg-reader-back {
-  position: fixed; z-index: 40; display: inline-flex; align-items: center;
+.lg-reader-back, .lg-reading-history, .lg-reader-dock { position: fixed; z-index: 40; }
+.lg-reader-dock, .lg-reader-corner {
+  display: inline-flex; align-items: center;
   color: var(--lg-fg-primary); background: var(--lg-panel-fill);
   border: 1px solid var(--lg-panel-edge); box-shadow: var(--lg-panel-shadow);
 }
 .lg-reader-dock { left: 50%; bottom: 16px; transform: translateX(-50%); gap: 2px; padding: 4px; border-radius: 16px; }
-.lg-reader-dock button, .lg-reader-back {
+.lg-reader-dock button, .lg-reader-corner {
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
   font: inherit; font-size: 0.8125rem; min-height: 34px; border-radius: 11px;
 }
@@ -323,7 +324,22 @@ button, input, select, textarea { font-size: 0.833333rem; }
 .lg-reader-menu-btn::before { content: ""; width: 1px; height: 16px; position: absolute; left: -4px; background: var(--lg-border-strong); }
 .lg-page-capsule { gap: 7px; padding-inline: 8px; font-variant-numeric: tabular-nums; }
 .lg-page-capsule span { color: var(--lg-fg-muted); }
-.lg-reader-back { left: 16px; top: 16px; gap: 8px; padding: 0 13px; }
+.lg-reader-corner { gap: 8px; padding: 0 13px; min-width: calc(2em + 48px); }
+.lg-reader-back { left: 16px; top: 16px; }
+.lg-reading-history { right: 16px; top: 16px; }
+.lg-history-panel {
+  position: absolute; top: calc(100% + 6px); right: 0; width: min(17rem, calc(100vw - 32px));
+  padding: 5px; border-radius: 12px; background: var(--lg-bg-elevated); color: var(--lg-fg-primary);
+  border: 1px solid var(--lg-panel-edge); box-shadow: var(--lg-panel-shadow); font-size: 0.8125rem;
+}
+.lg-history-panel ul { list-style: none; margin: 0; padding: 0; }
+.lg-history-panel p { margin: 7px 9px; color: var(--lg-fg-muted); }
+.lg-history-panel button {
+  display: block; width: 100%; padding: 7px 9px; border: 0; border-radius: 7px; font: inherit;
+  background: transparent; color: inherit; cursor: pointer; text-align: left;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.lg-history-panel button:hover, .lg-history-panel button:focus-visible { background: var(--lg-bg-app); color: var(--lg-accent); }
 .lg-arrow { width: 8px; height: 8px; border-left: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor; transform: rotate(45deg); }
 .lg-arrow-next { transform: rotate(225deg); }
 .lg-more-dots { width: 3px; height: 3px; border-radius: 50%; background: currentColor; box-shadow: -5px 0 currentColor, 5px 0 currentColor; }
@@ -594,7 +610,10 @@ button, input, select { font-family: inherit; }
   .lg-brand { font-size: 1.3125rem; }
   .lg-library-body { grid-template-columns: minmax(100px, 30%) minmax(0, 1fr); gap: 8px; }
   .lg-docsearch { width: calc(100% - 18px); top: 6px; }
-  .lg-reader:has(.lg-docsearch) .lg-reader-back { top: auto; bottom: 20px; left: 8px; gap: 0; font-size: 0; }
+  .lg-reader:has(.lg-docsearch) .lg-reader-back { top: auto; bottom: 20px; left: 8px; }
+  .lg-reader:has(.lg-docsearch) .lg-reading-history { top: auto; bottom: 20px; right: 8px; }
+  .lg-reader:has(.lg-docsearch) .lg-reader-corner { min-width: 38px; gap: 0; font-size: 0; }
+  .lg-reader:has(.lg-docsearch) .lg-history-panel { top: auto; bottom: calc(100% + 6px); }
   .lg-reader-menu:not(.at-pointer) { left: 50%; transform: translateX(-50%); }
 }
 /* 减少动态效果：不产生惯性或过渡动画（13 §3）。 */

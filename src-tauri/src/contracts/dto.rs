@@ -94,6 +94,14 @@ pub struct DocumentDto {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct ReadingHistoryItem {
+    pub id: i64,
+    pub file_name: String,
+    pub pdf_title: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DocumentDetailDto {
     pub id: i64,
     pub library_root_id: i64,

@@ -15,6 +15,7 @@ pub const DOCUMENT_LIST: &str = "document_list";
 pub const DOCUMENT_GET: &str = "document_get";
 pub const DOCUMENT_URL: &str = "document_url";
 pub const DOCUMENT_RECENT: &str = "document_recent";
+pub const DOCUMENT_READING_HISTORY: &str = "document_reading_history";
 pub const DOCUMENT_TOUCH_OPENED: &str = "document_touch_opened";
 pub const DOCUMENT_RECORD_DELETE: &str = "document_record_delete";
 
