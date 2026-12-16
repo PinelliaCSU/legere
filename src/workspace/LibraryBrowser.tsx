@@ -45,6 +45,18 @@ export function LibraryBrowser({
   const rootById = useMemo(() => new Map(roots.map(root => [root.id, root])), [roots]);
   const previousPaths = useRef(new Map<number, string>());
   const [expanded, setExpanded] = useState<ReadonlyMap<string, boolean>>(new Map());
+  // Keep only nonzero cursors across routes. Each tree page and its requests
+  // are still released when a branch closes or the library is hidden.
+  const [directoryOffsets, setDirectoryOffsets] = useState<ReadonlyMap<string, number>>(new Map());
+  const changeDirectoryPage = useCallback((key: string, next: number) => {
+    setDirectoryOffsets(previous => {
+      if ((previous.get(key) ?? 0) === next) return previous;
+      const offsets = new Map(previous);
+      if (next) offsets.set(key, next);
+      else offsets.delete(key);
+      return offsets;
+    });
+  }, []);
   const [selected, setSelected] = useState<TreeRow | null>(null);
   const [input, setInput] = useState("");
   const [filter, setFilter] = useState("");
@@ -125,7 +137,9 @@ export function LibraryBrowser({
       for (const [id, path] of previousPaths.current) if (incoming.get(id) !== path) stale.add(id);
       previousPaths.current = incoming;
       if (stale.size > 0) {
-        setExpanded(previous => new Map([...previous].filter(([key]) => !stale.has(Number(key.split(":", 1)[0])))));
+        const keep = ([key]: [string, unknown]) => !key || !stale.has(Number(key.split(":", 1)[0]));
+        setExpanded(previous => new Map([...previous].filter(keep)));
+        setDirectoryOffsets(previous => new Map([...previous].filter(keep)));
       }
       setRoots(items);
       setSelected(current => {
@@ -161,11 +175,10 @@ export function LibraryBrowser({
   const expand = (row: TreeRow, open: boolean) => {
     setExpanded(previous => new Map(previous).set(row.key, open));
   };
-  const select = (row: TreeRow | null) => {
+  const select = useCallback((row: TreeRow | null) => {
     setOffset(0);
     setSelected(row);
-    if (row?.hasChildren && !row.expanded) expand(row, true);
-  };
+  }, []);
 
   if (!active) return null;
   const total = page?.total ?? 0;
@@ -207,6 +220,7 @@ export function LibraryBrowser({
       </section>
       <div className="lg-library-body">
         <DirectoryTree revision={revision + allRoots} rootVersions={rootVersions} expanded={expanded}
+          offsets={directoryOffsets} onPage={changeDirectoryPage}
           selected={selected} onSelect={select} onToggle={row => expand(row, !row.expanded)} />
         <section ref={list} className="lg-library-list" aria-busy={waiting}>
           <div className="lg-library-list-head">
