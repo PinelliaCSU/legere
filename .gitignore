@@ -1,4 +1,5 @@
 node_modules/
+Legere_Rebuild/
 dist/
 target/
 src-tauri/target/

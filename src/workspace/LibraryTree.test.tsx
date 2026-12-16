@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { LibraryTree } from "./LibraryTree";
-import { buildForest, flattenFolders, type FolderDoc } from "./library-tree";
+import { buildForest, flattenFolders, type FolderDoc } from "./library-tree.fixture";
 
 const docs: FolderDoc[] = [
   { documentId: 1, libraryRootId: 7, relPath: "哲学/中国哲学/先秦.pdf" },

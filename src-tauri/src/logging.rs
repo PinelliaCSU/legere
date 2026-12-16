@@ -1,4 +1,4 @@
-// 日志：tracing + 滚动文件（docs/02 §10、M01 Prompt F-03、裁决 T29）。
+// 桌面应用日志与目录探测。
 //
 // 关键约束（2026-11-18 事故）：release 构建是 windows_subsystem="windows"，没有控制台，
 // 任何 panic 或 eprintln 用户都看不到。因此：
@@ -29,13 +29,24 @@ pub fn init(candidates: &[PathBuf]) -> Result<LogGuard, std::io::Error> {
     Err(last_err.unwrap_or_else(|| std::io::Error::other("没有可用的日志目录")))
 }
 
-fn try_init_at(log_dir: &Path) -> Result<LogGuard, std::io::Error> {
-    std::fs::create_dir_all(log_dir)?;
+/// Never truncate a pre-existing file when probing a custom data/log path.
+pub(crate) fn probe_directory(dir: &Path) -> std::io::Result<()> {
+    use std::io::Write;
+    std::fs::create_dir_all(dir)?;
+    let nonce = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_nanos();
+    let probe = dir.join(format!(".legere-{}-{nonce}.probe", std::process::id()));
+    let mut file = std::fs::File::create_new(&probe)?;
+    let written = file.write_all(b"ok");
+    drop(file);
+    let removed = std::fs::remove_file(probe);
+    written.and(removed)
+}
 
-    // 目录存在不代表可写：显式探测一次，否则 tracing 会静默丢日志。
-    let probe = log_dir.join(".write-probe");
-    std::fs::write(&probe, b"ok")?;
-    std::fs::remove_file(&probe).ok();
+fn try_init_at(log_dir: &Path) -> Result<LogGuard, std::io::Error> {
+    probe_directory(log_dir)?;
 
     let appender = tracing_appender::rolling::daily(log_dir, "legere.log");
     let (non_blocking, guard) = tracing_appender::non_blocking(appender);
@@ -50,7 +61,10 @@ fn try_init_at(log_dir: &Path) -> Result<LogGuard, std::io::Error> {
     install_panic_hook(log_dir);
     purge_old_logs(log_dir, LOG_RETENTION_DAYS);
 
-    Ok(LogGuard { _file_guard: guard, log_dir: log_dir.to_path_buf() })
+    Ok(LogGuard {
+        _file_guard: guard,
+        log_dir: log_dir.to_path_buf(),
+    })
 }
 
 /// 崩溃原因落到文件：release 无控制台时这是唯一证据来源。
@@ -71,7 +85,11 @@ fn install_panic_hook(log_dir: &Path) {
             .unwrap_or_else(|| "<unknown>".to_string());
         let line = format!("[panic] {location} :: {msg}\n");
         // 追加写，保留历史崩溃记录。
-        if let Ok(mut file) = std::fs::OpenOptions::new().create(true).append(true).open(&path) {
+        if let Ok(mut file) = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&path)
+        {
             use std::io::Write;
             let _ = file.write_all(line.as_bytes());
         }
@@ -80,19 +98,74 @@ fn install_panic_hook(log_dir: &Path) {
 }
 
 fn purge_old_logs(dir: &Path, keep_days: u64) {
-    let Ok(entries) = std::fs::read_dir(dir) else { return };
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
     let now = std::time::SystemTime::now();
     for entry in entries.flatten() {
+        let name = entry.file_name();
+        let Some(name) = name.to_str() else { continue };
+        let daily = name.strip_prefix("legere.log.").is_some_and(|date| {
+            date.len() == 10
+                && date.bytes().enumerate().all(|(i, b)| {
+                    if i == 4 || i == 7 {
+                        b == b'-'
+                    } else {
+                        b.is_ascii_digit()
+                    }
+                })
+        });
+        if !daily && name != "panic.log" {
+            continue;
+        }
         let Ok(meta) = entry.metadata() else { continue };
         if !meta.is_file() {
             continue;
         }
-        let Ok(modified) = meta.modified() else { continue };
-        let Ok(age) = now.duration_since(modified) else { continue };
-        if age.as_secs() > keep_days * 24 * 60 * 60 {
-            if std::fs::remove_file(entry.path()).is_err() {
-                tracing::warn!(path = ?entry.path(), "旧日志清理失败");
-            }
+        let Ok(modified) = meta.modified() else {
+            continue;
+        };
+        let Ok(age) = now.duration_since(modified) else {
+            continue;
+        };
+        if age.as_secs() > keep_days * 24 * 60 * 60 && std::fs::remove_file(entry.path()).is_err() {
+            tracing::warn!(path = ?entry.path(), "旧日志清理失败");
         }
     }
+}
+
+#[test]
+fn custom_directory_keeps_unrelated_files_including_backups() {
+    use std::{env, fs, time::UNIX_EPOCH};
+    let dir = env::temp_dir().join(format!(
+        "legere-logging-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir(&dir).unwrap();
+    let keep = [
+        ".write-probe",
+        "legere.db",
+        "legere-1.v1.bak",
+        "legere.log.2026-01-01.keep",
+    ];
+    for name in keep.into_iter().chain(["legere.log.2026-01-01"]) {
+        fs::write(dir.join(name), b"original").unwrap();
+        fs::File::options()
+            .write(true)
+            .open(dir.join(name))
+            .unwrap()
+            .set_modified(UNIX_EPOCH)
+            .unwrap();
+    }
+    probe_directory(&dir).unwrap();
+    purge_old_logs(&dir, LOG_RETENTION_DAYS);
+    assert_eq!(fs::read_dir(&dir).unwrap().count(), keep.len());
+    for name in keep {
+        assert_eq!(fs::read(dir.join(name)).unwrap(), b"original");
+    }
+    fs::remove_dir_all(dir).unwrap();
 }

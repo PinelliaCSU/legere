@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { anchorScrollTop, canvasBytes, computePageBoxes, computeVisibleRange, PAGE_GAP, READER_PADDING } from "./layout";
+import { canvasBytes, PAGE_GAP, READER_PADDING } from "./layout";
+import { anchorScrollTop, computePageBoxes, computeVisibleRange } from "./test-layout";
 import type { PageGeometry } from "../pdf-engine/types";
 
 const geo = (widthPt: number, heightPt: number, rotation: 0 | 90 | 180 | 270 = 0): PageGeometry => ({

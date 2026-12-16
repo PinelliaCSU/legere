@@ -1,33 +1,14 @@
-// M07 · 阅读交互层 + M08 文内搜索 UI（docs/03 M07/M08、07 §4.0）。
-//
-// 性能要点（用户反馈「打开很慢」的直接原因）：
-// 原实现先 await 全部页面 getPage() 拿到几何，再开始渲染 —— 300 页的 PDF 等于 300 次串行解析。
-// 现在：拿到第 1 页几何就立刻渲染首屏，其余几何分批补齐并渐进更新（见 loadGeometries）。
-//
-// 2026-11 修订：
-// 1. 恢复进度（页码 / 缩放 / 模式）：progress_get 是可选信息，读失败不阻断打开；
-// 2. 缩放保持当前页位置（anchorScrollTop），不再「一缩放就回到开头」；
-// 3. 文内搜索可取消（切文档 / 关面板后旧结果不再覆盖新状态）；
-// 4. 图片扫描页不挂空文本层（避免出现无意义的选择区域）；
-// 5. 阅读模式无工具栏（D15），页槽水平居中（block + margin auto，超宽页也不会被挤出可滚动区）。
-//
-// 2026-11 体验优化（本轮）：
-// 6. 阅读选项（缩放/阅读模式/目录/书签）从平铺的底栏收进一个可隐藏的「⋯」入口，默认收起；
-// 7. 缩放新增触摸板双指捏合（WebView2 里就是 ctrlKey=true 的 wheel）与触摸屏双指捏合，
-//    与原有的 −/+ 按钮、1:1、键盘共用同一套参数（见 ./zoom.ts）。
-
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from "react";
 
 import { API_ERROR_TEXT, isApiErrorCode } from "../contracts/errors";
-import { pdfEngine } from "../pdf-engine";
-import type { DocumentHandle, PageGeometry, TextContentHandle } from "../pdf-engine/types";
-import { anchorScrollTop, createIdleTextPrefetcher, createRenderScheduler, computePageBoxes, currentPageAt, PAGE_GAP, READER_PADDING, type PageRenderState, type ReadMode } from "../render";
-import {
-  READER_DEFAULT_MODE_KEY,
-  READER_DEFAULT_SCALE_KEY,
-  parseDefaultMode,
-  parseDefaultScale,
-} from "../settings/reader-prefs";
+import { CMD } from "../contracts/cmd";
+import { call } from "../core/ipc";
+import { createIdleTextPrefetcher, createRenderScheduler, type ReadMode } from "../render";
+import { createTrace } from "../render/trace";
+import { PageSlot } from "./PageSlot";
+import { ReaderSession, type ReadyBook } from "./session";
+import { ProgressWriter, type ReadProgress, type SavePosition } from "./progress";
+import { ReaderViewport, type WindowLayout } from "./viewport";
 import {
   PERF_IDLE_TEXT_PREFETCH_KEY,
   PERF_PRELOAD_DOC_MAX_KEY,
@@ -41,13 +22,10 @@ import { readerToneClass } from "../theme/theme-prefs";
 import { BookmarkDrawer } from "./BookmarkDrawer";
 import { OutlineDrawer } from "./OutlineDrawer";
 import { ReadingHistory } from "./ReadingHistory";
-import { mountHighlights } from "./highlight";
 import { createIndexYield } from "./index-yield";
-import { createSearchTextCache, scanFromOrigin, stepOccurrence, type DocSearchHit, type SearchCursor } from "./search/doc-search";
-import { mountTextLayer, type MountedTextLayer } from "./text-layer";
+import { createSearchTextCache, scanFromOrigin, stepOccurrence, type SearchCursor } from "./search/doc-search";
+import { packHit, unpackRanges, type PackedHit } from "./search/packed-hits";
 import {
-  MAX_SCALE,
-  MIN_SCALE,
   clampScale,
   fitPageScale,
   fitWidthScale,
@@ -72,13 +50,14 @@ interface ReaderViewProps {
   initialPage?: number;
   onExit: () => void;
   onOpenBook: (id: number) => void;
-  onProgress: (p: { pageNo: number; scrollRatio: number; zoom: number; mode: ReadMode }) => void;
+  readProgress?: ReadProgress;
+  onProgress: SavePosition;
   onApiReady?: (api: ReaderApi) => void;
 }
 
 /// 一次双指捏合/滚轮手势结束后，缩放提示气泡保留多久（毫秒）。
 const ZOOM_HINT_MS = 900;
-const GEO_BATCH = 20;
+let sessionId = 0;
 /// 命中页列表一次最多渲染多少条：1200 页的文档可能有上千个命中页，
 /// 全量塞进 DOM 只会让搜索条变成一条几万像素的长条（命中总数仍然如实显示）。
 const MAX_HITS_SHOWN = 60;
@@ -89,51 +68,59 @@ function visibleSearchTop(reader: HTMLElement): number {
   return Math.max(reader.getBoundingClientRect().top, bar?.getBoundingClientRect().bottom ?? 0);
 }
 
-function searchOrigin(reader: HTMLElement, scale: number) {
-  const pages = reader.querySelector(".lg-pages")?.children;
-  if (!pages?.length) return { pageNo: 1, topY: Infinity };
-  const top = visibleSearchTop(reader);
-  let low = 0;
-  let high = pages.length - 1;
-  while (low < high) {
-    const mid = Math.floor((low + high) / 2);
-    if (pages[mid]!.getBoundingClientRect().bottom <= top) low = mid + 1;
-    else high = mid;
-  }
-  const page = pages[low]!;
-  return { pageNo: Number(page.getAttribute("data-page")), topY: (page.getBoundingClientRect().bottom - top) / scale };
-}
-
 function errorText(code: string | null): string {
   if (code === null) return "";
   return isApiErrorCode(code) ? API_ERROR_TEXT[code] : "出现内部错误";
 }
 
-export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProgress, onApiReady }: ReaderViewProps): ReactElement {
-  const scheduler = useMemo(() => createRenderScheduler(), []);
-  /// 阅读期间让位给前台：连续交互暂停后台索引，空闲后恢复（P2-2，docs/08 §10）。
-  const indexYield = useMemo(() => createIndexYield(), []);
-  /// 空闲文本预取的页数（0 = 关闭，默认）。位图预取不在本轮范围内（docs/20 §5）。
+export function ReaderView(props: ReaderViewProps): ReactElement {
+  const [attempt, setAttempt] = useState(0);
+  return <OpenReader key={`${props.documentId}/${props.initialPage}/${attempt}`} {...props}
+    onRetry={() => setAttempt(n => n + 1)} />;
+}
+
+function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress, onProgress, onApiReady, onRetry }:
+  ReaderViewProps & { onRetry: () => void }): ReactElement {
+  const trace = useMemo(() => createTrace(++sessionId), []);
+  const scheduler = useMemo(() => createRenderScheduler(trace), [trace]);
+  /// 连续交互暂缓后台索引，空闲后恢复。
+  const indexYield = useRef<ReturnType<typeof createIndexYield> | null>(null);
+  const navigation = useRef(0);
+  /// 空闲文本预取的页数（0 = 关闭，默认）。
   const [idleTextPages, setIdleTextPages] = useState(0);
-  /// (待补充) 文档常驻预加载的本数上限：产品参数未定，parse 恒为 0，只做占位。
+  const changedPrefetch = useRef(false);
+  /// 兼容旧设置，当前版本切书时始终释放上一个文档。
   const [preloadDocMax, setPreloadDocMax] = useState(0);
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const [doc, setDoc] = useState<DocumentHandle | null>(null);
+  const [book, setBook] = useState<ReadyBook | null>(null);
+  const doc = book?.doc;
   const searchTextCache = useMemo(createSearchTextCache, [doc]);
-  const [geos, setGeos] = useState<PageGeometry[]>([]);
+  const session = useRef<ReaderSession | null>(null);
+  const viewport = useRef<ReaderViewport | null>(null);
+  const pagesRef = useRef<HTMLDivElement>(null);
+  const [layout, setLayout] = useState<WindowLayout>({ scale: 1, slots: [] });
   const [mode, setMode] = useState<ReadMode>("continuous");
   const [scale, setScale] = useState(1);
+  // Wheel events can outrun React's passive effects. Keep the accumulator
+  // synchronous with each input, never overwrite it from an older commit.
+  const scaleRef = useRef(1);
   const [currentPage, setCurrentPage] = useState(1);
-  const [states, setStates] = useState<ReadonlyMap<number, PageRenderState>>(new Map());
   const [error, setError] = useState<string | null>(null);
+  const [progressError, setProgressError] = useState<"read" | "write" | null>(null);
+  const protectProgress = useRef(false);
+  const allowProgress = useCallback(() => {
+    if (!protectProgress.current) return;
+    protectProgress.current = false;
+    setProgressError(null);
+  }, []);
   const [loading, setLoading] = useState(true);
-  const [reloadKey, setReloadKey] = useState(0);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [hits, setHits] = useState<DocSearchHit[]>([]);
+  const [hits, setHits] = useState<PackedHit[]>([]);
   const [activeHit, setActiveHit] = useState<SearchCursor | null>(null);
   const pendingReveal = useRef<SearchCursor | null>(null);
   const searchRun = useRef(0);
+  const searchRequest = useRef<AbortController | null>(null);
   const [submitted, setSubmitted] = useState("");
   const [searchFailed, setSearchFailed] = useState(false);
   const [searching, setSearching] = useState(false);
@@ -172,289 +159,134 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
   const jumpRef = useRef<HTMLInputElement | null>(null);
   /// 面板里的「跳页」输入（长文档没有内置目录时，这是唯一能直达的办法）。
   const [jumpInput, setJumpInput] = useState("");
-  /// 搜索命中或上次阅读的页码：等几何补齐到该页后再跳。
-  const [resumePage, setResumePage] = useState<number | null>(null);
-
-  /// 页盒子只随「几何 / 缩放」变化重算一次：滚动路径上复用同一份（P0-2）。
-  const pageBoxes = useMemo(() => (geos.length === 0 ? [] : computePageBoxes(geos, scale)), [geos, scale]);
-
-  // 打开文档：首屏优先（只等第 1 页几何），其余分批补齐
   useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    setError(null);
-    setDoc(null);
-    setGeos([]);
-    setHits([]);
-    setActiveHit(null);
-    pendingReveal.current = null;
-    setSearchOpen(false);
-    setSearching(false);
-    setQuery("");
-    setSubmitted("");
-    setSearchFailed(false);
-    setOutline([]);
-    setResumePage(null);
-    setCurrentPage(1);
-
-    void (async () => {
-      let handle: DocumentHandle | null = null;
-      let opened = false;
-      let savedPage = 1;
-      try {
-        const [{ call }, { CMD }] = await Promise.all([import("../core/ipc"), import("../contracts/cmd")]);
-
-        // 进度是可选信息：读失败（含 DB 不可用）不能挡住打开文档。
-        try {
-          const progress = await call(CMD.PROGRESS_GET, { documentId });
-          if (alive && progress !== null) {
-            if (typeof progress.zoom === "number" && progress.zoom >= MIN_SCALE && progress.zoom <= MAX_SCALE) {
-              setScale(progress.zoom);
-            }
-            if (progress.mode === "single" || progress.mode === "continuous") setMode(progress.mode);
-            savedPage = progress.pageNo;
-          } else if (alive) {
-            // 这本书还没有进度：用设置里的「默认阅读模式 / 默认缩放」。
-            // 已经读过一次的书不再受默认值影响 —— 用户在书里调过的东西优先。
-            try {
-              const all = await call(CMD.SETTINGS_GET_ALL, {});
-              if (!alive) return;
-              const mode = parseDefaultMode(all[READER_DEFAULT_MODE_KEY]);
-              if (mode !== null) setMode(mode);
-              const scale = parseDefaultScale(all[READER_DEFAULT_SCALE_KEY]);
-              if (scale !== null) setScale(clampScale(scale));
-            } catch {
-              // 默认值读不到就用内置默认（连续 + 100%）。
-            }
-          }
-        } catch {
-          // 忽略：进度只是锦上添花。
-        }
-
-        if (!alive) return;
-        const source = await call(CMD.DOCUMENT_URL, { id: documentId });
-        if (!alive) return;
-        handle = await pdfEngine.openDocument({ url: source.url, docId: documentId });
-        if (!alive) {
-          await handle.dispose();
-          return;
-        }
-        const first = await handle.getPage(1);
-        if (!alive) {
-          await handle.dispose();
-          return;
-        }
-        const target = Math.min(handle.pageCount, Math.max(1, initialPage ?? savedPage));
-        opened = true;
-        setResumePage(target > 1 ? target : null);
-        setDoc(handle);
-        setGeos([first.geometry]);
-        setLoading(false);
-        void call(CMD.DOCUMENT_TOUCH_OPENED, { id: documentId }).catch(() => undefined);
-
-        // 渐进补齐：每批 GEO_BATCH 页更新一次 state，首屏不被阻塞。
-        const acc: PageGeometry[] = [first.geometry];
-        for (let p = 2; p <= handle.pageCount; p += 1) {
-          if (!alive) return;
-          acc.push((await handle.getPage(p)).geometry);
-          if (p % GEO_BATCH === 0 || p === handle.pageCount) {
-            setGeos([...acc]);
-          }
-        }
-        // PDF 自带书签（outline）：用户明确要求能获取
-        const nodes = await handle.getOutline();
-        if (alive) {
-          const flat: { title: string; pageNo: number | null }[] = [];
-          const walk = (list: typeof nodes) => {
-            for (const node of list) {
-              flat.push({ title: node.title, pageNo: node.pageNo });
-              if (node.children.length > 0) walk(node.children);
-            }
-          };
-          walk(nodes);
-          setOutline(flat);
-        }
-      } catch (err) {
-        if (!opened) await handle?.dispose();
-        if (!alive) return;
-        const e = err as { code?: string };
-        setError(e.code ?? "E_INTERNAL");
-        setLoading(false);
-      }
-    })();
-
+    const opening = new ReaderSession(documentId, scheduler, trace, readProgress);
+    session.current = opening;
+    void opening.open(initialPage, all => {
+      if (!changedPrefetch.current) setIdleTextPages(parseIdleTextPrefetch(all[PERF_IDLE_TEXT_PREFETCH_KEY]));
+      setPreloadDocMax(parsePreloadDocMax(all[PERF_PRELOAD_DOC_MAX_KEY]));
+    }).then(ready => {
+      if (!ready || session.current !== opening) return;
+      protectProgress.current = ready.progressUnavailable;
+      if (ready.progressUnavailable) setProgressError("read");
+      setCurrentPage(ready.target);
+      setMode(ready.mode);
+      scaleRef.current = ready.scale;
+      setScale(ready.scale);
+      setBook(ready);
+      setLoading(false);
+    }).catch((err: { code?: string }) => {
+      if (session.current !== opening) return;
+      opening.close();
+      setError(err.code ?? "E_INTERNAL");
+      setLoading(false);
+    });
     return () => {
-      alive = false;
+      session.current = null;
       searchRun.current++;
+      searchRequest.current?.abort();
+      opening.close();
     };
-  }, [documentId, initialPage, reloadKey]);
+  }, [documentId, initialPage, scheduler, trace, readProgress]);
 
-  useEffect(() => () => void doc?.dispose(), [doc]);
-
-  useLayoutEffect(() => {
-    scheduler.setDocument(doc);
-    const unsubscribe = scheduler.subscribe((next) => setStates(new Map(next)));
-    return () => {
-      unsubscribe();
-      scheduler.setDocument(null);
-    };
-  }, [doc, scheduler]);
-
-  // The document effect releases jobs, caches and its subscription on unmount.
-
-  // 性能设置（v0.13）：空闲文本预取默认关闭；文档常驻预加载 (待补充) 恒为 0。
   useEffect(() => {
-    void (async () => {
-      try {
-        const [{ call }, { CMD }] = await Promise.all([import("../core/ipc"), import("../contracts/cmd")]);
-        const all = await call(CMD.SETTINGS_GET_ALL, {});
-        setIdleTextPages(parseIdleTextPrefetch(all[PERF_IDLE_TEXT_PREFETCH_KEY]));
-        setPreloadDocMax(parsePreloadDocMax(all[PERF_PRELOAD_DOC_MAX_KEY]));
-      } catch {
-        // 读不到设置就用内置默认（空闲预取关闭）。
+    if (!doc) return;
+    let live = true;
+    void doc.getOutline().then(nodes => {
+      if (!live) return;
+      const flat: { title: string; pageNo: number | null }[] = [];
+      const queue = nodes.slice().reverse();
+      while (queue.length) {
+        const node = queue.pop()!;
+        flat.push({ title: node.title, pageNo: node.pageNo });
+        for (let i = node.children.length - 1; i >= 0; i--) queue.push(node.children[i]!);
       }
-    })();
-  }, []);
+      setOutline(flat);
+    }).catch(() => { if (live) trace("outline-error"); });
+    return () => { live = false; };
+  }, [doc, trace]);
 
   const persistIdleTextPrefetch = useCallback((pages: number) => {
+    changedPrefetch.current = true;
     setIdleTextPages(pages);
-    void Promise.all([import("../core/ipc"), import("../contracts/cmd")])
-      .then(([{ call }, { CMD }]) => call(CMD.SETTINGS_SET, { key: PERF_IDLE_TEXT_PREFETCH_KEY, value: String(pages) }))
+    void call(CMD.SETTINGS_SET, { key: PERF_IDLE_TEXT_PREFETCH_KEY, value: String(pages) })
       .catch(() => undefined);
   }, []);
 
   // 空闲文本预取（P2-1）：windowPages = 0 时预取器完全惰性，不排任何空闲回调。
-  const idlePrefetcher = useMemo(
-    () => createIdleTextPrefetcher(scheduler, { windowPages: idleTextPages }),
-    [scheduler, idleTextPages],
-  );
-  useEffect(() => () => idlePrefetcher.dispose(), [idlePrefetcher]);
-
   useEffect(() => {
-    if (doc === null || idleTextPages === 0) return;
-    idlePrefetcher.schedule(currentPage, doc.pageCount);
-    return () => idlePrefetcher.cancel();
-  }, [currentPage, doc, idlePrefetcher, idleTextPages]);
+    if (!doc || idleTextPages === 0) return;
+    const prefetch = createIdleTextPrefetcher(scheduler, { windowPages: idleTextPages });
+    prefetch.schedule(currentPage, doc.pageCount);
+    return () => prefetch.dispose();
+  }, [currentPage, doc, scheduler, idleTextPages]);
 
-  // 离开阅读器必须把索引恢复回去（P2-2）。
-  useEffect(() => () => indexYield.dispose(), [indexYield]);
-
-  const singlePage = mode === "single" ? currentPage : null;
-
-  // 视口发布 + 当前页：滚动只记位置，计算与调度合并到下一帧（docs/08 §8）。
-  // 旧实现每个 scroll 事件都直接 setViewport + 重算当前页：60Hz 滚动 = 每秒 60 次
-  // O(页数) 的盒子重算 + 60 次全量状态 Map 拷贝，滚动的大头开销就在这里。
-  useLayoutEffect(() => {
-    const scroll = scrollRef.current;
-    if (doc === null || scroll === null || geos.length === 0) return;
-    let raf = 0;
-    const flush = (): void => {
-      raf = 0;
-      const el = scrollRef.current;
-      if (el === null) return;
-      scheduler.setViewport({
-        ...(singlePage === null ? { mode: "continuous" } : { mode: "single", currentPage: singlePage }),
-        scale,
-        scrollTop: el.scrollTop - (el.querySelector<HTMLElement>(".lg-pages")?.offsetTop ?? READER_PADDING) + READER_PADDING,
-        scrollLeft: el.scrollLeft,
-        pixelRatio: window.devicePixelRatio || 1,
-        viewportHeight: el.clientHeight,
-        viewportWidth: el.clientWidth,
-        pageGeometries: geos,
-      });
-      // 单页模式的页码由 currentPage 决定，不能由滚动位置反推（容器里只有一页）。
-      if (singlePage === null) {
-        const next = currentPageAt(pageBoxes, el.scrollTop, el.clientHeight);
-        setCurrentPage((prev) => (prev === next ? prev : next));
-      }
-    };
-    const schedule = (): void => {
-      if (raf === 0) raf = window.requestAnimationFrame(flush);
-    };
-    const onScroll = (): void => {
-      indexYield.notifyInteraction();
-      schedule();
-    };
-    flush();
-    scroll.addEventListener("scroll", onScroll, { passive: true });
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
-    observer?.observe(scroll);
-    window.addEventListener("resize", schedule);
+  // StrictMode exercises setup → cleanup → setup. A disposed controller
+  // cannot be reused by the second subscription or after a fast reopen.
+  useEffect(() => {
+    const controller = createIndexYield();
+    indexYield.current = controller;
     return () => {
-      if (raf !== 0) window.cancelAnimationFrame(raf);
-      scroll.removeEventListener("scroll", onScroll);
-      observer?.disconnect();
-      window.removeEventListener("resize", schedule);
+      indexYield.current = null;
+      controller.dispose();
     };
-  }, [doc, geos, indexYield, pageBoxes, scale, scheduler, searchOpen, singlePage]);
+  }, []);
 
-  // 缩放锚点：保持当前页顶部仍在视口顶部（否则一缩放就跳回开头）。
-  const prevScale = useRef(scale);
   useLayoutEffect(() => {
-    const before = prevScale.current;
-    prevScale.current = scale;
-    const scroll = scrollRef.current;
-    if (before === scale || scroll === null || geos.length === 0) return;
-    if (mode === "single") {
-      scroll.scrollTop = Math.max(0, (scroll.scrollTop - READER_PADDING) * scale / before + READER_PADDING);
-      return;
-    }
-    scroll.scrollTop = anchorScrollTop(computePageBoxes(geos, before), currentPage, 0, scale, geos);
-  }, [scale, geos, currentPage, mode]);
+    const host = scrollRef.current, pages = pagesRef.current;
+    if (!book || !host || !pages) return;
+    const view = new ReaderViewport(book, scheduler, host, pages, setLayout, page => {
+      // Keep the saved record protected through PageUp at page one, horizontal
+      // pans and same-page jumps. Only an actual page change resumes saving.
+      if (page !== book.target && protectProgress.current) allowProgress();
+      setCurrentPage(page);
+    }, () => {
+      navigation.current++;
+      pendingReveal.current = null;
+      indexYield.current?.notifyInteraction();
+    }, trace);
+    viewport.current = view;
+    return () => { view.dispose(); viewport.current = null; };
+  }, [book, scheduler, trace, allowProgress]);
 
-  // 单页 -> 连续：把当前页滚回视口顶部（否则切回来后停在第 1 页，位置全丢）。
-  const prevMode = useRef(mode);
+  useLayoutEffect(() => viewport.current?.changeMode(mode), [mode]);
+  useLayoutEffect(() => viewport.current?.schedule(), [searchOpen, hits.length > 0]);
+  const goToPage = useCallback((pageNo: number) => {
+    if (pageNo < 1 || !Number.isFinite(pageNo)) return;
+    // Button, outline and bookmark jumps use programmatic scrolling, which
+    // the viewport intentionally excludes from its user scroll listener.
+    indexYield.current?.notifyInteraction();
+    navigation.current++;
+    pendingReveal.current = null;
+    if (viewport.current) viewport.current.jump(pageNo);
+    else session.current?.jump(pageNo);
+  }, []);
+  const retryPage = useCallback((n: number) => viewport.current?.retry(n), []);
+
+  // Persist the last positioned frame, including fast switches and Escape.
+  const [writer] = useState(() => new ProgressWriter());
+  const saveRef = useRef(() => {});
+  const saveCurrentProgress = useCallback(() => saveRef.current(), []);
   useLayoutEffect(() => {
-    const before = prevMode.current;
-    prevMode.current = mode;
-    if (before === mode || mode !== "continuous") return;
     const scroll = scrollRef.current;
-    if (scroll === null || geos.length === 0) return;
-    const box = pageBoxes[currentPage - 1];
-    if (box !== undefined) scroll.scrollTop = box.top + READER_PADDING;
-  }, [mode, geos.length, pageBoxes, currentPage]);
-
-  const saveCurrentProgress = useCallback(() => {
-    const scroll = scrollRef.current;
-    if (!doc || resumePage !== null || !scroll) return;
-    onProgress({
-      pageNo: currentPage,
-      scrollRatio: scroll.scrollHeight > 0 ? scroll.scrollTop / scroll.scrollHeight : 0,
-      zoom: scale,
-      mode,
-    });
-  }, [doc, currentPage, resumePage, scale, mode, onProgress]);
-
-  useEffect(() => {
+    const view = viewport.current;
+    saveRef.current = () => {
+      if (protectProgress.current || !scroll || !view?.positioned) return;
+      const pageNo = view.page;
+      const scrollRatio = view.scrollRatio;
+      void writer.save({ pageNo, scrollRatio, zoom: scale, mode }, onProgress,
+        failed => setProgressError(failed ? "write" : null));
+    };
+  }, [onProgress, book, scale, mode, currentPage, writer]);
+  useLayoutEffect(() => {
     const timer = window.setInterval(saveCurrentProgress, 1000);
-    return () => window.clearInterval(timer);
+    window.addEventListener("pagehide", saveCurrentProgress);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("pagehide", saveCurrentProgress);
+      saveCurrentProgress();
+    };
   }, [saveCurrentProgress]);
-
-  const goToPage = useCallback(
-    (pageNo: number) => {
-      const target = Math.min(Math.max(1, pageNo), Math.max(1, doc?.pageCount ?? 1));
-      setCurrentPage(target);
-      const scroll = scrollRef.current;
-      if (scroll === null) return;
-      // 单页模式只挂载当前页，滚动几何是全文档的；用它算 scrollTop 会被浏览器夹回顶部，
-      // 再被 scroll 监听反推回第 1 页（实测「搜索跳页后又回到第 1 页」就是这条路径）。
-      if (mode === "single") {
-        scroll.scrollTop = 0;
-        return;
-      }
-      if (geos.length === 0) return;
-      const box = pageBoxes[target - 1];
-      if (box !== undefined) scroll.scrollTop = box.top + READER_PADDING;
-    },
-    [doc, geos.length, mode, pageBoxes],
-  );
-
-
-  /// 原生监听回调里读不到最新的 scale（闭包会过期），所以镜像一份到 ref。
-  const scaleRef = useRef(scale);
-  useEffect(() => {
-    scaleRef.current = scale;
-  }, [scale]);
 
   const noticeTimer = useRef<number | null>(null);
   useEffect(
@@ -473,21 +305,19 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
 
   /// 手势/键盘缩放统一走这里：夹取 + 立刻显示百分比气泡（面板收起时这是唯一的反馈）。
   const applyScale = useCallback(
-    (next: number) => {
+    (next: number, point?: { x: number; y: number }) => {
+      if (!point) indexYield.current?.notifyInteraction();
       const clamped = clampScale(next);
+      scaleRef.current = clamped;
+      viewport.current?.zoom(clamped, point);
       setScale(clamped);
       showNotice(formatScale(clamped));
     },
     [showNotice],
   );
-  // 恢复进度：几何补齐到目标页后跳一次（只跳一次，避免用户翻页后被拽回）。
   useEffect(() => {
-    if (resumePage === null) return;
-    if (geos.length < resumePage) return;
-    goToPage(resumePage);
-    showNotice("已回到第 " + resumePage + " 页");
-    setResumePage(null);
-  }, [geos.length, resumePage, goToPage, showNotice]);
+    if (book && book.target > 1) showNotice("已回到第 " + book.target + " 页");
+  }, [book, showNotice]);
 
   /// 全屏阅读：用 Tauri 的窗口 API，不改任何后端契约。
   const toggleFullscreen = useCallback(async () => {
@@ -528,7 +358,7 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
   const applyFit = useCallback(
     (kind: "width" | "page") => {
       const host = scrollRef.current;
-      const geo = geos[currentPage - 1] ?? geos[0];
+      const geo = book?.index.get(currentPage);
       if (host === null || geo === undefined) return;
       const next =
         kind === "width"
@@ -536,7 +366,7 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
           : fitPageScale(geo.widthPt, geo.heightPt, host.clientWidth, host.clientHeight);
       applyScale(next);
     },
-    [applyScale, currentPage, geos],
+    [applyScale, currentPage, book],
   );
 
   const jumpToInput = useCallback(() => {
@@ -553,7 +383,10 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
   /// 可取消：切文档 / 关面板后，旧一轮的结果不再写回 state。
   const resetSearch = useCallback(() => {
     searchRun.current++;
+    searchRequest.current?.abort();
+    searchRequest.current = null;
     pendingReveal.current = null;
+    if (viewport.current) { viewport.current.reveal = 0; viewport.current.schedule(); }
     setActiveHit(null);
     setHits([]);
     setSubmitted("");
@@ -563,34 +396,39 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
 
   const selectHit = useCallback((cursor: SearchCursor) => {
     pendingReveal.current = cursor;
-    setResumePage(null);
+    viewport.current?.jump(cursor.pageNo, true);
     setActiveHit(cursor);
   }, []);
-
-  useLayoutEffect(() => {
-    if (mode === "single" && activeHit && pendingReveal.current === activeHit) setCurrentPage(activeHit.pageNo);
-  }, [mode, activeHit]);
 
   const runSearch = async () => {
     resetSearch();
     const reader = scrollRef.current;
     if (!doc || !reader || !query.trim()) return;
     const run = searchRun.current;
+    const request = searchRequest.current = new AbortController();
+    const requestText = (pageNo: number) => scheduler.getTextContent(pageNo, request);
+    const position = navigation.current;
+    const showFirst = (cursor: SearchCursor) => {
+      // A late first hit remains navigable but cannot take over a new
+      // reading position chosen by the user during a long scan.
+      if (navigation.current === position) selectHit(cursor);
+      else setActiveHit(cursor);
+    };
     const cancelled = () => searchRun.current !== run;
-    const origin = searchOrigin(reader, scale);
+    const origin = viewport.current?.searchOrigin() ?? { pageNo: currentPage, topY: Infinity };
     setSubmitted(query);
     setSearching(true);
-    const found: DocSearchHit[] = [];
+    const found: PackedHit[] = [];
     let selected = false;
     let lastUpdate = performance.now();
     try {
       for await (const { page, firstAhead } of scanFromOrigin(doc.pageCount, origin, query, requestText, cancelled, searchTextCache)) {
         if (cancelled()) return;
-        found.push(page);
+        found.push(packHit(page));
         if (!selected && firstAhead >= 0) {
           selected = true;
           setHits([...found]);
-          selectHit({ pageNo: page.pageNo, rangeIndex: firstAhead });
+          showFirst({ pageNo: page.pageNo, rangeIndex: firstAhead });
           await new Promise((resolve) => window.setTimeout(resolve, 0));
         } else if (selected && performance.now() - lastUpdate >= 32) {
           setHits([...found]);
@@ -599,7 +437,7 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
       }
       if (cancelled()) return;
       setHits(found);
-      if (!selected && found[0]) selectHit({ pageNo: found[0].pageNo, rangeIndex: 0 });
+      if (!selected && found[0]) showFirst({ pageNo: found[0].pageNo, rangeIndex: 0 });
     } catch {
       if (!cancelled()) {
         setHits(found);
@@ -613,6 +451,7 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
   const closeSearch = useCallback(() => {
     resetSearch();
     setSearchOpen(false);
+    scrollRef.current?.focus({ preventScroll: true });
   }, [resetSearch]);
 
   const stepHit = (delta: 1 | -1) => {
@@ -624,30 +463,34 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
     const reader = scrollRef.current;
     if (!reader || pendingReveal.current !== cursor) return;
     pendingReveal.current = null;
+    if (viewport.current) { viewport.current.reveal = 0; viewport.current.schedule(); }
     const first = boxes[0];
     if (!first) return;
-    const viewport = reader.getBoundingClientRect();
+    const rect = reader.getBoundingClientRect();
     const top = visibleSearchTop(reader);
     // Include both lines of a wrapped phrase, keeping its first line in view for very long matches.
     const bounds = boxes.reduce((r, b) => ({
       top: Math.min(r.top, b.top), bottom: Math.max(r.bottom, b.bottom),
       left: Math.min(r.left, b.left), right: Math.max(r.right, b.right),
     }), { top: first.top, bottom: first.bottom, left: first.left, right: first.right });
-    const height = viewport.bottom - top;
-    if (bounds.top < top || bounds.bottom > viewport.bottom) {
+    const height = rect.bottom - top;
+    let dx = 0, dy = 0;
+    if (bounds.top < top || bounds.bottom > rect.bottom) {
       const margin = Math.max(0, (height - (bounds.bottom - bounds.top)) / 3);
-      reader.scrollTop += bounds.top - top - margin;
+      dy = bounds.top - top - margin;
     }
-    if (bounds.left < viewport.left || bounds.right > viewport.right) {
+    if (bounds.left < rect.left || bounds.right > rect.right) {
       const left = bounds.right - bounds.left > reader.clientWidth ? first.left : bounds.left;
-      reader.scrollLeft += left - viewport.left;
+      dx = left - rect.left;
     }
+    viewport.current?.revealAt(dx, dy);
   }, []);
 
   // 键盘：Ctrl+F 文内搜索，Ctrl± 缩放，翻页/模式/退出
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      indexYield.notifyInteraction();
+      if (e.isComposing || e.defaultPrevented) return;
+      indexYield.current?.notifyInteraction();
       const target = e.target as HTMLElement | null;
       const typing = target !== null && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
       if (e.ctrlKey || e.metaKey) {
@@ -657,6 +500,7 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
           return;
         }
         if (typing) return;
+        if (["+", "=", "-", "0"].includes(e.key)) e.preventDefault();
         if (e.key === "+" || e.key === "=") applyScale(scaleStep(scaleRef.current, 1));
         if (e.key === "-") applyScale(scaleStep(scaleRef.current, -1));
         if (e.key === "0") applyScale(1);
@@ -671,14 +515,15 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
         return;
       }
       if (typing) return;
-      if (e.key === "ArrowRight" || e.key === "PageDown") goToPage(currentPage + 1);
-      if (e.key === "ArrowLeft" || e.key === "PageUp") goToPage(currentPage - 1);
+      if (["ArrowRight", "ArrowLeft", "PageDown", "PageUp"].includes(e.key)) e.preventDefault();
+      if (e.key === "ArrowRight" || e.key === "PageDown") goToPage((viewport.current?.page ?? currentPage) + 1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") goToPage((viewport.current?.page ?? currentPage) - 1);
       if (e.key.toLowerCase() === "m") setMode((m) => (m === "continuous" ? "single" : "continuous"));
       // 空格翻页：阅读器里最顺手的一个键（Shift+空格 回退）。
       if (e.key === " " || e.code === "Space") {
         if (target instanceof Element && target.closest("button, summary")) return;
         e.preventDefault();
-        goToPage(currentPage + (e.shiftKey ? -1 : 1));
+        goToPage((viewport.current?.page ?? currentPage) + (e.shiftKey ? -1 : 1));
         return;
       }
       // B 打开书签（docs/14 T21 的键位表里已登记，之前没实现）。
@@ -696,7 +541,7 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [applyScale, bookmarksOpen, closeSearch, currentPage, goToPage, indexYield, menuOpen, onExit, outline.length, outlineOpen, searchOpen, toggleFullscreen]);
+  }, [applyScale, bookmarksOpen, closeSearch, currentPage, goToPage, menuOpen, onExit, outline.length, outlineOpen, searchOpen, toggleFullscreen]);
 
   // 阅读页的右键 = 呼出本页的功能面板，而不是 WebView 自带的「重新加载/另存为/检查」。
   //
@@ -727,21 +572,23 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
     const host = scrollRef.current;
     if (host === null) return;
     const onWheel = (event: WheelEvent): void => {
-      indexYield.notifyInteraction();
+      indexYield.current?.notifyInteraction();
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
-      applyScale(scaleFromWheel(scaleRef.current, event.deltaY, event.deltaMode));
+      const r = host.getBoundingClientRect();
+      applyScale(scaleFromWheel(scaleRef.current, event.deltaY, event.deltaMode),
+        { x: event.clientX - r.left, y: event.clientY - r.top });
     };
     host.addEventListener("wheel", onWheel, { passive: false });
     return () => host.removeEventListener("wheel", onWheel);
-  }, [applyScale, indexYield]);
+  }, [applyScale]);
 
   // 放大后没有抓手只能拖滚动条：中键（滚轮键）按住拖动即可平移页面。
   // 为什么不用左键拖动：会抢走文本选择；为什么不用空格+左键：空格已经承担翻页。
   useEffect(() => {
     const host = scrollRef.current;
     if (host === null) return;
-    let pan: { x: number; y: number; left: number; top: number } | null = null;
+    let pan: { x: number; y: number; id: number } | null = null;
 
     const suppressMiddleAutoscroll = (event: MouseEvent | PointerEvent): void => {
       if (event.button === 1) event.preventDefault();
@@ -749,17 +596,23 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
     const onDown = (event: PointerEvent): void => {
       if (event.button !== 1) return;
       event.preventDefault();
-      pan = { x: event.clientX, y: event.clientY, left: host.scrollLeft, top: host.scrollTop };
+      pan = { x: event.clientX, y: event.clientY, id: event.pointerId };
       host.classList.add("is-panning");
       host.setPointerCapture(event.pointerId);
     };
     const onMove = (event: PointerEvent): void => {
-      if (pan === null) return;
-      host.scrollLeft = pan.left - (event.clientX - pan.x);
-      host.scrollTop = pan.top - (event.clientY - pan.y);
+      if (!pan || pan.id !== event.pointerId) return;
+      // ScrollWindow may have reprojected physical offsets since the last
+      // frame. Apply only the new input delta, retaining fractional motion.
+      const left = host.scrollLeft, top = host.scrollTop;
+      host.scrollLeft += pan.x - event.clientX;
+      host.scrollTop += pan.y - event.clientY;
+      const keep = (delta: number) => Math.abs(delta) < 1 ? delta : 0;
+      pan.x = event.clientX + keep(pan.x - event.clientX - (host.scrollLeft - left));
+      pan.y = event.clientY + keep(pan.y - event.clientY - (host.scrollTop - top));
     };
     const onUp = (event: PointerEvent): void => {
-      if (pan === null) return;
+      if (!pan || pan.id !== event.pointerId) return;
       pan = null;
       host.classList.remove("is-panning");
       if (host.hasPointerCapture(event.pointerId)) host.releasePointerCapture(event.pointerId);
@@ -770,12 +623,14 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
     host.addEventListener("pointermove", onMove);
     host.addEventListener("pointerup", onUp);
     host.addEventListener("pointercancel", onUp);
+    host.addEventListener("lostpointercapture", onUp);
     return () => {
       host.removeEventListener("mousedown", suppressMiddleAutoscroll);
       host.removeEventListener("pointerdown", onDown);
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerup", onUp);
       host.removeEventListener("pointercancel", onUp);
+      host.removeEventListener("lostpointercapture", onUp);
     };
   }, []);
 
@@ -799,23 +654,21 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
 
   const getSelectionText = useCallback(() => window.getSelection()?.toString() ?? "", []);
 
-  /// 文本层与搜索都从这里取文本：缓存所有权在调度器，组件不再自己碰 pdf.js。
-  const requestText = useCallback((pageNo: number) => scheduler.getTextContent(pageNo), [scheduler]);
-
   useEffect(() => {
-    onApiReady?.({ mode, scale, currentPage, pageCount: doc?.pageCount ?? 0, setMode, setScale, goToPage, getSelectionText });
-  }, [mode, scale, currentPage, doc?.pageCount, goToPage, getSelectionText, onApiReady]);
+    onApiReady?.({ mode, scale, currentPage, pageCount: doc?.pageCount ?? 0, setMode, setScale: applyScale, goToPage, getSelectionText });
+  }, [mode, scale, currentPage, doc?.pageCount, goToPage, getSelectionText, onApiReady, applyScale]);
 
-  const slotPages = useMemo(() => {
-    if (geos.length === 0) return [];
-    if (mode === "single") return [currentPage];
-    return Array.from({ length: geos.length }, (_, i) => i + 1);
-  }, [geos.length, mode, currentPage]);
-
-  const activePage = hits.find((page) => page.pageNo === activeHit?.pageNo);
-  const hitCount = hits.reduce((sum, page) => sum + page.ranges.length, 0);
-  const ordinal = activeHit === null ? 0 : activeHit.rangeIndex + 1 +
-    hits.reduce((sum, page) => sum + (page.pageNo < activeHit.pageNo ? page.ranges.length : 0), 0);
+  const { activePage, hitCount, ordinal } = useMemo(() => {
+    let ordinal = activeHit ? activeHit.rangeIndex + 1 : 0, hitCount = 0;
+    let activePage: PackedHit | undefined;
+    for (const page of hits) {
+      hitCount += page.ranges.length;
+      if (page.pageNo === activeHit?.pageNo) activePage = page;
+      if (activeHit && page.pageNo < activeHit.pageNo) ordinal += page.ranges.length;
+    }
+    return { activePage, hitCount, ordinal };
+  }, [activeHit, hits]);
+  const activeRanges = useMemo(() => activePage ? unpackRanges(activePage.ranges) : EMPTY_RANGES, [activePage]);
 
   return (
     <div
@@ -828,15 +681,17 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
       tabIndex={0}
     >
       {loading ? <p className="lg-reader-status">正在打开…</p> : null}
+      {progressError && <div className="lg-progress-warning" data-progress-error={progressError} role="status">
+        <span>{progressError === "read" ? "上次进度读取失败，翻页前保留原记录。" : "进度保存失败，将自动重试。"}</span>
+        <button type="button" className="lg-btn" onClick={progressError === "read" ? onRetry : saveCurrentProgress}>重试</button>
+      </div>}
       {error !== null ? (
         <div className="lg-reader-status lg-reader-failed">
           <p>{errorText(error)}</p>
           <button
             type="button"
             className="lg-btn"
-            onClick={() => {
-              setReloadKey((k) => k + 1);
-            }}
+            onClick={onRetry}
           >
             重试
           </button>
@@ -892,26 +747,13 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
         </div>
       ) : null}
 
-      <div className="lg-pages">
-        {slotPages.map((pageNo) => {
-          const geo = geos[pageNo - 1];
-          if (geo === undefined) return null;
-          return (
-            <PageSlot
-              key={pageNo}
-              requestText={requestText}
-              pageNo={pageNo}
-              geometry={geo}
-              scale={scale}
-              state={states.get(pageNo)}
-              highlights={pageNo === activePage?.pageNo ? activePage.ranges : EMPTY_RANGES}
-              cursor={activeHit?.pageNo === pageNo ? activeHit : null}
-              revealHighlight={revealHighlight}
-              mountText={Math.abs(pageNo - currentPage) <= 2}
-              onRetry={() => scheduler.retry(pageNo)}
-            />
-          );
-        })}
+      <div className="lg-pages" ref={pagesRef}>
+        {layout.slots.map(slot => (
+          <PageSlot key={slot.pageNo} layout={slot} scheduler={scheduler} trace={trace}
+            highlights={slot.pageNo === activePage?.pageNo ? activeRanges : EMPTY_RANGES}
+            cursor={activeHit?.pageNo === slot.pageNo ? activeHit : null}
+            revealHighlight={revealHighlight} onRetry={retryPage} />
+        ))}
       </div>
 
       <button type="button" className="lg-reader-back lg-reader-corner" title="返回主页" onClick={onExit}>
@@ -927,7 +769,7 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
           <span className="lg-arrow" aria-hidden="true" />
         </button>
         {doc ? (
-          <button type="button" className="lg-page-capsule" title="跳页" aria-label={`第 ${currentPage} 页，共 ${doc.pageCount} 页，跳页`}
+          <button type="button" className="lg-page-capsule" aria-live="polite" aria-atomic="true" title="跳页" aria-label={`第 ${currentPage} 页，共 ${doc.pageCount} 页，跳页`}
             onClick={() => {
               setMenuPos(null);
               setMenuOpen(true);
@@ -1065,7 +907,7 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
               role="menuitem"
               className="lg-reader-menu-item"
               disabled
-              title="(待补充) 产品参数未定：常驻几本 / 内存上限"
+              title="切换文献时释放上一本的页面和缓存，当前版本未启用整本预加载"
             >
               预加载下一篇
               <kbd>{preloadDocMax <= 0 ? "未启用" : preloadDocMax + " 篇"}</kbd>
@@ -1097,177 +939,4 @@ export function ReaderView({ documentId, initialPage, onExit, onOpenBook, onProg
       ) : null}
     </div>
   );
-}
-
-interface PageSlotProps {
-  pageNo: number;
-  geometry: PageGeometry;
-  scale: number;
-  state: PageRenderState | undefined;
-  highlights: [number, number][];
-  cursor: SearchCursor | null;
-  revealHighlight: (cursor: SearchCursor, boxes: DOMRect[]) => void;
-  /// 是否挂文本层：只给当前页附近，避免一次打开发起 N 次 getTextContent（性能关键）。
-  mountText: boolean;
-  /// 取页文本：走调度器的共享缓存（P0-3），组件不再直接调用引擎。
-  requestText: (pageNo: number) => Promise<TextContentHandle>;
-  onRetry: () => void;
-}
-
-function PageSlot({
-  pageNo,
-  geometry,
-  scale,
-  state,
-  highlights,
-  cursor,
-  revealHighlight,
-  mountText,
-  requestText,
-  onRetry,
-}: PageSlotProps): ReactElement {
-  const hostRef = useRef<HTMLDivElement | null>(null);
-  const textRef = useRef<MountedTextLayer | null>(null);
-  const mountedRef = useRef<{ content: TextContentHandle; scale: number; heightPt: number } | null>(null);
-  const detachGuard = useRef<(() => void) | null>(null);
-  const width = Math.round(geometry.widthPt * scale);
-  const height = Math.round(geometry.heightPt * scale);
-
-  /// 选区还落在本页的文本层里吗：卸层会把选区连同节点一起抽走，所以要等它先散。
-  const holdsSelection = (): boolean => {
-    const container = textRef.current?.container;
-    if (container === undefined) return false;
-    const sel = window.getSelection();
-    if (sel === null || sel.rangeCount === 0 || sel.isCollapsed) return false;
-    return container.contains(sel.anchorNode) || container.contains(sel.focusNode);
-  };
-
-  const dropLayer = (): void => {
-    textRef.current?.destroy();
-    textRef.current = null;
-    mountedRef.current = null;
-  };
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (host === null) return;
-    detachGuard.current?.();
-    detachGuard.current = null;
-    if (!mountText) {
-      // 远离当前页：卸掉文本层，释放 DOM 与文本内容；选区还在这页上时先留着，散开后再卸。
-      if (textRef.current === null || !holdsSelection()) {
-        dropLayer();
-        return;
-      }
-      const onSelectionChange = (): void => {
-        if (holdsSelection()) return;
-        detachGuard.current?.();
-        detachGuard.current = null;
-        dropLayer();
-      };
-      document.addEventListener("selectionchange", onSelectionChange);
-      detachGuard.current = () => document.removeEventListener("selectionchange", onSelectionChange);
-      return;
-    }
-    let cancelled = false;
-    void (async () => {
-      try {
-        const content = await requestText(pageNo);
-        if (cancelled) return;
-        const mounted = mountedRef.current;
-        // 同一份文本、同一比例已经挂好了就不再重挂：文本迟到或状态补丁会把节点整体换掉，
-        // 正在拖的选区会在没有任何可见原因的情况下消失。
-        if (
-          textRef.current !== null &&
-          mounted !== null &&
-          mounted.content === content &&
-          mounted.scale === scale &&
-          mounted.heightPt === geometry.heightPt
-        ) {
-          return;
-        }
-        // 没有可见字符的页不挂文本层（16 §2）：扫描页是这样，字体缺 Unicode 映射时 pdfjs 也可能
-        // 只给出空串 item —— 那种情况下去挂层会留下一层透明、吃指针事件却选不出任何东西的容器。
-        if (!content.items.some((item) => item.str.trim().length > 0)) {
-          dropLayer();
-          return;
-        }
-        textRef.current?.destroy();
-        textRef.current = mountTextLayer(host, content, scale, geometry.heightPt);
-        mountedRef.current = { content, scale, heightPt: geometry.heightPt };
-      } catch (err) {
-        console.warn("文本层挂载失败", pageNo, err);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [pageNo, requestText, scale, geometry.heightPt, mountText]);
-
-  // 只有卸载（切页、换文档、退出阅读器）才真的销毁文本层；挂载/更新路径靠上面的判断复用旧层。
-  useEffect(
-    () => () => {
-      detachGuard.current?.();
-      detachGuard.current = null;
-      dropLayer();
-    },
-    [],
-  );
-
-  // 高亮：当前命中页的命中区间
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host || !cursor || !highlights.length) return;
-    let cancelled = false;
-    let unmount: (() => void) | undefined;
-    void requestText(pageNo).then((content) => {
-      if (cancelled) return;
-      unmount = mountHighlights(host, content, highlights, cursor.rangeIndex, scale, geometry.heightPt);
-      const boxes = host.querySelectorAll("[data-active-hit]");
-      revealHighlight(cursor, Array.from(boxes, (box) => box.getBoundingClientRect()));
-    }).catch((err) => console.warn("搜索高亮失败", pageNo, err));
-    return () => {
-      cancelled = true;
-      unmount?.();
-    };
-  }, [cursor, highlights, pageNo, requestText, scale, geometry.heightPt, revealHighlight]);
-
-  return (
-    <div className="lg-page" data-page={pageNo} ref={hostRef} style={{ width, height, marginBottom: PAGE_GAP }}>
-      {state?.tiles.map(tile => (
-        <CanvasHost key={tile.key} canvas={tile.canvas} bounds={tile.bounds} />
-      ))}
-      {!state?.tiles.length || state.error ? (
-        <div className="lg-page-placeholder">
-          {state?.state === "error" ? (
-            <>
-              <span>{errorText(state.error?.code ?? null)}</span>
-              <button type="button" className="lg-btn" onClick={onRetry}>重试</button>
-            </>
-          ) : (
-            <span>加载中…</span>
-          )}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function CanvasHost({ canvas, bounds }: {
-  canvas: HTMLCanvasElement;
-  bounds: { x: number; y: number; w: number; h: number };
-}): ReactElement {
-  const ref = useRef<HTMLDivElement | null>(null);
-  useLayoutEffect(() => {
-    const host = ref.current;
-    if (host === null) return;
-    host.appendChild(canvas);
-    return () => {
-      if (canvas.parentElement === host) host.removeChild(canvas);
-    };
-  }, [canvas]);
-  return <div className="lg-page-canvas" ref={ref} style={{
-    left: bounds.x * 100 + "%", top: bounds.y * 100 + "%",
-    width: bounds.w * 100 + "%", height: bounds.h * 100 + "%",
-  }} />;
 }

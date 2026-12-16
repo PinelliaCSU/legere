@@ -1,6 +1,7 @@
 // M06 公开出口：L3/L4 只能从这里 import。
 
 export { createRenderScheduler, RenderSchedulerImpl } from "./scheduler";
+export { PageIndex, anchorAt, restoreAnchor } from "./page-index";
 export { BoundedLru } from "./lru";
 export {
   JUMP_SPAN_LIMIT,
@@ -9,17 +10,10 @@ export {
   PRIORITY_WEIGHTS,
   READER_PADDING,
   SCALE_MISS_MAX,
-  anchorScrollTop,
   canvasBytes,
-  computePageBoxes,
-  computeVisibleRange,
-  currentPageAt,
   expandForPrefetch,
-  pagePriority,
   pageScore,
   shouldSkipPrefetch,
-  totalContentHeight,
-  visibleFromViewport,
 } from "./layout";
 export type { PageBox, PriorityContext } from "./layout";
 export { createIdleTextPrefetcher } from "./idle-prefetch";
@@ -33,4 +27,5 @@ export type {
   RenderScheduler,
   TextPrefetchOptions,
   ViewportState,
+  WindowPage,
 } from "./types";

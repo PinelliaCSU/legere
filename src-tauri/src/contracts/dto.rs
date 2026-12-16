@@ -1,4 +1,4 @@
-// DTO 与 docs/05-api-contracts.md §2 逐字对应。
+// DTO 与 src/contracts/types.ts 同步。字段语义见 docs/05-api-contracts.md §2。
 // 字段名一律 snake_case，serde 统一转 camelCase；scripts/check-contracts.mjs 会比对两侧字段。
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -134,11 +134,48 @@ pub struct DocumentDetailDto {
 pub struct DocumentQuery {
     pub text: Option<String>,
     pub root_ids: Option<Vec<i64>>,
+    pub folder: Option<String>,
     pub text_states: Option<Vec<TextState>>,
     pub sort: DocumentSort,
     pub order: SortOrder,
     pub offset: i64,
     pub limit: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DirectoryQuery {
+    pub root_id: Option<i64>,
+    pub path: String,
+    pub offset: i64,
+    pub limit: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FolderDto {
+    pub root_id: i64,
+    pub path: String,
+    pub name: String,
+    pub doc_count: i64,
+    pub has_children: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DirectoryPageDto {
+    pub items: Vec<FolderDto>,
+    pub total: i64,
+    pub documents: i64,
+    pub offset: i64,
+    pub limit: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LibraryResumeDto {
+    pub active_document_id: Option<i64>,
+    pub latest: Option<DocumentDto>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -161,6 +198,7 @@ pub enum SortOrder {
 #[serde(rename_all = "camelCase")]
 pub struct DocumentSourceDto {
     pub url: String,
+    pub size_bytes: i64,
     pub page_count: Option<i64>,
     pub file_name: String,
 }
@@ -201,6 +239,7 @@ pub struct IndexCurrentDto {
 #[serde(rename_all = "camelCase")]
 pub struct IndexStatusDto {
     pub paused: bool,
+    pub manual_paused: bool,
     pub workers: i64,
     pub queued: i64,
     pub running: i64,
@@ -243,6 +282,7 @@ pub struct GlobalSearchResultDto {
 pub struct GlobalSearchPageDto {
     pub items: Vec<GlobalSearchResultDto>,
     pub total_documents: i64,
+    pub snapshot: String,
     pub offset: i64,
     pub limit: i64,
     pub took_ms: i64,
@@ -280,6 +320,8 @@ pub struct ScanOutcomeDto {
     pub updated: i64,
     pub revived: i64,
     pub removed: i64,
+    pub incomplete_roots: i64,
+    pub settling: i64,
 }
 
 pub type SettingsMapDto = BTreeMap<String, String>;

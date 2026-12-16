@@ -1,17 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  PAGE_GAP,
-  READER_PADDING,
-  anchorScrollTop,
-  canvasBytes,
-  computePageBoxes,
-  computeVisibleRange,
-  currentPageAt,
-  expandForPrefetch,
-  pagePriority,
-  totalContentHeight,
-} from "./layout";
+import { PAGE_GAP, READER_PADDING, canvasBytes, expandForPrefetch, pageScore } from "./layout";
+import { anchorScrollTop, computePageBoxes, computeVisibleRange, currentPageAt, totalContentHeight } from "./test-layout";
 
 const A4 = { widthPt: 595, heightPt: 842, rotation: 0 as const };
 const geos = Array.from({ length: 10 }, () => A4);
@@ -80,9 +70,15 @@ describe("computeVisibleRange", () => {
 describe("优先级与预取", () => {
   it("当前页优先，预取页排在可见页之后", () => {
     const range = { first: 3, last: 5 };
-    expect(pagePriority(4, range, 4)).toBe(0);
-    expect(pagePriority(3, range, 4)).toBeLessThan(1000);
-    expect(pagePriority(1, range, 4)).toBeGreaterThan(1000);
+    const boxes = computePageBoxes(geos, 1);
+    const score = (n: number) => pageScore(boxes[n-1]!, {
+      range, currentPage:4, scrollTop:boxes[3]!.top, scrollSign:0,
+      viewportHeight:842, scale:1, cachedScaleOf:() => 1,
+    });
+    expect(score(4)).toBe(-0.8);
+    expect(score(4)).toBeLessThan(score(3));
+    expect(score(3)).toBeLessThan(1000);
+    expect(score(1)).toBeGreaterThan(1000);
   });
 
   it("预取区间夹取到文档范围", () => {
@@ -106,7 +102,7 @@ describe("缩放锚点与内存", () => {
     expect(b).toBe(a * 4);
   });
 
-  it("单页模式当前页由视口中心决定", () => {
+  it("连续模式滚动后由视口中心决定当前页", () => {
     const boxes = computePageBoxes(geos, 1);
     expect(currentPageAt(boxes, 0, 800)).toBe(1);
     expect(currentPageAt(boxes, 860, 800)).toBe(2);

@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import {
   PREFETCH_TIER,
   SCALE_MISS_MAX,
-  computePageBoxes,
   pageScore,
   shouldSkipPrefetch,
   type PageBox,
   type PriorityContext,
 } from "./layout";
+import { computePageBoxes } from "./test-layout";
 
 /// docs/08 §3 第 75 行的算例：vh=800、视口中心 400、scale=1.5、向下滚动。
 /// 断言只看排序（B ≺ C ≺ A），不看分数绝对值 —— 与 docs/12 第 76 行一致。

@@ -36,8 +36,12 @@ export interface IndexJobFinishedEvent {
   error: ApiError | null;
 }
 
+export interface AppReadyPayload {
+  version: string;
+}
+
 export interface EventMap {
-  "app://ready": { version: string };
+  "app://ready": AppReadyPayload;
   "library://scan-progress": ScanProgressEvent;
   "library://changed": LibraryChangedEvent;
   "index://progress": IndexStatusDto;

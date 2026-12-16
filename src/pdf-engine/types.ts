@@ -13,6 +13,8 @@ export interface TextItem {
   width: number;
   height: number;
   fontSize: number;
+  /** Clockwise baseline rotation in the displayed page, radians. */
+  angle?: number;
 }
 
 export interface TextContentHandle {
@@ -67,5 +69,5 @@ export interface DocumentHandle {
 }
 
 export interface PdfEngine {
-  openDocument(src: { url: string; docId: number }): Promise<DocumentHandle>;
+  openDocument(src: { url: string; docId: number; sizeBytes?: number; signal?: AbortSignal }): Promise<DocumentHandle>;
 }

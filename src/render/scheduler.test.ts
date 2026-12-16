@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { DocumentHandle, PageGeometry, PageHandle, TextContentHandle } from "../pdf-engine/types";
 import { createRenderScheduler } from "./scheduler";
@@ -7,8 +7,10 @@ import type { ViewportState } from "./types";
 const A4: PageGeometry = { widthPt: 595, heightPt: 842, rotation: 0 };
 const NO_TEXT: TextContentHandle = { items: [], text: "", itemStarts: [] };
 
-function geos(count: number): PageGeometry[] {
-  return Array.from({ length: count }, () => A4);
+function pages(count: number) {
+  return Array.from({ length: count }, (_, i) => ({
+    pageNo: i + 1, top: i * 854, left: 102.5, width: 595, height: 842, geometry: A4,
+  }));
 }
 
 /// 可控闸门：让 getPage 挂起，用于观察「在飞」阶段的并发。
@@ -85,7 +87,7 @@ function viewport(scrollTop: number, pageCount = 40): ViewportState {
     scrollTop,
     viewportHeight: 842 * 8,
     viewportWidth: 800,
-    pageGeometries: geos(pageCount),
+    pages: pages(pageCount),
   };
 }
 
@@ -95,6 +97,133 @@ const flush = async (): Promise<void> => {
 };
 
 describe("调度器准入与去重（P0-1）", () => {
+  it("uses a fast-turn preview only on that page, then replaces all of it with exact tiles", async () => {
+    const doc = new FakeDocument();
+    const scheduler = createRenderScheduler();
+    const [front, next, later] = pages(3).map(p => ({ ...p, top: 0, width: 1190, height: 1684 }));
+    const base = { ...viewport(0), mode: "single" as const, scale: 2, viewportHeight: 640 };
+    try {
+      scheduler.setDocument(doc);
+      scheduler.setViewport({ ...base, currentPage: 1, pages: [front!], turnPreviews: [next!,later!] });
+      await flush();
+      expect(doc.renderCalls[0]).toBe(1);
+      expect(doc.renderCalls.slice(1,3)).toEqual([2,3]);
+      expect(scheduler.getPageState(2)).toBeUndefined();
+      doc.hold();
+      scheduler.setViewport({ ...base, currentPage: 2, pages: [next!] });
+      const preview = scheduler.getPageState(2);
+      expect(preview?.tiles).toHaveLength(1);
+      expect(preview?.tiles[0]?.pageNo).toBe(2);
+      expect(preview?.tiles[0]?.scale).toBeLessThan(2);
+      expect(preview?.state).toBe("rendering");
+      doc.release();
+      await flush();
+      const ready = scheduler.getPageState(2);
+      expect(ready?.state).toBe("ready");
+      expect(ready?.tiles.every(t => t.pageNo===2 && t.scale===2)).toBe(true);
+    } finally { doc.release(); scheduler.dispose(); }
+  });
+
+  it("releases obsolete previews before they displace retained full quality pages", async () => {
+    const doc = new FakeDocument();
+    const scheduler = createRenderScheduler();
+    const [front, next, later] = pages(3).map(p => ({ ...p, top: 0, width: 1190, height: 1684 }));
+    const frame = { ...viewport(0), mode: "single" as const, scale: 2, viewportHeight: 640,
+      currentPage: 1, pages: [front!] };
+    try {
+      scheduler.setDocument(doc);
+      scheduler.setViewport(frame);
+      await flush();
+      const exactBytes = scheduler.metrics().bitmapBytes;
+      expect(exactBytes).toBeGreaterThan(0);
+      scheduler.setViewport({ ...frame, turnPreviews: [next!,later!] });
+      await flush();
+      expect(scheduler.metrics().bitmapBytes).toBeGreaterThan(exactBytes);
+      const calls = doc.renderCalls.length;
+      scheduler.setViewport(frame);
+      await flush();
+      expect(scheduler.metrics().bitmapBytes).toBe(exactBytes);
+      expect(doc.renderCalls).toHaveLength(calls);
+      expect(scheduler.getPageState(1)?.state).toBe("ready");
+    } finally { scheduler.dispose(); }
+  });
+
+  it("warms a real page after the current pixels, without publishing it until the turn", async () => {
+    const doc = new FakeDocument();
+    const scheduler = createRenderScheduler();
+    scheduler.setDocument(doc);
+    try {
+      const base = { ...viewport(0), mode: "single" as const };
+      const [first, next] = pages(2).map(p => ({ ...p, top: 0 }));
+      const frame = { ...base, currentPage: 1, pages: [first!], turnPage: next! };
+      scheduler.setViewport(frame);
+      await flush();
+      expect(doc.renderCalls).toEqual([1, 2]);
+      expect(scheduler.getPageState(2)).toBeUndefined();
+      scheduler.setViewport({ ...base, currentPage: 2, pages: [next!] });
+      expect(scheduler.getPageState(2)?.state).toBe("ready");
+      await flush();
+      expect(doc.renderCalls).toEqual([1, 2]);
+    } finally { scheduler.dispose(); }
+  });
+
+  it("retries a failed speculative drawing when the user opens that page", async () => {
+    const doc = new FakeDocument();
+    const scheduler = createRenderScheduler();
+    const getPage = doc.getPage.bind(doc);
+    let failed = 0;
+    doc.getPage = async n => {
+      if (n === 2 && !failed++) throw new Error("transient");
+      return getPage(n);
+    };
+    try {
+      scheduler.setDocument(doc);
+      const base = { ...viewport(0), mode: "single" as const };
+      const [first, next] = pages(2).map(p => ({ ...p, top: 0 }));
+      scheduler.setViewport({ ...base, currentPage: 1, pages: [first!], turnPage: next! });
+      await flush();
+      expect(failed).toBe(1);
+      expect(scheduler.getPageState(1)?.state).toBe("ready");
+      scheduler.setViewport({ ...base, currentPage: 2, pages: [next!] });
+      await flush();
+      expect(scheduler.getPageState(2)?.state).toBe("ready");
+      expect(failed).toBe(2);
+    } finally { scheduler.dispose(); }
+  });
+
+  it("refines once after a burst, ignoring pan and canceling on close", () => {
+    vi.useFakeTimers();
+    const scheduler = createRenderScheduler();
+    try {
+      const onSettled = vi.fn();
+      const frame = (scale: number, left = 0) => scheduler.setViewport({
+        ...viewport(0,1), gesture: true, scale, scrollLeft: left, onSettled,
+      });
+      frame(1.01);
+      for (const scale of [1.02,1.03,1.04]) {
+        vi.advanceTimersByTime(70);
+        frame(scale);
+        expect(onSettled).not.toHaveBeenCalled();
+      }
+      vi.advanceTimersByTime(70);
+      frame(1.04,20);
+      expect(onSettled).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(30);
+      expect(onSettled.mock.calls).toEqual([[1.04]]);
+      frame(1.05);
+      vi.advanceTimersByTime(8);
+      frame(1.06);
+      vi.advanceTimersByTime(40);
+      expect(onSettled.mock.calls).toEqual([[1.04],[1.06]]);
+      frame(1.07);
+      scheduler.setDocument(null);
+      vi.advanceTimersByTime(200);
+      expect(onSettled).toHaveBeenCalledTimes(2);
+    } finally {
+      scheduler.dispose();
+      vi.useRealTimers();
+    }
+  });
   it("单页模式按当前页调度与保留位图，翻页后仍从页内顶部开始", async () => {
     const scheduler = createRenderScheduler();
     const doc = new FakeDocument();
@@ -175,7 +304,7 @@ describe("调度器准入与去重（P0-1）", () => {
       scrollTop: 0,
       viewportHeight: 842 * 39,
       viewportWidth: 800,
-      pageGeometries: geos(200),
+      pages: pages(200),
     });
     const started = new Set(doc.getPageCalls);
     // 第 40 页之后不应有预取（visible 到 40 左右，预取会到 42）
@@ -194,7 +323,7 @@ describe("bitmap fallback and cache lifetime", () => {
     await flush();
     const old = scheduler.getPageState(1)!.tiles[0]!;
     doc.hold();
-    scheduler.setViewport({ ...base, scale: 4 });
+    scheduler.setViewport({ ...base, scale: 4, pages: [{ ...base.pages[0]!, left: 0, width: 2380, height: 3368 }] });
     expect(scheduler.getPageState(1)?.tiles).toContain(old);
     doc.release();
     await flush();
@@ -299,6 +428,61 @@ describe("文本缓存共用（P0-3）", () => {
       },
     });
     expect(doc.textCalls.length).toBeLessThanOrEqual(2);
+    scheduler.dispose();
+  });
+});
+
+describe("visible protection and per-page subscriptions", () => {
+  it("suspends prefetch on a one-byte budget and releases the old page after the next jump", async () => {
+    const scheduler = createRenderScheduler();
+    const doc = new FakeDocument(100);
+    scheduler.setDocument(doc);
+    scheduler.setBudget({ cacheBytes:1, prefetchPages:2 });
+    const at = (page: number) => ({...viewport((page-1)*854,100), viewportHeight:800});
+    for (const page of [1,42,95,20,100]) {
+      scheduler.setViewport(at(page));
+      await flush();
+      const m = scheduler.metrics();
+      expect(m.overBudget).toBe(true);
+      expect(m.bitmapBytes).toBe(595*842*4);
+      expect(m.protectedBytes).toBe(m.bitmapBytes);
+      expect(scheduler.getPageState(page)?.state).toBe("ready");
+    }
+    expect(doc.renderCalls).toEqual([1,42,95,20,100]);
+    scheduler.setDocument(null);
+    expect(scheduler.metrics()).toMatchObject({ bitmapBytes:0, protectedBytes:0, overBudget:false, inFlight:0 });
+    scheduler.dispose();
+  });
+
+  it("does not publish offscreen prefetched canvases or commit unrelated subscribers", async () => {
+    const scheduler = createRenderScheduler();
+    const doc = new FakeDocument();
+    scheduler.setDocument(doc);
+    let foreground = 0, adjacent = 0, far = 0;
+    const stops = [
+      scheduler.subscribe(1, () => ++foreground),
+      scheduler.subscribe(2, () => ++adjacent),
+      scheduler.subscribe(27, () => ++far),
+    ];
+    const state = { ...viewport(0), viewportHeight:800 };
+    scheduler.setViewport(state);
+    await flush();
+    expect(doc.renderCalls).toEqual([1,2]);
+    expect(scheduler.getPageState(2)).toBeUndefined();
+    expect(foreground).toBeGreaterThan(0);
+    expect(adjacent+far).toBe(0);
+    const one = scheduler.getPageState(1);
+    const before = foreground;
+    scheduler.setViewport({ ...state, scrollTop:10 });
+    expect(scheduler.getPageState(1)).toBe(one);
+    expect(foreground).toBe(before);
+    scheduler.setViewport({ ...state, scrollTop:854 });
+    expect(scheduler.getPageState(2)?.state).toBe("ready");
+    expect(adjacent).toBeGreaterThan(0);
+    expect(far).toBe(0);
+    expect(doc.renderCalls.filter(n => n === 2)).toHaveLength(1);
+    stops.forEach(stop => stop());
+    expect(scheduler.metrics().subscribers).toBe(0);
     scheduler.dispose();
   });
 });

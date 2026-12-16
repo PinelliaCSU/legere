@@ -255,6 +255,12 @@ button, input, select, textarea { font-size: 0.833333rem; }
 .lg-reader.is-panning { cursor: grabbing; }
 .lg-reader.is-panning * { cursor: grabbing; }
 .lg-reader-status { text-align: center; color: var(--lg-fg-muted); }
+.lg-progress-warning {
+  position: fixed; bottom: 74px; left: 50%; transform: translateX(-50%); z-index: 46;
+  display: flex; align-items: center; gap: 8px; padding: 5px 9px 5px 14px;
+  background: var(--lg-bg-elevated); border: 1px solid var(--lg-border-subtle);
+  border-radius: 12px; color: var(--lg-fg-secondary); font-size: .8125rem;
+}
 .lg-reader-failed {
   display: flex; flex-direction: column; gap: 12px; align-items: center;
   padding: 48px 16px; color: var(--lg-fg-secondary);
@@ -263,14 +269,14 @@ button, input, select, textarea { font-size: 0.833333rem; }
 /* 居中不能靠 flex + align-items:center：页宽大于容器时，flex 居中会把页面的左半边
    推到不可滚动的负向溢出区（实测截图中页面整体偏右、左边被切掉）。
    块级流 + margin-inline:auto 在超宽时自然退化为左对齐，仍然可滚动。 */
-.lg-pages { width: 100%; padding-bottom: 48px; }
+.lg-reader, .lg-pages { overflow-anchor: none; }
+.lg-pages { position: relative; width: 100%; margin-bottom: 48px; }
 .lg-page {
-  position: relative;
+  position: absolute;
   background: var(--lg-page-paper);
-  border: 1px solid var(--lg-page-border);
+  outline: 1px solid var(--lg-page-border);
   box-shadow: var(--lg-page-shadow);
   overflow: hidden;
-  margin-inline: auto;
 }
 /* docs/15 §4：暖色纸光罩只叠在页容器上，不碰 canvas 像素；opacity 由主题控制。 */
 .lg-page::after {
@@ -289,8 +295,20 @@ button, input, select, textarea { font-size: 0.833333rem; }
   align-items: center; justify-content: center;
   background: var(--lg-bg-surface); color: var(--lg-fg-muted); font-size: 0.75rem;
 }
+/* A loading caption in the DOM inserts a newline in cross-page selections
+   even with user-select:none. Keep it out of the selectable text stream. */
+.lg-page-placeholder[data-loading]::before { content: "加载中…"; }
 .lg-text-layer { color: transparent; z-index: 1; }
 .lg-highlight-layer { z-index: 2; }
+/* Printed text lives on the canvas below this layer. Opaque token colours
+   would replace the actual glyphs, including coloured headings. */
+.lg-highlight-layer > div {
+  background: color-mix(in srgb, var(--lg-hit-bg) 26%, transparent);
+}
+.lg-highlight-layer > [data-active-hit] {
+  background: color-mix(in srgb, var(--lg-hit-active-bg) 38%, transparent);
+  outline: 1px solid var(--lg-hit-active-border);
+}
 .lg-text-layer span::selection { background: color-mix(in oklab, var(--lg-accent) 35%, transparent); }
 .lg-docsearch {
   position: sticky; top: 10px; z-index: 40; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
@@ -527,6 +545,8 @@ button, input, select, textarea { font-size: 0.833333rem; }
 .lg-shell [contenteditable="true"],
 .lg-reader,
 .lg-reader * { -webkit-user-select: text; user-select: text; }
+.lg-page .lg-page-placeholder, .lg-page-placeholder * { -webkit-user-select: none; user-select: none; }
+.lg-page-placeholder:has(button) { z-index: 4; }
 /* 放行后剩下的选区也不再是系统蓝：#9ecbf7 在纸色/暗色主题上都很刺眼。 */
 .lg-reader ::selection {
   background: color-mix(in oklab, var(--lg-accent) 35%, transparent);

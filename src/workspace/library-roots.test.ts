@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeRootName, normalizeRootPathInput, rootLabel, rootNameError, rootReplaceBody } from "./library-roots";
+import {
+  documentLocation, normalizeRootName, normalizeRootPathInput, rootLabel, rootNameError, rootRemoveBody, rootReplaceBody,
+} from "./library-roots";
 
 describe("文献库显示名（R22：只改名字）", () => {
   it("trim 后为空视为没填", () => {
@@ -33,5 +35,27 @@ describe("文献库替换（R23：换文件夹，旧文献消失）", () => {
     expect(text).toContain("文献记录会被全部删除");
     expect(text).toContain("磁盘上的原文件不会被删除");
     expect(text).toContain("自动扫描");
+    expect(text).toContain("选择原文件夹会保留现有记录");
+  });
+
+  it("替换和移除都明确说明书签和进度会被删除，磁盘文件保留", () => {
+    for (const text of [rootReplaceBody("我的库"), rootRemoveBody("我的库")]) {
+      expect(text).toContain("我的库");
+      expect(text).toContain("删除");
+      expect(text).toContain("书签和阅读进度");
+      expect(text).toContain("磁盘上的原文件不会被删除");
+    }
+    expect(rootRemoveBody("我的库")).toContain("重新添加文件夹无法恢复");
+  });
+
+  it("跨库同名同路径的结果能通过库路径区分，等待根目录时可通过编号区分", () => {
+    const roots = new Map([
+      [1, { displayName: "资料", path: "D:/Papers/" }],
+      [2, { displayName: "资料", path: "E:/Papers" }],
+    ]);
+    const relPath = "History/record.pdf";
+    expect(documentLocation(roots, { libraryRootId: 1, relPath })).toBe("资料 · D:/Papers/History/record.pdf");
+    expect(documentLocation(roots, { libraryRootId: 2, relPath })).toBe("资料 · E:/Papers/History/record.pdf");
+    expect(documentLocation(roots, { libraryRootId: 3, relPath })).toBe("文献库 #3 · History/record.pdf");
   });
 });

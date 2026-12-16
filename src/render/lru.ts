@@ -1,4 +1,4 @@
-// 字节预算 LRU（docs/08 §5）。可见页与预取页受保护，绝不逐出。
+// 字节预算 LRU（docs/08 §5）。仅可见内容及必要的旧图受保护，预取可逐出。
 
 export interface LruEntry<V> {
   value: V;
@@ -43,7 +43,11 @@ export class BoundedLru<V, K = number> {
   }
 
   /// 逐出直到满足预算；受保护的 key 不逐出（返回被逐出的 key 列表）。
-  evict(protectedKeys: ReadonlySet<K> = new Set()): K[] {
+  bytesOf(key: K): number {
+    return this.map.get(key)?.bytes ?? 0;
+  }
+
+  evict(protectedKeys: ReadonlySet<K> = new Set(), release?: (value: V) => void): K[] {
     const evicted: K[] = [];
     if (this.usedBytes <= this.budgetBytes) return evicted;
     for (const [key, entry] of this.map) {
@@ -51,6 +55,7 @@ export class BoundedLru<V, K = number> {
       if (protectedKeys.has(key)) continue;
       this.map.delete(key);
       this.usedBytes -= entry.bytes;
+      release?.(entry.value);
       evicted.push(key);
     }
     return evicted;

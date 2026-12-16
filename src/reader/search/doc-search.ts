@@ -25,6 +25,10 @@ function fold(input: string) {
   let text = "";
   // Most normalized UTF-16 offsets equal the originals. Store only changes in the two deltas.
   const shifts: { at: number; startDelta: number; endDelta: number }[] = [];
+  // No normalization offset can change on these runs. Handle ordinary
+  // unbroken words in the engine while retaining the UTF-16 map for all
+  // whitespace, discretionary breaks, surrogate pairs and case expansions.
+  if (/^[\x21-\x7e\u3400-\u9fff]+$/u.test(input)) return { text: input.toLowerCase(), shifts };
   let startDelta = 0;
   let endDelta = 0;
   for (const token of input.matchAll(/\s+|./gsu)) {
@@ -162,7 +166,9 @@ export interface SearchCursor {
 }
 
 // Page groups are in scan order, which is document order rotated at the origin.
-export function stepOccurrence(pages: DocSearchHit[], cursor: SearchCursor, delta: 1 | -1): SearchCursor {
+export function stepOccurrence(
+  pages: readonly { pageNo: number; ranges: { length: number } }[], cursor: SearchCursor, delta: 1 | -1,
+): SearchCursor {
   const pageIndex = pages.findIndex((page) => page.pageNo === cursor.pageNo);
   const page = pages[pageIndex]!;
   const index = cursor.rangeIndex + delta;
@@ -203,9 +209,11 @@ export async function* scanFromOrigin(
       if (cancelled()) return;
       indexed = fold(content.text);
       const bytes = 128 + indexed.text.length * 2 + indexed.shifts.length * 64;
-      if (cache && bytes <= cache.budgetBytes) {
+      // A circular scan touches every page once. Admitting every miss into a full
+      // LRU evicts pages just before the next scan reaches them. Keep a stable
+      // subset for this document. Oversized pages and overflow still get matched.
+      if (cache && cache.used + bytes <= cache.budgetBytes) {
         cache.set(pageNo, indexed, bytes);
-        cache.evict();
       }
     }
     const ranges = matchPage(indexed, needle);

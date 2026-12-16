@@ -84,7 +84,8 @@ export async function call<K extends CmdName>(
   }
 }
 
-const subscriptions = new Map<string, { count: number; unlisten: UnlistenFn | null }>();
+type EventListener = (payload: unknown) => void;
+const subscriptions = new Map<string, { handlers: Set<EventListener>; ready: Promise<UnlistenFn> }>();
 
 // 重复订阅同一事件必须复用同一个底层 listen（05 §4 第 3 条）。
 export async function subscribe<E extends keyof EventMap>(
@@ -92,25 +93,30 @@ export async function subscribe<E extends keyof EventMap>(
   handler: (payload: EventMap[E]) => void,
 ): Promise<() => void> {
   const key = String(event);
-  const existing = subscriptions.get(key);
-  const entry = existing ?? { count: 0, unlisten: null as UnlistenFn | null };
-  if (!existing) subscriptions.set(key, entry);
-  entry.count += 1;
-
-  const unlisten = await listen<EventMap[E]>(key, (evt) => handler(evt.payload));
-  // 并发订阅时可能已经有别的 unlisten：保留一个即可，最后一人摘除时统一清理。
-  if (entry.unlisten === null) entry.unlisten = unlisten;
-
-  let disposed = false;
+  let entry = subscriptions.get(key);
+  if (!entry) {
+    const handlers = new Set<EventListener>();
+    const ready = listen<EventMap[E]>(key, (evt) => {
+      for (const notify of handlers) notify(evt.payload);
+    });
+    entry = { handlers, ready };
+    // 等待 listen 返回前就登记，StrictMode 重挂和同时发起的订阅共用一个请求。
+    subscriptions.set(key, entry);
+  }
+  const notify: EventListener = (payload) => handler(payload as EventMap[E]);
+  entry.handlers.add(notify);
+  let unlisten: UnlistenFn;
+  try {
+    unlisten = await entry.ready;
+  } catch (error) {
+    if (subscriptions.get(key) === entry) subscriptions.delete(key);
+    entry.handlers.clear();
+    throw error;
+  }
   return () => {
-    if (disposed) return;
-    disposed = true;
-    const current = subscriptions.get(key);
-    if (!current) return;
-    current.count -= 1;
-    if (current.count <= 0) {
-      current.unlisten?.();
+    if (entry.handlers.delete(notify) && entry.handlers.size === 0) {
       subscriptions.delete(key);
+      unlisten();
     }
   };
 }

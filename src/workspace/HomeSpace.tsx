@@ -61,18 +61,33 @@ interface HomeSpaceProps {
   onAddLibrary: () => void;
   /// 是否处于主页路由：false 时禁用滚轮 / 拖拽 / 键盘，避免与阅读器抢按键。
   active?: boolean;
+  focusRequest?: number;
 }
 
 const FOCUS_RAD = Math.PI / 2;
 const DRAG_STEP_PX = 40;
 
-export function HomeSpace({ books, onBookChange, onOpenBook, onAddLibrary, active = true }: HomeSpaceProps): ReactElement {
+export function HomeSpace({ books, onBookChange, onOpenBook, onAddLibrary, active = true, focusRequest = 0 }: HomeSpaceProps): ReactElement {
   const hostRef = useRef<HTMLDivElement | null>(null);
+  const titleButton = useRef<HTMLButtonElement>(null);
+  const restored = useRef(0);
   const [size, setSize] = useState({ width: 1280, height: 800 });
-  const [windowStart, setWindowStart] = useState(0);
+  // 续读会改变数据库的最近阅读顺序。按文献 id 保持焦点，排序变动不跳书。
+  const [focusedId, setFocusedId] = useState<number | null>(null);
 
   const total = books.length;
-  const start = total > 0 ? ((windowStart % total) + total) % total : 0;
+  const start = Math.max(0, books.findIndex(book => book.documentId === focusedId));
+  const currentId = books[start]?.documentId ?? null;
+  useEffect(() => {
+    if (currentId === focusedId) return;
+    // 一次列表刷新仅修复已经不在书架上的焦点，不能覆盖之后的滚轮或拖拽。
+    setFocusedId(previous => previous === focusedId ? currentId : previous);
+  }, [currentId, focusedId]);
+  useEffect(() => {
+    if (!active || focusRequest === restored.current || !titleButton.current) return;
+    restored.current = focusRequest;
+    titleButton.current.focus({ preventScroll: true });
+  }, [active, focusRequest, currentId]);
 
   // 真实可见区域：clientWidth/Height 而不是 window.innerWidth（后者含侧边栏/滚动条误差）。
   useEffect(() => {
@@ -100,10 +115,13 @@ export function HomeSpace({ books, onBookChange, onOpenBook, onAddLibrary, activ
   const rotate = useCallback(
     (dir: 1 | -1) => {
       if (total < 2) return;
-      setWindowStart((value) => value + dir);
+      setFocusedId(previous => {
+        const from = Math.max(0, books.findIndex(book => book.documentId === previous));
+        return books[(from + dir + total) % total]!.documentId;
+      });
       onBookChange?.();
     },
-    [total, onBookChange],
+    [books, total, onBookChange],
   );
 
   // 滚轮 = 旋转转盘（D09）。必须用非被动原生监听：React 的 onWheel 是 passive，
@@ -251,7 +269,7 @@ export function HomeSpace({ books, onBookChange, onOpenBook, onAddLibrary, activ
           top: center.cy + (single ? bookHeight / 2 + 28 : -center.radius * 0.06),
           width: single ? Math.min(420, size.width * 0.80) : center.radius * 1.50,
         }}>
-          <button type="button" className="lg-shelf-title" title={"打开《" + focused.title + "》"}
+          <button ref={titleButton} type="button" className="lg-shelf-title" data-document-id={focused.documentId} title={"打开《" + focused.title + "》"}
             onClick={() => onOpenBook(focused.documentId)}>{focused.title}</button>
           {meta === "" ? null : <span className="lg-shelf-meta">{meta}</span>}
           {!single && (

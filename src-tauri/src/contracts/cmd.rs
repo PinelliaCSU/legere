@@ -1,4 +1,4 @@
-// 与 src/contracts/cmd.ts 的 CMD 一一对应（32 条）。改名 = 架构变更（docs/05 §13）。
+// 与 src/contracts/cmd.ts 的 CMD 一一对应（docs/05 §3）。
 pub const PING: &str = "ping";
 pub const APP_INFO: &str = "app_info";
 
@@ -10,6 +10,8 @@ pub const LIBRARY_ROOT_REPLACE: &str = "library_root_replace";
 pub const LIBRARY_SCAN_START: &str = "library_scan_start";
 pub const LIBRARY_SCAN_NOW: &str = "library_scan_now";
 pub const LIBRARY_PICK_FOLDER: &str = "library_pick_folder";
+pub const LIBRARY_DIRECTORY: &str = "library_directory";
+pub const LIBRARY_RESUME: &str = "library_resume";
 
 pub const DOCUMENT_LIST: &str = "document_list";
 pub const DOCUMENT_GET: &str = "document_get";
@@ -42,7 +44,7 @@ pub const SETTINGS_SET: &str = "settings_set";
 pub const DB_INTEGRITY_CHECK: &str = "db_integrity_check";
 
 /// 注册表全集（数量与顺序以 docs/05 §3 为准）。M02 的比对测试依赖它。
-pub const COMMAND_NAMES: [&str; 32] = [
+pub const COMMAND_NAMES: [&str; 35] = [
     PING,
     APP_INFO,
     LIBRARY_ROOT_LIST,
@@ -53,10 +55,13 @@ pub const COMMAND_NAMES: [&str; 32] = [
     LIBRARY_SCAN_START,
     LIBRARY_SCAN_NOW,
     LIBRARY_PICK_FOLDER,
+    LIBRARY_DIRECTORY,
+    LIBRARY_RESUME,
     DOCUMENT_LIST,
     DOCUMENT_GET,
     DOCUMENT_URL,
     DOCUMENT_RECENT,
+    DOCUMENT_READING_HISTORY,
     DOCUMENT_TOUCH_OPENED,
     DOCUMENT_RECORD_DELETE,
     INDEX_ENQUEUE,

@@ -1,6 +1,6 @@
 // M12 · 书签面板（D26 抽屉样式：右侧滑入，不遮挡正文）。
 
-import { useCallback, useEffect, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type ReactElement } from "react";
 
 import { CMD } from "../contracts/cmd";
 import type { BookmarkDto } from "../contracts/types";
@@ -20,11 +20,17 @@ export function BookmarkDrawer({ documentId, currentPage, onJump, onClose }: Boo
   const [editingId, setEditingId] = useState<number | null>(null);
   const [draftTitle, setDraftTitle] = useState("");
   const [draftNote, setDraftNote] = useState("");
+  const pending = useRef(new Set<number>());
+  const [saving, setSaving] = useState<ReadonlySet<number>>(() => new Set());
+  const listRevision = useRef(0);
 
   const reload = useCallback(async () => {
+    const request = ++listRevision.current;
     try {
-      setItems(await call(CMD.BOOKMARK_LIST, { documentId }));
+      const rows = await call(CMD.BOOKMARK_LIST, { documentId });
+      if (request === listRevision.current) setItems(rows);
     } catch (err) {
+      if (request !== listRevision.current) return;
       const e = err as { code?: string };
       setStatus("读取书签失败：" + (e.code ?? "E_INTERNAL"));
     }
@@ -64,32 +70,52 @@ export function BookmarkDrawer({ documentId, currentPage, onJump, onClose }: Boo
   );
 
   const startEdit = useCallback((item: BookmarkDto) => {
+    if (pending.current.has(item.id)) return;
     setEditingId(item.id);
     setDraftTitle(item.title);
     setDraftNote(item.note ?? "");
   }, []);
 
   /// 保存标题与备注（bookmark_update 契约早就存在，之前界面没接）。
-  /// 空字符串一律存成 null：避免「清空备注」变成一条空白字符串。
+  /// 更新接口以 null 表示保留现值。清空备注必须显式传空串。
   const saveEdit = useCallback(
     async (id: number) => {
+      if (pending.current.has(id)) return;
+      pending.current.add(id);
+      setSaving(new Set(pending.current));
       const title = draftTitle.trim();
       const note = draftNote.trim();
       try {
         await call(CMD.BOOKMARK_UPDATE, {
           id,
           ...(title === "" ? {} : { title }),
-          note: note === "" ? null : note,
+          note,
         });
-        setEditingId(null);
+        // Editing a different bookmark is allowed while this one is saving.
+        // A delayed response must never close the newer draft.
+        setEditingId(current => current === id ? null : current);
         await reload();
       } catch (err) {
         const e = err as { code?: string; detail?: string };
         setStatus("保存失败：" + (e.code ?? "E_INTERNAL") + (e.detail ? " — " + e.detail : ""));
+      } finally {
+        pending.current.delete(id);
+        setSaving(new Set(pending.current));
       }
     },
     [draftNote, draftTitle, reload],
   );
+
+  function editKey(event: KeyboardEvent<HTMLInputElement>, id: number) {
+    if (event.key !== "Enter" && event.key !== "Escape") return;
+    event.stopPropagation();
+    // Let the IME commit or dismiss its candidate, including WebView events
+    // where only the legacy composition key code is present.
+    if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+    event.preventDefault();
+    if (event.key === "Enter") void saveEdit(id);
+    else setEditingId(null);
+  }
 
   return (
     <aside className="lg-drawer" aria-label="书签">
@@ -108,28 +134,24 @@ export function BookmarkDrawer({ documentId, currentPage, onJump, onClose }: Boo
               <span className="lg-muted">p{item.pageNo}</span>
               <input
                 className="lg-bookmark-input"
+                disabled={saving.has(item.id)}
                 value={draftTitle}
                 placeholder="标题"
                 onChange={(e) => setDraftTitle(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") void saveEdit(item.id);
-                  if (e.key === "Escape") setEditingId(null);
-                }}
+                onKeyDown={event => editKey(event, item.id)}
               />
               <input
                 className="lg-bookmark-input"
+                disabled={saving.has(item.id)}
                 value={draftNote}
                 placeholder="备注（可留空）"
                 onChange={(e) => setDraftNote(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") void saveEdit(item.id);
-                  if (e.key === "Escape") setEditingId(null);
-                }}
+                onKeyDown={event => editKey(event, item.id)}
               />
-              <button type="button" className="lg-btn lg-btn-primary" onClick={() => void saveEdit(item.id)}>
+              <button type="button" className="lg-btn lg-btn-primary" disabled={saving.has(item.id)} onClick={() => void saveEdit(item.id)}>
                 保存
               </button>
-              <button type="button" className="lg-btn" onClick={() => setEditingId(null)}>
+              <button type="button" className="lg-btn" disabled={saving.has(item.id)} onClick={() => setEditingId(null)}>
                 取消
               </button>
             </li>
@@ -145,11 +167,12 @@ export function BookmarkDrawer({ documentId, currentPage, onJump, onClose }: Boo
                 type="button"
                 className="lg-icon-btn"
                 title="编辑标题与备注"
+                disabled={saving.has(item.id)}
                 onClick={() => startEdit(item)}
               >
                 ✎
               </button>
-              <button type="button" className="lg-icon-btn" title="删除" onClick={() => void remove(item.id)}>
+              <button type="button" className="lg-icon-btn" title="删除" disabled={saving.has(item.id)} onClick={() => void remove(item.id)}>
                 ×
               </button>
             </li>

@@ -7,13 +7,17 @@ use super::repo::{
 };
 use super::Db;
 
-fn temp_db_path(tag: &str) -> std::path::PathBuf {
+pub(super) fn temp_db_path(tag: &str) -> std::path::PathBuf {
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
         .unwrap_or(0);
-    let dir = std::env::temp_dir().join(format!("legere-test-{tag}-{stamp}"));
-    std::fs::create_dir_all(&dir).expect("创建测试目录");
+    let dir = std::env::temp_dir().join(format!(
+        "legere-test-{tag}-{stamp}-{}-{:?}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
+    std::fs::create_dir(&dir).expect("创建独立测试目录");
     dir.join("legere.db")
 }
 
@@ -48,7 +52,9 @@ fn migrations_are_idempotent_and_create_schema() {
     let tables: Vec<String> = db
         .with_read(|conn| {
             let mut stmt = conn
-                .prepare("SELECT name FROM sqlite_master WHERE type IN ('table','view') ORDER BY name")
+                .prepare(
+                    "SELECT name FROM sqlite_master WHERE type IN ('table','view') ORDER BY name",
+                )
                 .map_err(|e| super::db_err("prepare", e))?;
             let rows = stmt
                 .query_map([], |row| row.get::<_, String>(0))
@@ -57,7 +63,14 @@ fn migrations_are_idempotent_and_create_schema() {
         })
         .expect("读取表清单");
 
-    for expected in ["documents", "library_roots", "page_text", "bookmarks", "reading_progress"] {
+    for expected in [
+        "documents",
+        "library_roots",
+        "record_sequences",
+        "page_text",
+        "bookmarks",
+        "reading_progress",
+    ] {
         assert!(tables.contains(&expected.to_string()), "缺少表 {expected}");
     }
     drop(db);
@@ -66,11 +79,80 @@ fn migrations_are_idempotent_and_create_schema() {
     let db2 = Db::open(&path).expect("重开库");
     let version: i64 = db2
         .with_read(|conn| {
-            conn.query_row("SELECT MAX(version) FROM schema_migrations", [], |row| row.get(0))
-                .map_err(|e| super::db_err("version", e))
+            conn.query_row("SELECT MAX(version) FROM schema_migrations", [], |row| {
+                row.get(0)
+            })
+            .map_err(|e| super::db_err("version", e))
         })
         .expect("读取版本");
-    assert_eq!(version, 1);
+    assert_eq!(version, 3);
+    assert!(
+        !std::fs::read_dir(path.parent().unwrap()).unwrap().any(|e| e
+            .unwrap()
+            .file_name()
+            .to_string_lossy()
+            .ends_with(".bak"))
+    );
+}
+
+#[test]
+fn stale_root_and_bookmark_requests_cannot_reach_new_records_after_reopen() {
+    use super::repo::BookmarkRepo;
+
+    let (db, path) = open_db("non-reusable");
+    let first = seed_document(&db, "first.pdf");
+    let (old_root, deleted, cascaded) = db
+        .transaction(|conn| {
+            let root = LibraryRootRepo::list(&SqlRepos, conn)?[0].id;
+            let old = SqlRepos.create(conn, first, 1, "first", None, None)?;
+            SqlRepos.delete(conn, old.id)?;
+            let second = SqlRepos.create(conn, first, 2, "second", None, None)?;
+            assert!(second.id > old.id);
+            assert!(SqlRepos.delete(conn, old.id).is_err());
+            assert!(SqlRepos
+                .update(conn, old.id, Some("late"), None, None)
+                .is_err());
+            assert_eq!(
+                BookmarkRepo::list(&SqlRepos, conn, first)?[0].title,
+                "second"
+            );
+            SqlRepos.remove(conn, root)?;
+            Ok((root, old.id, second.id))
+        })
+        .unwrap();
+    db.with_write(|c| {
+        c.execute_batch("VACUUM").unwrap();
+        Ok(())
+    })
+    .unwrap();
+    drop(db);
+    let db = Db::open(&path).unwrap();
+    let next = seed_document(&db, "second.pdf");
+    assert!(next > first);
+    db.transaction(|conn| {
+        let current = LibraryRootRepo::list(&SqlRepos, conn)?[0].id;
+        assert!(current > old_root);
+        let bookmark = SqlRepos.create(conn, next, 3, "new", Some("keep"), None)?;
+        assert!(bookmark.id > cascaded);
+        for id in [deleted, cascaded] {
+            assert!(SqlRepos.delete(conn, id).is_err());
+            assert!(SqlRepos.update(conn, id, Some("late"), None, None).is_err());
+        }
+        assert!(SqlRepos.rename(conn, old_root, "late").is_err());
+        assert!(SqlRepos.remove(conn, old_root).is_err());
+        assert_eq!(
+            LibraryRootRepo::get(&SqlRepos, conn, current)?.display_name,
+            "library"
+        );
+        assert_eq!(
+            BookmarkRepo::list(&SqlRepos, conn, next)?[0]
+                .note
+                .as_deref(),
+            Some("keep")
+        );
+        Ok(())
+    })
+    .unwrap();
 }
 
 #[test]
@@ -79,7 +161,10 @@ fn fts5_probe_reports_capability() {
     let caps = db.capabilities();
     assert!(caps.fts5, "bundled SQLite 应启用 FTS5");
     // contentless_delete 取决于 SQLite 版本；这里断言与迁移是否成功保持一致，避免硬编码。
-    println!("capabilities: fts5={} contentless_delete={}", caps.fts5, caps.contentless_delete);
+    println!(
+        "capabilities: fts5={} contentless_delete={}",
+        caps.fts5, caps.contentless_delete
+    );
 }
 
 #[test]
@@ -117,9 +202,20 @@ fn soft_delete_hides_document_from_list() {
     let (db, _) = open_db("softdel");
     let id = seed_document(&db, "b.pdf");
     let repos = SqlRepos;
-    assert_eq!(db.with_write(|conn| repos.list_recent(conn, 10)).expect("list").len(), 1);
-    db.with_write(|conn| repos.soft_delete(conn, id)).expect("软删");
-    assert_eq!(db.with_write(|conn| repos.list_recent(conn, 10)).expect("list").len(), 0);
+    assert_eq!(
+        db.with_write(|conn| repos.list_recent(conn, 10))
+            .expect("list")
+            .len(),
+        1
+    );
+    db.with_write(|conn| repos.soft_delete(conn, id))
+        .expect("软删");
+    assert_eq!(
+        db.with_write(|conn| repos.list_recent(conn, 10))
+            .expect("list")
+            .len(),
+        0
+    );
 }
 
 #[test]
@@ -128,7 +224,9 @@ fn page_fts_rowid_is_bound_to_page_text_and_cascades() {
     let doc = seed_document(&db, "c.pdf");
 
     let page_id = db
-        .with_write(|conn| insert_page_with_fts(conn, doc, 1, "中文分词的效果", "中文 分词 的 效果"))
+        .with_write(|conn| {
+            insert_page_with_fts(conn, doc, 1, "中文分词的效果", "中文 分词 的 效果")
+        })
         .expect("写入页面");
 
     let hit: i64 = db
@@ -167,12 +265,86 @@ fn settings_roundtrip() {
     assert_eq!(all.get("ui.theme").map(String::as_str), Some("\"paper\""));
 }
 
+#[test]
+fn progress_and_history_are_atomic_and_stale_saves_cannot_rewind_them() {
+    use crate::commands::misc::save_progress;
+    use crate::contracts::dto::{ProgressDto, ReadMode};
+    let (db, _) = open_db("save-order");
+    let id = seed_document(&db, "progress.pdf");
+    let save = |page_no, updated_at: &str| {
+        save_progress(
+            &db,
+            &ProgressDto {
+                document_id: id,
+                page_no,
+                scroll_ratio: 0.3,
+                zoom: 1.5,
+                mode: ReadMode::Single,
+                updated_at: updated_at.into(),
+            },
+        )
+    };
+    save(10, "2026-01-01T00:00:00Z").unwrap();
+    save(900, "2026-01-01T00:00:00.900Z").unwrap();
+    save(9, "2026-01-01T00:00:00Z").unwrap();
+    save(20, "2026-01-01T00:00:00.800Z").unwrap();
+    db.with_write(|c| {
+        c.execute_batch(
+            "CREATE TRIGGER interrupt_history BEFORE UPDATE OF last_opened_at ON documents
+          BEGIN SELECT RAISE(ABORT,'simulated failure'); END;",
+        )
+        .unwrap();
+        Ok(())
+    })
+    .unwrap();
+    assert!(save(901, "2026-01-01T00:00:01.100Z").is_err());
+    db.with_read(|c| {
+        let (page, progress, opened): (i64, String, String) = c
+            .query_row(
+                "SELECT p.page_no,p.updated_at,d.last_opened_at
+             FROM documents d JOIN reading_progress p ON p.document_id=d.id",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+            )
+            .unwrap();
+        assert_eq!(page, 900);
+        assert_eq!(progress, "2026-01-01T00:00:00.900Z");
+        assert_eq!(opened, progress);
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
+fn integrity_check_detects_equal_counts_with_different_rowids() {
+    let (db, _) = open_db("integrity-pairs");
+    let id = seed_document(&db, "pairs.pdf");
+    db.transaction(|c| {
+        let row = insert_page_with_fts(c, id, 1, "text", "text")?;
+        c.execute("DELETE FROM page_fts WHERE rowid=?1", [row])
+            .unwrap();
+        c.execute(
+            "INSERT INTO page_fts(rowid,seg_text) VALUES(?1,'ghost')",
+            [row + 10],
+        )
+        .unwrap();
+        Ok(())
+    })
+    .unwrap();
+    let report = super::integrity::check(&db).unwrap();
+    assert_eq!(report.fts_rows, report.page_text_rows);
+    assert_eq!(report.orphan_pages, 2);
+    assert_eq!(report.mislabeled_documents, vec![id]);
+}
+
 // ── R22 / R23：文献库（库根）的「更改」与「替换」─────────────────────────────
 // 这两条是用户实际要的能力：改显示名、把库根换到另一个文件夹并让旧文献从应用里消失。
 
 fn seed_root(db: &Db, path: &str, name: &str) -> i64 {
     let repos = SqlRepos;
-    db.with_write(|conn| repos.add(conn, path, name)).expect("建库根").id
+    db.with_write(|conn| repos.add(conn, path, name))
+        .expect("建库根")
+        .id
 }
 
 fn seed_doc_in_root(db: &Db, root_id: i64, rel: &str) -> i64 {
@@ -201,16 +373,23 @@ fn reading_history_keeps_the_five_latest_other_readable_books() {
     db.with_read(|conn| {
         assert!(SqlRepos.reading_history(conn, current)?.is_empty());
         Ok(())
-    }).unwrap();
+    })
+    .unwrap();
     let mut opened = Vec::new();
-    for (i, time) in ["01Z", "02Z", "03Z", "04Z", "05Z", "05.800Z"].iter().enumerate() {
+    for (i, time) in ["01Z", "02Z", "03Z", "04Z", "05Z", "05.800Z"]
+        .iter()
+        .enumerate()
+    {
         let id = seed_doc_in_root(&db, root, &format!("book-{i}.pdf"));
         db.with_write(|conn| {
-            conn.execute("UPDATE documents SET last_opened_at = ?1 WHERE id = ?2",
-                rusqlite::params![format!("2026-01-01T00:00:{time}"), id])
-                .map_err(|e| super::db_err("设置历史时间", e))?;
+            conn.execute(
+                "UPDATE documents SET last_opened_at = ?1 WHERE id = ?2",
+                rusqlite::params![format!("2026-01-01T00:00:{time}"), id],
+            )
+            .map_err(|e| super::db_err("设置历史时间", e))?;
             Ok(())
-        }).unwrap();
+        })
+        .unwrap();
         opened.push(id);
     }
     seed_doc_in_root(&db, root, "unread.pdf");
@@ -219,14 +398,29 @@ fn reading_history_keeps_the_five_latest_other_readable_books() {
         SqlRepos.touch_opened(conn, current)?;
         SqlRepos.touch_opened(conn, removed)?;
         SqlRepos.soft_delete(conn, removed)
-    }).unwrap();
+    })
+    .unwrap();
     drop(db);
     let reopened = Db::open(&path).unwrap();
-    let history = |current_id| reopened.with_read(|conn| SqlRepos.reading_history(conn, current_id))
-        .unwrap().into_iter().map(|book| book.id).collect::<Vec<_>>();
-    assert_eq!(history(current), opened.iter().rev().take(5).copied().collect::<Vec<_>>());
-    reopened.with_write(|conn| SqlRepos.touch_opened(conn, opened[0])).unwrap();
-    assert_eq!(history(current), [opened[0], opened[5], opened[4], opened[3], opened[2]]);
+    let history = |current_id| {
+        reopened
+            .with_read(|conn| SqlRepos.reading_history(conn, current_id))
+            .unwrap()
+            .into_iter()
+            .map(|book| book.id)
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        history(current),
+        opened.iter().rev().take(5).copied().collect::<Vec<_>>()
+    );
+    reopened
+        .with_write(|conn| SqlRepos.touch_opened(conn, opened[0]))
+        .unwrap();
+    assert_eq!(
+        history(current),
+        [opened[0], opened[5], opened[4], opened[3], opened[2]]
+    );
 }
 
 fn give_doc_content(db: &Db, id: i64) {
@@ -285,7 +479,9 @@ fn replace_library_root_points_elsewhere_and_purges_old_documents() {
     // 同一事务里：先清旧文档，再把库根指向新文件夹
     let removed = db
         .with_write(|conn| {
-            let tx = conn.unchecked_transaction().map_err(|e| super::db_err("tx", e))?;
+            let tx = conn
+                .unchecked_transaction()
+                .map_err(|e| super::db_err("tx", e))?;
             let removed = repos.purge_documents_of_root(&tx, old_root)?;
             let root = repos.replace_path(&tx, old_root, "C:/new")?;
             tx.commit().map_err(|e| super::db_err("commit", e))?;
@@ -294,13 +490,19 @@ fn replace_library_root_points_elsewhere_and_purges_old_documents() {
         .expect("替换文献库");
     assert_eq!(removed.0, 2, "该库根下两本文献都应被清掉");
     assert_eq!(removed.1.path, "C:/new");
-    assert_eq!(removed.1.last_scanned_at, None, "替换后必须重置扫描时间，等新文件夹扫描");
+    assert_eq!(
+        removed.1.last_scanned_at, None,
+        "替换后必须重置扫描时间，等新文件夹扫描"
+    );
 
     db.with_read(|conn| {
         let docs: i64 = conn
             .query_row("SELECT COUNT(*) FROM documents", [], |r| r.get(0))
             .map_err(|e| super::db_err("count documents", e))?;
-        assert_eq!(docs, 0, "旧文献记录必须从库里消失（这正是用户要的「不再出现在软件中」）");
+        assert_eq!(
+            docs, 0,
+            "旧文献记录必须从库里消失（这正是用户要的「不再出现在软件中」）"
+        );
         let pages: i64 = conn
             .query_row("SELECT COUNT(*) FROM page_text", [], |r| r.get(0))
             .map_err(|e| super::db_err("count pages", e))?;
@@ -308,7 +510,10 @@ fn replace_library_root_points_elsewhere_and_purges_old_documents() {
         let fts: i64 = conn
             .query_row("SELECT COUNT(*) FROM page_fts", [], |r| r.get(0))
             .map_err(|e| super::db_err("count fts", e))?;
-        assert_eq!(fts, 0, "contentless FTS 没有外键，必须显式清（否则留下幽灵行）");
+        assert_eq!(
+            fts, 0,
+            "contentless FTS 没有外键，必须显式清（否则留下幽灵行）"
+        );
         let bookmarks: i64 = conn
             .query_row("SELECT COUNT(*) FROM bookmarks", [], |r| r.get(0))
             .map_err(|e| super::db_err("count bookmarks", e))?;
@@ -345,7 +550,8 @@ fn purge_also_removes_soft_deleted_rows_that_would_block_the_unique_key() {
     let repos = SqlRepos;
     let root = seed_root(&db, "C:/soft", "soft");
     let id = seed_doc_in_root(&db, root, "same.pdf");
-    db.with_write(|conn| repos.soft_delete(conn, id)).expect("软删除");
+    db.with_write(|conn| repos.soft_delete(conn, id))
+        .expect("软删除");
 
     // 软删除的行仍然占着 UNIQUE(library_root_id, rel_path_key)：换库根后同名文件会插不进去
     let would_block = db
@@ -363,7 +569,11 @@ fn purge_also_removes_soft_deleted_rows_that_would_block_the_unique_key() {
             )
         })
         .expect_err("同名 rel_path_key 应当被唯一约束挡住");
-    assert_eq!(would_block.code, crate::error::ApiErrorCode::Db, "先证明约束真的会挡");
+    assert_eq!(
+        would_block.code,
+        crate::error::ApiErrorCode::Db,
+        "先证明约束真的会挡"
+    );
 
     let removed = db
         .with_write(|conn| repos.purge_documents_of_root(conn, root))
@@ -453,4 +663,52 @@ fn document_filter_treats_underscore_as_a_literal_character() {
         Ok(())
     })
     .expect("断言过滤语义");
+}
+
+#[test]
+fn readers_are_bounded_when_idle_and_do_not_share_snapshots() {
+    let (db, _) = open_db("pooled-read");
+    db.with_read(|c| {
+        // Leave a snapshot unfinished. Returning it to another request would
+        // hide the later commit and prevent checkpoints.
+        c.execute_batch("BEGIN").unwrap();
+        let snapshot: i64 = c
+            .query_row("SELECT count(*) FROM documents", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(snapshot, 0);
+        seed_document(&db, "visible.pdf");
+        let current = db.with_read(|other| {
+            Ok(other
+                .query_row("SELECT count(*) FROM documents", [], |r| r.get::<_, i64>(0))
+                .unwrap())
+        })?;
+        assert_eq!(current, 1);
+        assert_eq!(
+            c.query_row("SELECT count(*) FROM documents", [], |r| r.get::<_, i64>(0))
+                .unwrap(),
+            0
+        );
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(db.readers.lock().unwrap().len(), 1);
+
+    fn checkout(db: &Db, count: usize) {
+        db.with_read(|c| {
+            assert!(c.is_autocommit());
+            assert_eq!(
+                c.query_row("SELECT count(*) FROM documents", [], |r| r.get::<_, i64>(0))
+                    .unwrap(),
+                1
+            );
+            assert!(c.execute("DELETE FROM documents", []).is_err());
+            if count > 1 {
+                checkout(db, count - 1);
+            }
+            Ok(())
+        })
+        .unwrap();
+    }
+    checkout(&db, super::MAX_IDLE_READERS + 1);
+    assert_eq!(db.readers.lock().unwrap().len(), super::MAX_IDLE_READERS);
 }

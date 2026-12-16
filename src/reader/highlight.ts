@@ -9,6 +9,7 @@ export interface HighlightRect {
   top: number;
   width: number;
   height: number;
+  angle?: number;
 }
 
 /// 把字符区间换算成页面内的矩形（可能多个：跨行/跨 item）。
@@ -23,9 +24,11 @@ export function rectsForRanges(
     for (const part of itemsInRange(content, start, end)) {
       const { item, from, to } = part;
       const charWidth = item.str.length > 0 ? item.width / item.str.length : 0;
+      const angle = item.angle ?? 0;
       rects.push({
-        left: (item.x + from * charWidth) * scale,
-        top: (pageHeightPt - item.y - item.height) * scale,
+        angle,
+        left: (item.x + Math.cos(angle) * from * charWidth) * scale,
+        top: (pageHeightPt - item.y - item.height + Math.sin(angle) * from * charWidth) * scale,
         width: Math.max((to - from) * charWidth, 1) * scale,
         height: Math.max(item.height, 1) * scale,
       });
@@ -34,23 +37,24 @@ export function rectsForRanges(
   return rects;
 }
 
-/// 在当前命中上叠加高亮；activeIndex 指向 ranges 中的区间。
+/// Build once per result page. A wrapped match can own several rectangles.
+/// Enter updates the old and new occurrence without rebuilding other boxes.
 export function mountHighlights(
   host: HTMLElement,
   content: TextContentHandle,
   ranges: [number, number][],
-  activeIndex: number,
   scale: number,
   pageHeightPt: number,
-): () => void {
+) {
   const layer = document.createElement("div");
   layer.className = "lg-highlight-layer";
+  layer.setAttribute("aria-hidden", "true");
   layer.style.position = "absolute";
   layer.style.inset = "0";
   layer.style.pointerEvents = "none";
 
-  ranges.forEach((range, index) => {
-    const isActive = index === activeIndex;
+  const groups = ranges.map(range => {
+    const boxes: HTMLDivElement[] = [];
     for (const rect of rectsForRanges(content, [range], scale, pageHeightPt)) {
       const box = document.createElement("div");
       box.style.position = "absolute";
@@ -58,15 +62,25 @@ export function mountHighlights(
       box.style.top = `${rect.top}px`;
       box.style.width = `${rect.width}px`;
       box.style.height = `${rect.height}px`;
-      box.style.background = isActive ? "var(--lg-hit-active-bg)" : "var(--lg-hit-bg)";
-      if (isActive) {
-        box.dataset.activeHit = "";
-        box.style.outline = "1px solid var(--lg-hit-active-border)";
-      }
+      box.style.transformOrigin = "left bottom";
+      if (rect.angle) box.style.transform = "rotate(" + rect.angle + "rad)";
+      boxes.push(box);
       layer.appendChild(box);
     }
+    return boxes;
   });
 
   host.appendChild(layer);
-  return () => layer.remove();
+  let active = -1;
+  return {
+    activate(index: number) {
+      if (active !== index) {
+        for (const box of groups[active] ?? []) delete box.dataset.activeHit;
+        for (const box of groups[index] ?? []) box.dataset.activeHit = "";
+        active = index;
+      }
+      return groups[index]?.map(box => box.getBoundingClientRect()) ?? [];
+    },
+    destroy() { layer.remove(); },
+  };
 }

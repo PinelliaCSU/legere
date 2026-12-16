@@ -15,13 +15,29 @@ fn window_is_800ms() {
 }
 
 #[test]
+fn continuous_copy_has_bounded_memory_and_cannot_starve_scans() {
+    let t0 = Instant::now();
+    let mut d = Debouncer::new(DEBOUNCE_WINDOW);
+    for n in 0..8_001 {
+        let now = t0 + Duration::from_millis(n);
+        d.push(p(&format!("{n}.pdf")), now);
+        assert_eq!(d.ready(now), n == 8_000);
+    }
+    assert!(d.take().len() <= 256);
+    assert!(!d.ready(t0 + Duration::from_secs(12)));
+}
+
+#[test]
 fn events_within_window_do_not_flush() {
     let t0 = Instant::now();
     let mut d = Debouncer::new(DEBOUNCE_WINDOW);
     d.push(p("a.pdf"), t0);
     assert!(!d.ready(t0 + Duration::from_millis(500)));
     d.push(p("b.pdf"), t0 + Duration::from_millis(500));
-    assert!(!d.ready(t0 + Duration::from_millis(900)), "最后一次事件后不足 800ms");
+    assert!(
+        !d.ready(t0 + Duration::from_millis(900)),
+        "最后一次事件后不足 800ms"
+    );
     assert!(d.ready(t0 + Duration::from_millis(1300)));
 }
 

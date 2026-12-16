@@ -8,16 +8,15 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import brandIcon from "../../src-tauri/icons/128x128.png";
 import { CMD } from "../contracts/cmd";
 import { EVT } from "../contracts/evt";
-import type { DocumentDto, LibraryRootDto, ReadMode, TextState } from "../contracts/types";
-import { call, subscribe } from "../core/ipc";
-import { ReaderView, type ReaderApi } from "../reader/ReaderView";
-import { searchPages, type DocSearchHit } from "../reader/search/doc-search";
+import type { DocumentDto, ReadMode } from "../contracts/types";
+import { call } from "../core/ipc";
+import { ReaderView } from "../reader/ReaderView";
+import { ProgressTransfers, type ReadingPosition } from "../reader/progress";
 import { useTheme } from "../theme/ThemeProvider";
 import type { ThemeName } from "../theme/tokens";
 import { AboutPage } from "./AboutPage";
 import { HomePattern, randomPrintSeed } from "./HomePattern";
 import { HomeSpace, spineColorFor, type HomeBook } from "./HomeSpace";
-import { rootLabel } from "./library-roots";
 import { UI_FONT_SIZES, PAGE_TONE_OPTIONS, THEME_SOURCE_OPTIONS } from "../theme/theme-prefs";
 import { KEYMAP, keymapEntryCount } from "../settings/keymap";
 import {
@@ -30,33 +29,16 @@ import {
   parseDefaultScale,
 } from "../settings/reader-prefs";
 import { RootRemoveDialog, RootRenameDialog, RootReplaceDialog } from "./LibraryDialogs";
-import { LAST_READ_SETTING_KEY, parseLastDocumentId, pickLastRead, type LastReadDoc } from "./last-read";
+import { LAST_READ_SETTING_KEY, type LastReadDoc } from "./last-read";
 import { LastReadCard } from "./LastReadCard";
-import { LibraryTree } from "./LibraryTree";
-import { buildForest, flattenFolders, inFolder, type FolderDoc, type TreeRow } from "./library-tree";
+import { LibraryBrowser, type RootDialog } from "./LibraryBrowser";
+import { PICK_FOLDER_TIMEOUT_MS, SCAN_TIMEOUT_MS, scanWarnings } from "./library-roots";
+import { GlobalSearch } from "./GlobalSearch";
+import { IndexStatus, type StatusMessage } from "./IndexStatus";
+import { useEvent } from "./use-event";
+import "./catalog.css";
 import { useAppStore } from "./router";
 import { displayTitle } from "./title-clean";
-
-/// 索引状态文案（docs/16 §3 的用词：无文本 / 索引失败 / 正在建立索引）。
-/// 之前直接渲染 TextState 的英文枚举值，属于把内部状态泄漏到界面上。
-const TEXT_STATE_TEXT: Record<TextState, string> = {
-  pending: "待索引",
-  indexing: "索引中",
-  indexed: "已索引",
-  no_text: "无文本（扫描版）",
-  failed: "索引失败",
-};
-
-/// 全库书籍分页拉取：后端 document_list 的 MAX_LIMIT 就是 200，这里跟着走。
-const ALL_DOCS_PAGE = 200;
-/// 文件夹树的数据上限。超过这个量级该换成后端聚合，而不是往 DOM 里塞两万行。
-const ALL_DOCS_MAX = 2000;
-/// 单屏列表渲染上限：几千行 DOM 会拖慢滚动，超出部分提示用文件夹/过滤词收窄。
-const LIBRARY_LIST_CAP = 500;
-/// 系统文件夹选择窗口的等待上限：用户在窗口里挑多久都要等（IPC 默认 15s 会直接判超时）。
-const PICK_FOLDER_TIMEOUT_MS = 300_000;
-/// 同步扫描（library_scan_now）要扫完才返回，大库可能扫很久。
-const SCAN_TIMEOUT_MS = 120_000;
 
 function toHomeBook(doc: DocumentDto): HomeBook {
   return {
@@ -87,170 +69,99 @@ export function AppShell(): ReactElement {
   const [printSeed, setPrintSeed] = useState(randomPrintSeed);
   const redrawHomePattern = useCallback(() => setPrintSeed(randomPrintSeed()), []);
   const [documents, setDocuments] = useState<DocumentDto[]>([]);
-  /// 库根列表：文献库的「更改 / 替换 / 移除」都作用在这一层（R22 / R23）。
-  const [roots, setRoots] = useState<LibraryRootDto[]>([]);
-  const [rootDialog, setRootDialog] = useState<{ kind: "rename" | "replace" | "remove"; root: LibraryRootDto } | null>(null);
-  const [status, setStatus] = useState<string>("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchHits, setSearchHits] = useState<{ documentId: number; title: string; hits: DocSearchHit[] }[]>([]);
+  const [rootDialog, setRootDialog] = useState<RootDialog | null>(null);
+  const [latest, setLatest] = useState<DocumentDto | null>(null);
+  const [status, setStatus] = useState<StatusMessage>("");
+  const reportError = useCallback((error: string) => setStatus({ error }), []);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState("");
-  const [indexing, setIndexing] = useState<{ done: number; total: number } | null>(null);
-  /// 文献库过滤词：走后端 document_list（按文件名/标题 LIKE），不是前端假过滤。
-  const [filter, setFilter] = useState("");
-  const [filterTotal, setFilterTotal] = useState<number | null>(null);
-  const filterRef = useRef("");
-  /// 阅读默认值（设置项 reader.defaultMode / reader.defaultScale）。
   const [defaultMode, setDefaultMode] = useState<ReadMode>("continuous");
   const [defaultScale, setDefaultScale] = useState(1);
-  /// 全库书籍：文件夹树需要完整数据集，不能用「最近 100 本」那份。
-  const [allDocs, setAllDocs] = useState<DocumentDto[]>([]);
-  /// 文件夹树展开状态（key 见 library-tree.folderKey）。
-  const [expandedFolders, setExpandedFolders] = useState<ReadonlySet<string>>(new Set());
-  /// 当前选中的文件夹；null = 全部文献。
-  const [selectedFolder, setSelectedFolder] = useState<{ rootId: number; path: string } | null>(null);
-  /// 启动续读只做一次，避免 refresh 引起的重渲染反复跳进阅读器。
-  const resumeTriedRef = useRef(false);
+  const [revision, setRevision] = useState(0);
+  const [homeVersion, setHomeVersion] = useState(0);
+  const resumeTried = useRef(false);
+  const refresh = useCallback(() => setRevision(v => v + 1), []);
+  const homeActive = route === "home";
 
-
-  /// 拉文献列表：有过滤词就走 document_list（后端按 file_name/pdf_title 做 LIKE），
-  /// 否则走 document_recent（主页转盘也吃这份数据）。
-  const loadDocuments = useCallback(async (text: string) => {
-    const trimmed = text.trim();
-    if (trimmed.length === 0) {
-      setFilterTotal(null);
-      setDocuments(await call(CMD.DOCUMENT_RECENT, { limit: 100 }));
-      return;
-    }
-    const page = await call(CMD.DOCUMENT_LIST, {
-      query: { text: trimmed, sort: "recent", order: "desc", offset: 0, limit: 200 },
-    });
-    setDocuments(page.items);
-    setFilterTotal(page.total);
-  }, []);
-
-  /// 分页拿全库书籍（文件夹树的数据源）。失败不阻塞其它加载：保留上一次的结果。
-  const loadAllDocuments = useCallback(async () => {
-    const acc: DocumentDto[] = [];
-    for (let offset = 0; offset < ALL_DOCS_MAX; offset += ALL_DOCS_PAGE) {
-      const page = await call(CMD.DOCUMENT_LIST, {
-        query: { sort: "name", order: "asc", offset, limit: ALL_DOCS_PAGE },
-      });
-      acc.push(...page.items);
-      if (page.items.length === 0 || acc.length >= page.total) break;
-    }
-    setAllDocs(acc);
-  }, []);
-
-  const refresh = useCallback(async () => {
-    try {
-      const [, rootList] = await Promise.all([
-        loadDocuments(filterRef.current),
-        call(CMD.LIBRARY_ROOT_LIST, {}),
-        loadAllDocuments(),
-      ]);
-      setRoots(rootList);
-    } catch (err) {
-      const e = err as { code?: string };
-      setStatus("读取文献库失败：" + (e.code ?? "E_INTERNAL"));
-    }
-  }, [loadAllDocuments, loadDocuments]);
-
-  // 过滤词变化 → 250ms 防抖后重新查询（每敲一个字符都查一次会把索引打满）。
-  useEffect(() => {
-    filterRef.current = filter;
-    const timer = window.setTimeout(() => {
-      void loadDocuments(filter).catch(() => undefined);
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [filter, loadDocuments]);
-
-  // 就绪：拉取 + 订阅（双保险）
-  useEffect(() => {
-    void (async () => {
-      try {
-        await call(CMD.PING, {});
-        setReady(true);
-        await refresh();
-      } catch (err) {
-        const e = err as { code?: string; detail?: string };
-        setStatus("后端不可用：" + (e.code ?? "E_INTERNAL"));
-      }
-    })();
-    const disposers: (() => void)[] = [];
-    void subscribe(EVT.LIBRARY_CHANGED, () => {
-      void refresh();
-    }).then((fn) => disposers.push(fn));
-    // 索引进度：事件只是一次「有进展」的提醒，最终数值仍以 index_status 为准（事件+拉取双保险）。
-    void subscribe(EVT.INDEX_PROGRESS, (payload) => {
-      const p = payload as { done?: number; total?: number; queued?: number } | null;
-      if (typeof p?.done === "number" && typeof p?.total === "number") {
-        setIndexing({ done: p.done, total: p.total });
-      }
-    }).then((fn) => disposers.push(fn));
-    return () => {
-      for (const dispose of disposers) dispose();
-    };
-  }, [refresh]);
-
-  // 阅读默认值：进应用时读一次（设置页展示）；写入走 settings_set。
-  useEffect(() => {
-    void (async () => {
-      try {
-        const all = await call(CMD.SETTINGS_GET_ALL, {});
-        const mode = parseDefaultMode(all[READER_DEFAULT_MODE_KEY]);
-        if (mode !== null) setDefaultMode(mode);
-        const scale = parseDefaultScale(all[READER_DEFAULT_SCALE_KEY]);
-        if (scale !== null) setDefaultScale(scale);
-      } catch {
-        // 设置读失败不阻塞界面，保持默认值。
-      }
-    })();
-  }, []);
-
+  // 设置命令通过异步连接执行，按键串行可避免快速换书、退出时旧 id 后到。
+  const writes = useRef(new Map<string, Promise<void>>());
   const persistSetting = useCallback((key: string, value: string) => {
-    void call(CMD.SETTINGS_SET, { key, value }).catch(() => undefined);
+    const queue = writes.current;
+    const write = () => call(CMD.SETTINGS_SET, { key, value });
+    const prior = queue.get(key);
+    const pending = (prior ? prior.then(write) : write()).catch(() => undefined);
+    queue.set(key, pending);
+    void pending.then(() => { if (queue.get(key) === pending) queue.delete(key); });
   }, []);
 
-  // 需求 5：打开书就记住它；从阅读器退回主页就忘掉它。
-  // 于是「退出应用时正在读书」== 设置仍在 == 下次启动直接回到那本书。
-  const openBook = useCallback(
-    (documentId: number, pageNo?: number) => {
-      openDocument(documentId, pageNo);
-      persistSetting(LAST_READ_SETTING_KEY, String(documentId));
-    },
-    [openDocument, persistSetting],
-  );
+  const openBook = useCallback((documentId: number, pageNo?: number) => {
+    openDocument(documentId, pageNo);
+    persistSetting(LAST_READ_SETTING_KEY, String(documentId));
+  }, [openDocument, persistSetting]);
 
   const leaveReader = useCallback(() => {
     closeDocument();
     persistSetting(LAST_READ_SETTING_KEY, "");
-    if (activeDocumentId !== null) {
-      void call(CMD.DOCUMENT_GET, { id: activeDocumentId }).then(updated => {
-        const refreshBook = (items: DocumentDto[]) => items.map(item => item.id === updated.id ? updated : item);
-        setAllDocs(refreshBook);
-        setDocuments(refreshBook);
-      }).catch(() => undefined);
-    }
-  }, [activeDocumentId, closeDocument, persistSetting]);
+  }, [closeDocument, persistSetting]);
 
-  // 启动续读（需求 5）：设置里还留着 reader.lastDocumentId，说明上次是「正在读书」退出的。
-  // 书的记录可能已被移除，所以先用 document_get 探一次；任何失败都留在主页，不阻塞启动。
+  useEvent(EVT.APP_READY, () => setReady(true));
   useEffect(() => {
-    if (!ready || resumeTriedRef.current) return;
-    resumeTriedRef.current = true;
-    void (async () => {
-      try {
-        const all = await call(CMD.SETTINGS_GET_ALL, {});
-        const id = parseLastDocumentId(all[LAST_READ_SETTING_KEY]);
-        if (id === null) return;
-        await call(CMD.DOCUMENT_GET, { id });
-        openBook(id);
-      } catch {
-        // 续读是锦上添花，失败不提示。
-      }
-    })();
-  }, [ready, openBook]);
+    let live = true;
+    void call(CMD.PING, {}).then(() => { if (live) setReady(true); }).catch(err => {
+      if (live) reportError("后端不可用：" + (err?.code ?? "E_INTERNAL"));
+    });
+    return () => { live = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    let live = true;
+    void call(CMD.SETTINGS_GET_ALL, {}).then(settings => {
+      if (!live) return;
+      const mode = parseDefaultMode(settings[READER_DEFAULT_MODE_KEY]);
+      if (mode !== null) setDefaultMode(mode);
+      const scale = parseDefaultScale(settings[READER_DEFAULT_SCALE_KEY]);
+      if (scale !== null) setDefaultScale(scale);
+    }).catch(() => undefined);
+    return () => { live = false; };
+  }, [ready, reportError]);
+
+  // 首页只取最近 100 本和数据库中的续读记录。后台事件合并到当前路由可见的范围。
+  const scheduled = useRef<number | null>(null);
+  const refreshHome = useCallback(() => {
+    if (scheduled.current !== null || useAppStore.getState().route !== "home") return;
+    scheduled.current = window.setTimeout(() => {
+      scheduled.current = null;
+      setHomeVersion(v => v + 1);
+    }, 250);
+  }, []);
+  useEvent(EVT.LIBRARY_CHANGED, refreshHome, homeActive);
+  useEvent(EVT.INDEX_JOB_FINISHED, ({ documentId }) => {
+    if (documentId === latest?.id || documents.some(doc => doc.id === documentId)) refreshHome();
+  }, homeActive);
+  useEffect(() => () => {
+    if (scheduled.current !== null) window.clearTimeout(scheduled.current);
+    scheduled.current = null;
+  }, [homeActive]);
+
+  useEffect(() => {
+    if (!ready || !homeActive) return;
+    let live = true;
+    void call(CMD.DOCUMENT_RECENT, { limit: 100 }).then(items => {
+      if (live) setDocuments(items);
+    }).catch(err => {
+      if (live) reportError("读取文献库失败：" + (err?.code ?? "E_INTERNAL"));
+    });
+    void call(CMD.LIBRARY_RESUME, {}).then(({ activeDocumentId: id, latest }) => {
+      if (!live) return;
+      setLatest(latest);
+      if (resumeTried.current) return;
+      resumeTried.current = true;
+      const state = useAppStore.getState();
+      if (id !== null && state.route === "home" && state.readerOpenCount === 0 && !state.globalSearchOpen) openBook(id);
+    }).catch(() => undefined);
+    return () => { live = false; };
+  }, [ready, homeActive, revision, homeVersion, openBook, reportError]);
 
   // 右键不再弹 WebView 自带的菜单（重新加载/另存为/检查——那是调试菜单，不是桌面应用的菜单）。
   // 阅读器会把它换成自己的功能面板（见 ReaderView 的 contextmenu 处理）；
@@ -268,7 +179,7 @@ export function AppShell(): ReactElement {
   // Ctrl+K 全局搜索
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      if (!e.isComposing && !e.repeat && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         useAppStore.getState().setGlobalSearchOpen(!useAppStore.getState().globalSearchOpen);
       }
@@ -277,94 +188,10 @@ export function AppShell(): ReactElement {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const runGlobalSearch = useCallback(async (query: string) => {
-    if (query.trim().length < 2) {
-      setSearchHits([]);
-      return;
-    }
-    try {
-      const result = await call(CMD.SEARCH_GLOBAL, {
-        params: { query, mode: "phrase", hitsPerDocument: 3, documentOffset: 0, documentLimit: 20 },
-      });
-      setSearchHits(
-        result.items.map((item) => ({
-          documentId: item.document.id,
-          title: item.document.pdfTitle ?? item.document.fileName,
-          hits: item.hits.map((h) => ({ pageNo: h.pageNo, ranges: h.ranges, snippet: h.snippet })),
-        })),
-      );
-    } catch (err) {
-      const e = err as { code?: string };
-      setStatus("搜索失败：" + (e.code ?? "E_INTERNAL"));
-      setSearchHits([]);
-    }
-  }, []);
-
   const books = useMemo(() => documents.map(toHomeBook), [documents]);
-
-  // ── 文献库文件夹层级（需求 2）──
-  // allDocs 是树的数据源；万一分页拉取失败就退回列表那份，至少还能用。
-  const libraryDocs = useMemo(() => (allDocs.length > 0 ? allDocs : documents), [allDocs, documents]);
-  const folderDocsInput: FolderDoc[] = useMemo(
-    () => libraryDocs.map((doc) => ({ documentId: doc.id, libraryRootId: doc.libraryRootId, relPath: doc.relPath })),
-    [libraryDocs],
-  );
-  const forest = useMemo(
-    () => buildForest(roots.map((root) => ({ id: root.id, label: rootLabel(root) })), folderDocsInput),
-    [roots, folderDocsInput],
-  );
-  const treeRows = useMemo(() => flattenFolders(forest, expandedFolders), [forest, expandedFolders]);
-
-  // 列表数据：有过滤词时用后端命中结果（不是前端假过滤），再按当前文件夹收窄。
-  const scopedDocs = useMemo(() => {
-    const source = filter.trim().length > 0 ? documents : libraryDocs;
-    if (selectedFolder === null) return source;
-    return source.filter(
-      (doc) => doc.libraryRootId === selectedFolder.rootId && inFolder(doc.relPath, selectedFolder.path),
-    );
-  }, [documents, filter, libraryDocs, selectedFolder]);
-
-  const visibleDocs = scopedDocs.slice(0, LIBRARY_LIST_CAP);
-  const hiddenDocCount = scopedDocs.length - visibleDocs.length;
-
-  const scopeRow =
-    selectedFolder === null
-      ? null
-      : treeRows.find((row) => row.rootId === selectedFolder.rootId && row.path === selectedFolder.path) ?? null;
-  const scopeLabel =
-    selectedFolder === null
-      ? "全部文献"
-      : scopeRow?.name ?? (selectedFolder.path.length > 0 ? selectedFolder.path : "文献库");
-
-  const selectFolder = useCallback((row: TreeRow) => {
-    setSelectedFolder({ rootId: row.rootId, path: row.path });
-    // 选中即展开一层，避免「点了文件夹却还是空白」。
-    if (row.hasChildren) {
-      setExpandedFolders((prev) => (prev.has(row.key) ? prev : new Set(prev).add(row.key)));
-    }
-  }, []);
-
-  const toggleFolder = useCallback((row: TreeRow) => {
-    setExpandedFolders((prev) => {
-      const next = new Set(prev);
-      if (next.has(row.key)) next.delete(row.key);
-      else next.add(row.key);
-      return next;
-    });
-  }, []);
-
-  // ── 上次阅读（需求 5）──
-  const lastRead = useMemo<LastReadDoc | null>(() => {
-    const list: LastReadDoc[] = libraryDocs.map((doc) => ({
-      documentId: doc.id,
-      title: displayTitle(doc.pdfTitle, doc.fileName),
-      author: doc.pdfAuthor,
-      pageCount: doc.pageCount,
-      progressPage: doc.progressPage,
-      lastOpenedAt: doc.lastOpenedAt,
-    }));
-    return pickLastRead(list);
-  }, [libraryDocs]);
+  const lastRead = useMemo<LastReadDoc | null>(() => latest ? {
+    ...toHomeBook(latest), lastOpenedAt: latest.lastOpenedAt,
+  } : null, [latest]);
   const nowForLastRead = useMemo(() => new Date(), [lastRead]);
 
   /// 刷新 = 真刷新：先同步扫描磁盘（library_scan_now 扫完才返回），再重读列表/库根。
@@ -373,27 +200,28 @@ export function AppShell(): ReactElement {
     try {
       setBusy("扫描中…");
       const outcome = await call(CMD.LIBRARY_SCAN_NOW, {}, { timeoutMs: SCAN_TIMEOUT_MS });
-      await refresh();
+      refresh();
       const added = outcome.added + outcome.revived;
       if (added + outcome.updated + outcome.removed === 0) {
-        setStatus("已扫描 " + outcome.scanned + " 份文件，没有变化");
+        setStatus("已扫描 " + outcome.scanned + " 份文件，没有变化" + scanWarnings(outcome));
         return;
       }
       setStatus(
         "已扫描 " + outcome.scanned + " 份文件：新增 " + added + " 本，移除 " + outcome.removed + " 本" +
-          (outcome.updated > 0 ? "，更新 " + outcome.updated + " 本" : ""),
+          (outcome.updated > 0 ? "，更新 " + outcome.updated + " 本" : "") + scanWarnings(outcome),
       );
     } catch (err) {
       const e = err as { code?: string; detail?: string };
-      setStatus("刷新失败：" + (e.code ?? "E_INTERNAL") + (e.detail ? " — " + e.detail : ""));
+      reportError("刷新失败：" + (e.code ?? "E_INTERNAL") + (e.detail ? " — " + e.detail : ""));
     } finally {
       setBusy("");
     }
-  }, [refresh]);
+  }, [refresh, reportError]);
 
   /// 添加文献库：路径只由系统文件管理器窗口给出（WebView2 没有可用的目录选择器，
   /// 手输绝对路径既容易打错，也会被反斜杠转义坑到）。
   const addLibrary = useCallback(async () => {
+    let registered = false;
     try {
       setBusy("选择文件夹…");
       const picked = await call(CMD.LIBRARY_PICK_FOLDER, {}, { timeoutMs: PICK_FOLDER_TIMEOUT_MS });
@@ -401,56 +229,46 @@ export function AppShell(): ReactElement {
       if (picked === null) return;
       setBusy("添加文献库…");
       const root = await call(CMD.LIBRARY_ROOT_ADD, { path: picked });
+      registered = true;
       setStatus("已添加文献库：" + root.displayName);
       setBusy("扫描中…");
       // 同步扫描：拿到确定的完成时刻与计数，不再靠 sleep 猜（原来那个 2s 猜测等待已删）。
       const outcome = await call(CMD.LIBRARY_SCAN_NOW, { rootId: root.id }, { timeoutMs: SCAN_TIMEOUT_MS });
-      const docs = await call(CMD.DOCUMENT_RECENT, { limit: 200 });
-      setBusy("建立索引…");
-      // 索引入队沿用既有做法（扫描后逐个 enqueue），不新增批量命令。
-      for (const doc of docs) {
-        await call(CMD.INDEX_ENQUEUE, { documentId: doc.id, priority: 0 }).catch(() => undefined);
-      }
-      setStatus(
-        "已加入 " + (outcome.added + outcome.revived) + " 本文献（" + docs.length + " 本在后台索引，搜索需要索引完成）",
-      );
-      await refresh();
+      const added = outcome.added + outcome.revived;
+      setStatus("已加入 " + added + " 本文献（" + (added + outcome.updated)
+        + " 本已提交后台索引）" + scanWarnings(outcome));
+      refresh();
     } catch (err) {
       const e = err as { code?: string; detail?: string; message?: string };
-      setStatus("添加失败：" + (e.code ?? "E_INTERNAL") + " — " + (e.detail ?? e.message ?? ""));
+      const action = registered ? "文献库已加入，扫描未完成，可刷新重试：" : "添加失败：";
+      const reason = e.detail || e.message;
+      reportError(action + (e.code ?? "E_INTERNAL") + (reason ? " — " + reason : ""));
     } finally {
       setBusy("");
     }
-  }, [refresh]);
+  }, [refresh, reportError]);
 
   const reindexAll = useCallback(async () => {
     try {
       setBusy("重建索引…");
       const started = await call(CMD.INDEX_REBUILD_ALL, {});
-      setStatus("重建索引已启动：" + JSON.stringify(started));
+      setStatus("已提交 " + started.enqueued + " 本文献重建索引");
     } catch (err) {
       const e = err as { code?: string; detail?: string };
-      setStatus("重建失败：" + (e.code ?? "E_INTERNAL") + " — " + (e.detail ?? ""));
+      reportError("重建失败：" + (e.code ?? "E_INTERNAL") + " — " + (e.detail ?? ""));
     } finally {
       setBusy("");
     }
-  }, []);
+  }, [reportError]);
 
-  const saveProgress = useCallback(
-    (docId: number) => (p: { pageNo: number; scrollRatio: number; zoom: number; mode: "continuous" | "single" }) => {
-      void call(CMD.PROGRESS_SAVE, {
-        progress: {
-          documentId: docId,
-          pageNo: p.pageNo,
-          scrollRatio: p.scrollRatio,
-          zoom: p.zoom,
-          mode: p.mode,
-          updatedAt: new Date().toISOString(),
-        },
-      }).catch(() => undefined);
-    },
-    [],
-  );
+  const [progress] = useState(() => new ProgressTransfers(
+    documentId => call(CMD.PROGRESS_GET, { documentId }),
+    value => call(CMD.PROGRESS_SAVE, { progress: value }),
+  ));
+  const saveProgress = useCallback((value: ReadingPosition) => {
+    if (activeDocumentId === null) return;
+    return progress.save(activeDocumentId, value).then(refreshHome);
+  }, [activeDocumentId, progress, refreshHome]);
 
   return (
     <div className="lg-shell">
@@ -465,14 +283,7 @@ export function AppShell(): ReactElement {
             <button type="button" onClick={() => openRoute("settings")} aria-current={route === "settings" ? "page" : undefined} className={route === "settings" ? "is-active" : ""}>设置</button>
             <button type="button" onClick={() => openRoute("about")} aria-current={route === "about" ? "page" : undefined} className={route === "about" ? "is-active" : ""}>关于</button>
           </nav>
-          {indexing !== null && indexing.total > 0 ? (
-            <span className="lg-progress" title="索引进度">
-              <span style={{ width: Math.round((indexing.done / Math.max(1, indexing.total)) * 100) + "%" }} />
-            </span>
-          ) : null}
-          <span className="lg-status">
-            {busy !== "" ? busy : indexing !== null && indexing.total > 0 ? "索引 " + indexing.done + "/" + indexing.total : status || (ready ? "就绪" : "连接中…")}
-          </span>
+          <IndexStatus busy={busy} message={status || (ready ? "就绪" : "连接中…")} />
         </header>
       ) : null}
 
@@ -483,6 +294,7 @@ export function AppShell(): ReactElement {
           books={books}
           onBookChange={homePattern ? redrawHomePattern : undefined}
           active={route === "home"}
+          focusRequest={readerOpenCount}
           onOpenBook={openBook}
           onAddLibrary={() => void addLibrary()}
         />
@@ -492,102 +304,9 @@ export function AppShell(): ReactElement {
           <LastReadCard doc={lastRead} now={nowForLastRead} onContinue={openBook} />
         ) : null}
 
-        {route === "library" ? (
-          <section className="lg-library">
-            <div className="lg-library-toolbar">
-              <button type="button" className="lg-btn" onClick={() => void addLibrary()} disabled={busy !== ""}>添加文献库</button>
-              <button type="button" className="lg-btn" onClick={() => void reindexAll()} disabled={busy !== ""}>重建索引</button>
-              <button type="button" className="lg-btn" onClick={() => void refreshFromDisk()} disabled={busy !== ""}>刷新</button>
-              <input
-                className="lg-filter"
-                type="search"
-                value={filter}
-                placeholder="按文件名或标题过滤"
-                onChange={(e) => setFilter(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") setFilter("");
-                }}
-              />
-              <span className="lg-muted">
-                {scopedDocs.length +
-                  " 本" +
-                  (filterTotal !== null ? "（全库匹配 " + filterTotal + " 本）" : "")}
-              </span>
-            </div>
-            <section className="lg-roots" aria-label="文献库">
-              <header className="lg-roots-head">
-                <h2>文献库</h2>
-                <span className="lg-muted">{roots.length} 个</span>
-              </header>
-              {roots.length === 0 ? (
-                <p className="lg-muted lg-roots-empty">还没有文献库</p>
-              ) : (
-                <ul className="lg-root-list">
-                  {roots.map((root) => (
-                    <li key={root.id}>
-                      <span className="lg-root-name" title={root.path}>{rootLabel(root)}</span>
-                      <span className="lg-root-path" title={root.path}>{root.path}</span>
-                      <span className="lg-root-actions">
-                        <button type="button" className="lg-doc-action" onClick={() => setRootDialog({ kind: "rename", root })}>
-                          更改
-                        </button>
-                        <button type="button" className="lg-doc-action" onClick={() => setRootDialog({ kind: "replace", root })}>
-                          替换
-                        </button>
-                        <button type="button" className="lg-doc-action" onClick={() => setRootDialog({ kind: "remove", root })}>
-                          移除
-                        </button>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <div className="lg-library-body">
-              {/* 需求 2：按 rel_path 还原的文件夹层级（渲染在 LibraryTree.tsx）。 */}
-              <LibraryTree
-                rows={treeRows}
-                totalCount={libraryDocs.length}
-                selected={selectedFolder}
-                onSelectAll={() => setSelectedFolder(null)}
-                onSelectRow={selectFolder}
-                onToggleRow={toggleFolder}
-              />
-
-              <section className="lg-library-list">
-                <div className="lg-library-list-head">
-                  <h2>{scopeLabel}</h2>
-                  <span className="lg-muted">{scopedDocs.length} 本</span>
-                </div>
-                {scopedDocs.length === 0 ? (
-                  <p className="lg-library-empty">
-                    {libraryDocs.length === 0 ? "还没有文献，先添加文献库" : "这个文件夹里没有匹配的文献"}
-                  </p>
-                ) : (
-                  <ul className="lg-doc-list">
-                    {visibleDocs.map((doc) => (
-                      <li key={doc.id}>
-                        <button type="button" onClick={() => openBook(doc.id)} title={doc.relPath}>
-                          <span className="lg-doc-title">{displayTitle(doc.pdfTitle, doc.fileName)}</span>
-                          <span className="lg-doc-meta">
-                            {doc.pageCount !== null ? doc.pageCount + " 页" : "页数未知"}
-                          </span>
-                          <span className="lg-doc-meta">{TEXT_STATE_TEXT[doc.textState]}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {hiddenDocCount > 0 ? (
-                  <p className="lg-library-empty">
-                    已显示前 {LIBRARY_LIST_CAP} 本，用左侧文件夹或过滤词收窄范围（还有 {hiddenDocCount} 本未显示）
-                  </p>
-                ) : null}
-              </section>
-            </div>
-          </section>
-        ) : null}
+        <LibraryBrowser active={route === "library"} revision={revision} busy={busy !== ""}
+          onAdd={() => void addLibrary()} onRefresh={() => void refreshFromDisk()}
+          onReindex={() => void reindexAll()} onDialog={setRootDialog} onOpen={openBook} onStatus={reportError} />
 
         {route === "reader" && activeDocumentId !== null ? (
           <ReaderView
@@ -596,7 +315,8 @@ export function AppShell(): ReactElement {
             initialPage={readerStartPage}
             onExit={leaveReader}
             onOpenBook={openBook}
-            onProgress={saveProgress(activeDocumentId)}
+            readProgress={progress.read}
+            onProgress={saveProgress}
           />
         ) : null}
 
@@ -756,7 +476,7 @@ export function AppShell(): ReactElement {
           onDone={(message) => {
             setRootDialog(null);
             setStatus(message);
-            void refresh();
+            refresh();
           }}
         />
       ) : null}
@@ -768,7 +488,7 @@ export function AppShell(): ReactElement {
           onDone={(message) => {
             setRootDialog(null);
             setStatus(message);
-            void refresh();
+            refresh();
           }}
         />
       ) : null}
@@ -780,45 +500,13 @@ export function AppShell(): ReactElement {
           onDone={(message) => {
             setRootDialog(null);
             setStatus(message);
-            void refresh();
+            refresh();
           }}
         />
       ) : null}
 
-      {globalSearchOpen ? (
-        <div className="lg-overlay" role="dialog" aria-modal="true">
-          <div className="lg-overlay-panel">
-            <input
-              autoFocus
-              placeholder="搜索全部文献（至少 2 个字，回车执行）"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") void runGlobalSearch(searchQuery);
-                if (e.key === "Escape") useAppStore.getState().setGlobalSearchOpen(false);
-              }}
-            />
-            <ul className="lg-search-results">
-              {searchHits.map((group) => (
-                <li key={group.documentId}>
-                  <strong>{group.title}</strong>
-                  <ul>
-                    {group.hits.map((hit) => (
-                      <li key={hit.pageNo}>
-                        <button type="button" onClick={() => openBook(group.documentId, hit.pageNo)}>
-                          p{hit.pageNo} {hit.snippet}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      ) : null}
+      <GlobalSearch open={globalSearchOpen} onOpenBook={openBook}
+        onClose={() => useAppStore.getState().setGlobalSearchOpen(false)} />
     </div>
   );
 }
-
-export { searchPages };

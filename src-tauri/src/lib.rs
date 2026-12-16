@@ -8,6 +8,7 @@ pub mod contracts;
 pub mod db;
 pub mod error;
 pub mod index;
+mod isolation;
 pub mod jobs;
 pub mod library;
 pub mod logging;
@@ -54,6 +55,7 @@ fn data_dir_candidates(app: &tauri::AppHandle) -> Vec<PathBuf> {
 fn build_main_window(
     app: &tauri::AppHandle,
     data_dir: &std::path::Path,
+    test: Option<&isolation::TestPaths>,
 ) -> Result<tauri::WebviewWindow, Vec<(String, String)>> {
     // 1) 显式覆盖（测试 / 便携模式）2) WebView2 默认目录 3) 数据目录下的唯一目录（必然不冲突）
     let mut candidates: Vec<(String, Option<PathBuf>)> = Vec::new();
@@ -64,6 +66,9 @@ fn build_main_window(
     // 稳定的回退目录：不用 per-pid，否则每次启动都会多出一份 57 MB 的 WebView2 配置。
     let fallback = data_dir.join("webview-fallback");
     candidates.push((fallback.to_string_lossy().to_string(), Some(fallback)));
+    if let Some(paths) = test {
+        candidates = vec![("isolated".into(), Some(paths.webview.clone()))];
+    }
 
     let mut errors: Vec<(String, String)> = Vec::new();
     for (label, dir) in candidates {
@@ -77,7 +82,19 @@ fn build_main_window(
         .min_inner_size(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT)
         // app://ready 若只在 setup 里发，会早于页面订阅（实测前端显示"未收到"）。
         // 页面加载完成后补发一次，让事件成为可靠的"已就绪"信号。
-        .on_page_load(|window, _payload| {
+        .on_page_load(|window, payload| {
+            let Some(state) = window.try_state::<AppState>() else {
+                return;
+            };
+            if matches!(payload.event(), tauri::webview::PageLoadEvent::Started) {
+                // A WebView reload discards the old JavaScript resume timer.
+                // Only its transient reader pause belongs to that document.
+                let _ = state.index.set_paused(false, Some("reader"));
+                return;
+            }
+            if state.db().is_err() && state.db_error().is_none() {
+                return; // setup will emit after installation or an explicit degraded startup
+            }
             let version = commands::VERSION.to_string();
             let _ = window.app_handle().emit(
                 contracts::evt::E_APP_READY,
@@ -91,12 +108,20 @@ fn build_main_window(
         {
             builder = builder.on_new_window(|url, _| {
                 use windows::core::{w, HSTRING};
-                use windows::Win32::UI::{Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL};
+                use windows::Win32::UI::{
+                    Shell::ShellExecuteW, WindowsAndMessaging::SW_SHOWNORMAL,
+                };
 
-                if matches!(url.as_str(), "https://github.com/PinelliaCSU/legere" | "https://github.com/kevinraymond/florilegium") {
+                if matches!(
+                    url.as_str(),
+                    "https://github.com/PinelliaCSU/legere"
+                        | "https://github.com/kevinraymond/florilegium"
+                ) {
                     let address = HSTRING::from(url.as_str());
                     // Both links on the about page open in the registered system browser.
-                    let result = unsafe { ShellExecuteW(None, w!("open"), &address, None, None, SW_SHOWNORMAL) };
+                    let result = unsafe {
+                        ShellExecuteW(None, w!("open"), &address, None, None, SW_SHOWNORMAL)
+                    };
                     if result.0 as isize <= 32 {
                         tracing::warn!(?url, "系统浏览器打开失败");
                     }
@@ -122,9 +147,13 @@ fn build_main_window(
     Err(errors)
 }
 pub fn run() {
+    let test = isolation::TestPaths::from_env().expect("拒绝启动未隔离的测试实例");
     tauri::Builder::default()
-        .setup(|app| {
-            let candidates = data_dir_candidates(app.handle());
+        .setup(move |app| {
+            let candidates = match &test {
+                Some(paths) => vec![paths.data.clone()],
+                None => data_dir_candidates(app.handle()),
+            };
 
             // 日志目录候选：LEGERE_LOG_DIR 优先，其次各数据目录下的 logs/；全部失败也不 panic。
             let mut log_candidates: Vec<PathBuf> = Vec::new();
@@ -132,6 +161,9 @@ pub fn run() {
                 log_candidates.push(PathBuf::from(dir));
             }
             log_candidates.extend(candidates.iter().map(|d| d.join("logs")));
+            if let Some(paths) = &test {
+                log_candidates = vec![paths.logs.clone()];
+            }
             match logging::init(&log_candidates) {
                 Ok(guard) => {
                     tracing::info!(
@@ -143,6 +175,7 @@ pub fn run() {
                     app.manage(guard);
                 }
                 Err(err) => {
+                    if test.is_some() { return Err(err.into()); }
                     eprintln!("日志初始化失败（继续运行）: {err}");
                 }
             }
@@ -150,12 +183,10 @@ pub fn run() {
             // 数据目录：取第一个可写候选。
             let data_dir = candidates
                 .iter()
-                .find(|dir| {
-                    std::fs::create_dir_all(dir).is_ok()
-                        && std::fs::write(dir.join(".write-probe"), b"ok").is_ok()
-                })
+                .find(|dir| logging::probe_directory(dir).is_ok())
                 .cloned()
-                .unwrap_or_else(|| std::env::temp_dir().join("legere"));
+                .or_else(|| test.is_none().then(|| std::env::temp_dir().join("legere")))
+                .ok_or("隔离数据目录不可写")?;
             tracing::info!(?data_dir, "数据目录已选定");
 
             app.manage(AppState::new(data_dir.clone()));
@@ -168,9 +199,10 @@ pub fn run() {
             // 「窗口闪一下然后消失」（双击连按两次、或上一个进程的 WebView2 还没退干净都会触发）。
             // 现在依次尝试：显式指定的目录 → WebView2 默认目录 → 数据目录下的唯一目录，
             // 只要有一个能建出窗口，应用就能正常启动。
-            match build_main_window(app.handle(), &data_dir) {
+            match build_main_window(app.handle(), &data_dir, test.as_ref()) {
                 Ok(_) => tracing::info!("窗口已创建"),
                 Err(errors) => {
+                    if test.is_some() { return Err(format!("隔离窗口创建失败 {errors:?}").into()); }
                     tracing::error!(?errors, "窗口创建失败（已尝试全部 WebView2 数据目录）");
                     eprintln!("window build failed: {errors:?}");
                     // release 没有控制台：把原因写到 exe 同级，避免「双击后什么都没有」。
@@ -201,11 +233,10 @@ pub fn run() {
                         contentless_delete = handle.capabilities().contentless_delete,
                         "数据库就绪"
                     );
-                    if let Some(state) = app.try_state::<AppState>() {
-                        state.install_db(handle);
-                    }
+                    app.state::<AppState>().install_db(handle);
                 }
                 Err(err) => {
+                    if test.is_some() { return Err(format!("隔离数据库打开失败 {err:?}").into()); }
                     tracing::error!(?err, "数据库初始化失败（降级运行）");
                     eprintln!("数据库初始化失败（降级运行）: {err:?}");
                     if let Some(state) = app.try_state::<AppState>() {
@@ -219,7 +250,6 @@ pub fn run() {
                 let repos = db::repo::SqlRepos;
                 let roots = state
                     .with_db(|db| {
-                        use db::repo::LibraryRootRepo;
                         db.with_read(|conn| db::repo::LibraryRootRepo::list(&repos, conn))
                     })
                     .unwrap_or_default();
@@ -229,7 +259,7 @@ pub fn run() {
                         root.id,
                         PathBuf::from(&root.path),
                     ) {
-                        state.keep_watcher(watcher);
+                        state.keep_watcher(root.id, watcher);
                         tracing::info!(root_id = root.id, path = %root.path, "已启动文件监控");
                     } else {
                         tracing::warn!(root_id = root.id, path = %root.path, "文件监控启动失败");
@@ -243,6 +273,10 @@ pub fn run() {
                 tracing::info!("索引工作线程已启动");
             }
 
+            if let Some(paths) = &test {
+                let db = app.state::<AppState>().db().map_err(|e| format!("数据库未就绪 {e:?}"))?;
+                paths.ready(db.path(), &app.state::<logging::LogGuard>().log_dir)?;
+            }
             app.emit(
                 contracts::evt::E_APP_READY,
                 contracts::evt::AppReadyPayload { version: commands::VERSION.to_string() },
@@ -252,104 +286,34 @@ pub fn run() {
             Ok(())
         })
         .register_asynchronous_uri_scheme_protocol(PDF_SCHEME, |app, request, responder| {
-            // 真实实现：按 document_id 从数据库解析绝对路径，用 Range 读文件（docs/05 §6 / R15）。
-            // 之前这里永远返回内置 sample.pdf —— 这正是「打开任何书都只有一行字」的根因。
-            // 现在每种失败都映射到可区分的状态码：404 记录缺失 / 410 文件不存在 / 403 无权限 /
-            // 423 被占用 / 416 Range 不可满足 / 400 Range 或 id 非法 / 500 其它读取失败。
-            let uri = request.uri().to_string();
-            let is_head = request.method() == tauri::http::Method::HEAD;
-            let range_header = request.headers().get("range").and_then(|v| v.to_str().ok());
-
             if request.method() == tauri::http::Method::OPTIONS {
-                // Range 不在 CORS 安全列表内，浏览器必先发预检。
                 responder.respond(protocol::build_preflight_response());
                 return;
             }
-
-            let Some(doc_id) = protocol::parse_document_id(&uri) else {
-                tracing::warn!(%uri, "pdf:// 无法解析 document id");
-                let plan = protocol::plan_error(400, "无法从 URL 解析 document id");
-                let body = plan.body_bytes();
-                responder.respond(protocol::build_response(&plan, body));
+            let handle = app.app_handle().clone();
+            tauri::async_runtime::spawn_blocking(move || {
+                let (response, held) = protocol::serve::serve(&handle.state::<AppState>(), request);
+                responder.respond(response);
+                drop(held);
+            });
+        })
+        .on_window_event(|window, event| {
+            if window.label() != WINDOW_LABEL {
                 return;
-            };
-
-            // Tauri 2 传入的是 UriSchemeContext，需先取 AppHandle 才能访问受管状态。
-            let handle = app.app_handle();
-            let state = handle.state::<AppState>();
-
-            // P1-2：pdf:// 句柄 + 最近段缓存。命中时省掉查库与 File::open，只留一次指纹校验的 stat；
-            // 文件被库扫描/用户改写（size 或 mtime 变化）则重开句柄并丢段，绝不返回陈旧字节。
-            let source = match state.pdf_cache.source(doc_id, || {
-                state
-                    .with_db(|db| {
-                        let repos = db::repo::SqlRepos;
-                        db.with_read(|conn| {
-                            use db::repo::DocumentRepo;
-                            repos.abs_path_of(conn, doc_id)
-                        })
-                    })
-                    .map(|(abs_path, _, _, _)| std::path::PathBuf::from(abs_path))
-            }) {
-                Ok(source) => source,
-                Err(protocol::cache::SourceError::Lookup(err)) => {
-                    // 只有「数据库里没有这条记录」才是 404，其余查库失败是 500。
-                    let status = protocol::status_for_lookup_error(&err);
-                    tracing::warn!(document_id = doc_id, status, ?err, "pdf:// 查库失败");
-                    let plan = protocol::plan_error(status, protocol::lookup_error_reason(&err));
-                    let body = plan.body_bytes();
-                    responder.respond(protocol::build_response(&plan, body));
-                    return;
-                }
-                Err(protocol::cache::SourceError::Io(path, err)) => {
-                    // 记录在库但磁盘上读不到：410 不存在 / 403 无权限 / 423 被占用 / 500 其它。
-                    let status = protocol::status_for_io_error(&err);
-                    tracing::warn!(?path, status, ?err, "pdf:// 打开文件失败");
-                    let plan = protocol::plan_error(status, protocol::io_error_reason(&path, &err));
-                    let body = plan.body_bytes();
-                    responder.respond(protocol::build_response(&plan, body));
-                    return;
-                }
-            };
-
-            let mut plan = protocol::plan_ok(range_header, source.size);
-            // HEAD 只回头部：同一份计划，但不读 plan.span 的字节，Content-Length 仍是真实长度。
-            let mut body = if is_head { Vec::new() } else { plan.body_bytes() };
-            if !is_head {
-                if let Some((start, len)) = plan.span {
-                    // 段命中直接返回缓存字节；未命中才用缓存句柄读盘（失败分派与原先一致）。
-                    match state.pdf_cache.read(&source, start, len) {
-                        Ok(bytes) => body = bytes,
-                        Err(err) => {
-                            let status = protocol::status_for_io_error(&err);
-                            tracing::error!(
-                                path = %source.path.display(),
-                                status,
-                                start,
-                                len,
-                                ?err,
-                                "pdf:// 区间读取失败"
-                            );
-                            plan = protocol::plan_error(
-                                status,
-                                protocol::io_error_reason(&source.path, &err),
-                            );
-                            body = plan.body_bytes();
-                        }
-                    }
+            }
+            if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
+                tracing::debug!("window.close_requested");
+            }
+            if matches!(event, tauri::WindowEvent::Destroyed) {
+                tracing::debug!("window.destroyed");
+                if let Some(state) = window.try_state::<AppState>() {
+                    state.index.shutdown();
+                    let watchers = state.watchers.lock().map(|mut w| std::mem::take(&mut *w));
+                    drop(watchers);
+                    state.pdf_cache.clear();
+                    tracing::debug!("window.resources_released");
                 }
             }
-
-            tracing::debug!(
-                document_id = doc_id,
-                %uri,
-                range = ?range_header,
-                status = plan.status,
-                body_len = body.len(),
-                "pdf:// 响应"
-            );
-
-            responder.respond(protocol::build_response(&plan, body));
         })
         .invoke_handler(tauri::generate_handler![
             commands::ping,
@@ -361,6 +325,8 @@ pub fn run() {
             commands::library::library_scan_start,
             commands::library::library_scan_now,
             commands::library::library_pick_folder,
+            commands::library::library_directory,
+            commands::library::library_resume,
             commands::library::document_list,
             commands::library::document_recent,
             commands::library::document_reading_history,

@@ -26,6 +26,7 @@ export function mountTextLayer(
   container.style.pointerEvents = "auto";
   container.style.userSelect = "text";
 
+  const measure = document.createElement("canvas").getContext("2d");
   const frag = document.createDocumentFragment();
   content.items.forEach((item: TextItem, index) => {
     if (item.str.trim().length === 0) return;
@@ -41,6 +42,15 @@ export function mountTextLayer(
     span.style.whiteSpace = "pre";
     span.style.color = "transparent";
     span.style.transformOrigin = "left bottom";
+    span.style.height = Math.max(1, item.height) * scale + "px";
+    span.style.fontFamily = "sans-serif";
+    let stretch = 1;
+    if (measure && item.width > 0) {
+      measure.font = span.style.fontSize + " sans-serif";
+      const width = measure.measureText(item.str).width;
+      if (width > 0) stretch = item.width * scale / width;
+    }
+    span.style.transform = "rotate(" + (item.angle ?? 0) + "rad) scaleX(" + stretch + ")";
     frag.appendChild(span);
   });
   container.appendChild(frag);

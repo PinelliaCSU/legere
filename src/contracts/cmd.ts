@@ -1,4 +1,4 @@
-// Command 注册表（docs/05-api-contracts.md §3 的 30 条 + doc 说明的 debug-only 那条不在表内）。
+// Command 注册表（docs/05-api-contracts.md §3）。
 // 入参一律为单对象；返回与错误码以 05 为准。本表是 "前端能调什么" 的唯一来源。
 
 import type {
@@ -8,11 +8,14 @@ import type {
   DocumentDto,
   DocumentQuery,
   DocumentSourceDto,
+  DirectoryQuery,
+  DirectoryPageDto,
   GlobalSearchPageDto,
   GlobalSearchParams,
   IntegrityReportDto,
   IndexStatusDto,
   LibraryRootDto,
+  LibraryResumeDto,
   PageDto,
   PingDto,
   ProgressDto,
@@ -35,6 +38,8 @@ export const CMD = {
   LIBRARY_SCAN_START: "library_scan_start",
   LIBRARY_SCAN_NOW: "library_scan_now",
   LIBRARY_PICK_FOLDER: "library_pick_folder",
+  LIBRARY_DIRECTORY: "library_directory",
+  LIBRARY_RESUME: "library_resume",
 
   DOCUMENT_LIST: "document_list",
   DOCUMENT_GET: "document_get",
@@ -81,6 +86,8 @@ export interface CommandMap {
   library_scan_start: { args: { rootId?: number }; result: ScanStartedDto };
   library_scan_now: { args: { rootId?: number }; result: ScanOutcomeDto };
   library_pick_folder: { args: Record<string, never>; result: string | null };
+  library_directory: { args: { query: DirectoryQuery }; result: DirectoryPageDto };
+  library_resume: { args: Record<string, never>; result: LibraryResumeDto };
 
   document_list: { args: { query: DocumentQuery }; result: PageDto<DocumentDto> };
   document_get: { args: { id: number }; result: DocumentDetailDto };
@@ -93,8 +100,8 @@ export interface CommandMap {
   index_enqueue: { args: { documentId: number; priority?: number }; result: { jobId: number } };
   index_cancel: { args: { jobId: number }; result: void };
   index_status: { args: Record<string, never>; result: IndexStatusDto };
-  index_pause: { args: { paused: boolean }; result: void };
-  index_rebuild_all: { args: { rootId?: number }; result: { started: boolean } };
+  index_pause: { args: { paused: boolean; source?: "reader" | "manual" }; result: void };
+  index_rebuild_all: { args: { rootId?: number }; result: { started: boolean; enqueued: number } };
 
   search_global: { args: { params: GlobalSearchParams }; result: GlobalSearchPageDto };
   search_global_count: { args: { params: GlobalSearchParams }; result: SearchCountDto };

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { buildFolderTree, buildForest, flattenFolders, folderOf, inFolder, type FolderDoc } from "./library-tree";
+import { buildFolderTree, buildForest, flattenFolders, folderOf, inFolder, type FolderDoc } from "./library-tree.fixture";
+import { directoryRows } from "./library-tree";
 
 const docs: FolderDoc[] = [
   { documentId: 1, libraryRootId: 7, relPath: "哲学/中国哲学/先秦.pdf" },
@@ -11,6 +12,18 @@ const docs: FolderDoc[] = [
 ];
 
 describe("文件夹层级（需求 2）", () => {
+  it("服务端单层投影保持旧版目录键、层级、计数和展开语义", () => {
+    const roots = buildForest([{ id: 7, label: "A" }, { id: 9, label: "B" }], docs);
+    const reference = flattenFolders(roots, new Set(["7:", "9:", "7:哲学"]));
+    for (const depth of [0, 1, 2]) {
+      const expected = reference.filter(row => row.depth === depth);
+      const folders = expected.map(({ rootId, path, name, hasChildren, docCount }) => ({
+        rootId, path, name, hasChildren, docCount,
+      }));
+      expect(directoryRows(folders, depth, new Map([["7:哲学", true]]))).toEqual(expected);
+    }
+  });
+
   it("取所在目录：根下文件为空串", () => {
     expect(folderOf("哲学/中国哲学/先秦.pdf")).toBe("哲学/中国哲学");
     expect(folderOf("散篇.pdf")).toBe("");

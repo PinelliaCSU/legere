@@ -17,15 +17,32 @@ export interface PageRenderState {
 
 export type ReadMode = "continuous" | "single";
 
+/** Only measured pages in the current layout window can reach the rasterizer. */
+export interface WindowPage {
+  pageNo: number;
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+  geometry: PageGeometry;
+}
+
 export type ViewportState = {
+  pages: readonly WindowPage[];
+  /** Measured neighbour in the last single-page step direction. Never a DOM slot. */
+  turnPage?: WindowPage;
+  /** During rapid stepping, a bounded pipeline of same-page preview rasters. */
+  turnPreviews?: readonly WindowPage[];
+  /** Content coordinates, relative to .lg-pages, excluding the occluded top. */
+  gesture?: boolean;
+  onSettled?: (scale: number) => void;
   scale: number;
   scrollTop: number;
   scrollLeft?: number;
   pixelRatio?: number;
   viewportHeight: number;
   viewportWidth: number;
-  pageGeometries: PageGeometry[];
-} & ({ mode: "continuous" } | { mode: "single"; currentPage: number });
+} & ({ mode: "continuous"; currentPage?: number } | { mode: "single"; currentPage: number });
 
 export interface RenderBudget {
   maxConcurrent: number;
@@ -33,8 +50,7 @@ export interface RenderBudget {
   prefetchPages: number;
 }
 
-/// 契约默认值（R3）：并发 2、缓存 256 MiB、预取 2。
-// 实测调整：并发 3 让首屏两页几乎同时到位；预存取 1，避免大文档一次抢占过多解析带宽。
+// 默认并发 3、位图预算 256 MiB。小页可预取相邻一页，压力下先让位给可见块。
 export const DEFAULT_BUDGET: RenderBudget = {
   maxConcurrent: 3,
   cacheBytes: 268_435_456,
@@ -48,13 +64,21 @@ export interface RenderScheduler {
   getPageState(pageNo: number): PageRenderState | undefined;
   /// 单页失败后的显式重试（不做重试风暴：失败页默认不再自动入队）。
   retry(pageNo: number): void;
-  subscribe(cb: (states: ReadonlyMap<number, PageRenderState>) => void): () => void;
+  subscribe(pageNo: number, cb: () => void): () => void;
+  metrics(): { bitmapBytes: number; textBytes: number; textRunning: number; textQueued: number; inFlight: number; inFlightPixels: number; subscribers: number; protectedBytes: number; overBudget: boolean };
   dispose(): void;
   /// 取某页文本（v0.13 增补，docs/05 §7 修订）：渲染、文本层、文内搜索共用同一份
   /// 字节预算 LRU 与在途去重，调用方不得再自己走 getPage + getTextContent。
-  getTextContent(pageNo: number): Promise<TextContentHandle>;
+  getTextContent(pageNo: number, request?: TextRequest): Promise<TextContentHandle>;
   /// 批量预热文本（搜索扫描、空闲预取用）。并发受限，单页失败不抛出。
   prefetchText(pageNos: number[], opts?: TextPrefetchOptions): Promise<void>;
+}
+
+export interface TextRequest {
+  /** Remove queued work when the layer unmounts or the search is superseded. */
+  signal: AbortSignal;
+  /** Page layers share normal capacity. Direct searches have a reserved slot. */
+  layer?: boolean;
 }
 
 export interface TextPrefetchOptions {

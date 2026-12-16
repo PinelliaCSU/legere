@@ -1,262 +1,429 @@
-// M10 · 索引任务调度（docs/02 §9、docs/03 M10）。
-//
-// 设计要点（与契约一致）：
-// - 单工作线程 + 优先级队列（0=前台优先，10=后台）；后台任务在每批之间主动让位，不抢占。
-// - 取消是协作式：每个任务有 AtomicBool，工作线程在页批之间检查。
-// - 重试上限 3 次；终态写 documents + 发 index://job-finished。
-// - 事件节流：进度最多每 250ms 一次（docs/05 §4）。
+//! Single background worker. SQLite owns queue ordering and terminal states.
+//! A single condition variable handles wakeups, pause reasons and shutdown.
+//! There is no lock order between this control plane and the database.
+pub(crate) mod store;
+pub use store::enqueue;
 
-use std::collections::VecDeque;
-use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
-use std::sync::{Arc, Condvar, Mutex};
-use std::time::{Duration, Instant};
+use std::{
+    collections::HashMap,
+    panic::{catch_unwind, AssertUnwindSafe},
+    sync::{Arc, Condvar, Mutex},
+    time::{Duration, Instant},
+};
 
+use rusqlite::Connection;
 use tauri::{AppHandle, Emitter, Manager};
 
-use crate::contracts::dto::IndexStatusDto;
-use crate::contracts::evt::{E_INDEX_JOB_FINISHED, E_INDEX_PROGRESS, IndexJobFinishedEvent, JobFinishState};
-use crate::error::ApiError;
-use crate::index::{abs_path_of, index_document, IndexOutcome};
-use crate::state::AppState;
+use crate::{
+    contracts::{
+        dto::{IndexCurrentDto, IndexStatusDto},
+        evt::{
+            IndexJobFinishedEvent, LibraryChangeKind, LibraryChangedEvent, E_INDEX_JOB_FINISHED,
+            E_INDEX_PROGRESS, E_LIBRARY_CHANGED,
+        },
+    },
+    db::{db_err, Db},
+    error::{ApiError, ApiErrorCode},
+    index::{index_document, LopdfExtractor, TextExtractor},
+    state::AppState,
+};
+use store::Job;
 
-const MAX_ATTEMPTS: i32 = 3;
 const PROGRESS_THROTTLE: Duration = Duration::from_millis(250);
 
-#[derive(Debug, Clone)]
-pub struct Job {
-    pub id: i64,
-    pub document_id: i64,
-    pub priority: i32,
-    pub attempts: i32,
+/// The queue and the worker stay independent of WebView2. Only this small
+/// adapter knows how to deliver their committed state to a desktop window.
+trait IndexEvents {
+    fn progress(&self, status: IndexStatusDto);
+    fn finished(&self, event: IndexJobFinishedEvent);
+    fn invalidate(&self, id: i64);
+    fn reconciled(&self, _root: i64) {}
 }
 
-#[derive(Default, Debug, Clone)]
-pub struct Counters {
-    pub queued: i64,
-    pub running: i64,
-    pub indexed: i64,
-    pub failed: i64,
-    pub no_text: i64,
+impl IndexEvents for AppHandle {
+    fn progress(&self, status: IndexStatusDto) {
+        let _ = self.emit(E_INDEX_PROGRESS, status);
+    }
+    fn finished(&self, event: IndexJobFinishedEvent) {
+        let _ = self.emit(E_INDEX_JOB_FINISHED, event);
+    }
+    fn invalidate(&self, id: i64) {
+        self.state::<AppState>().pdf_cache.invalidate(id);
+    }
+    fn reconciled(&self, root: i64) {
+        let _ = self.emit(
+            E_LIBRARY_CHANGED,
+            LibraryChangedEvent {
+                root_id: Some(root),
+                document_ids: Vec::new(),
+                kinds: vec![LibraryChangeKind::Updated],
+            },
+        );
+    }
 }
 
+#[derive(Default)]
+struct Control {
+    manual: bool,
+    reader: bool,
+    closed: bool,
+    revision: u64,
+    current: Option<IndexCurrentDto>,
+    dirty: bool,
+    last_progress: Option<Instant>,
+    recheck_after: HashMap<i64, Instant>,
+}
+
+impl Control {
+    fn paused(&self) -> bool {
+        self.manual || self.reader
+    }
+}
+
+#[derive(Default)]
 pub struct IndexService {
-    queue: Arc<Mutex<VecDeque<Job>>>,
-    cv: Arc<Condvar>,
-    cancelled: Arc<Mutex<Vec<i64>>>,
-    paused: Arc<AtomicBool>,
-    counters: Arc<Mutex<Counters>>,
-    next_job_id: Arc<AtomicI64>,
-    current: Arc<Mutex<Option<(i64, i64, i64)>>>,
+    control: Mutex<Control>,
+    wake: Condvar,
 }
 
 impl IndexService {
     pub fn new() -> Self {
-        Self {
-            queue: Arc::new(Mutex::new(VecDeque::new())),
-            cv: Arc::new(Condvar::new()),
-            cancelled: Arc::new(Mutex::new(Vec::new())),
-            paused: Arc::new(AtomicBool::new(false)),
-            counters: Arc::new(Mutex::new(Counters::default())),
-            next_job_id: Arc::new(AtomicI64::new(1)),
-            current: Arc::new(Mutex::new(None)),
-        }
+        Self::default()
     }
 
-    /// 入队：priority 越小越优先（0=前台）。返回 job_id。
-    pub fn enqueue(&self, document_id: i64, priority: i32) -> i64 {
-        let id = self.next_job_id.fetch_add(1, Ordering::SeqCst);
-        let job = Job { id, document_id, priority, attempts: 0 };
-        let mut q = self.queue.lock().expect("队列锁");
-        q.push_back(job);
-        // 排序：优先级升序，同级按入队顺序（稳定排序）。
-        let mut items: Vec<Job> = q.drain(..).collect();
-        items.sort_by_key(|j| j.priority);
-        q.extend(items);
-        let queued = q.len() as i64;
-        drop(q);
-        if let Ok(mut c) = self.counters.lock() {
-            c.queued = queued;
-        }
-        self.cv.notify_one();
-        id
+    fn update(&self, change: impl FnOnce(&mut Control)) {
+        let mut ctl = self.control.lock().unwrap_or_else(|e| e.into_inner());
+        change(&mut ctl);
+        ctl.dirty = true;
+        ctl.revision = ctl.revision.wrapping_add(1);
+        self.wake.notify_all();
     }
 
-    pub fn cancel(&self, job_id: i64) -> bool {
-        let mut q = self.queue.lock().expect("队列锁");
-        if let Some(pos) = q.iter().position(|j| j.id == job_id) {
-            q.remove(pos);
-            if let Ok(mut c) = self.counters.lock() {
-                c.queued = q.len() as i64;
+    pub fn notify(&self) {
+        self.update(|_| {});
+    }
+    pub fn shutdown(&self) {
+        self.update(|ctl| ctl.closed = true);
+    }
+
+    pub fn set_paused(&self, paused: bool, source: Option<&str>) -> Result<(), ApiError> {
+        match source {
+            Some("reader") => self.update(|c| c.reader = paused),
+            Some("manual") | None => self.update(|c| c.manual = paused),
+            _ => {
+                return Err(ApiError::new(
+                    ApiErrorCode::InvalidArg,
+                    "未知暂停来源",
+                    false,
+                ))
             }
-            return true;
         }
-        drop(q);
-        // 已在运行：登记取消标记，工作线程在页批之间退出。
-        if let Ok(mut set) = self.cancelled.lock() {
-            set.push(job_id);
-            return true;
-        }
-        false
+        tracing::debug!(paused, source, "index.pause");
+        Ok(())
     }
 
-    pub fn is_cancelled(&self, job_id: i64) -> bool {
-        self.cancelled.lock().map(|s| s.contains(&job_id)).unwrap_or(false)
-    }
-
-    pub fn set_paused(&self, paused: bool) {
-        self.paused.store(paused, Ordering::SeqCst);
-        if !paused {
-            self.cv.notify_all();
-        }
-    }
-
-    pub fn status(&self) -> IndexStatusDto {
-        let counters = self.counters.lock().map(|c| c.clone()).unwrap_or_default();
-        let (queued, running) = {
-            let q = self.queue.lock().map(|q| q.len() as i64).unwrap_or(0);
-            let running = counters.running;
-            (q, running)
+    pub fn status(&self, db: &Db) -> Result<IndexStatusDto, ApiError> {
+        let (paused, manual, current) = {
+            let ctl = self.control.lock().unwrap_or_else(|e| e.into_inner());
+            (ctl.paused(), ctl.manual, ctl.current.clone())
         };
-        let current = self
-            .current
-            .lock()
-            .ok()
-            .and_then(|c| *c)
-            .map(|(document_id, page_no, total_pages)| crate::contracts::dto::IndexCurrentDto {
-                document_id,
-                page_no,
-                total_pages,
-            });
-        IndexStatusDto {
-            paused: self.paused.load(Ordering::SeqCst),
-            workers: 1,
-            queued,
-            running,
-            documents_indexed: counters.indexed,
-            documents_pending: queued,
-            documents_failed: counters.failed,
-            documents_no_text: counters.no_text,
-            current,
-        }
+        store::status(db, paused, manual, current)
     }
 
-    /// 启动工作线程（应用启动时调用一次）。
-    pub fn spawn_worker(&self, app: AppHandle) {
-        let queue = Arc::clone(&self.queue);
-        let cv = Arc::clone(&self.cv);
-        let paused = Arc::clone(&self.paused);
-        let counters = Arc::clone(&self.counters);
-        let current = Arc::clone(&self.current);
-        let cancelled = Arc::clone(&self.cancelled);
+    fn snapshot(&self) -> (bool, bool, u64) {
+        let ctl = self.control.lock().unwrap_or_else(|e| e.into_inner());
+        (ctl.closed, ctl.paused(), ctl.revision)
+    }
 
-        std::thread::spawn(move || loop {
-            let job = {
-                let mut q = queue.lock().expect("队列锁");
-                loop {
-                    if paused.load(Ordering::SeqCst) {
-                        q = cv.wait(q).expect("等待队列");
-                        continue;
-                    }
-                    if let Some(job) = q.pop_front() {
-                        break job;
-                    }
-                    let (guard, _timeout) = cv
-                        .wait_timeout(q, Duration::from_millis(500))
-                        .expect("等待队列超时");
-                    q = guard;
-                }
-            };
+    fn wait(&self, revision: u64, timeout: Duration) {
+        let ctl = self.control.lock().unwrap_or_else(|e| e.into_inner());
+        // Recheck the revision to avoid losing wakeups between polling SQLite
+        // and sleeping. A timeout also detects an import from another process.
+        let _guard = self.wake.wait_timeout_while(ctl, timeout, |state| {
+            !state.closed && state.revision == revision
+        });
+    }
 
-            if let Ok(mut c) = counters.lock() {
-                c.running = 1;
-                c.queued = queue.lock().map(|q| q.len() as i64).unwrap_or(0);
+    fn report(&self, db: &Db, app: &dyn IndexEvents) -> Result<(), ApiError> {
+        {
+            let mut ctl = self.control.lock().unwrap_or_else(|e| e.into_inner());
+            if !ctl.dirty
+                || ctl
+                    .last_progress
+                    .is_some_and(|t| t.elapsed() < PROGRESS_THROTTLE)
+            {
+                return Ok(());
             }
+            ctl.dirty = false;
+        }
+        app.progress(self.status(db)?);
+        self.control
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .last_progress = Some(Instant::now());
+        Ok(())
+    }
 
-            let state = app.state::<AppState>();
-            let started = Instant::now();
-            let result = state.with_db(|db| {
-                let path = abs_path_of(db, job.document_id)?;
-                if let Ok(mut cur) = current.lock() {
-                    *cur = Some((job.document_id, 0, 0));
-                }
-                index_document(db, job.document_id, std::path::Path::new(&path))
-            });
+    fn emit_events(&self, db: &Db, app: &dyn IndexEvents) -> Result<bool, ApiError> {
+        let events = store::take_events(db)?;
+        let pending = events.len() == 64;
+        for event in events {
+            app.finished(event);
+        }
+        self.report(db, app)?;
+        Ok(pending)
+    }
 
-            if let Ok(mut cur) = current.lock() {
-                *cur = None;
+    fn execute(
+        &self,
+        db: &Db,
+        job: &Job,
+        extractor: &dyn TextExtractor,
+        app: Option<&dyn IndexEvents>,
+    ) -> Result<(), ApiError> {
+        let started = Instant::now();
+        // A cancellation may have committed after claim and before this
+        // function starts. Always verify the first owner before opening a PDF.
+        let mut observed = None;
+        let mut last_check = Instant::now();
+        let invalidate = |id| {
+            if let Some(app) = app {
+                app.invalidate(id);
             }
-            if let Ok(mut c) = counters.lock() {
-                c.running = 0;
+            self.notify();
+        };
+        let mut check = |page_no, total_pages| {
+            loop {
+                let (closed, paused, revision) = {
+                    let mut ctl = self.control.lock().unwrap_or_else(|e| e.into_inner());
+                    ctl.current = Some(IndexCurrentDto {
+                        document_id: job.document_id,
+                        page_no,
+                        total_pages,
+                    });
+                    ctl.dirty = true;
+                    (ctl.closed, ctl.paused(), ctl.revision)
+                };
+                if closed {
+                    return Err(store::canceled());
+                }
+                if Some(revision) != observed || last_check.elapsed() >= PROGRESS_THROTTLE {
+                    db.with_read(|c| store::ensure_owner(c, job))?;
+                    observed = Some(revision);
+                    last_check = Instant::now();
+                }
+                if let Some(app) = app {
+                    self.report(db, app)?;
+                }
+                if !paused {
+                    break;
+                }
+                tracing::debug!(job_id = job.id, page_no, "index.yield");
+                #[cfg(test)]
+                gates::reach("paused");
+                if let Some(app) = app {
+                    self.emit_events(db, app)?;
+                }
+                self.wait(revision, PROGRESS_THROTTLE);
             }
-
-            let cancelled_now = cancelled.lock().map(|s| s.contains(&job.id)).unwrap_or(false);
-            let (state_name, error) = match (&result, cancelled_now) {
-                (_, true) => (JobFinishState::Canceled, None),
-                (Ok(IndexOutcome::Indexed { .. }), _) => {
-                    if let Ok(mut c) = counters.lock() {
-                        c.indexed += 1;
+            Ok(())
+        };
+        // A malformed PDF must not leave a permanently running job or stop the entire library.
+        let result = catch_unwind(AssertUnwindSafe(|| {
+            if let Some((root, path)) = &job.recheck {
+                check(0, 0)?;
+                // A burst of renames normally gets resolved by one watcher
+                // scan. Coalesce any remaining probes (including after restart)
+                // without walking the tree once per stale document.
+                let delay = {
+                    let mut ctl = self.control.lock().unwrap_or_else(|e| e.into_inner());
+                    let now = Instant::now();
+                    ctl.recheck_after.retain(|_, deadline| *deadline > now);
+                    if let Some(deadline) = ctl.recheck_after.get(root) {
+                        Some((deadline.duration_since(now).as_millis() as i64).max(250))
+                    } else {
+                        ctl.recheck_after
+                            .insert(*root, now + Duration::from_secs(2));
+                        None
                     }
-                    (JobFinishState::Done, None)
+                };
+                if let Some(delay) = delay {
+                    return store::postpone_probe(db, job, delay);
                 }
-                (Ok(IndexOutcome::NoText { .. }), _) => {
-                    if let Ok(mut c) = counters.lock() {
-                        c.no_text += 1;
+                #[cfg(test)]
+                gates::reach("source_recheck");
+                let mut changed = false;
+                let outcome = crate::library::scan::scan_checked(
+                    db,
+                    *root,
+                    path,
+                    crate::library::scan::clock_ms(),
+                    Some(job),
+                    |ids| {
+                        changed = true;
+                        for &id in ids {
+                            invalidate(id);
+                        }
+                    },
+                );
+                if changed {
+                    if let Some(app) = app {
+                        app.reconciled(*root);
                     }
-                    (JobFinishState::Done, None)
                 }
-                (Err(err), _) => {
-                    if let Ok(mut c) = counters.lock() {
-                        c.failed += 1;
+                let outcome = outcome?;
+                if !db.with_read(|c| store::owns(c, job))? {
+                    return Ok(());
+                }
+                // A different branch being unreadable must not starve an
+                // unchanged book whose original path has already returned.
+                if (outcome.incomplete || outcome.settling > 0)
+                    && !crate::index::source::FileVersion::at_path(&job.path).is_ok_and(|v| {
+                        v.size == job.size
+                            && v.mtime == job.mtime
+                            && job.identity.as_ref().is_some_and(|id| id == &v.identity)
+                    })
+                {
+                    return store::postpone_probe(
+                        db,
+                        job,
+                        if outcome.incomplete { 60_000 } else { 2_000 },
+                    );
+                }
+            }
+            index_document(db, job, extractor, &mut check, invalidate)
+        }))
+        .unwrap_or_else(|_| {
+            Err(ApiError::new(
+                ApiErrorCode::PdfCorrupt,
+                "解析 PDF 失败",
+                false,
+            ))
+        });
+        {
+            let mut ctl = self.control.lock().unwrap_or_else(|e| e.into_inner());
+            ctl.current = None;
+            ctl.dirty = true;
+        }
+        tracing::debug!(job_id=job.id,elapsed_ms=started.elapsed().as_millis() as u64,
+                        error=?result.as_ref().err().map(|e|e.code),"index.attempt");
+        if let Err(e) = result {
+            store::fail(db, job, &e)?;
+        }
+        Ok(())
+    }
+
+    fn tick(&self, db: &Db, app: Option<&dyn IndexEvents>) -> Result<bool, ApiError> {
+        let (closed, paused, _) = self.snapshot();
+        if closed {
+            return Ok(false);
+        }
+        let mut more = false;
+        if !paused {
+            if let Some(job) = store::claim(db)? {
+                self.execute(db, &job, &LopdfExtractor, app)?;
+                more = true;
+            }
+            let (closed, paused, _) = self.snapshot();
+            if !closed && !paused {
+                more |= store::collect_retired(db)?;
+            }
+        }
+        if let Some(app) = app {
+            more |= self.emit_events(db, app)?;
+        }
+        Ok(more)
+    }
+
+    pub fn spawn_worker(self: &Arc<Self>, app: AppHandle) {
+        let Ok(db) = app.state::<AppState>().db() else {
+            return;
+        };
+        let service = self.clone();
+        std::thread::spawn(move || {
+            set_background_priority();
+            let mut lease = None;
+            loop {
+                let (closed, _, revision) = service.snapshot();
+                if closed {
+                    break;
+                }
+                let mut run = || -> Result<bool, ApiError> {
+                    if lease.is_none() {
+                        let Some(handle) = acquire_lease(&db)? else {
+                            return Ok(false);
+                        };
+                        store::recover(&db)?;
+                        lease = Some(handle);
                     }
-                    (JobFinishState::Failed, Some(err.clone()))
+                    service.tick(&db, Some(&app))
+                };
+                match run() {
+                    Ok(true) => continue,
+                    Ok(false) => {}
+                    Err(err) => {
+                        // A failed final write (for example SQL_FULL) leaves the
+                        // ownership row intact. Recover it before claiming another job.
+                        tracing::warn!(?err, "索引任务暂时无法继续");
+                        lease = None;
+                    }
                 }
-            };
-
-            let elapsed_ms = started.elapsed().as_millis();
-            tracing::info!(job_id = job.id, document_id = job.document_id, ?state_name, elapsed_ms, "索引任务结束");
-
-            let _ = app.emit(
-                E_INDEX_JOB_FINISHED,
-                IndexJobFinishedEvent {
-                    job_id: job.id,
-                    document_id: job.document_id,
-                    state: state_name,
-                    error: error.clone(),
-                },
-            );
-            let status = IndexStatusDto {
-                paused: paused.load(Ordering::SeqCst),
-                workers: 1,
-                queued: queue.lock().map(|q| q.len() as i64).unwrap_or(0),
-                running: 0,
-                documents_indexed: counters.lock().map(|c| c.indexed).unwrap_or(0),
-                documents_pending: 0,
-                documents_failed: counters.lock().map(|c| c.failed).unwrap_or(0),
-                documents_no_text: counters.lock().map(|c| c.no_text).unwrap_or(0),
-                current: None,
-            };
-            let _ = app.emit(E_INDEX_PROGRESS, status);
-
-            // 重试：失败且未达上限时重新入队（attempts 递增，避免无限重试）。
-            if state_name == JobFinishState::Failed && job.attempts < MAX_ATTEMPTS {
-                let retry = Job { id: job.id, document_id: job.document_id, priority: job.priority, attempts: job.attempts + 1 };
-                if let Ok(mut q) = queue.lock() {
-                    q.push_back(retry);
-                }
-                if let Ok(mut c) = counters.lock() {
-                    c.failed -= 1; // 尚未终态
-                }
-                tracing::warn!(job_id = job.id, attempts = job.attempts + 1, "索引失败，重新入队");
+                let dirty = service
+                    .control
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner())
+                    .dirty;
+                service.wait(
+                    revision,
+                    if dirty {
+                        PROGRESS_THROTTLE
+                    } else {
+                        Duration::from_secs(2)
+                    },
+                );
             }
         });
     }
 }
 
-impl Default for IndexService {
-    fn default() -> Self {
-        Self::new()
+fn set_background_priority() {
+    #[cfg(windows)]
+    crate::db::enter_index_worker();
+}
+
+/// A separate zero-content SQLite file is a crash-safe OS lease. It holds no
+/// lock on the library and avoids reclaiming a live worker in another process.
+fn acquire_lease(db: &Db) -> Result<Option<Connection>, ApiError> {
+    let lock = Connection::open(db.path().with_extension("worker.lock"))
+        .map_err(|e| db_err("打开索引工作锁失败", e))?;
+    lock.busy_timeout(Duration::ZERO)
+        .map_err(|e| db_err("配置工作锁失败", e))?;
+    match lock.execute_batch("BEGIN IMMEDIATE") {
+        Ok(()) => Ok(Some(lock)),
+        Err(e) if e.sqlite_error_code() == Some(rusqlite::ErrorCode::DatabaseBusy) => Ok(None),
+        Err(e) => Err(db_err("取得索引所有权失败", e)),
     }
 }
 
-#[allow(dead_code)]
-fn unused(_: &ApiError) {}
+#[cfg(test)]
+pub(crate) mod gates;
+#[cfg(test)]
+mod tests;
+
+#[cfg(test)]
+fn run_one(state: &AppState, document_id: i64) -> Result<(), ApiError> {
+    let db = state.db()?;
+    db.transaction(|c| enqueue(c, document_id, 10))?;
+    assert!(state.index.tick(&db, None)?);
+    Ok(())
+}
+
+#[cfg(test)]
+pub(crate) fn drain_queue(db: &Db) -> Result<usize, ApiError> {
+    let service = IndexService::new();
+    let _lease = acquire_lease(db)?.expect("isolated worker");
+    store::recover(db)?;
+    while service.tick(db, None)? {}
+    let status = service.status(db)?;
+    Ok((status.documents_indexed + status.documents_no_text) as usize)
+}

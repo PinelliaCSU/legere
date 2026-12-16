@@ -1,6 +1,6 @@
-pub mod misc;
 pub mod index;
 pub mod library;
+pub mod misc;
 
 // Command 层只做参数校验 + DTO 转换，不写 SQL、不解析 PDF（docs/03 §M01）。
 //
@@ -10,17 +10,20 @@ pub mod library;
 use tauri::State;
 
 use crate::contracts::dto::{AppInfoDto, IntegrityReportDto, PingDto};
-use crate::error::{ApiError, ApiErrorCode};
+use crate::error::ApiError;
 use crate::state::AppState;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[tauri::command]
 pub async fn ping() -> Result<PingDto, ApiError> {
-    Ok(PingDto { ok: true, version: VERSION.to_string() })
+    Ok(PingDto {
+        ok: true,
+        version: VERSION.to_string(),
+    })
 }
 
-/// textEngine 仍为 "none"：文本提取由 M09 提供，届时替换。
+/// Report the actual offline extraction engine used by the index worker.
 #[tauri::command]
 pub async fn app_info(state: State<'_, AppState>) -> Result<AppInfoDto, ApiError> {
     let data_dir = state.data_dir.clone();
@@ -37,18 +40,13 @@ pub async fn app_info(state: State<'_, AppState>) -> Result<AppInfoDto, ApiError
         db_path: db_path.to_string_lossy().to_string(),
         fts_enabled,
         contentless_delete,
-        text_engine: "none".to_string(),
+        text_engine: "lopdf".to_string(),
     })
 }
 
 #[tauri::command]
-pub async fn db_integrity_check(state: State<'_, AppState>) -> Result<IntegrityReportDto, ApiError> {
-    state.with_db(|db| crate::db::integrity::check(db))
-}
-
-/// 未实现命令的统一形状：宁可显式 Unsupported，也不要返回假数据。
-#[allow(dead_code)]
-pub fn not_implemented(module: &str) -> ApiError {
-    ApiError::new(ApiErrorCode::Unsupported, "当前环境不支持该功能", false)
-        .with_detail(format!("{module} 尚未接入（等待对应模块交付）"))
+pub async fn db_integrity_check(
+    state: State<'_, AppState>,
+) -> Result<IntegrityReportDto, ApiError> {
+    state.run_db(crate::db::integrity::check).await
 }

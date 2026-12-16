@@ -2,6 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createIndexYield } from "./index-yield";
 
+const { call } = vi.hoisted(() => ({ call: vi.fn() }));
+vi.mock("../core/ipc", () => ({ call }));
+
 describe("阅读让位（P2-2）", () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -72,5 +75,39 @@ describe("阅读让位（P2-2）", () => {
     await vi.advanceTimersByTimeAsync(200);
     expect(calls.filter((c) => c === true)).toHaveLength(2);
     yieldTo.dispose();
+  });
+
+  it("跨书串行发送阅读暂停，旧书恢复重试不能越过新书暂停", async () => {
+    vi.useRealTimers();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => { release = resolve; });
+    call.mockReset()
+      .mockReturnValueOnce(gate)
+      .mockRejectedValueOnce(new Error("temporary IPC error"))
+      .mockResolvedValue(undefined);
+    const options = { pauseAfterMs: 0, resumeAfterMs: 10000 };
+    const first = createIndexYield(options);
+    const second = createIndexYield(options);
+    try {
+      first.notifyInteraction();
+      await vi.waitFor(() => expect(call).toHaveBeenCalledTimes(1));
+      first.dispose();
+      second.notifyInteraction();
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      expect(call).toHaveBeenCalledTimes(1);
+      release();
+      await vi.waitFor(() => expect(call).toHaveBeenCalledTimes(4));
+      second.dispose();
+      second.dispose();
+      await vi.waitFor(() => expect(call).toHaveBeenCalledTimes(5));
+      expect(call.mock.calls).toEqual([true, false, false, true, false].map((paused) => [
+        "index_pause",
+        { paused, source: "reader" },
+      ]));
+    } finally {
+      release();
+      first.dispose();
+      second.dispose();
+    }
   });
 });

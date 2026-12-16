@@ -1,4 +1,4 @@
-// DTO 与 docs/05-api-contracts.md §2 逐字对应（字段名 camelCase，可选字段用 null 而非 undefined）。
+// 字段名使用 camelCase。可省略的请求字段与可空的响应字段见 docs/05-api-contracts.md §2。
 // 本文件由 M02 维护；改字段名会同时破坏 Rust 侧 dto.rs，scripts/check-contracts.mjs 会拦截。
 
 export type MetaState = "pending" | "ok" | "failed";
@@ -75,6 +75,7 @@ export interface DocumentDetailDto extends DocumentDto {
 export interface DocumentQuery {
   text?: string;
   rootIds?: number[];
+  folder?: string;
   textStates?: TextState[];
   sort: "name" | "recent" | "added" | "size";
   order: "asc" | "desc";
@@ -82,8 +83,37 @@ export interface DocumentQuery {
   limit: number;
 }
 
+export interface DirectoryQuery {
+  rootId: number | null;
+  path: string;
+  offset: number;
+  limit: number;
+}
+
+export interface FolderDto {
+  rootId: number;
+  path: string;
+  name: string;
+  docCount: number;
+  hasChildren: boolean;
+}
+
+export interface DirectoryPageDto {
+  items: FolderDto[];
+  total: number;
+  documents: number;
+  offset: number;
+  limit: number;
+}
+
+export interface LibraryResumeDto {
+  activeDocumentId: number | null;
+  latest: DocumentDto | null;
+}
+
 export interface DocumentSourceDto {
   url: string;
+  sizeBytes: number;
   pageCount: number | null;
   fileName: string;
 }
@@ -108,8 +138,15 @@ export interface BookmarkDto {
   updatedAt: string;
 }
 
+export interface IndexCurrentDto {
+  documentId: number;
+  pageNo: number;
+  totalPages: number;
+}
+
 export interface IndexStatusDto {
   paused: boolean;
+  manualPaused: boolean;
   workers: number;
   queued: number;
   running: number;
@@ -117,7 +154,7 @@ export interface IndexStatusDto {
   documentsPending: number;
   documentsFailed: number;
   documentsNoText: number;
-  current: { documentId: number; pageNo: number; totalPages: number } | null;
+  current: IndexCurrentDto | null;
 }
 
 export interface GlobalSearchParams {
@@ -144,6 +181,7 @@ export interface GlobalSearchResultDto {
 export interface GlobalSearchPageDto {
   items: GlobalSearchResultDto[];
   totalDocuments: number;
+  snapshot: string;
   offset: number;
   limit: number;
   tookMs: number;
@@ -175,4 +213,6 @@ export interface ScanOutcomeDto {
   updated: number;
   revived: number;
   removed: number;
+  incompleteRoots: number;
+  settling: number;
 }

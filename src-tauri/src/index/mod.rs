@@ -4,11 +4,13 @@
 
 pub mod extract;
 pub mod segment;
+pub(crate) mod source;
 pub mod writer;
 
 pub use extract::{DocMeta, LopdfExtractor, PageText, TextExtractor};
 pub use segment::{build_seg_text, segment_query, tokens};
-pub use writer::{abs_path_of, index_document, mark_failed, IndexOutcome};
+pub use source::{file_identity, file_identity_from_handle};
+pub(crate) use writer::index_document;
 
 #[cfg(test)]
 mod tests;

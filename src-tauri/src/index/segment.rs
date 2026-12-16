@@ -34,7 +34,30 @@ fn normalize_token(raw: &str) -> Option<String> {
 
 /// 写入 FTS5 的 seg_text：token 之间用单空格分隔（docs/04 §7）。
 pub fn build_seg_text(raw: &str) -> String {
-    tokens(raw).join(" ")
+    // The document path needs one string, not one allocation per word.
+    // Preserve Unicode casing (including context-sensitive mappings) in the
+    // shared query normalizer. ASCII output can go directly into this buffer.
+    let mut out = String::with_capacity(raw.len());
+    for token in jieba().cut(raw, false) {
+        let word = token.word;
+        if word.is_ascii() {
+            let mut chars = word.bytes().filter(u8::is_ascii_alphanumeric);
+            let Some(first) = chars.next() else {
+                continue;
+            };
+            if !out.is_empty() {
+                out.push(' ');
+            }
+            out.push(first.to_ascii_lowercase() as char);
+            out.extend(chars.map(|b| b.to_ascii_lowercase() as char));
+        } else if let Some(normalized) = normalize_token(word) {
+            if !out.is_empty() {
+                out.push(' ');
+            }
+            out.push_str(&normalized);
+        }
+    }
+    out
 }
 
 /// 查询串切分：与文档侧共用同一实现（对称性）。

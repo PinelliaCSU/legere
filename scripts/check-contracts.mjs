@@ -1,19 +1,20 @@
 #!/usr/bin/env node
-// 契约一致性检查（docs/05-api-contracts.md §10 / M02 交付物）。
+// 契约一致性检查（docs/05-api-contracts.md §9）。
 // 纯 Node 实现，不依赖 node_modules：CI 与本地都能直接跑。
 //
-// 检查三件事：
+// 检查前后端 DTO、事件、命令注册和入参名称、错误码。
 //   1) DTO 字段：src/contracts/types.ts 的 camelCase 字段 == src-tauri/src/contracts/dto.rs 的 snake_case 字段转 camel
 //   2) Command 名：src/contracts/cmd.ts 的 CMD 值集合 == src-tauri/src/contracts/cmd.rs 的常量值集合
 //   3) 错误码：src/contracts/errors.ts 的 API_ERROR_CODES == src-tauri/src/error.rs 的 serde rename
 // 任何一项不一致 -> exit 1（阻塞 pnpm build，见裁决 T3）。
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
+const docs = read("docs/05-api-contracts.md");
 
 const snakeToCamel = (s) => s.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
 
@@ -80,11 +81,23 @@ function countBraces(line) {
 }
 
 const problems = [];
-const notes = [];
 
 // ── 1) DTO 字段 ──
-const tsTypes = parseTsInterfaces(read("src/contracts/types.ts"));
-const rsStructs = parseRustStructs(read("src-tauri/src/contracts/dto.rs"));
+const tsEvents = read("src/contracts/evt.ts");
+const rsEvents = read("src-tauri/src/contracts/evt.rs");
+const tsTypes = parseTsInterfaces(read("src/contracts/types.ts") + "\n" + tsEvents);
+tsTypes.delete("EventMap");
+const rsStructs = parseRustStructs(read("src-tauri/src/contracts/dto.rs") + "\n" + rsEvents);
+for (const name of rsStructs.keys()) {
+  if (!tsTypes.has(name)) problems.push("TS 侧缺少结构体: " + name);
+}
+const tsEvtNames = [...tsEvents.matchAll(/^\s{2}[A-Z_]+:\s*"([^"]+)"/gm)].map(m => m[1]).sort();
+const rsEvtNames = [...rsEvents.matchAll(/^pub const E_\w+: &str = "([^"]+)"/gm)].map(m => m[1]).sort();
+const eventMap = [...tsEvents.matchAll(/^\s{2}"([^"]+)":/gm)].map(m => m[1]).sort();
+const documentedEvents = [...docs.matchAll(/^\| `([a-z]+:\/\/[a-z-]+)` \|/gm)].map(m => m[1]).sort();
+for (const names of [rsEvtNames, eventMap, documentedEvents]) {
+  if (names.join(",") !== tsEvtNames.join(",")) problems.push("事件名不一致: " + names.join(","));
+}
 
 const flattenTs = (name, seen = new Set()) => {
   const node = tsTypes.get(name);
@@ -98,7 +111,7 @@ let comparedTypes = 0;
 for (const [tsName, node] of tsTypes) {
   const rs = rsStructs.get(tsName);
   if (!rs) {
-    notes.push(`Rust 侧缺少结构体: ${tsName}（若该 DTO 尚未由 Rust 实现，属阶段性缺口）`);
+    problems.push(`Rust 侧缺少结构体: ${tsName}`);
     continue;
   }
   comparedTypes += 1;
@@ -110,12 +123,46 @@ for (const [tsName, node] of tsTypes) {
 
 // ── 2) Command 名 ──
 const tsCmdValues = [...read("src/contracts/cmd.ts").matchAll(/^\s{2}[A-Z_]+:\s*"([a-z_]+)"/gm)].map((m) => m[1]);
-const rsCmdValues = [...read("src-tauri/src/contracts/cmd.rs").matchAll(/^pub const [A-Z_]+: &str = "([a-z_]+)";/gm)].map((m) => m[1]);
+const rsCmdSource = read("src-tauri/src/contracts/cmd.rs");
+const rsConstants = new Map([...rsCmdSource.matchAll(/^pub const ([A-Z_]+): &str = "([a-z_]+)";/gm)].map(m => [m[1], m[2]]));
+const rsCmdValues = [...rsConstants.values()];
 const tsCmdSet = new Set(tsCmdValues);
 const rsCmdSet = new Set(rsCmdValues);
 for (const v of tsCmdSet) if (!rsCmdSet.has(v)) problems.push(`Command 仅 TS 有: ${v}`);
 for (const v of rsCmdSet) if (!tsCmdSet.has(v)) problems.push(`Command 仅 Rust 有: ${v}`);
-if (tsCmdSet.size !== 33) problems.push(`Command 数量应为 33，实际 ${tsCmdSet.size}`);
+if (tsCmdSet.size !== 35) problems.push(`Command 数量应为 35，实际 ${tsCmdSet.size}`);
+const rustRegistry = rsCmdSource.match(/pub const COMMAND_NAMES[^{=]*=\s*\[([\s\S]*?)\];/)?.[1] ?? "";
+const registered = [...rustRegistry.matchAll(/\b([A-Z_]+)\s*,?/g)].map(m => rsConstants.get(m[1]));
+const handlers = read("src-tauri/src/lib.rs").match(/generate_handler!\s*\[([\s\S]*?)\]/)?.[1] ?? "";
+const invoked = [...handlers.matchAll(/commands::(?:[a-z_]+::)*([a-z_]+)/g)].map(m => m[1]);
+const tsMap = [...read("src/contracts/cmd.ts").matchAll(/^\s{2}([a-z_]+):\s*\{\s*args:/gm)].map(m => m[1]);
+const documented = [...docs.matchAll(/^\| \d+ \| `([a-z_]+)` \|/gm)].map(m => m[1]);
+for (const [label, names] of [
+  ["docs/05", documented],
+  ["CMD", tsCmdValues], ["CommandMap", tsMap], ["Rust constants", rsCmdValues],
+  ["Rust COMMAND_NAMES", registered], ["Tauri generate_handler!", invoked],
+]) {
+  if (names.length !== new Set(names).size) problems.push(`${label} 含重复注册`);
+  for (const name of tsCmdSet) if (!names.includes(name)) problems.push(`${label} 缺少: ${name}`);
+  for (const name of names) if (!tsCmdSet.has(name)) problems.push(`${label} 多出: ${name}`);
+}
+
+// 检查命令的顶层参数。AppHandle 和 State 由 Tauri 注入。
+const tsArgs = new Map([...read("src/contracts/cmd.ts").matchAll(
+  /^\s{2}([a-z_]+):\s*\{\s*args:\s*(?:\{([^{}]*)\}|Record<string,\s*never>)/gm,
+)].map(([, name, body]) => [name, [...(body ?? "").matchAll(/(\w+)\??\s*:/g)].map(m => m[1]).sort()]));
+const rustCommands = readdirSync(join(root,"src-tauri/src/commands")).filter(name => name.endsWith(".rs"))
+  .map(name => read("src-tauri/src/commands/" + name)).join("\n");
+const rsArgs = new Map([...rustCommands.matchAll(/pub async fn (\w+)\(\s*([^)]*)\)/g)].map(([, name, body]) =>
+  [name, [...body.matchAll(/(?:^|,)\s*(\w+)\s*:\s*(\w+)/g)]
+    .filter(m => !["AppHandle", "State"].includes(m[2])).map(m => snakeToCamel(m[1])).sort()]));
+for (const name of tsCmdSet) {
+  const client = tsArgs.get(name);
+  const command = rsArgs.get(name);
+  if (!client || !command || client.join(",") !== command.join(",")) {
+    problems.push(name + " 参数不一致，TS=" + client + "，Rust=" + command);
+  }
+}
 
 // ── 3) 错误码 ──
 const tsCodes = new Set([...read("src/contracts/errors.ts").matchAll(/"(E_[A-Z_]+)"/g)].map((m) => m[1]));
@@ -124,11 +171,21 @@ for (const c of tsCodes) if (!rsCodes.has(c)) problems.push(`错误码仅 TS 有
 for (const c of rsCodes) if (!tsCodes.has(c)) problems.push(`错误码仅 Rust 有: ${c}`);
 if (tsCodes.size !== 12) problems.push(`错误码数量应为 12，实际 ${tsCodes.size}`);
 
+// ── 4) 调度器默认预算。历史修订表曾与代码中的实际默认值不一致。 ──
+const defaults = read("src/render/types.ts").match(/export const DEFAULT_BUDGET[^=]*=\s*\{([^}]+)\}/)?.[1] ?? "";
+for (const field of ["maxConcurrent", "cacheBytes", "prefetchPages"]) {
+  const value = defaults.match(new RegExp(field + ":\\s*([0-9_]+)"))?.[1]?.replaceAll("_", "");
+  const stated = [...docs.matchAll(new RegExp("\\b" + field + "\\s*=\\s*([0-9_]+)", "g"))]
+    .map(match => match[1].replaceAll("_", ""));
+  if (!value || !stated.length || stated.some(item => item !== value)) {
+    problems.push("渲染默认预算 " + field + " 不一致，TS=" + value + "，docs/05=" + stated);
+  }
+}
+
 // ── 输出 ──
 console.log(`比对 DTO 类型数: ${comparedTypes}`);
 console.log(`Command: TS ${tsCmdSet.size} / Rust ${rsCmdSet.size}`);
 console.log(`错误码: TS ${tsCodes.size} / Rust ${rsCodes.size}`);
-for (const n of notes) console.log(`note: ${n}`);
 if (problems.length > 0) {
   console.error("\n契约不一致:");
   for (const p of problems) console.error("  - " + p);

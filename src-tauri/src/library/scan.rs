@@ -1,13 +1,19 @@
-// 递归扫描 + 增量 diff（纯函数部分可单测，落库部分走 Repository）。
-
+//! 同一库根的手动刷新和文件通知共用一次增量扫描。
+//! 文件树遍历和身份识别均在写锁外，只有一个小批次的变更和持久入队共享事务。
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use crate::db::repo::{path_key, DocFact, DocumentRepo, NewDocument, SqlRepos};
-use crate::db::{db_err, now_utc, Db};
+use rusqlite::{params, Connection};
+
+use crate::db::repo::{path_key, set_file_identity, DocFact, DocumentRepo, NewDocument, SqlRepos};
+use crate::db::{db_err, io_err, now_utc, Db};
 use crate::error::{ApiError, ApiErrorCode};
+use crate::index::source::{stable_file_key, FileVersion};
 
-/// 半写保护：mtime 距今 < 2s 的文件跳过本轮，避免读到下载中的半个文件。
 const SETTLE_MS: i64 = 2_000;
+const WRITE_BATCH: usize = 64;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FoundFile {
@@ -15,6 +21,7 @@ pub struct FoundFile {
     pub abs_path: String,
     pub size_bytes: i64,
     pub mtime_ms: i64,
+    pub identity: String,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -24,175 +31,528 @@ pub struct ScanOutcome {
     pub updated: usize,
     pub revived: usize,
     pub removed: usize,
+    pub changed_ids: Vec<i64>,
+    pub retry_in: Option<Duration>,
+    pub settling: usize,
+    pub incomplete: bool,
 }
 
-/// 递归收集 *.pdf（大小写不敏感），跳过隐藏目录与系统目录。
-pub fn collect_pdfs(root: &Path, now_ms: i64) -> Vec<FoundFile> {
-    let mut out = Vec::new();
-    walk(root, root, now_ms, &mut out);
-    out
+#[derive(Default)]
+struct Inventory {
+    found: Vec<FoundFile>,
+    settling: HashMap<String, String>,
+    retry_in: Option<Duration>,
+    incomplete: bool,
 }
 
-fn walk(root: &Path, dir: &Path, now_ms: i64, out: &mut Vec<FoundFile>) {
-    let Ok(entries) = std::fs::read_dir(dir) else { return };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        let name = entry.file_name().to_string_lossy().to_string();
-        if name.starts_with('.') {
-            continue;
+fn inventory(
+    root: &Path,
+    now_ms: i64,
+    due: Option<&crate::jobs::store::Job>,
+) -> Result<Inventory, ApiError> {
+    let mut result = Inventory::default();
+    let mut pending = vec![root.to_path_buf()];
+    while let Some(dir) = pending.pop() {
+        let entries = match std::fs::read_dir(&dir) {
+            Ok(entries) => entries,
+            Err(err) if dir == root => return Err(io_err("文献库暂时不可访问", err)),
+            Err(_) => {
+                // 子树未读完时仍可接纳其余已确认的新增/修改，但本轮禁止推断任何删除。
+                result.incomplete = true;
+                continue;
+            }
+        };
+        for entry in entries {
+            let Ok(entry) = entry else {
+                result.incomplete = true;
+                continue;
+            };
+            if entry.file_name().to_string_lossy().starts_with('.') {
+                continue;
+            }
+            let path = entry.path();
+            let Ok(kind) = entry.file_type() else {
+                result.incomplete = true;
+                continue;
+            };
+            if kind.is_dir() {
+                // 目录联接可能指回祖先，不能让它拖住整棵树。
+                #[cfg(windows)]
+                {
+                    use std::os::windows::fs::MetadataExt;
+                    match entry.metadata() {
+                        Ok(m) if m.file_attributes() & 0x400 != 0 => continue,
+                        Err(_) => {
+                            result.incomplete = true;
+                            continue;
+                        }
+                        _ => {}
+                    }
+                }
+                pending.push(path);
+                continue;
+            }
+            if !kind.is_file()
+                || !path
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf"))
+            {
+                continue;
+            }
+            let rel_path = path
+                .strip_prefix(root)
+                .expect("directory descendant")
+                .to_string_lossy()
+                .replace('\\', "/");
+            // 使用同一个文件句柄的版本、长度和时间，避免两次 stat 之间被替换。
+            let version = match FileVersion::at_path(&path) {
+                Ok(v) => v,
+                Err(_) => {
+                    result.incomplete = true;
+                    continue;
+                }
+            };
+            let age = now_ms.saturating_sub(version.mtime);
+            // A queued metadata probe has already passed its persisted
+            // settlement deadline. A further change still starts a new wait.
+            let due_here = due.is_some_and(|job| {
+                job.path == path && job.size == version.size && job.mtime == version.mtime
+            });
+            if age < SETTLE_MS && !due_here {
+                result
+                    .settling
+                    .insert(path_key(&rel_path), version.identity);
+                let delay =
+                    Duration::from_millis(SETTLE_MS.saturating_sub(age).clamp(100, 60_000) as u64);
+                result.retry_in = Some(result.retry_in.map_or(delay, |old| old.min(delay)));
+                continue;
+            }
+            result.found.push(FoundFile {
+                rel_path,
+                abs_path: path.to_string_lossy().replace('\\', "/"),
+                size_bytes: version.size,
+                mtime_ms: version.mtime,
+                identity: version.identity,
+            });
         }
-        let Ok(meta) = entry.metadata() else { continue };
-        if meta.is_dir() {
-            walk(root, &path, now_ms, out);
-            continue;
-        }
-        if !meta.is_file() {
-            continue;
-        }
-        let lower = name.to_lowercase();
-        if !lower.ends_with(".pdf") {
-            continue;
-        }
-        let mtime_ms = meta
-            .modified()
-            .ok()
-            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-            .map(|d| d.as_millis() as i64)
-            .unwrap_or(0);
-        if now_ms.saturating_sub(mtime_ms) < SETTLE_MS {
-            // 正在写入：本轮跳过，下一轮会补上（不提示，属实现细节）。
-            continue;
-        }
-        let Ok(rel) = path.strip_prefix(root) else { continue };
-        out.push(FoundFile {
-            rel_path: rel.to_string_lossy().replace('\\', "/"),
-            abs_path: path.to_string_lossy().replace('\\', "/"),
-            size_bytes: meta.len() as i64,
-            mtime_ms,
-        });
     }
+    Ok(result)
 }
 
-/// 纯 diff：算出新增/变更/复活/移除。不触库，便于单测。
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct ScanDiff {
     pub insert: Vec<FoundFile>,
     pub update: Vec<(i64, FoundFile)>,
+    pub moved: Vec<(i64, FoundFile)>,
     pub revive: Vec<(i64, FoundFile)>,
     pub remove: Vec<i64>,
+    pub identify: Vec<(i64, String)>,
+    displaced: HashMap<i64, i64>,
+}
+
+impl ScanDiff {
+    fn record_change(&mut self, fact: &DocFact, file: FoundFile) {
+        let same_file = fact
+            .file_identity
+            .as_deref()
+            .is_some_and(|identity| stable_file_key(identity) == stable_file_key(&file.identity));
+        if same_file
+            && fact.rel_path != file.rel_path
+            && fact.size_bytes == file.size_bytes
+            && fact.mtime_ms == file.mtime_ms
+        {
+            self.moved.push((fact.id, file));
+        } else {
+            self.update.push((fact.id, file));
+        }
+    }
 }
 
 pub fn diff(existing: &[DocFact], found: &[FoundFile]) -> ScanDiff {
-    let mut d = ScanDiff::default();
-    let mut by_key: std::collections::HashMap<&str, &DocFact> = std::collections::HashMap::new();
-    for fact in existing {
-        by_key.insert(fact.rel_path_key.as_str(), fact);
-    }
+    reconcile(existing, found, &HashMap::new(), false)
+}
 
-    for file in found {
-        let key = path_key(&file.rel_path);
-        match by_key.get(key.as_str()) {
-            None => d.insert.push(file.clone()),
-            Some(fact) => {
-                let changed = fact.size_bytes != file.size_bytes || fact.mtime_ms != file.mtime_ms;
-                if fact.deleted_at.is_some() {
-                    d.revive.push((fact.id, file.clone()));
-                } else if changed {
-                    d.update.push((fact.id, file.clone()));
-                }
+// Rows displaced by a different, identified book keep their real paths, file
+// identity, bookmarks and progress. Only the two uniqueness keys are retired.
+// The scanner never descends into dot-prefixed directories.
+const DISPLACED: &str = ".legere-displaced/";
+
+fn reconcile(
+    existing: &[DocFact],
+    found: &[FoundFile],
+    settling: &HashMap<String, String>,
+    incomplete: bool,
+) -> ScanDiff {
+    let mut d = ScanDiff::default();
+    if existing.is_empty() {
+        d.insert.extend_from_slice(found);
+        return d;
+    }
+    let by_path: HashMap<_, _> = existing
+        .iter()
+        .map(|f| (f.rel_path_key.as_str(), f))
+        .collect();
+    // A stable native identity can take precedence over a path only for a
+    // one-to-one match. Hard links must not combine two sets of reading data.
+    let mut identities = HashMap::new();
+    let mut protected = HashSet::new();
+    let waiting: HashSet<_> = settling.values().map(|s| stable_file_key(s)).collect();
+    for fact in existing {
+        let identity = fact.file_identity.as_deref().map(stable_file_key);
+        if settling.contains_key(&fact.rel_path_key)
+            || identity.is_some_and(|key| waiting.contains(key))
+        {
+            protected.insert(fact.id);
+        }
+        if fact.deleted_at.is_none() || fact.rel_path_key.starts_with(DISPLACED) {
+            if let Some(key) = identity {
+                identities
+                    .entry(key)
+                    .and_modify(|slot| *slot = None)
+                    .or_insert(Some(fact));
             }
         }
     }
-
-    let found_keys: std::collections::HashSet<String> =
-        found.iter().map(|f| path_key(&f.rel_path)).collect();
-    for fact in existing {
-        // 文件已消失且之前未软删 -> 软删除；C3 分支只清理，不排任务（契约 R12）。
-        if fact.deleted_at.is_none() && !found_keys.contains(&fact.rel_path_key) {
-            d.remove.push(fact.id);
+    let mut seen = HashSet::new();
+    for file in found {
+        let key = stable_file_key(&file.identity);
+        if waiting.contains(key) || !seen.insert(key) {
+            identities.remove(key);
         }
+    }
+    let native = |file: &FoundFile| {
+        identities
+            .get(stable_file_key(&file.identity))
+            .copied()
+            .flatten()
+    };
+
+    // Reserve both ends before assigning documents by path. This handles
+    // swaps and a new file arriving at the same time its predecessor moves.
+    let mut assigned = HashSet::new();
+    let mut bindings = Vec::with_capacity(found.len());
+    let mut dependents = HashMap::new();
+    for file in found {
+        let key = path_key(&file.rel_path);
+        let occupant = by_path.get(key.as_str()).copied();
+        let source = native(file);
+        if let Some(fact) = source {
+            assigned.insert(fact.id);
+            if fact.rel_path_key != key {
+                if incomplete {
+                    protected.insert(fact.id);
+                }
+                if let Some(old) = occupant {
+                    dependents.insert(old.id, fact.id);
+                    d.displaced.insert(fact.id, old.id);
+                }
+            }
+        }
+        bindings.push((file, source, occupant));
+    }
+    // In an incomplete tree or during a write, defer the connected moves.
+    // Unrelated additions, updates and deletions can still progress.
+    let mut pending: Vec<_> = protected.iter().copied().collect();
+    while let Some(id) = pending.pop() {
+        for next in [dependents.get(&id), d.displaced.get(&id)]
+            .into_iter()
+            .flatten()
+        {
+            if protected.insert(*next) {
+                pending.push(*next);
+            }
+        }
+    }
+    for (file, source, occupant) in bindings {
+        if source.is_some_and(|f| protected.contains(&f.id))
+            || occupant.is_some_and(|f| protected.contains(&f.id))
+        {
+            continue;
+        }
+        let Some(fact) = source.or_else(|| occupant.filter(|f| !assigned.contains(&f.id))) else {
+            d.insert.push(file.clone());
+            continue;
+        };
+        assigned.insert(fact.id);
+        if fact.deleted_at.is_some() {
+            d.revive.push((fact.id, file.clone()));
+        } else if fact.size_bytes != file.size_bytes
+            || fact.mtime_ms != file.mtime_ms
+            || fact.rel_path != file.rel_path
+            || fact
+                .file_identity
+                .as_ref()
+                .is_some_and(|v| v != &file.identity)
+        {
+            d.record_change(fact, file.clone());
+        } else if fact.file_identity.is_none() {
+            d.identify.push((fact.id, file.identity.clone()));
+        }
+    }
+    if !incomplete {
+        d.remove.extend(
+            existing
+                .iter()
+                .filter(|f| {
+                    f.deleted_at.is_none()
+                        && !assigned.contains(&f.id)
+                        && !protected.contains(&f.id)
+                })
+                .map(|f| f.id),
+        );
     }
     d
 }
 
-pub fn scan_root(db: &Db, root_id: i64, root_path: &Path) -> Result<ScanOutcome, ApiError> {
-    let now_ms = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_millis() as i64)
-        .unwrap_or(0);
-    scan_root_with_now(db, root_id, root_path, now_ms)
+type RootKey = (PathBuf, i64);
+type ScanLocks = HashMap<RootKey, Weak<Mutex<()>>>;
+
+pub(crate) fn root_lock(db: &Db, id: i64) -> Arc<Mutex<()>> {
+    static LOCKS: OnceLock<Mutex<ScanLocks>> = OnceLock::new();
+    let mut locks = LOCKS
+        .get_or_init(Mutex::default)
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    locks.retain(|_, guard| guard.strong_count() > 0);
+    let weak = locks.entry((db.path().to_path_buf(), id)).or_default();
+    weak.upgrade().unwrap_or_else(|| {
+        let guard = Arc::new(Mutex::new(()));
+        *weak = Arc::downgrade(&guard);
+        guard
+    })
+}
+
+fn check_root(conn: &Connection, id: i64, path: &str) -> Result<(), ApiError> {
+    let current: bool = conn
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM library_roots WHERE id=?1 AND replace(path,char(92),'/')=?2 AND enabled=1)",
+            params![id, path],
+            |row| row.get(0),
+        )
+        .map_err(|e| db_err("核对文献库失败", e))?;
+    if !current {
+        return Err(ApiError::new(ApiErrorCode::Canceled, "库根已变更", false));
+    }
+    Ok(())
+}
+
+#[derive(Clone, Copy)]
+enum UpdateKind {
+    Content,
+    Move,
+}
+
+enum Change<'a> {
+    New(&'a FoundFile),
+    Update(i64, &'a FoundFile, UpdateKind),
+    Remove(i64),
+    Identify(i64, &'a str),
+}
+
+impl Change<'_> {
+    fn apply(
+        &self,
+        conn: &Connection,
+        root: i64,
+        displaced: &HashMap<i64, i64>,
+    ) -> Result<Option<i64>, ApiError> {
+        let (id, file) = match *self {
+            Change::New(file) => {
+                let id = SqlRepos.insert_found(
+                    conn,
+                    NewDocument {
+                        library_root_id: root,
+                        rel_path: &file.rel_path,
+                        abs_path: &file.abs_path,
+                        file_name: file.rel_path.rsplit('/').next().unwrap_or(&file.rel_path),
+                        size_bytes: file.size_bytes,
+                        mtime_ms: file.mtime_ms,
+                    },
+                )?;
+                (id, file)
+            }
+            Change::Update(id, file, kind) => {
+                if let Some(&old) = displaced.get(&id) {
+                    // Vacate only the expected prior owner's keys. If its move
+                    // is in a later batch, it remains safely recoverable by
+                    // identity even if the application exits between commits.
+                    conn.execute(
+                        "UPDATE documents SET rel_path_key=?1,abs_path_key=?1,
+                         source_rev=source_rev+(deleted_at IS NULL),active_gen=NULL,text_state='pending',
+                         deleted_at=COALESCE(deleted_at,?2) WHERE id=?3 AND library_root_id=?4 AND rel_path_key=?5",
+                        params![format!("{DISPLACED}{old}"), now_utc(), old, root, path_key(&file.rel_path)],
+                    ).map_err(|e| db_err("保留旧文献记录失败",e))?;
+                }
+                if matches!(kind, UpdateKind::Move) {
+                    // Keep metadata, bookmarks and progress for a confirmed same-file move.
+                    // The source revision still changes because a job owns its original path.
+                    conn.execute(
+                        "UPDATE documents SET source_rev=source_rev+1,active_gen=NULL,text_state='pending',
+                         index_error_code=NULL,index_error_msg=NULL,deleted_at=NULL,updated_at=?1 WHERE id=?2",
+                        params![now_utc(),id]
+                    ).map_err(|e|db_err("更新移动文献版本失败",e))?;
+                } else {
+                    SqlRepos.revive(conn, id)?;
+                    SqlRepos.update_facts(conn, id, file.size_bytes, file.mtime_ms)?;
+                }
+                conn.execute(
+                    "UPDATE documents SET rel_path=?1,rel_path_key=?2,abs_path=?3,abs_path_key=?4,file_name=?5
+                     WHERE id=?6 AND (rel_path<>?1 OR abs_path<>?3 OR rel_path_key<>?2 OR abs_path_key<>?4)",
+                    params![file.rel_path, path_key(&file.rel_path), file.abs_path, path_key(&file.abs_path),
+                        file.rel_path.rsplit('/').next(), id],
+                ).map_err(|e| db_err("更新文献路径失败", e))?;
+                (id, file)
+            }
+            Change::Remove(id) => {
+                SqlRepos.soft_delete(conn, id)?;
+                return Ok(Some(id));
+            }
+            Change::Identify(id, identity) => {
+                set_file_identity(conn, id, identity)?;
+                return Ok(None);
+            }
+        };
+        set_file_identity(conn, id, &file.identity)?;
+        crate::jobs::enqueue(conn, id, 10)?;
+        Ok(Some(id))
+    }
+}
+
+pub fn scan_root(db: &Db, id: i64, path: &Path) -> Result<ScanOutcome, ApiError> {
+    scan_root_with_now(db, id, path, clock_ms())
+}
+
+pub(crate) fn clock_ms() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as i64
 }
 
 pub fn scan_root_with_now(
     db: &Db,
-    root_id: i64,
-    root_path: &Path,
+    id: i64,
+    path: &Path,
     now_ms: i64,
 ) -> Result<ScanOutcome, ApiError> {
-    let found = collect_pdfs(root_path, now_ms);
-    let repos = SqlRepos;
+    scan_incremental(db, id, path, now_ms, |_| {})
+}
 
-    let mut outcome = ScanOutcome { scanned: found.len(), ..Default::default() };
+pub(crate) fn scan_incremental(
+    db: &Db,
+    id: i64,
+    path: &Path,
+    now_ms: i64,
+    on_commit: impl FnMut(&[i64]),
+) -> Result<ScanOutcome, ApiError> {
+    scan_checked(db, id, path, now_ms, None, on_commit)
+}
 
-    let existing = db.with_write(|conn| repos.facts_by_root(conn, root_id))?;
-    let d = diff(&existing, &found);
-
-    db.with_write(|conn| {
-        let tx_save = conn.savepoint().map_err(|e| db_err("创建扫描保存点失败", e))?;
-
-        for file in &d.insert {
-            let file_name = PathBuf::from(&file.rel_path)
-                .file_name()
-                .map(|n| n.to_string_lossy().to_string())
-                .unwrap_or_else(|| file.rel_path.clone());
-            repos.insert_found(
-                &tx_save,
-                NewDocument {
-                    library_root_id: root_id,
-                    rel_path: &file.rel_path,
-                    abs_path: &file.abs_path,
-                    file_name: &file_name,
-                    size_bytes: file.size_bytes,
-                    mtime_ms: file.mtime_ms,
-                },
-            )?;
+pub(crate) fn scan_checked(
+    db: &Db,
+    id: i64,
+    path: &Path,
+    now_ms: i64,
+    probe: Option<&crate::jobs::store::Job>,
+    mut on_commit: impl FnMut(&[i64]),
+) -> Result<ScanOutcome, ApiError> {
+    let guard = root_lock(db, id);
+    let _scan = guard
+        .lock()
+        .map_err(|_| ApiError::internal("扫描锁不可用"))?;
+    let normalized = path.to_string_lossy().replace('\\', "/");
+    db.with_read(|conn| {
+        check_root(conn, id, &normalized)?;
+        if let Some(job) = probe {
+            crate::jobs::store::ensure_owner(conn, job)?;
         }
-        for (id, file) in &d.update {
-            repos.update_facts(&tx_save, *id, file.size_bytes, file.mtime_ms)?;
-        }
-        for (id, file) in &d.revive {
-            repos.revive(&tx_save, *id)?;
-            repos.update_facts(&tx_save, *id, file.size_bytes, file.mtime_ms)?;
-        }
-        for id in &d.remove {
-            repos.soft_delete(&tx_save, *id)?;
-        }
-
-        tx_save.commit().map_err(|e| db_err("提交扫描保存点失败", e))?;
         Ok(())
     })?;
-
-    outcome.added = d.insert.len();
-    outcome.updated = d.update.len();
-    outcome.revived = d.revive.len();
-    outcome.removed = d.remove.len();
-
-    tracing::info!(
-        root_id,
-        scanned = outcome.scanned,
-        added = outcome.added,
-        updated = outcome.updated,
-        revived = outcome.revived,
-        removed = outcome.removed,
-        at = %now_utc(),
-        "扫描完成"
+    let started = Instant::now();
+    let inventory = inventory(path, now_ms, probe)?;
+    let walk_us = started.elapsed().as_micros() as u64;
+    let existing = db.with_read(|conn| SqlRepos.facts_by_root(conn, id))?;
+    let changes = reconcile(
+        &existing,
+        &inventory.found,
+        &inventory.settling,
+        inventory.incomplete,
     );
-
-    if outcome.scanned == 0 && outcome.removed == 0 && outcome.added == 0 {
-        // 空目录不是错误，但值得留痕（常见于根目录选错）。
-        tracing::warn!(root = %root_path.display(), "扫描未发现任何 PDF");
+    if inventory.incomplete {
+        tracing::warn!(root_id = id, "未能读取所有文件，本轮保留未确认的文献");
     }
+    let diff_us = started.elapsed().as_micros() as u64 - walk_us;
 
+    let mut outcome = ScanOutcome {
+        scanned: inventory.found.len() + inventory.settling.len(),
+        added: changes.insert.len(),
+        updated: changes.update.len() + changes.moved.len(),
+        revived: changes.revive.len(),
+        removed: changes.remove.len(),
+        changed_ids: Vec::new(),
+        retry_in: inventory.retry_in,
+        settling: inventory.settling.len(),
+        incomplete: inventory.incomplete,
+    };
+    let work: Vec<_> = changes
+        .remove
+        .iter()
+        .copied()
+        .map(Change::Remove)
+        .chain(
+            changes
+                .update
+                .iter()
+                .map(|(doc, f)| Change::Update(*doc, f, UpdateKind::Content)),
+        )
+        .chain(
+            changes
+                .moved
+                .iter()
+                .map(|(doc, f)| Change::Update(*doc, f, UpdateKind::Move)),
+        )
+        .chain(
+            changes
+                .revive
+                .iter()
+                .map(|(doc, f)| Change::Update(*doc, f, UpdateKind::Content)),
+        )
+        .chain(changes.insert.iter().map(Change::New))
+        .chain(
+            changes
+                .identify
+                .iter()
+                .map(|(doc, identity)| Change::Identify(*doc, identity)),
+        )
+        .collect();
+    for batch in work.chunks(WRITE_BATCH) {
+        let begin = Instant::now();
+        let mut ids = Vec::with_capacity(batch.len());
+        db.transaction(|tx| {
+            check_root(tx, id, &normalized)?;
+            for change in batch {
+                if let Some(doc_id) = change.apply(tx, id, &changes.displaced)? {
+                    ids.push(doc_id);
+                }
+            }
+            Ok(())
+        })?;
+        tracing::debug!(
+            root_id = id,
+            records = batch.len(),
+            elapsed_us = begin.elapsed().as_micros() as u64,
+            "扫描批次已提交"
+        );
+        if !ids.is_empty() {
+            on_commit(&ids);
+            outcome.changed_ids.extend(ids);
+        }
+    }
+    tracing::info!(
+        root_id = id, walk_us, diff_us, write_us = started.elapsed().as_micros() as u64 - walk_us - diff_us,
+        scanned=outcome.scanned, added=outcome.added, updated=outcome.updated,
+        revived=outcome.revived, removed=outcome.removed, at=%now_utc(), "扫描完成"
+    );
     Ok(outcome)
 }
 
@@ -209,8 +569,10 @@ pub fn ensure_root_dir(path: &str) -> Result<PathBuf, ApiError> {
     }
     // 只读探测：能列目录才认为有权限（Windows 上目录属性 ≠ 访问权）。
     if std::fs::read_dir(&p).is_err() {
-        return Err(ApiError::new(ApiErrorCode::Permission, "没有访问权限", false)
-            .with_detail(path.to_string()));
+        return Err(
+            ApiError::new(ApiErrorCode::Permission, "没有访问权限", false)
+                .with_detail(path.to_string()),
+        );
     }
     Ok(p)
 }

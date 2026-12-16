@@ -27,6 +27,22 @@ export function toTextItem(raw: RawTextItemLike): TextItem {
   };
 }
 
+/** Apply crop, user units and page rotation to the baseline, preserving the
+ * bottom-up y convention used by the search origin. */
+export function displayedItem(raw: RawTextItemLike, matrix: number[], height: number): TextItem {
+  const item = toTextItem(raw);
+  const [a = 1, b = 0, c = 0, d = -1, e = 0, f = 0] = matrix;
+  const [xx = 1, xy = 0] = raw.transform;
+  const unit = Math.hypot(a, b);
+  return {
+    str: item.str,
+    x: a * item.x + c * item.y + e,
+    y: height - (b * item.x + d * item.y + f),
+    angle: Math.atan2(b * xx + d * xy, a * xx + c * xy),
+    width: item.width * unit, height: item.height * unit, fontSize: item.fontSize * unit,
+  };
+}
+
 /// 构造 text 与 itemStarts：item 之间无分隔符，hasEOL 处插入单个 '\n'。
 export function buildTextContent(items: TextItem[], hasEol: boolean[]): TextContentHandle {
   const itemStarts: number[] = [];

@@ -62,7 +62,12 @@ pub struct ApiError {
 
 impl ApiError {
     pub fn new(code: ApiErrorCode, message: impl Into<String>, retriable: bool) -> Self {
-        Self { code, message: message.into(), detail: None, retriable }
+        Self {
+            code,
+            message: message.into(),
+            detail: None,
+            retriable,
+        }
     }
 
     pub fn with_detail(mut self, detail: impl Into<String>) -> Self {
@@ -87,18 +92,21 @@ pub enum DomainError {
     Io(#[from] std::io::Error),
     #[error("权限不足: {0}")]
     Permission(String),
-    #[error("尚未实现: {0}")]
-    NotImplemented(String),
 }
 
 impl From<DomainError> for ApiError {
     fn from(err: DomainError) -> Self {
         match &err {
-            DomainError::InvalidArg(msg) => ApiError::new(ApiErrorCode::InvalidArg, msg.clone(), false),
+            DomainError::InvalidArg(msg) => {
+                ApiError::new(ApiErrorCode::InvalidArg, msg.clone(), false)
+            }
             DomainError::NotFound(msg) => ApiError::new(ApiErrorCode::NotFound, msg.clone(), false),
-            DomainError::Io(io) => ApiError::new(ApiErrorCode::Io, "读写文件失败", true).with_detail(io.to_string()),
-            DomainError::Permission(msg) => ApiError::new(ApiErrorCode::Permission, msg.clone(), false),
-            DomainError::NotImplemented(msg) => ApiError::new(ApiErrorCode::Internal, "尚未实现", false).with_detail(msg.clone()),
+            DomainError::Io(io) => {
+                ApiError::new(ApiErrorCode::Io, "读写文件失败", true).with_detail(io.to_string())
+            }
+            DomainError::Permission(msg) => {
+                ApiError::new(ApiErrorCode::Permission, msg.clone(), false)
+            }
         }
     }
 }
@@ -117,7 +125,7 @@ mod tests {
 
     #[test]
     fn io_error_is_retriable() {
-        let err: ApiError = DomainError::Io(std::io::Error::new(std::io::ErrorKind::Other, "x")).into();
+        let err: ApiError = DomainError::Io(std::io::Error::other("x")).into();
         assert!(err.retriable);
         assert_eq!(err.code, ApiErrorCode::Io);
     }

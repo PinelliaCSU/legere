@@ -4,6 +4,7 @@
 
 pub mod cache;
 pub mod range;
+pub mod serve;
 
 pub use range::{parse_range, RangeOutcome, RANGE_MAX_BYTES};
 
@@ -26,12 +27,16 @@ pub fn cors_allow_headers() -> &'static str {
 
 /// 需要暴露给脚本读取的响应头（否则 PDF.js 读不到 Content-Range）。
 pub fn cors_expose_headers() -> &'static str {
-    "content-range, accept-ranges, content-length, content-type"
+    "content-range, accept-ranges, content-length, content-type, etag, x-legere-request-id"
 }
 
 /// OPTIONS 预检响应：204 + CORS 头，无 body。
 pub fn preflight_response() -> ProtocolResponse {
-    ProtocolResponse { status: 204, content_range: None, body: Vec::new() }
+    ProtocolResponse {
+        status: 204,
+        content_range: None,
+        body: Vec::new(),
+    }
 }
 
 /// 从 uri 里解析 document id。
@@ -78,7 +83,11 @@ pub fn respond(bytes: &[u8], range_header: Option<&str>) -> ProtocolResponse {
         // 错误计划：响应体就是那一行可读原因。
         None => plan.body_bytes(),
     };
-    ProtocolResponse { status: plan.status, content_range: plan.content_range, body }
+    ProtocolResponse {
+        status: plan.status,
+        content_range: plan.content_range,
+        body,
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -109,7 +118,10 @@ pub struct PdfPlan {
 impl PdfPlan {
     /// 错误响应体：有原因就用原因文本，正常响应为空（正常字节由调用方读入）。
     pub fn body_bytes(&self) -> Vec<u8> {
-        self.reason.as_ref().map(|r| r.as_bytes().to_vec()).unwrap_or_default()
+        self.reason
+            .as_ref()
+            .map(|r| r.as_bytes().to_vec())
+            .unwrap_or_default()
     }
 }
 
@@ -151,7 +163,9 @@ pub fn plan_ok(range_header: Option<&str>, size: u64) -> PdfPlan {
                 reason: Some(reason),
             }
         }
-        RangeOutcome::Invalid => plan_error(400, "Range 头非法或不支持（只接受单段 bytes=start-end）"),
+        RangeOutcome::Invalid => {
+            plan_error(400, "Range 头非法或不支持（只接受单段 bytes=start-end）")
+        }
     }
 }
 
@@ -186,7 +200,7 @@ pub fn status_for_io_error(err: &std::io::Error) -> u16 {
 fn is_os_lock(code: &Option<i32>) -> bool {
     #[cfg(windows)]
     {
-        return matches!(code, Some(32) | Some(33));
+        matches!(code, Some(32) | Some(33))
     }
     #[cfg(not(windows))]
     {
@@ -221,7 +235,11 @@ pub fn io_error_reason(path: &std::path::Path, err: &std::io::Error) -> String {
 pub fn build_response(plan: &PdfPlan, body: Vec<u8>) -> tauri::http::Response<Vec<u8>> {
     // 有 body 时以真实字节数为准：文件在 stat 与 read 之间被截断时，声明长度必须与 body 一致，
     // 否则客户端等不到字节。HEAD/204 无 body，沿用计划里的真实长度。
-    let declared = if body.is_empty() { plan.content_length } else { body.len() as u64 };
+    let declared = if body.is_empty() {
+        plan.content_length
+    } else {
+        body.len() as u64
+    };
     let mut builder = tauri::http::Response::builder()
         .status(plan.status)
         .header("Content-Type", plan.content_type)
@@ -258,6 +276,25 @@ pub fn build_preflight_response() -> tauri::http::Response<Vec<u8>> {
     build_response(&plan, Vec::new())
 }
 
+/// 从文件读取 [start, start+len) 区间的字节（不整文件读入，避免大 PDF 内存峰值）。
+pub fn read_span(path: &std::path::Path, start: u64, len: u64) -> std::io::Result<Vec<u8>> {
+    use std::io::{Read, Seek, SeekFrom};
+
+    let mut file = std::fs::File::open(path)?;
+    file.seek(SeekFrom::Start(start))?;
+    let mut buf = vec![0u8; len as usize];
+    let mut filled = 0usize;
+    while filled < buf.len() {
+        let read = file.read(&mut buf[filled..])?;
+        if read == 0 {
+            break;
+        }
+        filled += read;
+    }
+    buf.truncate(filled);
+    Ok(buf)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -272,10 +309,16 @@ mod tests {
         assert_eq!(parse_document_id("pdf://localhost/doc/17"), Some(17));
         assert_eq!(parse_document_id("pdf://localhost/doc/17?v=1"), Some(17));
         // 兼容 http://pdf.localhost 形态（旧假设，保留以避免回归）
-        assert_eq!(parse_document_id("http://pdf.localhost/doc/17?v=1"), Some(17));
+        assert_eq!(
+            parse_document_id("http://pdf.localhost/doc/17?v=1"),
+            Some(17)
+        );
         assert_eq!(parse_document_id("http://pdf.localhost/doc/17"), Some(17));
         // 结尾斜杠与查询串不影响
-        assert_eq!(parse_document_id("http://pdf.localhost/doc/17/?v=9"), Some(17));
+        assert_eq!(
+            parse_document_id("http://pdf.localhost/doc/17/?v=9"),
+            Some(17)
+        );
         // 非法与不匹配
         assert_eq!(parse_document_id("pdf://doc/abc"), None);
         assert_eq!(parse_document_id("pdf://other/17"), None);
@@ -345,8 +388,14 @@ mod tests {
         assert_eq!(header(&resp, "accept-ranges"), "bytes");
         assert_eq!(header(&resp, "content-length"), size.to_string());
         assert!(resp.body().is_empty(), "HEAD 响应不得带 body");
-        assert_eq!(header(&resp, "access-control-allow-origin"), CORS_ALLOW_ORIGIN);
-        assert_eq!(header(&resp, "access-control-expose-headers"), cors_expose_headers());
+        assert_eq!(
+            header(&resp, "access-control-allow-origin"),
+            CORS_ALLOW_ORIGIN
+        );
+        assert_eq!(
+            header(&resp, "access-control-expose-headers"),
+            cors_expose_headers()
+        );
     }
 
     #[test]
@@ -458,10 +507,22 @@ mod tests {
     #[test]
     fn io_error_kinds_map_to_distinct_statuses() {
         let make = |kind| std::io::Error::new(kind, "x");
-        assert_eq!(status_for_io_error(&make(std::io::ErrorKind::NotFound)), 410);
-        assert_eq!(status_for_io_error(&make(std::io::ErrorKind::PermissionDenied)), 403);
-        assert_eq!(status_for_io_error(&make(std::io::ErrorKind::WouldBlock)), 423);
-        assert_eq!(status_for_io_error(&make(std::io::ErrorKind::UnexpectedEof)), 500);
+        assert_eq!(
+            status_for_io_error(&make(std::io::ErrorKind::NotFound)),
+            410
+        );
+        assert_eq!(
+            status_for_io_error(&make(std::io::ErrorKind::PermissionDenied)),
+            403
+        );
+        assert_eq!(
+            status_for_io_error(&make(std::io::ErrorKind::WouldBlock)),
+            423
+        );
+        assert_eq!(
+            status_for_io_error(&make(std::io::ErrorKind::UnexpectedEof)),
+            500
+        );
         assert_eq!(status_for_io_error(&make(std::io::ErrorKind::Other)), 500);
     }
 
@@ -469,8 +530,14 @@ mod tests {
     #[test]
     fn windows_sharing_violation_is_423_not_500() {
         // ERROR_SHARING_VIOLATION(32) / ERROR_LOCK_VIOLATION(33)
-        assert_eq!(status_for_io_error(&std::io::Error::from_raw_os_error(32)), 423);
-        assert_eq!(status_for_io_error(&std::io::Error::from_raw_os_error(33)), 423);
+        assert_eq!(
+            status_for_io_error(&std::io::Error::from_raw_os_error(32)),
+            423
+        );
+        assert_eq!(
+            status_for_io_error(&std::io::Error::from_raw_os_error(33)),
+            423
+        );
     }
 
     #[test]
@@ -497,11 +564,17 @@ mod tests {
         assert_eq!(resp.status(), 204);
         assert!(resp.body().is_empty());
         assert_eq!(header(&resp, "allow"), "GET, HEAD, OPTIONS");
-        assert_eq!(header(&resp, "access-control-allow-methods"), "GET, HEAD, OPTIONS");
+        assert_eq!(
+            header(&resp, "access-control-allow-methods"),
+            "GET, HEAD, OPTIONS"
+        );
         assert!(header(&resp, "access-control-allow-headers")
             .split(',')
             .any(|h| h.trim().eq_ignore_ascii_case("range")));
-        assert_eq!(header(&resp, "access-control-expose-headers"), cors_expose_headers());
+        assert_eq!(
+            header(&resp, "access-control-expose-headers"),
+            cors_expose_headers()
+        );
     }
 
     #[test]
@@ -511,7 +584,12 @@ mod tests {
         assert_eq!(resp.status(), 403);
         assert_eq!(header(&resp, "content-type"), CONTENT_TYPE_TEXT);
         let exposed = header(&resp, "access-control-expose-headers");
-        for name in ["content-range", "accept-ranges", "content-length", "content-type"] {
+        for name in [
+            "content-range",
+            "accept-ranges",
+            "content-length",
+            "content-type",
+        ] {
             assert!(exposed.contains(name), "Expose-Headers 缺 {name}");
         }
         assert_eq!(header(&resp, "accept-ranges"), "bytes");
@@ -526,31 +604,19 @@ mod tests {
         let payload: Vec<u8> = (0..=255u8).cycle().take(64 * 1024).collect();
         std::fs::write(&path, &payload).expect("写临时文件");
 
-        assert_eq!(read_span(&path, 0, 4).expect("读头部"), payload[..4].to_vec());
+        assert_eq!(
+            read_span(&path, 0, 4).expect("读头部"),
+            payload[..4].to_vec()
+        );
         assert_eq!(
             read_span(&path, payload.len() as u64 - 8, 8).expect("读尾部"),
             payload[payload.len() - 8..].to_vec()
         );
-        assert_eq!(read_span(&path, 1000, 16).expect("读中部"), payload[1000..1016].to_vec());
+        assert_eq!(
+            read_span(&path, 1000, 16).expect("读中部"),
+            payload[1000..1016].to_vec()
+        );
 
         std::fs::remove_dir_all(&dir).ok();
     }
-}
-/// 从文件读取 [start, start+len) 区间的字节（不整文件读入，避免大 PDF 内存峰值）。
-pub fn read_span(path: &std::path::Path, start: u64, len: u64) -> std::io::Result<Vec<u8>> {
-    use std::io::{Read, Seek, SeekFrom};
-
-    let mut file = std::fs::File::open(path)?;
-    file.seek(SeekFrom::Start(start))?;
-    let mut buf = vec![0u8; len as usize];
-    let mut filled = 0usize;
-    while filled < buf.len() {
-        let read = file.read(&mut buf[filled..])?;
-        if read == 0 {
-            break;
-        }
-        filled += read;
-    }
-    buf.truncate(filled);
-    Ok(buf)
 }
