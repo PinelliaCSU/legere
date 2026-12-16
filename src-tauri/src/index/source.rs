@@ -75,6 +75,60 @@ pub(crate) fn stable_file_key(identity: &str) -> &str {
         .map_or(identity, |(end, _)| &identity[..end])
 }
 
+/// A missing book's native number may be reused. Require the same length
+/// and full-resolution write time as well. Ignore only rename metadata,
+/// including a creation time inherited from the target name on NTFS.
+pub(crate) fn same_saved_file(old: &str, current: &str, target: Option<&str>) -> bool {
+    if old == current {
+        return true;
+    }
+    if stable_file_key(old) != stable_file_key(current) {
+        return false;
+    }
+    #[cfg(windows)]
+    {
+        fn fields(id: &str) -> Option<(&str, &str, &str)> {
+            let mut parts = id.split('-').skip(2);
+            let created = parts.next()?;
+            let modified = parts.next()?;
+            let length = parts.nth(1)?; // Skip ChangeTime.
+            parts
+                .next()
+                .is_none()
+                .then_some((created, modified, length))
+        }
+        let (Some((created, modified, len)), Some((now, written, size))) =
+            (fields(old), fields(current))
+        else {
+            return false;
+        };
+        modified == written
+            && len == size
+            && (created == now
+                || target
+                    .filter(|id| stable_file_key(id) != stable_file_key(old))
+                    .and_then(fields)
+                    .is_some_and(|(inherited, _, _)| now == inherited))
+    }
+    #[cfg(unix)]
+    {
+        let _ = target;
+        fn fields(id: &str) -> Option<(&str, &str, &str)> {
+            let mut parts = id.split('-').skip(2);
+            let sec = parts.next()?;
+            let nsec = parts.next()?;
+            let length = parts.nth(2)?; // Skip ctime and ctime_nsec.
+            parts.next().is_none().then_some((sec, nsec, length))
+        }
+        fields(old).is_some_and(|version| Some(version) == fields(current))
+    }
+    #[cfg(not(any(windows, unix)))]
+    {
+        let _ = target;
+        false
+    }
+}
+
 /// Reading a registered book must not expose a different book that has taken
 /// its path. A same-object edit remains readable with a new ETag. Legacy rows
 /// do not acquire an identity until the first inventory or verified open.

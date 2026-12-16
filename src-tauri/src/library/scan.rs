@@ -10,7 +10,7 @@ use rusqlite::{params, Connection};
 use crate::db::repo::{path_key, set_file_identity, DocFact, DocumentRepo, NewDocument, SqlRepos};
 use crate::db::{db_err, io_err, now_utc, Db};
 use crate::error::{ApiError, ApiErrorCode};
-use crate::index::source::{stable_file_key, FileVersion};
+use crate::index::source::{same_saved_file, stable_file_key, FileVersion};
 
 const SETTLE_MS: i64 = 2_000;
 const WRITE_BATCH: usize = 64;
@@ -148,6 +148,7 @@ pub struct ScanDiff {
     pub remove: Vec<i64>,
     pub identify: Vec<(i64, String)>,
     displaced: HashMap<i64, i64>,
+    reused: HashSet<i64>,
 }
 
 impl ScanDiff {
@@ -194,9 +195,22 @@ fn reconcile(
         .collect();
     // A stable native identity can take precedence over a path only for a
     // one-to-one match. Hard links must not combine two sets of reading data.
-    let mut identities = HashMap::new();
+    struct Candidate<'a> {
+        file: &'a FoundFile,
+        record: Option<&'a DocFact>,
+    }
+    let mut identities = HashMap::with_capacity(found.len());
     let mut protected = HashSet::new();
     let waiting: HashSet<_> = settling.values().map(|s| stable_file_key(s)).collect();
+    for file in found {
+        let key = stable_file_key(&file.identity);
+        if !waiting.contains(key) {
+            identities
+                .entry(key)
+                .and_modify(|slot| *slot = None)
+                .or_insert(Some(Candidate { file, record: None }));
+        }
+    }
     for fact in existing {
         let identity = fact.file_identity.as_deref().map(stable_file_key);
         if settling.contains_key(&fact.rel_path_key)
@@ -204,27 +218,38 @@ fn reconcile(
         {
             protected.insert(fact.id);
         }
-        if fact.deleted_at.is_none() || fact.rel_path_key.starts_with(DISPLACED) {
-            if let Some(key) = identity {
-                identities
-                    .entry(key)
-                    .and_modify(|slot| *slot = None)
-                    .or_insert(Some(fact));
+        let Some(slot) = identity.and_then(|key| identities.get_mut(key)) else {
+            continue;
+        };
+        let Some(candidate) = slot else {
+            continue;
+        };
+        // A watcher may observe a rename in two scans, even across a
+        // restart. Count missing hard-link aliases, but discard obsolete
+        // versions before checking uniqueness so a recycled number cannot
+        // block the new book's future moves.
+        if fact.deleted_at.is_some() {
+            let file = candidate.file;
+            let target = by_path
+                .get(path_key(&file.rel_path).as_str())
+                .and_then(|f| f.file_identity.as_deref());
+            if !fact
+                .file_identity
+                .as_deref()
+                .is_some_and(|old| same_saved_file(old, &file.identity, target))
+            {
+                continue;
             }
         }
-    }
-    let mut seen = HashSet::new();
-    for file in found {
-        let key = stable_file_key(&file.identity);
-        if waiting.contains(key) || !seen.insert(key) {
-            identities.remove(key);
+        if candidate.record.replace(fact).is_some() {
+            *slot = None;
         }
     }
     let native = |file: &FoundFile| {
         identities
             .get(stable_file_key(&file.identity))
-            .copied()
-            .flatten()
+            .and_then(Option::as_ref)
+            .and_then(|candidate| candidate.record)
     };
 
     // Reserve both ends before assigning documents by path. This handles
@@ -275,6 +300,14 @@ fn reconcile(
         };
         assigned.insert(fact.id);
         if fact.deleted_at.is_some() {
+            if source.is_none()
+                && fact
+                    .file_identity
+                    .as_deref()
+                    .is_some_and(|old| !same_saved_file(old, &file.identity, None))
+            {
+                d.reused.insert(fact.id);
+            }
             d.revive.push((fact.id, file.clone()));
         } else if fact.size_bytes != file.size_bytes
             || fact.mtime_ms != file.mtime_ms
@@ -340,13 +373,42 @@ fn check_root(conn: &Connection, id: i64, path: &str) -> Result<(), ApiError> {
 enum UpdateKind {
     Content,
     Move,
+    ReusedPath,
 }
 
+#[derive(Clone, Copy)]
 enum Change<'a> {
     New(&'a FoundFile),
     Update(i64, &'a FoundFile, UpdateKind),
     Remove(i64),
     Identify(i64, &'a str),
+}
+
+fn reserve_missing(
+    conn: &Connection,
+    root: i64,
+    id: i64,
+    file: &FoundFile,
+) -> Result<bool, ApiError> {
+    conn.prepare_cached(
+        "UPDATE documents SET rel_path_key=?1,abs_path_key=?1
+         WHERE id=?2 AND library_root_id=?3 AND deleted_at IS NOT NULL
+           AND rel_path_key=?4 AND (last_opened_at IS NOT NULL
+             OR EXISTS(SELECT 1 FROM reading_progress WHERE document_id=?2)
+             OR EXISTS(SELECT 1 FROM bookmarks WHERE document_id=?2)
+             OR EXISTS(SELECT 1 FROM app_settings WHERE key='reader.lastDocumentId'
+                       AND trim(value)=CAST(?2 AS TEXT)))",
+    )
+    .and_then(|mut stmt| {
+        stmt.execute(params![
+            format!("{DISPLACED}{id}"),
+            id,
+            root,
+            path_key(&file.rel_path)
+        ])
+    })
+    .map(|rows| rows == 1)
+    .map_err(|e| db_err("保留暂时缺失的文献记录失败", e))
 }
 
 impl Change<'_> {
@@ -356,7 +418,19 @@ impl Change<'_> {
         root: i64,
         displaced: &HashMap<i64, i64>,
     ) -> Result<Option<i64>, ApiError> {
-        let (id, file) = match *self {
+        // A different object may arrive at the old name before the missing
+        // book returns. Reserve its reading data and release only its keys
+        // in the same transaction as the new insert. An unmarked path can
+        // still use the normal v1 revival semantics.
+        let action = match *self {
+            Change::Update(id, file, UpdateKind::ReusedPath)
+                if reserve_missing(conn, root, id, file)? =>
+            {
+                Change::New(file)
+            }
+            change => change,
+        };
+        let (id, file) = match action {
             Change::New(file) => {
                 let id = SqlRepos.insert_found(
                     conn,
@@ -511,12 +585,14 @@ pub(crate) fn scan_checked(
                 .iter()
                 .map(|(doc, f)| Change::Update(*doc, f, UpdateKind::Move)),
         )
-        .chain(
-            changes
-                .revive
-                .iter()
-                .map(|(doc, f)| Change::Update(*doc, f, UpdateKind::Content)),
-        )
+        .chain(changes.revive.iter().map(|(doc, f)| {
+            let kind = if changes.reused.contains(doc) {
+                UpdateKind::ReusedPath
+            } else {
+                UpdateKind::Content
+            };
+            Change::Update(*doc, f, kind)
+        }))
         .chain(changes.insert.iter().map(Change::New))
         .chain(
             changes
@@ -532,6 +608,10 @@ pub(crate) fn scan_checked(
             check_root(tx, id, &normalized)?;
             for change in batch {
                 if let Some(doc_id) = change.apply(tx, id, &changes.displaced)? {
+                    if matches!(change, Change::Update(old, _, UpdateKind::ReusedPath) if *old != doc_id) {
+                        outcome.revived -= 1;
+                        outcome.added += 1;
+                    }
                     ids.push(doc_id);
                 }
             }

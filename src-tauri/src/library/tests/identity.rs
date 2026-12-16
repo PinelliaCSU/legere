@@ -58,6 +58,211 @@ fn check(db: &Db, id: i64, original: &str, page: i64, visible: Option<&str>) {
     .unwrap();
 }
 
+fn check_fresh(db: &Db, name: &str, old: i64) -> i64 {
+    db.with_read(|conn| {
+        let id = SqlRepos
+            .list_recent(conn, 20)?
+            .into_iter()
+            .find(|doc| doc.rel_path == name)
+            .unwrap()
+            .id;
+        assert_ne!(id, old);
+        assert!(BookmarkRepo::list(&SqlRepos, conn, id)?.is_empty());
+        assert!(ProgressRepo::get(&SqlRepos, conn, id)?.is_none());
+        Ok(id)
+    })
+    .unwrap()
+}
+
+#[test]
+fn interrupted_move_recovers_after_restart_even_when_the_name_is_reused() {
+    for reuse in [true, false] {
+        let base = temp_dir("interrupted-move");
+        let (db, root, dir) = scan_fixture(&base);
+        write_pdf(&dir, "a.pdf", b"old");
+        scan_root_with_now(&db, root, &dir, far_future()).unwrap();
+        let a = mark(&db, "a.pdf", 7);
+        let temp = dir.join("temp");
+        fs::rename(dir.join("a.pdf"), &temp).unwrap();
+        assert_eq!(
+            scan_root_with_now(&db, root, &dir, far_future())
+                .unwrap()
+                .removed,
+            1
+        );
+        check(&db, a, "a.pdf", 7, None);
+        let database = db.path().to_owned();
+        drop(db);
+        let db = Db::open(&database).unwrap();
+        fs::rename(&temp, dir.join("b.pdf")).unwrap();
+        if reuse {
+            write_pdf(&dir, "a.pdf", b"new");
+        }
+        let scan = || scan_root_with_now(&db, root, &dir, far_future()).unwrap();
+        let result = scan();
+        check(&db, a, "a.pdf", 7, Some("b.pdf"));
+        assert_eq!((result.revived, result.added), (1, usize::from(reuse)));
+        if reuse {
+            check_fresh(&db, "a.pdf", a);
+        }
+        assert!(scan().changed_ids.is_empty());
+    }
+}
+
+#[test]
+fn interrupted_move_preserves_reading_data_if_new_file_arrives_first() {
+    let base = temp_dir("interrupted-reuse");
+    let (db, root, dir) = scan_fixture(&base);
+    let scan = || scan_root_with_now(&db, root, &dir, far_future()).unwrap();
+    write_pdf(&dir, "a.pdf", b"old");
+    scan();
+    let a = mark(&db, "a.pdf", 7);
+    let temp = dir.join("temp");
+    fs::rename(dir.join("a.pdf"), &temp).unwrap();
+    assert_eq!(scan().removed, 1);
+    write_pdf(&dir, "a.pdf", b"new");
+    db.transaction(|tx| {
+        tx.execute_batch(
+            "CREATE TRIGGER fail_reuse BEFORE INSERT ON documents
+             BEGIN SELECT RAISE(ABORT, 'synthetic rollback'); END;",
+        )
+        .unwrap();
+        Ok(())
+    })
+    .unwrap();
+    assert!(scan_root_with_now(&db, root, &dir, far_future()).is_err());
+    db.transaction(|tx| {
+        tx.execute_batch("DROP TRIGGER fail_reuse").unwrap();
+        let facts = SqlRepos.facts_by_root(tx, root)?;
+        assert_eq!(facts.len(), 1);
+        assert_eq!(facts[0].rel_path_key, "a.pdf");
+        Ok(())
+    })
+    .unwrap();
+    check(&db, a, "a.pdf", 7, None);
+    let new = scan();
+    assert_eq!((new.added, new.revived), (1, 0));
+    let replacement = check_fresh(&db, "a.pdf", a);
+    check(&db, a, "a.pdf", 7, None);
+    assert!(scan().changed_ids.is_empty());
+    fs::rename(&temp, dir.join("b.pdf")).unwrap();
+    assert_eq!(scan().revived, 1);
+    check(&db, a, "a.pdf", 7, Some("b.pdf"));
+    assert_eq!(check_fresh(&db, "a.pdf", a), replacement);
+    assert!(scan().changed_ids.is_empty());
+}
+
+#[test]
+fn interrupted_move_swaps_two_books_after_the_watcher_sees_them_missing() {
+    let base = temp_dir("interrupted-swap");
+    let (db, root, dir) = scan_fixture(&base);
+    let scan = || scan_root_with_now(&db, root, &dir, far_future()).unwrap();
+    write_pdf(&dir, "a.pdf", b"a");
+    write_pdf(&dir, "b.pdf", b"book B");
+    scan();
+    let a = mark(&db, "a.pdf", 7);
+    let b = mark(&db, "b.pdf", 13);
+    fs::rename(dir.join("a.pdf"), dir.join("temp-a")).unwrap();
+    fs::rename(dir.join("b.pdf"), dir.join("temp-b")).unwrap();
+    assert_eq!(scan().removed, 2);
+    fs::rename(dir.join("temp-a"), dir.join("b.pdf")).unwrap();
+    fs::rename(dir.join("temp-b"), dir.join("a.pdf")).unwrap();
+    let result = scan();
+    check(&db, a, "a.pdf", 7, Some("b.pdf"));
+    check(&db, b, "b.pdf", 13, Some("a.pdf"));
+    assert_eq!((result.revived, result.added), (2, 0));
+    assert!(scan().changed_ids.is_empty());
+}
+
+#[test]
+fn interrupted_move_does_not_reassign_a_surviving_hard_link() {
+    let base = temp_dir("interrupted-hard-link");
+    let (db, root, dir) = scan_fixture(&base);
+    let scan = || scan_root_with_now(&db, root, &dir, far_future()).unwrap();
+    write_pdf(&dir, "a.pdf", b"a");
+    fs::hard_link(dir.join("a.pdf"), dir.join("b.pdf")).unwrap();
+    scan();
+    let a = mark(&db, "a.pdf", 7);
+    let b = mark(&db, "b.pdf", 13);
+    fs::rename(dir.join("a.pdf"), dir.join("temp")).unwrap();
+    assert_eq!(scan().removed, 1);
+    fs::rename(dir.join("b.pdf"), dir.join("c.pdf")).unwrap();
+    scan();
+    check(&db, a, "a.pdf", 7, None);
+    check(&db, b, "b.pdf", 13, None);
+    let c = check_fresh(&db, "c.pdf", a);
+    assert_ne!(c, b);
+    fs::rename(dir.join("temp"), dir.join("a.pdf")).unwrap();
+    fs::rename(dir.join("c.pdf"), dir.join("b.pdf")).unwrap();
+    scan();
+    check(&db, a, "a.pdf", 7, Some("a.pdf"));
+    check(&db, b, "b.pdf", 13, Some("b.pdf"));
+    assert!(scan().changed_ids.is_empty());
+}
+
+#[test]
+fn interrupted_move_rejects_recycled_file_numbers() {
+    use super::{diff, f, fact};
+    let mut old = fact(1, "a.pdf", 3, 100, true);
+    let mut new = f("b.pdf", 3, 100);
+    #[cfg(windows)]
+    let (before, recycled) = ("a-b-101-202-303-3", "a-b-777-202-888-3");
+    #[cfg(unix)]
+    let (before, recycled) = ("a-b-101-202-303-404-3", "a-b-101-777-888-999-3");
+    #[cfg(not(any(windows, unix)))]
+    let (before, recycled) = ("a", "b");
+    old.file_identity = Some(before.into());
+    new.identity = recycled.into();
+    for key in ["a.pdf", ".legere-displaced/1"] {
+        old.rel_path_key = key.into();
+        let changes = diff(std::slice::from_ref(&old), std::slice::from_ref(&new));
+        assert_eq!(changes.insert.len(), 1);
+        assert!(changes.revive.is_empty());
+    }
+}
+
+#[cfg(any(windows, unix))]
+#[test]
+fn interrupted_move_stale_number_does_not_hide_a_later_valid_rename() {
+    use super::{diff, f, fact};
+    let mut old = fact(1, "a.pdf", 3, 100, true);
+    let mut active = fact(2, "b.pdf", 3, 101, false);
+    let mut moved = f("c.pdf", 3, 101);
+    #[cfg(windows)]
+    let (retired, current, renamed) = ("a-b-1-2-3-3", "a-b-4-5-6-3", "a-b-4-5-7-3");
+    #[cfg(unix)]
+    let (retired, current, renamed) = ("a-b-1-2-3-4-3", "a-b-5-6-7-8-3", "a-b-5-6-9-a-3");
+    old.file_identity = Some(retired.into());
+    active.file_identity = Some(current.into());
+    moved.identity = renamed.into();
+    for existing in [[old.clone(), active.clone()], [active, old]] {
+        let changes = diff(&existing, std::slice::from_ref(&moved));
+        assert_eq!(changes.moved, vec![(2, moved.clone())]);
+        assert!(
+            changes.revive.is_empty() && changes.insert.is_empty() && changes.remove.is_empty()
+        );
+    }
+}
+
+#[test]
+fn interrupted_move_can_be_undone_then_edited_in_place() {
+    let base = temp_dir("interrupted-undo");
+    let (db, root, dir) = scan_fixture(&base);
+    let scan = || scan_root_with_now(&db, root, &dir, far_future()).unwrap();
+    write_pdf(&dir, "a.pdf", b"old");
+    scan();
+    let a = mark(&db, "a.pdf", 7);
+    fs::rename(dir.join("a.pdf"), dir.join("temp")).unwrap();
+    assert_eq!(scan().removed, 1);
+    fs::rename(dir.join("temp"), dir.join("a.pdf")).unwrap();
+    assert_eq!(scan().revived, 1);
+    check(&db, a, "a.pdf", 7, Some("a.pdf"));
+    write_pdf(&dir, "a.pdf", b"edited");
+    assert_eq!(scan().updated, 1);
+    check(&db, a, "a.pdf", 7, Some("a.pdf"));
+    assert!(scan().changed_ids.is_empty());
+}
+
 #[test]
 fn settling_move_retains_original_id_and_reading_records() {
     let base = temp_dir("settling-move");
