@@ -4,7 +4,8 @@ import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
-import { browserDigest } from './browser-inputs.mjs'
+import { join, relative } from 'node:path'
+import { browserDigest, browserInputs } from './browser-inputs.mjs'
 import { releaseInputs } from './release-inputs.mjs'
 import { windowsTables } from './windows-tables.mjs'
 import { retentionTables } from './retention-tables.mjs'
@@ -55,7 +56,8 @@ function checkRevision(items, checks=true, prediction=true) {
     assert(renders.includes(705) && renders.every(n=>n<=705))
   }
 }
-const checks = await report('browser-checks')
+const windowsChecks = await report('browser-checks')
+const checks = await report('browser-checks-git')
 const anchorRed = await report('anchor-red')
 const anchorGreen = await report('anchor-green')
 assert.equal(anchorRed.failures.length,1)
@@ -69,37 +71,88 @@ function checkZoomTarget(item) {
 }
 assert.deepEqual(anchorGreen.failures,[])
 checkZoomTarget(anchorGreen.results[0])
-const late = await report('late-geometry')
+const windowsLate = await report('late-geometry')
 const late21 = await report('late-geometry-21')
 assert.equal(late21.green.version,21)
-assert.deepEqual(late.red,late21.red)
-assert.equal(late.driverSha256,late21.driverSha256)
 const sourceDigest = async file=>createHash('sha256').update(await readFile(new URL('../../'+file,docs))).digest('hex')
-assert.equal(late.driverSha256,await sourceDigest('scripts/rebuild/browser/late-geometry.mjs'))
-assert.equal(late.green.viewportSha256,await sourceDigest('src/reader/viewport.ts'))
-assert.notEqual(late.red.viewportSha256,late.green.viewportSha256)
-for (const set of [late.red,late.green]) {
-  assert.deepEqual(set.reports.map(r=>r.dpr),[1,1.25,1.5,2])
-  for (const r of set.reports) {
-    assert.equal(r.suite,'late-geometry,zoom-target')
-    assert.deepEqual(r.failures.map(t=>t.name),set===late.green?[]:
-      ['late-neighbour-resume','late-neighbour-last','late-neighbour-jump'])
-    const byName = new Map([...r.results,...r.failures].map(t=>[t.name,t]))
-    assert.equal(byName.size,7)
-    checkZoomTarget(byName.get('zoom-target'))
-    for (const [name,page] of Object.entries({resume:900,last:1200,jump:900,redirect:940,scroll:904,zoom:902})) {
-      const item = byName.get('late-neighbour-'+name)
-      assert.equal(item.before.page,page)
-      assert(item.after.height>item.before.height)
-      if (item.error) {
-        assert.equal(set,late.red)
-        assert.equal(item.error,'Late geometry changed the reading page')
-        assert.equal(item.after.page,name==='last'?1199:901)
-      } else {
-        assert.equal(item.after.page,page)
-        assert(Math.abs(item.after.top-item.before.top)<=1)
+// Keep the original Windows run. The newer run uses the exact bytes from
+// the Git archive. Verify each historical byte difference in memory, without
+// normalizing the new input or accepting either hash for a current checkout.
+const driverLines = await report('driver-line-endings')
+assert.equal(driverLines.before,windowsChecks.inputsSha256)
+assert.equal(driverLines.after,checks.inputsSha256)
+assert.equal(driverLines.before,'9a48e52241765fa9dd6dc711d7344aaa0d817caf81d94808da92239b658b07c1')
+assert.equal(driverLines.after,'ac8d0a256a3778cfeae8ccbd699f8c92be1e4bf9db23efb486783e311ab7de20')
+assert.equal(driverLines.files.length,13)
+const oldDrivers = new Map()
+for (const {path,lines,after,before} of driverLines.files) {
+  assert.match(path,/^scripts\/rebuild\/browser\/[\w-]+\.(jsx|mjs)$/)
+  assert.equal(await sourceDigest(path),after)
+  const body = await readFile(new URL('../../'+path,docs),'utf8')
+  const rows = body.split('\n')
+  const [line] = lines
+  assert(lines.length===1 && Number.isSafeInteger(line) && line>=1 && line<rows.length)
+  assert(!body.includes('\r'))
+  rows[line-1] += '\r'
+  const historical = Buffer.from(rows.join('\n'))
+  assert.equal(createHash('sha256').update(historical).digest('hex'),before)
+  oldDrivers.set(path,historical)
+}
+assert.equal(oldDrivers.size,13)
+// Reconstruct the earlier aggregate over the same sorted inputs as the
+// current checks, replacing only the 13 hash-verified driver byte streams.
+const sourceRoot = fileURLToPath(new URL('../../',docs))
+const recorded = createHash('sha256')
+const inputNames = []
+for (const name of browserInputs) {
+  if (name.endsWith('.json')) inputNames.push(name)
+  else {
+    const entries = await readdir(join(sourceRoot,name),{recursive:true,withFileTypes:true})
+    for (const entry of entries) if (entry.isFile()) {
+      inputNames.push(relative(sourceRoot,join(entry.parentPath,entry.name)).replaceAll('\\','/'))
+    }
+  }
+}
+for (const name of inputNames.sort()) recorded.update(name).update(await readFile(join(sourceRoot,name)))
+const toolFolder = 'scripts/rebuild/browser/'
+for (const name of (await readdir(join(sourceRoot,toolFolder))).sort()) {
+  if (!/\.(jsx|mjs)$/.test(name) || ['matrix.mjs','summary.mjs'].includes(name)) continue
+  const path = toolFolder+name
+  recorded.update(name).update(oldDrivers.get(path) ?? await readFile(join(sourceRoot,path)))
+  oldDrivers.delete(path)
+}
+assert.equal(oldDrivers.size,0)
+assert.equal(recorded.digest('hex'),windowsChecks.inputsSha256)
+for (const late of [windowsLate,await report('late-geometry-git')]) {
+  assert.equal(late.green.version,25)
+  assert.deepEqual(late.red,late21.red)
+  assert.equal(late.driverSha256,late21.driverSha256)
+  assert.equal(late.driverSha256,await sourceDigest('scripts/rebuild/browser/late-geometry.mjs'))
+  assert.equal(late.green.viewportSha256,await sourceDigest('src/reader/viewport.ts'))
+  assert.notEqual(late.red.viewportSha256,late.green.viewportSha256)
+  for (const set of [late.red,late.green]) {
+    assert.deepEqual(set.reports.map(r=>r.dpr),[1,1.25,1.5,2])
+    for (const r of set.reports) {
+      assert.equal(r.suite,'late-geometry,zoom-target')
+      assert.deepEqual(r.failures.map(t=>t.name),set===late.green?[]:
+        ['late-neighbour-resume','late-neighbour-last','late-neighbour-jump'])
+      const byName = new Map([...r.results,...r.failures].map(t=>[t.name,t]))
+      assert.equal(byName.size,7)
+      checkZoomTarget(byName.get('zoom-target'))
+      for (const [name,page] of Object.entries({resume:900,last:1200,jump:900,redirect:940,scroll:904,zoom:902})) {
+        const item = byName.get('late-neighbour-'+name)
+        assert.equal(item.before.page,page)
+        assert(item.after.height>item.before.height)
+        if (item.error) {
+          assert.equal(set,late.red)
+          assert.equal(item.error,'Late geometry changed the reading page')
+          assert.equal(item.after.page,name==='last'?1199:901)
+        } else {
+          assert.equal(item.after.page,page)
+          assert(Math.abs(item.after.top-item.before.top)<=1)
+        }
+        assert.equal(item.progress.at(-1),item.after.page)
       }
-      assert.equal(item.progress.at(-1),item.after.page)
     }
   }
 }
@@ -117,7 +170,7 @@ for (const name of ['gate-continuous','gate-single']) {
   const old = legacyGate.find(t=>t.name===name)
   assert.match(old.error,/Target cannot depend on page 2 or outline/)
   assert(!old.canvasMs[900] && !old.progress.length)
-  for (const subject of [earlierChecks,checks18,checks20,checks21,checks24,checks]) {
+  for (const subject of [earlierChecks,checks18,checks20,checks21,checks24,windowsChecks,checks]) {
     const test = subject.reports[0].results.find(t=>t.name===name)
     assert(test.firstPages[0]===900 && test.firstPages.length<=5 && !test.firstPages.includes(2))
     assert(test.selected && test.nextCanvas===901 && test.canvasMs[900]>0 && test.canvasMs[901]>0)
@@ -128,7 +181,7 @@ const fixture = new Map((await report('windows-samples')).files.map(f=>[f.path,f
 assert.equal(checks.version,'25')
 assert.equal(checks24.version,'24')
 assert.notEqual(checks.inputsSha256,checks24.inputsSha256)
-assert.equal(String(late.green.version),checks.version)
+assert.equal(windowsChecks.version,checks.version)
 assert.equal(checks21.version,'21')
 assert.notEqual(checks.inputsSha256,checks21.inputsSha256)
 assert.equal(await browserDigest(fileURLToPath(new URL('../../',docs))),checks.inputsSha256,
@@ -138,8 +191,9 @@ assert.notEqual(checks.inputsSha256,checks20.inputsSha256)
 assert.equal(checks18.version,'18')
 assert.notEqual(checks.inputsSha256,checks18.inputsSha256)
 const totals = {}
-for (const [version,suiteChecks] of [['17',earlierChecks],['18',checks18],['20',checks20],['21',checks21],['24',checks24],['25',checks]]) {
-  const postfix = version==='25'?'':'-'+version
+for (const [version,suiteChecks] of [['17',earlierChecks],['18',checks18],['20',checks20],['21',checks21],['24',checks24],['25',windowsChecks],['25',checks]]) {
+  const gitRun = suiteChecks===checks
+  const postfix = gitRun?'-git':version==='25'?'':'-'+version
   assert.deepEqual(suiteChecks.reports.map(r=>r.dpr),[1,1.25,1.5,2])
   let tests = 0
   for (const [i,r] of suiteChecks.reports.entries()) {
@@ -159,7 +213,7 @@ for (const [version,suiteChecks] of [['17',earlierChecks],['18',checks18],['20',
   }
   let matchedPixels = 0
   for (const suite of ['browser-scan','browser-turns']) {
-    const { snapshots, retirement } = await report(suite)
+    const { snapshots, retirement } = await report(gitRun?suite+'-git':suite)
     const current = snapshots.find(s=>s.version===version)
     if (version!=='17') assert.equal(current.inputsSha256,suiteChecks.inputsSha256)
     assert.deepEqual(current.reports.map(r=>r.dpr),[1,1.25,1.5,2])
@@ -208,12 +262,17 @@ for (const [version,suiteChecks] of [['17',earlierChecks],['18',checks18],['20',
   }
   assert.equal(matchedPixels,27780096)
   assert.equal(tests,version==='17'?486:514)
-  totals[version] = tests
+  totals[gitRun?'25-git':version] = tests
   for (const suffix of ['1','15']) {
     const main = await report('browser-abba-dpr'+suffix+postfix)
     const repeats = [main]
     if (version==='18') repeats.push(await report('browser-quiet-dpr'+suffix))
-    if (version==='25' && suffix==='1') repeats.push(await report('browser-verify-25-dpr1'))
+    if (suiteChecks===windowsChecks && suffix==='1') repeats.push(await report('browser-verify-25-dpr1'))
+    if (gitRun) {
+      const prior = await report('browser-abba-dpr'+suffix)
+      for (const key of ['sourceHashes','node','fixtures','tools','viewport','sequence']) assert.deepEqual(main[key],prior[key])
+      assert.equal(main.observations[0].browser,prior.observations[0].browser)
+    }
     for (const sample of repeats) {
       for (const key of ['sourceHashes','node','fixtures','tools']) assert.deepEqual(sample[key],main[key])
       assert.equal(sample.observations.map(row=>row.variant).join(''),'ABBAABBA')
@@ -1340,6 +1399,35 @@ for (const name of ['WINDOWS.txt','index-rollback.md']) {
   assert.deepEqual(clean.releaseInputs.documents[name],packaged.files[name])
 }
 assert.equal(clean.browserInputsSha256,checks.inputsSha256)
+assert.equal(clean.source,driverLines.source)
+const binaries = await report('build-diff-25')
+assert.deepEqual(Object.keys(binaries).sort(),['legere.exe','restore_v12.exe'])
+for (const [file,field,codeBytes,readOnlyDiff] of [
+  ['legere.exe','programSha256',12360192,2153],['restore_v12.exe','restoreSha256',2135040,22],
+]) {
+  const {whole,headers,sections,timestamps} = binaries[file]
+  assert.equal(whole.packaged,release[field])
+  assert.equal(whole.packaged,packaged.files[file].sha256)
+  assert.equal(whole.rebuilt,clean.rust[field])
+  assert.equal(whole.bytes,packaged.files[file].bytes)
+  assert.equal(headers.differentBytes,2)
+  assert.equal(timestamps.length,2)
+  assert(timestamps.every(Number.isSafeInteger) && timestamps[0]<timestamps[1])
+  const parts = [headers,...Object.values(sections)]
+  for (const field of ['bytes','differentBytes']) {
+    assert.equal(whole[field],parts.reduce((sum,p)=>sum+p[field],0))
+  }
+  for (const part of [...parts,whole]) {
+    assert.match(part.packaged,/^[a-f0-9]{64}$/)
+    assert.match(part.rebuilt,/^[a-f0-9]{64}$/)
+    assert.equal(part.packaged===part.rebuilt,part.differentBytes===0)
+  }
+  assert.equal(sections['.text'].bytes,codeBytes)
+  assert.equal(sections['.rdata'].differentBytes,readOnlyDiff)
+  for (const [name,part] of Object.entries(sections)) {
+    if (name!=='.rdata') assert.equal(part.differentBytes,0)
+  }
+}
 for (const hash of [clean.source,clean.sourceTree]) assert.match(hash,/^[0-9a-f]{40}$/)
 assert(clean.frontend>=332 && clean.offline)
 assert.equal(clean.rust.build,'release --locked --offline --features custom-protocol')
