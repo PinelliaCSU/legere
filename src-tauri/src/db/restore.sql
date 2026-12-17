@@ -59,8 +59,10 @@ INSERT INTO main.bookmarks(document_id,page_no,title,note,color,created_at,updat
 SELECT document_id,page_no,title,note,color,created_at,updated_at FROM imported
 WHERE id IN (SELECT id FROM conflicts) ORDER BY id;
 
+-- Match the live catalog's handling of surrounding spaces but retain
+-- the original bytes. Only a matched document can become active.
 CREATE TEMP TABLE eligible_settings AS
 SELECT s.* FROM rescue.app_settings s
-WHERE s.key<>'reader.lastDocumentId' OR EXISTS(SELECT 1 FROM matched WHERE CAST(id AS TEXT)=s.value);
+WHERE s.key<>'reader.lastDocumentId' OR EXISTS(SELECT 1 FROM matched WHERE CAST(id AS TEXT)=trim(s.value));
 DELETE FROM main.app_settings WHERE key='reader.lastDocumentId';
 INSERT OR REPLACE INTO main.app_settings SELECT * FROM eligible_settings;

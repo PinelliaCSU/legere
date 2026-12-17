@@ -585,10 +585,34 @@ fn v2_upgrade_retains_the_predecessor_queue_and_reading_data_and_can_restore_v1(
         super::catalog::resume(&db).unwrap().active_document_id,
         Some(1)
     );
+    // Both readers accept surrounding spaces. The recovery copy must keep
+    // the matching setting byte-for-byte without changing the v2 fixture.
+    db.transaction(|c| {
+        c.execute(
+            "UPDATE app_settings SET value=' 1 ' WHERE key='reader.lastDocumentId'",
+            [],
+        )
+        .unwrap();
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(
+        super::catalog::resume(&db).unwrap().active_document_id,
+        Some(1)
+    );
     let out3 = path.parent().unwrap().join("restored-from-3");
     super::restore::prepare_v12(&first, &path, &out3).unwrap();
-    for out in [out2, out3] {
+    for (out, setting) in [(out2, "1"), (out3, " 1 ")] {
         let c = Connection::open(out.join("legere.db")).unwrap();
+        assert_eq!(
+            c.query_row(
+                "SELECT value FROM app_settings WHERE key='reader.lastDocumentId'",
+                [],
+                |r| r.get::<_, String>(0),
+            )
+            .unwrap(),
+            setting
+        );
         assert_eq!(super::migration::version(&c).unwrap(), 1);
         assert_eq!(
             value(
