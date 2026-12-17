@@ -1,10 +1,10 @@
 //! A single lopdf document with one decoded page handed to the sink at a time.
 //! No whole-book Vec<String>. The file is the verified open handle, not another
 //! lookup by name. Opening the PDF and each individual decode are timed separately.
-use std::{collections::BTreeMap, fs::File, time::Instant};
+use std::{borrow::Cow, collections::BTreeMap, fs::File, time::Instant};
 
 use crate::error::{ApiError, ApiErrorCode};
-use lopdf::{Document, Encoding, Object, ObjectId};
+use lopdf::{Dictionary, Document, Encoding, Object, ObjectId, Stream};
 
 #[derive(Debug, Clone)]
 pub struct PageText {
@@ -147,8 +147,18 @@ impl TextExtractor for LopdfExtractor {
 /// For ordinary page streams require an actual end marker. Preserve its
 /// tolerance for an incorrect zlib checksum only after a complete raw stream.
 fn append_flate(input: &[u8], bytes: &mut Vec<u8>, limit: usize) -> lopdf::Result<()> {
+    check_flate_stream(input, Some(bytes), limit)
+}
+
+// With a predictor, check the end marker without materializing a second
+// decompressed page. lopdf will perform the actual predictor reversal.
+fn check_flate_stream(
+    input: &[u8],
+    mut bytes: Option<&mut Vec<u8>>,
+    limit: usize,
+) -> lopdf::Result<()> {
     use flate2::{Decompress, FlushDecompress, Status};
-    let initial = bytes.len();
+    let initial = bytes.as_ref().map_or(0, |out| out.len());
     let mut block = [0; 8192];
     for zlib in [true, false] {
         let data = if zlib {
@@ -162,7 +172,9 @@ fn append_flate(input: &[u8], bytes: &mut Vec<u8>, limit: usize) -> lopdf::Resul
             {
                 break;
             }
-            bytes.truncate(initial);
+            if let Some(out) = &mut bytes {
+                out.truncate(initial);
+            }
             &input[2..]
         };
         let mut decoder = Decompress::new(zlib);
@@ -180,7 +192,9 @@ fn append_flate(input: &[u8], bytes: &mut Vec<u8>, limit: usize) -> lopdf::Resul
                 ));
             }
             let count = (decoder.total_out() - old) as usize;
-            bytes.extend_from_slice(&block[..count]);
+            if let Some(out) = &mut bytes {
+                out.extend_from_slice(&block[..count]);
+            }
             if status == Status::StreamEnd {
                 return Ok(());
             }
@@ -194,7 +208,16 @@ fn append_flate(input: &[u8], bytes: &mut Vec<u8>, limit: usize) -> lopdf::Resul
     ))
 }
 
-fn append_stream(doc: &Document, stream: &lopdf::Stream, bytes: &mut Vec<u8>) -> lopdf::Result<()> {
+fn resolve_filter<'a>(
+    doc: &'a Document,
+    value: &'a Object,
+    direct: &mut bool,
+) -> lopdf::Result<&'a Object> {
+    *direct &= !matches!(value, Object::Reference(_));
+    doc.dereference(value).map(|(_, object)| object)
+}
+
+fn append_stream(doc: &Document, stream: &Stream, bytes: &mut Vec<u8>) -> lopdf::Result<()> {
     // Bound the whole page, including arrays of filtered streams. lopdf treats
     // an invalid /Filter value as no filter, and an empty filter array as no
     // output. Resolve uncommon indirect names and validate before decoding.
@@ -212,47 +235,88 @@ fn append_stream(doc: &Document, stream: &lopdf::Stream, bytes: &mut Vec<u8>) ->
         return plain();
     };
     let filter = doc.dereference(raw)?.1;
-    let mut indirect = matches!(raw, Object::Reference(_));
-    match filter {
+    let names = match filter {
         Object::Null => return plain(),
-        Object::Name(_) => {}
-        Object::Array(names) => {
-            if names.is_empty() {
-                return plain();
+        Object::Name(_) => std::slice::from_ref(filter),
+        Object::Array(names) if names.is_empty() => return plain(),
+        Object::Array(names) if names.len() > Stream::MAX_FILTERS => {
+            return Err(lopdf::DecompressError::TooManyFilters {
+                count: names.len(),
+                limit: Stream::MAX_FILTERS,
             }
-            for name in names {
-                doc.dereference(name)?.1.as_name()?;
-                indirect |= matches!(name, Object::Reference(_));
-            }
+            .into());
         }
+        Object::Array(names) => names.as_slice(),
         _ => return Err(lopdf::Error::InvalidStream("invalid page filter".into())),
-    }
-    // Direct names and arrays of names need no copy of the compressed stream.
-    let mut resolved;
-    let source = if indirect {
-        let mut names = filter.clone();
-        if let Object::Array(items) = &mut names {
-            for item in items {
-                if matches!(item, Object::Reference(_)) {
-                    *item = doc.dereference(item)?.1.clone();
+    };
+    // The usual single-name filter can borrow the original stream. A chain
+    // needs intermediate bytes so we can verify Flate at *any* position.
+    let mut direct = names.len() == 1 && !matches!(raw, Object::Reference(_));
+    let params = stream
+        .dict
+        .get(b"DecodeParms")
+        .ok()
+        .map(|p| resolve_filter(doc, p, &mut direct))
+        .transpose()?;
+    let mut input: Cow<'_, [u8]> = Cow::Borrowed(&stream.content);
+    for (i, item) in names.iter().enumerate() {
+        let filter = resolve_filter(doc, item, &mut direct)?;
+        let name = filter.as_name()?;
+        let options = match params {
+            Some(Object::Array(items)) => items
+                .get(i)
+                .map(|p| resolve_filter(doc, p, &mut direct))
+                .transpose()?,
+            other => other,
+        };
+        let dict = options.and_then(|p| p.as_dict().ok());
+        if matches!(name, b"FlateDecode" | b"Fl") {
+            let predictor = dict
+                .and_then(|d| d.get(b"Predictor").ok())
+                .map(|p| resolve_filter(doc, p, &mut direct))
+                .transpose()?
+                .and_then(|p| p.as_i64().ok())
+                .unwrap_or(1);
+            if predictor == 1 {
+                if i + 1 == names.len() {
+                    return append_flate(&input, bytes, remaining);
+                }
+                let mut output = Vec::new();
+                append_flate(&input, &mut output, remaining)?;
+                input = Cow::Owned(output);
+                continue;
+            }
+            check_flate_stream(&input, None, remaining)?;
+        }
+        if direct && dict.is_none_or(|d| !d.iter().any(|(_, v)| matches!(v, Object::Reference(_))))
+        {
+            bytes.extend(stream.decompressed_content_with_limit(remaining)?);
+            return Ok(());
+        }
+        let mut layer = Dictionary::new();
+        layer.set("Filter", filter.clone());
+        if let Some(dict) = dict {
+            let mut numeric = Dictionary::new();
+            for key in [
+                "Predictor",
+                "Columns",
+                "BitsPerComponent",
+                "Colors",
+                "EarlyChange",
+            ] {
+                if let Ok(value) = dict.get(key.as_bytes()) {
+                    if let Ok(n) = doc.dereference(value)?.1.as_i64() {
+                        numeric.set(key, n);
+                    }
                 }
             }
+            layer.set("DecodeParms", numeric);
         }
-        resolved = stream.clone();
-        resolved.dict.set("Filter", names);
-        &resolved
-    } else {
-        stream
-    };
-    let single = match source.dict.get(b"Filter")? {
-        Object::Name(name) => Some(name.as_slice()),
-        Object::Array(names) if names.len() == 1 => Some(names[0].as_name()?),
-        _ => None,
-    };
-    if matches!(single, Some(b"FlateDecode" | b"Fl")) && !source.dict.has(b"DecodeParms") {
-        return append_flate(&source.content, bytes, remaining);
+        input = Cow::Owned(
+            Stream::new(layer, input.into_owned()).decompressed_content_with_limit(remaining)?,
+        );
     }
-    bytes.extend(source.decompressed_content_with_limit(remaining)?);
+    bytes.extend(input.into_owned());
     Ok(())
 }
 
@@ -320,6 +384,7 @@ fn decode_text(content: &[u8], fonts: &BTreeMap<Vec<u8>, Encoding<'_>>) -> lopdf
     let parsed = lopdf::content::Content::decode_strict(content)?;
     let mut buf = String::new();
     let mut encoding: Option<&Encoding<'_>> = None;
+    let mut saved_fonts = Vec::new();
     for op in parsed.operations {
         let append = |out: &mut String, bytes: &[u8]| {
             if !bytes.starts_with(&[0xfe, 0xff]) {
@@ -346,6 +411,14 @@ fn decode_text(content: &[u8], fonts: &BTreeMap<Vec<u8>, Encoding<'_>>) -> lopdf
             push_pdf_string(out, bytes);
         };
         match op.operator.as_str() {
+            // The text font belongs to the graphics state. It persists
+            // across BT/ET and is restored by Q, including nested states.
+            "q" => saved_fonts.push(encoding),
+            "Q" => {
+                if let Some(saved) = saved_fonts.pop() {
+                    encoding = saved;
+                }
+            }
             "Tf" => {
                 encoding = op
                     .operands
@@ -440,6 +513,159 @@ mod stream_tests {
             content.to_vec(),
         ))
         .into()
+    }
+
+    #[test]
+    fn nested_graphics_states_restore_the_text_font_even_across_text_objects() {
+        let mut doc = Document::new();
+        let latin = doc.add_object(dictionary! {
+            "Type"=>"Font","Subtype"=>"Type1","BaseFont"=>"Helvetica","Encoding"=>"WinAnsiEncoding"
+        });
+        let chinese = doc.add_object(dictionary! {
+            "Type"=>"Font","Subtype"=>"Type0","BaseFont"=>"STSong-Light","Encoding"=>"UniGB-UCS2-H"
+        });
+        let text = stream(
+            &mut doc,
+            b"BT /F1 10 Tf (start) Tj ET q BT /F2 10 Tf <4e2d> Tj ET \
+              q BT /F1 10 Tf (nested) Tj ET Q BT <6587> Tj ET Q BT (end) Tj ET",
+            Object::Null,
+        );
+        let page = doc.add_object(dictionary! {
+            "Type"=>"Page","Resources"=>dictionary!{"Font"=>dictionary!{"F1"=>latin,"F2"=>chinese}},
+            "Contents"=>text
+        });
+        assert_eq!(
+            decode_page(&doc, page).unwrap(),
+            "start\n中\nnested\n文\nend\n"
+        );
+    }
+
+    const FIRST: &[u8] = b"BT (prefix) Tj ET\n";
+    const SECOND: &[u8] = b"BT (suffix) Tj ET\n";
+
+    // A sync flush makes the first row separately readable. Losing the
+    // second must still fail when the first is valid PDF content on its own.
+    fn compressed_rows(png: bool) -> (Vec<u8>, usize) {
+        use std::io::Write;
+        let mut encoder = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
+        assert_eq!(FIRST.len(), SECOND.len());
+        let mut split = 0;
+        for row in [FIRST, SECOND] {
+            if png {
+                // PNG Sub, one byte per pixel, one complete text object per row.
+                encoder.write_all(&[1, row[0]]).unwrap();
+                for pair in row.windows(2) {
+                    encoder.write_all(&[pair[1].wrapping_sub(pair[0])]).unwrap();
+                }
+            } else {
+                encoder.write_all(row).unwrap();
+            }
+            if split == 0 {
+                encoder.flush().unwrap();
+                split = encoder.get_ref().len();
+            }
+        }
+        (encoder.finish().unwrap(), split)
+    }
+
+    fn check_flate(doc: &mut Document, label: &str, params: Option<Object>, hex: bool, png: bool) {
+        let (data, split) = compressed_rows(png);
+        for (truncated, content) in [(false, data.as_slice()), (true, &data[..split])] {
+            let mut dict = dictionary! {"Filter"=>"FlateDecode"};
+            let content = if hex {
+                dict.set(
+                    "Filter",
+                    Object::Array(vec!["ASCIIHexDecode".into(), "Fl".into()]),
+                );
+                let hex = content
+                    .iter()
+                    .map(|b| format!("{b:02X}"))
+                    .collect::<String>()
+                    + ">";
+                hex.into_bytes()
+            } else {
+                content.to_vec()
+            };
+            if let Some(params) = params.clone() {
+                dict.set("DecodeParms", params);
+            }
+            let contents = doc.add_object(Stream::new(dict, content));
+            let result = page(doc, contents.into());
+            if truncated {
+                assert!(result.is_err(), "{label} accepted a prefix {result:?}");
+            } else {
+                assert_eq!(result.unwrap(), "prefix\nsuffix\n", "{label}");
+            }
+        }
+    }
+
+    #[test]
+    fn flate_requires_complete_data_with_default_and_indirect_params() {
+        let mut doc = Document::new();
+        let indirect = doc.add_object(dictionary! {"Predictor"=>1});
+        for (label, params) in [
+            ("absent", None),
+            ("null", Some(Object::Null)),
+            ("empty array", Some(Object::Array(vec![]))),
+            ("empty dictionary", Some(dictionary! {}.into())),
+            ("null entry", Some(Object::Array(vec![Object::Null]))),
+            (
+                "default predictor",
+                Some(dictionary! {"Predictor"=>1}.into()),
+            ),
+            ("indirect", Some(indirect.into())),
+            ("indirect entry", Some(Object::Array(vec![indirect.into()]))),
+        ] {
+            check_flate(&mut doc, label, params, false, false);
+        }
+    }
+
+    #[test]
+    fn flate_requires_complete_data_inside_a_filter_chain() {
+        use std::io::Write;
+        check_flate(&mut Document::new(), "hex then flate", None, true, false);
+        // Validate intermediate Flate layers even when the inner payload
+        // has already been fully decoded by a lenient outer inflater.
+        let mut doc = Document::new();
+        let mut encoder = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
+        encoder.write_all(&compressed_rows(false).0).unwrap();
+        encoder.flush().unwrap();
+        let split = encoder.get_ref().len();
+        let data = encoder.finish().unwrap();
+        let chain = Object::Array(vec!["Fl".into(), "FlateDecode".into()]);
+        let good = stream(&mut doc, &data, chain.clone());
+        let bad = stream(&mut doc, &data[..split], chain);
+        assert_eq!(page(&mut doc, good).unwrap(), "prefix\nsuffix\n");
+        assert!(page(&mut doc, bad).is_err());
+        let excessive = Object::Array(vec!["Fl".into(); Stream::MAX_FILTERS + 1]);
+        let too_many = stream(&mut doc, &data, excessive);
+        assert!(matches!(
+            page(&mut doc, too_many),
+            Err(lopdf::Error::Decompress(
+                lopdf::DecompressError::TooManyFilters { .. }
+            ))
+        ));
+    }
+
+    #[test]
+    fn flate_requires_complete_data_before_png_prediction() {
+        let mut doc = Document::new();
+        let params = dictionary! {"Predictor"=>11, "Columns"=>FIRST.len() as i64};
+        let indirect = doc.add_object(params.clone());
+        let chain = Object::Array(vec![Object::Null, indirect.into()]);
+        check_flate(&mut doc, "png", Some(params.into()), false, true);
+        check_flate(&mut doc, "indirect png", Some(indirect.into()), false, true);
+        check_flate(&mut doc, "hex then png", Some(chain), true, true);
+        let predictor = doc.add_object(Object::Integer(11));
+        let columns = doc.add_object(Object::Integer(FIRST.len() as i64));
+        let fields = dictionary! {"Predictor"=>predictor, "Columns"=>columns};
+        check_flate(
+            &mut doc,
+            "indirect fields",
+            Some(fields.into()),
+            false,
+            true,
+        );
     }
 
     #[test]

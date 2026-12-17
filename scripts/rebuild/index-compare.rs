@@ -5,6 +5,7 @@
 mod current;
 mod error;
 mod legacy;
+mod pdf_input;
 mod segment;
 
 use serde_json::{json, Value};

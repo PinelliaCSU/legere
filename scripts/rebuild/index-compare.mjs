@@ -1,7 +1,7 @@
 // Differential test. Both engines get the same Legere callbacks and fixtures.
 // Usage: node scripts/rebuild/index-compare.mjs FRESH_GENERATED_FIXTURES [--offline]
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -19,17 +19,26 @@ const app = join(root, "src-tauri");
 copyFileSync(join(app, "Cargo.lock"), join(out, "Cargo.lock"));
 copyFileSync(join(app, "src/error.rs"), join(src, "error.rs"));
 copyFileSync(join(app, "src/index/segment.rs"), join(src, "segment.rs"));
+copyFileSync(join(app, "src/index/pdf_input.rs"), join(src, "pdf_input.rs"));
 copyFileSync(join(root, "scripts/rebuild/index-compare.rs"), join(src, "main.rs"));
 const current = readFileSync(join(app, "src/index/extract.rs"), "utf8");
 writeFileSync(join(src, "current.rs"), current);
 // Only the trusted generated inputs above run through 0.36. That release
 // predates strict content decoding and the per-page decompression bound.
-const legacy = current.replace("use lopdf::{", "use lopdf_old as lopdf;\nuse lopdf::{")
+// Freeze the shared callback as it was when this differential test was
+// introduced. New APIs in the production extractor must not change the
+// control or force us to strip validation from the code being tested.
+const reference = "f094f0ef190482f77973cf6935f91f5d4b14e57b";
+const control = execFileSync("git", ["-C", root, "show", reference + ":src-tauri/src/index/extract.rs"],
+  { encoding: "utf8", windowsHide: true });
+const sha = bytes => createHash("sha256").update(bytes).digest("hex");
+assert.equal(sha(control), "89c4296d91f0020d29f519ac90a3f4b40fdaad9b9f66f7246a6cd30f81d6aee4");
+const legacy = control.replace("use lopdf::{", "use lopdf_old as lopdf;\nuse lopdf::{")
   .replace("lopdf::DEFAULT_MAX_DECOMPRESSED_SIZE", "(256usize * 1024 * 1024)")
   .replace("return append_flate(&source.content, bytes, remaining);", "bytes.extend(source.decompressed_content()?); return Ok(());")
   .replace("decompressed_content_with_limit(remaining)", "decompressed_content()")
   .replace("Content::decode_strict(content)", "Content::decode(content)");
-assert.notEqual(legacy, current);
+assert.notEqual(legacy, control);
 assert.ok(!legacy.includes("return append_flate("));
 writeFileSync(join(src, "legacy.rs"), legacy);
 writeFileSync(join(out, "Cargo.toml"), [
@@ -40,6 +49,7 @@ writeFileSync(join(out, "Cargo.toml"), [
   "[dependencies]",
   'sha2 = "0.10.9"',
   'flate2 = "1.1"',
+  'memchr = "2"',
   'serde = { version="1", features=["derive"] }',
   'serde_json = "1"',
   'thiserror = "2"',
@@ -61,6 +71,8 @@ if (result.error) throw result.error;
 if (result.status !== 0) throw new Error(result.stderr);
 const records = result.stdout.trim().split(/\r?\n/).map(line => JSON.parse(line));
 const report = {
+  reference, legacySha256: sha(legacy), extractorSha256: sha(current),
+  inputSha256: sha(readFileSync(join(src, "pdf_input.rs"))),
   before: "lopdf 0.36.0, no rayon", after: "lopdf 0.48.0, no rayon",
   build: "release", algorithm: "SHA-256 of metadata and of ordered, length-prefixed raw and segmented pages",
   records,
