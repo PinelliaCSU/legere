@@ -14,6 +14,25 @@ export interface TurnPlan {
   draining?: boolean;
 }
 
+function isDense(pages: number, bytes: number) {
+  return bytes > 32 * 1024 ** 2 && bytes / pages >= 128 * 1024;
+}
+
+// Once repeats are keeping up, use the available slots for exact tiles.
+// Keep the full lead while a burst or a starvation reservation is active.
+export function needsTurnPreviews(turn: TurnPlan) {
+  return turn.previews && (!turn.exact || !!turn.reserve || turn.empty > 0);
+}
+
+// Called after recording the arriving page. During the first two misses
+// only use the next page already requested for exact rendering.
+export function planTurnWarmup(turn: TurnPlan, pages: number, bytes = 0) {
+  if (turn.warm) return turn.warm;
+  if (turn.exact && !turn.previews && turn.misses && isDense(pages, bytes)) {
+    return { probe: turn.next, page: turn.next };
+  }
+}
+
 // A byte-dense book can spend multiple frames fetching a page's resources
 // before the first draw. Normally look four pages ahead for geometry and
 // move the single text request two steps further out during a burst.
@@ -25,7 +44,7 @@ export function planTurn(previous: TurnPlan | undefined, from: number, to: numbe
   const elapsed = previous?.next === to ? at - previous.at : Infinity;
   const misses = previous && elapsed < 50 ? previous.misses : 0;
   const burst = elapsed < 20;
-  const dense = sourceBytes > 32 * 1024 ** 2 && sourceBytes / pages >= 128 * 1024;
+  const dense = isDense(pages, sourceBytes);
   // At key repeat speed retain the exact next viewport. Only add previews
   // after two misses, and reset the history on pause or direction change.
   const previews = burst || (dense && misses >= 2);

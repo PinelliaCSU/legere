@@ -6,7 +6,7 @@ import { anchorAt, checkGeometry, restoreAnchor, type PagePosition } from "../re
 import type { Trace } from "../render/trace";
 import { clampPage, type ReadyBook } from "./session";
 import { ScrollWindow } from "./scroll-window";
-import { planTurn, type TurnPlan } from "./turns";
+import { needsTurnPreviews, planTurn, planTurnWarmup, type TurnPlan } from "./turns";
 
 export interface PageSlotLayout extends PagePosition {
   failed: boolean;
@@ -125,8 +125,9 @@ export class ReaderViewport {
     }
     // Only warm resources if the last geometry probe was admitted. At most
     // one text job per step, after visible draws, using the bounded text queue.
-    if (turn?.warm && !this.gesture && !this.closed) {
-      const { probe, page } = turn.warm;
+    const warm = turn && planTurnWarmup(turn, this.book.doc.pageCount, this.book.sourceBytes);
+    if (warm && !this.gesture && !this.closed) {
+      const { probe, page } = warm;
       if (!this.failures.has(page) && !this.failures.has(probe) &&
           (this.pending.has(probe) || this.book.index.get(probe) || this.geometry.has(probe))) {
         void this.scheduler.prefetchText([page]);
@@ -373,6 +374,7 @@ export class ReaderViewport {
         else if (this.pending.size < MEASUREMENT_LIMIT - 1) this.measure(n, true);
       }
       // Allow one extra frame for the worker to resolve near geometry.
+      const drawPreviews = needsTurnPreviews(this.turn);
       const horizon = previews ? BURST_PREVIEWS + 1 : 1;
       for (let i = 1; i <= horizon; i++) {
         const n = this.current + step * i;
@@ -381,7 +383,7 @@ export class ReaderViewport {
         if (box.geometry) {
           if (i > BURST_PREVIEWS) continue;
           const measuredPage = { ...box, geometry: box.geometry };
-          if (previews && !reserve?.includes(n) && (turnPreviews?.length ?? 0) < BURST_PREVIEWS) {
+          if (drawPreviews && !reserve?.includes(n) && (turnPreviews?.length ?? 0) < BURST_PREVIEWS) {
             (turnPreviews ??= []).push(measuredPage);
           }
           if (exact && i === 1) turnPage = measuredPage;

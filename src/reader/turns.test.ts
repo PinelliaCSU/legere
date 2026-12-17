@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { planTurn } from "./turns";
+import { needsTurnPreviews, planTurn, planTurnWarmup } from "./turns";
 
 describe("single page turn prediction", () => {
   const bytes = 528 * 1024 ** 2;
@@ -16,6 +16,31 @@ describe("single page turn prediction", () => {
     }
     return turn;
   }
+
+  it("favours exact repeat tiles until a blank departure while preserving burst and fixed targets", () => {
+    const steady = planTurn(previous, 901, 902, 133, 1200, bytes)!;
+    expect(steady).toMatchObject({ exact: true, previews: true, empty: 0 });
+    expect(needsTurnPreviews(steady)).toBe(false);
+    expect(planTurnWarmup(steady, 1200, bytes)).toEqual({ probe: 906, page: 906 });
+    expect(needsTurnPreviews(planTurn(previous, 901, 902, 133, 1200, bytes, false)!)).toBe(true);
+    const caughtUp = stalled(600);
+    expect(needsTurnPreviews(planTurn(caughtUp, 600, 601, caughtUp.at + 33, 1200, bytes)!)).toBe(true);
+    const burst = planTurn(previous, 901, 902, 108, 1200, bytes)!;
+    expect(needsTurnPreviews(burst)).toBe(true);
+    expect(planTurnWarmup(burst, 1200, bytes)).toEqual({ probe: 906, page: 908 });
+  });
+
+  it("warms just the adjacent in-range page on a first dense miss in either direction", () => {
+    for (const [from, to, next] of [[1198, 1199, 1200], [3, 2, 1]] as const) {
+      const initial = planTurn(undefined, from, to, 0, 1200, bytes)!;
+      expect(planTurnWarmup(initial, 1200, bytes)).toBeUndefined();
+      const miss = { ...initial, misses: 1 };
+      expect(planTurnWarmup(miss, 1200, bytes)).toEqual({ probe: next, page: next });
+      expect(planTurnWarmup(miss, 1200, 32 * 1024 ** 2)).toBeUndefined();
+      expect(planTurnWarmup(miss, 1200, 1200 * 128 * 1024 - 1)).toBeUndefined();
+      expect(planTurn(miss, to, next, 32, 1200, bytes)).toBeUndefined();
+    }
+  });
 
   it("keeps three fixed targets across frame jitter without sacrificing current or repeat accuracy", () => {
     for (const step of [-1, 1]) {
