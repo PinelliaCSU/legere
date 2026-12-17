@@ -33,6 +33,18 @@ describe("viewport tiles", () => {
       expect(skipped.every(t => t.pageNo === 1)).toBe(true);
     }
   });
+  it("shares the four raster budget between a repeat preview and the exact next viewport", () => {
+    const previews = [2,3,4].map(pageNo => ({ ...box, pageNo }));
+    const frame = { ...viewport, turnPage: previews[0]!, turnPreviews: previews };
+    const plan = planTiles(frame, 1, 0);
+    const hints = plan.filter(t => t.pageNo !== 1);
+    expect(hints).toHaveLength(4);
+    expect(new Set(hints.map(t => t.key)).size).toBe(4);
+    expect(hints.filter(t => t.preview).map(t => t.pageNo)).toEqual([2,3,4]);
+    expect(hints.find(t => !t.preview)).toMatchObject({ pageNo: 2, scale: viewport.scale });
+    expect(hints.every(t => !t.visible)).toBe(true);
+  });
+
   it("prepares bounded full-page previews only for the measured neighbours of a fast turn", () => {
     const previews = [2,3,4,5,6].map(pageNo => ({ ...box, pageNo }));
     const plan = planTiles({ ...viewport, turnPreviews: previews }, 1, 0);

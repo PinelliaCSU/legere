@@ -10,7 +10,7 @@ import { READER_DEFAULT_MODE_KEY, READER_DEFAULT_SCALE_KEY, parseDefaultMode, pa
 import { clampScale, MAX_SCALE, MIN_SCALE } from "./zoom";
 
 export type ReadyBook = { doc: DocumentHandle; index: PageIndex; target: number; mode: ReadMode; scale: number;
-  failed: boolean; progressUnavailable: boolean };
+  failed: boolean; progressUnavailable: boolean; sourceBytes?: number };
 
 const FALLBACK_SIZE: PageGeometry = { widthPt: 595, heightPt: 842, rotation: 0 };
 export const clampPage = (page: number, count: number) =>
@@ -83,7 +83,7 @@ export class ReaderSession {
       this.scheduler.setDocument(handle);
       this.trace("measured", { pageNo: target, failed: !geometry });
       void call(CMD.DOCUMENT_TOUCH_OPENED, { id: this.id }).catch(() => undefined);
-      return { doc: handle, target, index, scale, mode, failed: !geometry,
+      return { doc: handle, target, index, scale, mode, failed: !geometry, sourceBytes: source.sizeBytes,
         progressUnavailable: readFailed && this.requested === undefined && initialPage === undefined };
     }
   }

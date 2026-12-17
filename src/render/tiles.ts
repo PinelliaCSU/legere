@@ -105,7 +105,9 @@ export function planTiles(v: ViewportState, prefetch: number, direction: -1 | 0 
       Math.abs(next.pageNo - visible.first) === 1) {
     const future = planTiles({ ...v, turnPage: undefined, currentPage: next.pageNo, pages: [next],
       scrollTop: 0, scrollLeft: 0 }, 0, 0, cachedScaleOf, rasterScale);
-    const ahead = future.filter(tile => tile.visible).slice(0, 4).map(tile => ({ ...tile, visible: false }));
+    const previews = result.filter(tile => tile.preview);
+    const ahead = future.filter(tile => tile.visible && !previews.some(t => t.key === tile.key))
+      .slice(0, 4 - previews.length).map(tile => ({ ...tile, visible: false }));
     const edge = result.findIndex(tile => !tile.visible);
     result.splice(edge < 0 ? result.length : edge, 0, ...ahead);
   }

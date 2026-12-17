@@ -313,20 +313,137 @@ describe("调度器准入与去重（P0-1）", () => {
   });
 });
 
+function manualFrames() {
+  const frames = new Map<number, FrameRequestCallback>();
+  let id = 0;
+  vi.stubGlobal("requestAnimationFrame", (fn: FrameRequestCallback) => {
+    frames.set(++id, fn);
+    return id;
+  });
+  vi.stubGlobal("cancelAnimationFrame", (n: number) => frames.delete(n));
+  return () => {
+    const batch = Array.from(frames.values());
+    frames.clear();
+    for (const fn of batch) fn(performance.now());
+  };
+}
+
+describe("late single-page previews", () => {
+  async function arrive() {
+    const scheduler = createRenderScheduler();
+    const doc = new FakeDocument(3);
+    const getPage = doc.getPage.bind(doc);
+    let resolve!: (canvas: HTMLCanvasElement) => void, reject!: (e: Error) => void;
+    const promise = new Promise<HTMLCanvasElement>((yes, no) => { resolve = yes; reject = no; });
+    const cancel = vi.fn();
+    doc.getPage = async (n): Promise<PageHandle> => {
+      const page = await getPage(n);
+      return { ...page, render: req => n === 2 && req.scale < 1 ? { promise, cancel } : page.render(req) };
+    };
+    const boxes = pages(3).map(p => ({ ...p, top: 0 }));
+    const at = (n: number) => ({ ...viewport(0, 3), mode: "single" as const, currentPage: n,
+      pixelRatio: 1.25, pages: [boxes[n - 1]!] });
+    scheduler.setDocument(doc);
+    scheduler.setViewport({ ...at(1), turnPreviews: [boxes[1]!] });
+    await flush();
+    // The preview is already drawing. Hold the exact page independently.
+    doc.hold();
+    scheduler.setViewport(at(2));
+    const canvas = { width: 543, height: 768 } as HTMLCanvasElement;
+    const close = () => { doc.release(); scheduler.dispose(); vi.unstubAllGlobals(); };
+    return { scheduler, doc, at, canvas, resolve, reject, cancel, close };
+  }
+
+  it("delivers the first preview before the frame, once, then replaces it at the requested DPR", async () => {
+    const { scheduler, doc, canvas, resolve, cancel, close } = await arrive();
+    try {
+      const frame = manualFrames();
+      const deliveries: string[] = [];
+      scheduler.subscribe(2, () => deliveries.push(scheduler.getPageState(2)!.state));
+      expect(cancel).not.toHaveBeenCalled();
+      resolve(canvas);
+      await flush();
+      expect(deliveries).toEqual(["rendering"]);
+      expect(scheduler.getPageState(2)?.canvas).toBe(canvas);
+      frame();
+      expect(deliveries).toEqual(["rendering"]);
+      doc.release();
+      await flush();
+      expect(deliveries).toEqual(["rendering"]);
+      frame();
+      expect(deliveries).toEqual(["rendering", "ready"]);
+      expect(scheduler.getPageState(2)?.tiles).toMatchObject([{ pageNo: 2, scale: 1, pixelRatio: 1.25 }]);
+      expect(canvas.width).toBe(0);
+    } finally { close(); }
+  });
+
+  it("drops a preview that loses the race to the exact bitmap without notifying again", async () => {
+    const { scheduler, doc, canvas, resolve, close } = await arrive();
+    try {
+      doc.release();
+      await flush();
+      const exact = scheduler.getPageState(2);
+      expect(exact?.state).toBe("ready");
+      const frame = manualFrames();
+      const notify = vi.fn();
+      scheduler.subscribe(2, notify);
+      resolve(canvas);
+      await flush();
+      frame();
+      expect(scheduler.getPageState(2)).toBe(exact);
+      expect(notify).not.toHaveBeenCalled();
+      expect(canvas.width).toBe(0);
+    } finally { close(); }
+  });
+
+  it("cancels on the next turn and discards a bitmap returned despite cancellation", async () => {
+    const { scheduler, doc, at, canvas, resolve, cancel, close } = await arrive();
+    try {
+      expect(cancel).not.toHaveBeenCalled();
+      scheduler.setViewport(at(3));
+      expect(cancel).toHaveBeenCalledTimes(1);
+      resolve(canvas);
+      doc.release();
+      await flush();
+      expect(canvas.width).toBe(0);
+      expect(scheduler.getPageState(2)).toBeUndefined();
+      expect(scheduler.getPageState(3)).toMatchObject({ state: "ready", error: null, tiles: [{ pageNo: 3 }] });
+      expect(scheduler.metrics().inFlight).toBe(0);
+    } finally { close(); }
+  });
+
+  it.each([{ scale: 2 }, { pixelRatio: 1.5 }])("retires a preview after a raster change %o", async change => {
+    const { scheduler, doc, at, cancel, resolve, canvas, close } = await arrive();
+    try {
+      scheduler.setViewport({ ...at(2), ...change });
+      expect(cancel).toHaveBeenCalledTimes(1);
+      resolve(canvas);
+      doc.release();
+      await flush();
+      const state = scheduler.getPageState(2);
+      expect(state?.state).toBe("ready");
+      expect(state?.tiles[0]).toMatchObject({ pageNo: 2, ...change });
+      expect(canvas.width).toBe(0);
+    } finally { close(); }
+  });
+
+  it("does not turn a late preview failure into a visible page error", async () => {
+    const { scheduler, doc, reject, cancel, close } = await arrive();
+    try {
+      expect(cancel).not.toHaveBeenCalled();
+      reject(new Error("preview failed"));
+      await flush();
+      expect(scheduler.getPageState(2)).toMatchObject({ state: "rendering", error: null, tiles: [] });
+      doc.release();
+      await flush();
+      expect(scheduler.getPageState(2)).toMatchObject({ state: "ready", error: null });
+    } finally { close(); }
+  });
+});
+
 describe("tile delivery before same-page edge work", () => {
   function setup() {
-    const frames = new Map<number, FrameRequestCallback>();
-    let id = 0;
-    vi.stubGlobal("requestAnimationFrame", (fn: FrameRequestCallback) => {
-      frames.set(++id, fn);
-      return id;
-    });
-    vi.stubGlobal("cancelAnimationFrame", (n: number) => frames.delete(n));
-    const frame = () => {
-      const batch = Array.from(frames.values());
-      frames.clear();
-      for (const fn of batch) fn(performance.now());
-    };
+    const frame = manualFrames();
     const doc = new FakeDocument();
     const scheduler = createRenderScheduler();
     const deliveries: number[] = [];

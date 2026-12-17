@@ -16,6 +16,8 @@ const TEXT_PREFETCH_CONCURRENCY = 2;
 const RASTER_STEP = 2 ** 0.25; // Four raster steps per octave.
 const INITIAL_QUIET_MS = 100;
 
+type RenderJob = { cancel?: RenderTaskHandle["cancel"]; pixels: number; previewPage?: number };
+
 function engineClosed(): Error {
   return Object.assign(new Error("文档未打开或已关闭"), { code: "E_CANCELED" });
 }
@@ -32,7 +34,7 @@ export class RenderSchedulerImpl implements RenderScheduler {
   private notificationFrame = 0;
   private resumeEdges = false;
   private protectedBytes = 0;
-  private readonly inFlight = new Map<string, { cancel?: () => void; pixels: number }>();
+  private readonly inFlight = new Map<string, RenderJob>();
   private readonly bitmaps = new BoundedLru<TileBitmap, string>(DEFAULT_BUDGET.cacheBytes);
   private wanted: TileSpec[] = [];
   private spares: TileSpec[] = [];
@@ -122,6 +124,11 @@ export class RenderSchedulerImpl implements RenderScheduler {
     const preparing = v.turnPreviews && new Set(this.wanted.filter(t => t.preview).map(t => t.key));
     const needsVisible = this.wanted.some(t => t.visible && !this.bitmaps.peek(t.key) && !this.inFlight.has(t.key) && !this.errors.has(t.pageNo));
     for (const [key, job] of this.inFlight) {
+      // A slow preview of the newly visible page can finish before the exact
+      // tiles. Keep this job only until the next page, seek or scale change.
+      if (job.previewPage !== undefined && v.mode === "single" && v.currentPage === job.previewPage &&
+          !v.gesture && last?.mode === "single" && last.scale === v.scale && last.pixelRatio === v.pixelRatio &&
+          this.budget.maxConcurrent > 1 && this.wanted.some(t => t.visible && !this.bitmaps.peek(t.key))) continue;
       if (!keys.has(key) || (needsVisible && !visible.has(key) && !preparing?.has(key))) {
         this.inFlight.delete(key);
         job.cancel?.();
@@ -285,7 +292,7 @@ export class RenderSchedulerImpl implements RenderScheduler {
   }
 
   private async render(doc: DocumentHandle, tile: TileSpec): Promise<void> {
-    const job: { cancel?: RenderTaskHandle["cancel"]; pixels: number } = { pixels: 0 };
+    const job: RenderJob = { pixels: 0, previewPage: tile.preview ? tile.pageNo : undefined };
     this.trace("tile-start", { pageNo: tile.pageNo, scale: tile.scale });
     this.inFlight.set(tile.key, job);
     const current = () => this.inFlight.get(tile.key) === job;
@@ -302,7 +309,12 @@ export class RenderSchedulerImpl implements RenderScheduler {
       const width = tile.clip?.w ?? Math.ceil(page.geometry.widthPt * tile.scale * tile.pixelRatio);
       const height = tile.clip?.h ?? Math.ceil(page.geometry.heightPt * tile.scale * tile.pixelRatio);
       this.bitmaps.set(tile.key, { ...tile, canvas }, width * height * 4);
-      if (tile.preview && tile.scale !== this.rasterScale) this.previews.add(tile.key);
+      if (tile.preview && tile.scale !== this.rasterScale) {
+        this.previews.add(tile.key);
+        // publish() consumed the prior spares list when the user arrived.
+        // Offer this late result only as fallback for its own page.
+        if (this.viewport?.mode === "single" && this.viewport.currentPage === tile.pageNo) this.spares.push(tile);
+      }
       this.finishedPrefetch.add(tile.key);
     } catch (err) {
       if (current() && !this.wanted.some(t => t.pageNo === tile.pageNo && t.visible && t.key === tile.key)) {
@@ -315,8 +327,15 @@ export class RenderSchedulerImpl implements RenderScheduler {
       }
     } finally {
       if (current()) {
+        // A late preview may have only the current animation frame to appear.
+        // Deliver the first bitmap now, leaving other tile notifications batched.
+        const first = tile.preview && this.viewport?.mode === "single" &&
+          this.viewport.currentPage === tile.pageNo && !this.states.get(tile.pageNo)?.tiles.length;
         this.inFlight.delete(tile.key);
         this.pump();
+        if (first && this.states.get(tile.pageNo)?.tiles.length && this.dirty.delete(tile.pageNo)) {
+          for (const cb of this.listeners.get(tile.pageNo) ?? []) cb();
+        }
       }
     }
   }

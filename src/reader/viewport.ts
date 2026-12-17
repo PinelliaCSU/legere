@@ -5,6 +5,7 @@ import { anchorAt, checkGeometry, restoreAnchor, type PagePosition } from "../re
 import type { Trace } from "../render/trace";
 import { clampPage, type ReadyBook } from "./session";
 import { ScrollWindow } from "./scroll-window";
+import { BURST_PREVIEWS, planTurn, type TurnPlan } from "./turns";
 
 export interface PageSlotLayout extends PagePosition {
   failed: boolean;
@@ -17,7 +18,6 @@ export interface WindowLayout {
 
 type Point = { x: number; y: number };
 const MEASUREMENT_LIMIT = 5;
-const BURST_PREVIEWS = 3;
 
 function pageOf(node: Node | null) {
   const element = node instanceof Element ? node : node?.parentElement;
@@ -56,9 +56,7 @@ export class ReaderViewport {
   private scale: number;
   private mode: ReadMode;
   private current: number;
-  private turnPage?: number;
-  private lastStep = 0;
-  private burst = false;
+  private turn?: TurnPlan;
   private originY = 0;
   positioned = false;
   reveal = 0;
@@ -110,19 +108,24 @@ export class ReaderViewport {
 
   jump = (page: number, reveal = false) => {
     const to = clampPage(page, this.book.doc.pageCount);
-    const step = to - this.current;
-    const ahead = to + step;
-    const now = performance.now();
-    // At more than 50 steps/s a full viewport generally cannot finish
-    // before the next turn. Predict only consecutive steps, never a seek.
-    this.burst = this.turnPage === to && now - this.lastStep < 20;
-    this.lastStep = now;
-    this.turnPage = this.mode === "single" && !reveal && Math.abs(step) === 1 &&
-      ahead >= 1 && ahead <= this.book.doc.pageCount ? ahead : undefined;
+    this.turn = this.mode === "single" && !reveal
+      ? planTurn(this.turn, this.current, to, performance.now(), this.book.doc.pageCount, this.book.sourceBytes)
+      : undefined;
     this.current = to;
     this.move = this.pinnedNavigation = true;
     this.reveal = reveal ? this.current : 0;
     this.flush();
+    const turn = this.turn;
+    if (turn && turn.misses < 2) {
+      turn.misses = this.scheduler.getPageState(to)?.tiles.length ? 0 : turn.misses + 1;
+    }
+    // Submit at most once per step, after visible draws. A full measurement
+    // queue, a stalled text worker or a gesture must not grow the horizon.
+    const n = turn?.warm;
+    if (n && !this.gesture && !this.closed && !this.failures.has(n) &&
+        (this.pending.has(n) || this.book.index.get(n) || this.geometry.has(n))) {
+      void this.scheduler.prefetchText([n]);
+    }
   };
 
   // A match near the foot of a page can leave the viewport centre on
@@ -147,7 +150,7 @@ export class ReaderViewport {
 
   zoom(scale: number, point?: Point) {
     this.awaitingLanding = false;
-    this.turnPage = undefined;
+    this.turn = undefined;
     this.pointer = point;
     this.gesture = !!point;
     this.nextScale = scale;
@@ -186,7 +189,7 @@ export class ReaderViewport {
       if (!this.closed) this.geometry.set(page, checkGeometry(p.geometry));
     }).catch(() => {
       if (!this.closed && !speculative) this.failures.add(page);
-      if (speculative) this.turnPage = undefined;
+      if (speculative) this.turn = undefined;
     }).finally(() => {
       this.pending.delete(page);
       this.schedule();
@@ -353,11 +356,12 @@ export class ReaderViewport {
     // occupy the last measurement slot or trigger a visible error.
     let turnPage: WindowPage | undefined;
     let turnPreviews: WindowPage[] | undefined;
-    if (single && this.turnPage && !this.gesture) {
-      const step = this.turnPage - this.current;
+    if (single && this.turn && !this.gesture) {
+      const step = this.turn.next - this.current;
       // Allow one extra frame for the worker to resolve page geometry.
       // Only the nearest three pages may consume preview bitmaps.
-      const horizon = this.burst ? BURST_PREVIEWS + 1 : 1;
+      const { previews, exact } = this.turn;
+      const horizon = previews ? BURST_PREVIEWS + 1 : 1;
       for (let i = 1; i <= horizon; i++) {
         const n = this.current + step * i;
         if (n < 1 || n > book.doc.pageCount) break;
@@ -365,8 +369,8 @@ export class ReaderViewport {
         if (box.geometry) {
           if (i > BURST_PREVIEWS) continue;
           const measuredPage = { ...box, geometry: box.geometry };
-          if (this.burst) (turnPreviews ??= []).push(measuredPage);
-          else turnPage = measuredPage;
+          if (previews) (turnPreviews ??= []).push(measuredPage);
+          if (exact && i === 1) turnPage = measuredPage;
         } else if (this.pending.size < MEASUREMENT_LIMIT - 1) this.measure(n, true);
       }
     }
