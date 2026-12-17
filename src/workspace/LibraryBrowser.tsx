@@ -111,6 +111,16 @@ export function LibraryBrowser({
     booksDirty.current = true;
     schedule();
   }, active);
+  // The owning process consumes the individual job events. A peer reports
+  // changed totals only, including the last snapshot before taking over.
+  const wasExternal = useRef(false);
+  useEvent(EVT.INDEX_PROGRESS, event => {
+    const external = event.workerOwner === "external";
+    if (!external && !wasExternal.current) return;
+    wasExternal.current = external;
+    booksDirty.current = true;
+    schedule();
+  }, active);
   useEffect(() => () => {
     if (scheduled.current !== null) window.clearTimeout(scheduled.current);
     scheduled.current = null;

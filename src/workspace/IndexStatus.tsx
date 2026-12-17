@@ -1,24 +1,31 @@
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useState, type ReactElement } from "react";
 
 import { CMD } from "../contracts/cmd";
 import { EVT } from "../contracts/evt";
 import type { IndexStatusDto } from "../contracts/types";
-import { call } from "../core/ipc";
-import { useEvent } from "./use-event";
+import { call, IpcError, subscribe } from "../core/ipc";
 
 function useIndexStatus(): IndexStatusDto | null {
   const [status, setStatus] = useState<IndexStatusDto | null>(null);
-  const revision = useRef(0);
-  useEvent(EVT.INDEX_PROGRESS, progress => {
-    revision.current++;
-    setStatus(progress);
-  });
   useEffect(() => {
-    const current = ++revision.current;
-    void call(CMD.INDEX_STATUS, {}).then(snapshot => {
-      if (revision.current === current) setStatus(snapshot);
-    }).catch(() => undefined);
-    return () => { revision.current++; };
+    let live = true;
+    let received = false;
+    let stop: (() => void) | undefined;
+    // A worker taking over an idle library might emit exactly one event.
+    // Subscribe before fetching the snapshot to avoid missing that transition.
+    void subscribe(EVT.INDEX_PROGRESS, progress => {
+      if (!live) return;
+      received = true;
+      setStatus(progress);
+    }).catch(() => undefined).then(dispose => {
+      if (!live) { dispose?.(); return; }
+      stop = dispose;
+      if (received) return;
+      void call(CMD.INDEX_STATUS, {}).then(snapshot => {
+        if (live && !received) setStatus(snapshot);
+      }).catch(() => undefined);
+    });
+    return () => { live = false; stop?.(); };
   }, []);
   return status;
 }
@@ -38,7 +45,8 @@ export function IndexStatus({ message, busy }: { message: StatusMessage; busy: s
   const total = status ? Math.max(pending, status.documentsIndexed + status.documentsFailed
     + status.documentsNoText + status.documentsPending) : 0;
   const done = total - pending;
-  const progress = pending > 0 ? (status?.paused ? "索引已暂停 " : "索引 ") + done + "/" + total : "";
+  const label = status?.workerOwner === "external" ? "其他窗口管理索引 " : status?.paused ? "索引已暂停 " : "索引 ";
+  const progress = pending > 0 ? label + done + "/" + total : "";
   const text = statusText(message, busy, progress);
   return (
     <>
@@ -53,23 +61,34 @@ export function IndexStatus({ message, busy }: { message: StatusMessage; busy: s
   );
 }
 
+export function pauseControl(owner: IndexStatusDto["workerOwner"] | undefined, manual: boolean) {
+  if (owner === "external") return {
+    disabled: true, label: "其他窗口管理索引", title: "请在管理索引的 Legere 窗口中暂停或恢复",
+  };
+  if (owner !== "local") return { disabled: true, label: "索引准备中", title: undefined };
+  return { disabled: false, label: manual ? "恢复索引" : "暂停索引", title: undefined };
+}
+
 export function IndexPauseButton({ onStatus }: { onStatus: (message: string) => void }): ReactElement {
   const status = useIndexStatus();
   const [busy, setBusy] = useState(false);
-  const [manual, setManual] = useState<boolean | null>(null);
-  useEffect(() => { if (status) setManual(status.manualPaused); }, [status]);
+  // An acknowledgment only applies to the role and snapshot that sent it.
+  const [ack, setAck] = useState<{ snapshot: IndexStatusDto; paused: boolean }>();
+  const manual = ack && ack.snapshot === status ? ack.paused : status?.manualPaused ?? false;
+  const control = pauseControl(status?.workerOwner, manual);
   const toggle = async () => {
+    if (busy || control.disabled || !status) return;
     const paused = !manual;
     setBusy(true);
     try {
       await call(CMD.INDEX_PAUSE, { paused, source: "manual" });
-      setManual(paused);
-    } catch {
-      onStatus("无法更改索引状态，请重试");
+      setAck({ snapshot: status, paused });
+    } catch (err) {
+      onStatus(err instanceof IpcError && err.code === "E_BUSY" ? err.message : "无法更改索引状态，请重试");
     } finally {
       setBusy(false);
     }
   };
-  return <button type="button" className="lg-btn" disabled={busy || !status}
-    onClick={() => void toggle()}>{manual ? "恢复索引" : "暂停索引"}</button>;
+  return <button type="button" className="lg-btn" disabled={busy || control.disabled} title={control.title}
+    onClick={() => void toggle()}>{control.label}</button>;
 }

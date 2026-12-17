@@ -3,7 +3,7 @@
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::PathBuf;
 
-use crate::contracts::dto::{IndexCurrentDto, IndexStatusDto};
+use crate::contracts::dto::{IndexCurrentDto, IndexStatusDto, IndexWorkerOwner};
 use crate::contracts::evt::{IndexJobFinishedEvent, JobFinishState};
 use crate::db::{db_err, now_utc, Db};
 use crate::error::{ApiError, ApiErrorCode};
@@ -378,39 +378,40 @@ pub(crate) fn collect_retired(db: &Db) -> Result<bool, ApiError> {
 }
 
 pub(crate) fn status(
-    db: &Db,
+    c: &Connection,
+    worker_owner: IndexWorkerOwner,
     paused: bool,
     manual_paused: bool,
     current: Option<IndexCurrentDto>,
 ) -> Result<IndexStatusDto, ApiError> {
-    db.with_read(|c| {
-        c.query_row(
-            "SELECT (SELECT COUNT(*) FROM indexing_jobs WHERE state='queued'),
+    let local = worker_owner == IndexWorkerOwner::Local;
+    c.query_row(
+        "SELECT (SELECT COUNT(*) FROM indexing_jobs WHERE state='queued'),
                 (SELECT COUNT(*) FROM indexing_jobs WHERE state='running'),
                 COUNT(*) FILTER(WHERE text_state='indexed'),
                 COUNT(*) FILTER(WHERE text_state IN ('pending','indexing')),
                 COUNT(*) FILTER(WHERE text_state='failed'),
                 COUNT(*) FILTER(WHERE text_state='no_text')
          FROM documents WHERE deleted_at IS NULL",
-            [],
-            |r| {
-                let running = r.get(1)?;
-                Ok(IndexStatusDto {
-                    paused,
-                    manual_paused,
-                    workers: 1,
-                    queued: r.get(0)?,
-                    running,
-                    documents_indexed: r.get(2)?,
-                    documents_pending: r.get(3)?,
-                    documents_failed: r.get(4)?,
-                    documents_no_text: r.get(5)?,
-                    current: if running > 0 { current } else { None },
-                })
-            },
-        )
-        .map_err(|e| db_err("读取索引进度失败", e))
-    })
+        [],
+        |r| {
+            let running = r.get(1)?;
+            Ok(IndexStatusDto {
+                worker_owner,
+                paused: local && paused,
+                manual_paused: local && manual_paused,
+                workers: i64::from(worker_owner != IndexWorkerOwner::Starting),
+                queued: r.get(0)?,
+                running,
+                documents_indexed: r.get(2)?,
+                documents_pending: r.get(3)?,
+                documents_failed: r.get(4)?,
+                documents_no_text: r.get(5)?,
+                current: if local && running > 0 { current } else { None },
+            })
+        },
+    )
+    .map_err(|e| db_err("读取索引进度失败", e))
 }
 
 pub(crate) fn take_events(db: &Db) -> Result<Vec<IndexJobFinishedEvent>, ApiError> {

@@ -227,7 +227,7 @@ pub struct BookmarkDto {
     pub updated_at: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct IndexCurrentDto {
     pub document_id: i64,
@@ -235,9 +235,19 @@ pub struct IndexCurrentDto {
     pub total_pages: i64,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum IndexWorkerOwner {
+    #[default]
+    Starting,
+    Local,
+    External,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct IndexStatusDto {
+    pub worker_owner: IndexWorkerOwner,
     pub paused: bool,
     pub manual_paused: bool,
     pub workers: i64,

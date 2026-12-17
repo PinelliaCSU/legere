@@ -18,7 +18,7 @@ use rusqlite::{params, Connection};
 use super::{acquire_lease, gates, store, IndexEvents, IndexService};
 use crate::{
     contracts::{
-        dto::{GlobalSearchParams, IndexStatusDto, SearchMode},
+        dto::{GlobalSearchParams, IndexStatusDto, IndexWorkerOwner, SearchMode},
         evt::{IndexJobFinishedEvent, JobFinishState},
     },
     db::{
@@ -620,6 +620,7 @@ fn pause_stops_inside_one_book_and_cancel_close_and_manual_resume_wake_it() {
         let (db, doc, _) = fixture();
         let job = queue(&db, doc, 10);
         let service = Arc::new(IndexService::new());
+        let lease = service.claim_worker(&db).unwrap().unwrap();
         let index = service.clone();
         let background = db.clone();
         let (notice, at_boundary) = mpsc::channel();
@@ -680,6 +681,7 @@ fn pause_stops_inside_one_book_and_cancel_close_and_manual_resume_wake_it() {
         }
         done.recv_timeout(WATCHDOG).unwrap();
         worker.join().unwrap();
+        drop(lease);
         println!(
             "index_pause {action} pause_us={pause_us} action_to_exit_us={}",
             wake.elapsed().as_micros()
@@ -725,6 +727,110 @@ impl IndexEvents for RecordingSink {
     fn invalidate(&self, id: i64) {
         self.invalidated.borrow_mut().push(id);
     }
+}
+
+#[test]
+fn worker_lease_controls_manual_pause_and_reader_takeover() {
+    let (db, doc, _) = fixture();
+    let first = IndexService::new();
+    let second = IndexService::new();
+    assert_eq!(
+        second.status(&db).unwrap().worker_owner,
+        IndexWorkerOwner::Starting
+    );
+    assert_eq!(
+        second.set_paused(true, None).unwrap_err().code,
+        ApiErrorCode::Busy
+    );
+    let lease = first.claim_worker(&db).unwrap().unwrap();
+    let id = queue(&db, doc, 10);
+    let job = store::claim(&db).unwrap().unwrap();
+    assert!(second.claim_worker(&db).unwrap().is_none());
+    assert!(db.with_read(|c| store::owns(c, &job)).unwrap());
+    let revision = second.snapshot().2;
+    for pause in [true, false] {
+        assert_eq!(
+            second.set_paused(pause, Some("manual")).unwrap_err().code,
+            ApiErrorCode::Busy
+        );
+    }
+    second.set_paused(true, Some("reader")).unwrap();
+    assert_eq!(second.snapshot().2, revision);
+    let external = second.status(&db).unwrap();
+    assert_eq!(external.worker_owner, IndexWorkerOwner::External);
+    assert!(!external.paused && !external.manual_paused && external.current.is_none());
+    assert_eq!(external.running, 1);
+    assert_eq!(
+        serde_json::to_value(external).unwrap()["workerOwner"],
+        "external"
+    );
+    assert!(!first.status(&db).unwrap().paused);
+    drop(lease);
+
+    let _taken = second.claim_worker(&db).unwrap().unwrap();
+    let local = second.status(&db).unwrap();
+    assert_eq!(local.worker_owner, IndexWorkerOwner::Local);
+    assert_eq!((local.running, local.queued), (0, 1));
+    assert!(local.paused && !local.manual_paused);
+    second.set_paused(false, Some("reader")).unwrap();
+    assert!(!second.status(&db).unwrap().paused);
+    while second.tick(&db, None).unwrap() {}
+    assert_event(&db, id, JobFinishState::Done);
+    assert_version(&db, doc, "replacement");
+}
+
+#[test]
+fn another_worker_taking_the_lock_clears_obsolete_manual_pause() {
+    let (db, _, _) = fixture();
+    let local = IndexService::new();
+    let lease = local.claim_worker(&db).unwrap().unwrap();
+    local.set_paused(true, None).unwrap();
+    local.set_owner(IndexWorkerOwner::Starting);
+    drop(lease);
+    let other = acquire_lease(&db).unwrap().unwrap();
+    assert!(local.claim_worker(&db).unwrap().is_none());
+    local.set_paused(true, Some("reader")).unwrap();
+    local.set_paused(false, Some("reader")).unwrap();
+    drop(other);
+    let _lease = local.claim_worker(&db).unwrap().unwrap();
+    let status = local.status(&db).unwrap();
+    assert_eq!(status.worker_owner, IndexWorkerOwner::Local);
+    assert!(!status.paused && !status.manual_paused);
+}
+
+#[test]
+fn standby_reports_only_changed_counts_without_consuming_events() {
+    let (db, doc, _) = fixture();
+    let _owner = acquire_lease(&db).unwrap().unwrap();
+    let mut observer = super::standby::Observer::default();
+    let sink = RecordingSink::default();
+    observer.poll(&db, &sink).unwrap();
+    observer.poll(&db, &sink).unwrap();
+    db.transaction(|c| {
+        c.execute("UPDATE documents SET last_opened_at='2026-12-16' WHERE id=?1", [doc])
+            .unwrap();
+        Ok(())
+    })
+    .unwrap();
+    observer.poll(&db, &sink).unwrap();
+    assert_eq!(sink.progress.borrow().len(), 1);
+    let job = db
+        .transaction(|c| {
+            let id = store::enqueue(c, doc, 10)?;
+            observer.poll(&db, &sink)?;
+            assert_eq!(sink.progress.borrow().len(), 1);
+            Ok(id)
+        })
+        .unwrap();
+    observer.poll(&db, &sink).unwrap();
+    assert!(store::cancel(&db, job).unwrap());
+    observer.poll(&db, &sink).unwrap();
+    let reports = sink.progress.borrow();
+    assert_eq!(reports.len(), 3);
+    assert_eq!((reports[1].1.queued, reports[2].1.queued), (1, 0));
+    assert!(reports.iter().all(|(_, s)| s.worker_owner == IndexWorkerOwner::External));
+    assert!(sink.terminal.borrow().is_empty());
+    assert_event(&db, job, JobFinishState::Canceled);
 }
 
 #[test]

@@ -1,6 +1,7 @@
 //! Single background worker. SQLite owns queue ordering and terminal states.
 //! A single condition variable handles wakeups, pause reasons and shutdown.
 //! There is no lock order between this control plane and the database.
+mod standby;
 pub(crate) mod store;
 pub use store::enqueue;
 
@@ -16,7 +17,7 @@ use tauri::{AppHandle, Emitter, Manager};
 
 use crate::{
     contracts::{
-        dto::{IndexCurrentDto, IndexStatusDto},
+        dto::{IndexCurrentDto, IndexStatusDto, IndexWorkerOwner},
         evt::{
             IndexJobFinishedEvent, LibraryChangeKind, LibraryChangedEvent, E_INDEX_JOB_FINISHED,
             E_INDEX_PROGRESS, E_LIBRARY_CHANGED,
@@ -30,6 +31,7 @@ use crate::{
 use store::Job;
 
 const PROGRESS_THROTTLE: Duration = Duration::from_millis(250);
+const IDLE_CHECK: Duration = Duration::from_secs(2);
 
 /// The queue and the worker stay independent of WebView2. Only this small
 /// adapter knows how to deliver their committed state to a desktop window.
@@ -64,6 +66,7 @@ impl IndexEvents for AppHandle {
 
 #[derive(Default)]
 struct Control {
+    owner: IndexWorkerOwner,
     manual: bool,
     reader: bool,
     closed: bool,
@@ -94,9 +97,25 @@ impl IndexService {
     fn update(&self, change: impl FnOnce(&mut Control)) {
         let mut ctl = self.control.lock().unwrap_or_else(|e| e.into_inner());
         change(&mut ctl);
+        self.signal(&mut ctl);
+    }
+
+    fn signal(&self, ctl: &mut Control) {
         ctl.dirty = true;
         ctl.revision = ctl.revision.wrapping_add(1);
         self.wake.notify_all();
+    }
+
+    fn set_owner(&self, owner: IndexWorkerOwner) {
+        let mut ctl = self.control.lock().unwrap_or_else(|e| e.into_inner());
+        if ctl.owner != owner {
+            ctl.owner = owner;
+            if owner == IndexWorkerOwner::External {
+                ctl.manual = false;
+            }
+            ctl.last_progress = None;
+            ctl.dirty = owner != IndexWorkerOwner::External;
+        }
     }
 
     pub fn notify(&self) {
@@ -107,9 +126,25 @@ impl IndexService {
     }
 
     pub fn set_paused(&self, paused: bool, source: Option<&str>) -> Result<(), ApiError> {
+        let mut ctl = self.control.lock().unwrap_or_else(|e| e.into_inner());
+        let local = ctl.owner == IndexWorkerOwner::Local && !ctl.closed;
         match source {
-            Some("reader") => self.update(|c| c.reader = paused),
-            Some("manual") | None => self.update(|c| c.manual = paused),
+            Some("reader") => {
+                // Keep only this window's current interaction. It can matter
+                // at takeover but must not wake or pretend to pause a peer.
+                ctl.reader = paused;
+                if !local {
+                    return Ok(());
+                }
+            }
+            Some("manual") | None if local => ctl.manual = paused,
+            Some("manual") | None => {
+                return Err(ApiError::new(
+                    ApiErrorCode::Busy,
+                    "请在管理索引的 Legere 窗口中操作",
+                    true,
+                ))
+            }
             _ => {
                 return Err(ApiError::new(
                     ApiErrorCode::InvalidArg,
@@ -118,16 +153,18 @@ impl IndexService {
                 ))
             }
         }
+        self.signal(&mut ctl);
+        drop(ctl);
         tracing::debug!(paused, source, "index.pause");
         Ok(())
     }
 
     pub fn status(&self, db: &Db) -> Result<IndexStatusDto, ApiError> {
-        let (paused, manual, current) = {
+        let (owner, paused, manual, current) = {
             let ctl = self.control.lock().unwrap_or_else(|e| e.into_inner());
-            (ctl.paused(), ctl.manual, ctl.current.clone())
+            (ctl.owner, ctl.paused(), ctl.manual, ctl.current.clone())
         };
-        store::status(db, paused, manual, current)
+        db.with_read(|c| store::status(c, owner, paused, manual, current))
     }
 
     fn snapshot(&self) -> (bool, bool, u64) {
@@ -335,6 +372,17 @@ impl IndexService {
         Ok(more)
     }
 
+    fn claim_worker(&self, db: &Db) -> Result<Option<Connection>, ApiError> {
+        let lease = acquire_lease(db)?;
+        if lease.is_some() {
+            store::recover(db)?;
+            self.set_owner(IndexWorkerOwner::Local);
+        } else {
+            self.set_owner(IndexWorkerOwner::External);
+        }
+        Ok(lease)
+    }
+
     pub fn spawn_worker(self: &Arc<Self>, app: AppHandle) {
         let Ok(db) = app.state::<AppState>().db() else {
             return;
@@ -343,6 +391,7 @@ impl IndexService {
         std::thread::spawn(move || {
             set_background_priority();
             let mut lease = None;
+            let mut standby = standby::Observer::default();
             loop {
                 let (closed, _, revision) = service.snapshot();
                 if closed {
@@ -350,10 +399,13 @@ impl IndexService {
                 }
                 let mut run = || -> Result<bool, ApiError> {
                     if lease.is_none() {
-                        let Some(handle) = acquire_lease(&db)? else {
+                        let Some(handle) = service.claim_worker(&db)? else {
+                            if let Err(err) = standby.poll(&db, &app) {
+                                tracing::warn!(?err, "暂时无法读取其他窗口的索引进度");
+                            }
                             return Ok(false);
                         };
-                        store::recover(&db)?;
+                        standby = standby::Observer::default();
                         lease = Some(handle);
                     }
                     service.tick(&db, Some(&app))
@@ -365,8 +417,18 @@ impl IndexService {
                         // A failed final write (for example SQL_FULL) leaves the
                         // ownership row intact. Recover it before claiming another job.
                         tracing::warn!(?err, "索引任务暂时无法继续");
+                        service.set_owner(IndexWorkerOwner::Starting);
                         lease = None;
+                        standby = standby::Observer::default();
+                        let _ = service.report(&db, &app);
                     }
+                }
+                if lease.is_none() {
+                    // Local imports and reader gestures do not affect a
+                    // different worker. Only shutdown interrupts this wait.
+                    let ctl = service.control.lock().unwrap_or_else(|e| e.into_inner());
+                    let _guard = service.wake.wait_timeout_while(ctl, IDLE_CHECK, |c| !c.closed);
+                    continue;
                 }
                 let dirty = service
                     .control
@@ -378,7 +440,7 @@ impl IndexService {
                     if dirty {
                         PROGRESS_THROTTLE
                     } else {
-                        Duration::from_secs(2)
+                        IDLE_CHECK
                     },
                 );
             }

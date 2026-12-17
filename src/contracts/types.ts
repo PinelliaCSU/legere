@@ -145,6 +145,7 @@ export interface IndexCurrentDto {
 }
 
 export interface IndexStatusDto {
+  workerOwner: "starting" | "local" | "external";
   paused: boolean;
   manualPaused: boolean;
   workers: number;
