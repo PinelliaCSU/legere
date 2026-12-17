@@ -17,6 +17,7 @@ export interface WindowLayout {
 
 type Point = { x: number; y: number };
 const MEASUREMENT_LIMIT = 5;
+const BURST_PREVIEWS = 3;
 
 function pageOf(node: Node | null) {
   const element = node instanceof Element ? node : node?.parentElement;
@@ -49,6 +50,7 @@ export class ReaderViewport {
   private gesture = false;
   private commit?: () => void;
   private move = true;
+  private awaitingLanding = false;
   private pinnedNavigation = true;
   private nextScale: number;
   private scale: number;
@@ -88,6 +90,7 @@ export class ReaderViewport {
     if (!this.expected || Math.abs(this.expected.x - this.host.scrollLeft) > .75 ||
       Math.abs(this.expected.y - this.host.scrollTop) > .75) {
       this.pinnedNavigation = false;
+      this.awaitingLanding = false;
       this.remainder = { x: 0, y: 0 };
       this.reveal = 0;
       this.onInteraction();
@@ -122,6 +125,7 @@ export class ReaderViewport {
   // the following page. This scroll belongs to the search command. Keep
   // the matched page active until the next real navigation or user scroll.
   revealAt(dx: number, dy: number) {
+    this.awaitingLanding = false;
     this.host.scrollLeft += dx;
     this.host.scrollTop += dy;
     this.expected = { x: this.host.scrollLeft, y: this.host.scrollTop };
@@ -138,6 +142,7 @@ export class ReaderViewport {
   }
 
   zoom(scale: number, point?: Point) {
+    this.awaitingLanding = false;
     this.turnPage = undefined;
     this.pointer = point;
     this.gesture = !!point;
@@ -258,7 +263,11 @@ export class ReaderViewport {
     const single = this.mode === "single";
     const target = this.box(this.current, width);
     let top = oldTop, left = oldLeft;
-    if (this.move) {
+    // The centre of an estimated sheet is not a user anchor. Keep an
+    // explicit jump at the page origin until its actual size arrives,
+    // unless a scroll, zoom or search reveal has taken ownership.
+    if (this.move || this.awaitingLanding) {
+      this.awaitingLanding = !target.geometry;
       top = target.top - (single || this.current === 1 ? originY : hidden);
       left = 0;
     } else if (correction) {
@@ -330,11 +339,15 @@ export class ReaderViewport {
     let turnPreviews: WindowPage[] | undefined;
     if (single && this.turnPage && !this.gesture) {
       const step = this.turnPage - this.current;
-      for (let i = 1; i <= (this.burst ? 3 : 1); i++) {
+      // Allow one extra frame for the worker to resolve page geometry.
+      // Only the nearest three pages may consume preview bitmaps.
+      const horizon = this.burst ? BURST_PREVIEWS + 1 : 1;
+      for (let i = 1; i <= horizon; i++) {
         const n = this.current + step * i;
         if (n < 1 || n > book.doc.pageCount) break;
         const box = this.box(n, width);
         if (box.geometry) {
+          if (i > BURST_PREVIEWS) continue;
           const measuredPage = { ...box, geometry: box.geometry };
           if (this.burst) (turnPreviews ??= []).push(measuredPage);
           else turnPage = measuredPage;

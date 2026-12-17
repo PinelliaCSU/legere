@@ -73,13 +73,46 @@ function errorText(code: string | null): string {
 }
 
 export function ReaderView(props: ReaderViewProps): ReactElement {
-  const [attempt, setAttempt] = useState(0);
-  return <OpenReader key={`${props.documentId}/${props.initialPage}/${attempt}`} {...props}
-    onRetry={() => setAttempt(n => n + 1)} />;
+  return <ReaderAttempts key={`${props.documentId}/${props.initialPage}`} {...props} />;
 }
 
-function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress, onProgress, onApiReady, onRetry }:
-  ReaderViewProps & { onRetry: () => void }): ReactElement {
+// A dead transport cannot retry a single page. Unmount the entire session
+// (including pending search, text and tiles), but keep the reader's destination
+// for an explicit re-open. Never request a different revision automatically.
+function ReaderAttempts(props: ReaderViewProps): ReactElement {
+  const [attempt, setAttempt] = useState(0);
+  const [blocked, setBlocked] = useState<number>();
+  const [resume, setResume] = useState(props.initialPage);
+  const retry = () => {
+    if (blocked !== undefined) {
+      setResume(blocked);
+      setBlocked(undefined);
+    }
+    setAttempt(n => n + 1);
+  };
+  useEffect(() => {
+    if (blocked === undefined) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !event.isComposing && !event.defaultPrevented) props.onExit();
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [blocked, props.onExit]);
+  if (blocked !== undefined) return (
+    <div className="lg-reader">
+      <div className="lg-reader-status lg-reader-failed" role="alert">
+        <p>PDF 文件已更改或读取失败，请重新打开。</p>
+        <button type="button" className="lg-btn" onClick={retry} autoFocus>重新打开</button>
+        <button type="button" className="lg-btn" onClick={props.onExit}>返回主页</button>
+      </div>
+    </div>
+  );
+  return <OpenReader key={attempt} {...props} initialPage={resume}
+    onRetry={retry} onInvalidated={setBlocked} />;
+}
+
+function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress, onProgress, onApiReady, onRetry, onInvalidated }:
+  ReaderViewProps & { onRetry: () => void; onInvalidated: (page: number) => void }): ReactElement {
   const trace = useMemo(() => createTrace(++sessionId), []);
   const scheduler = useMemo(() => createRenderScheduler(trace), [trace]);
   /// 连续交互暂缓后台索引，空闲后恢复。
@@ -156,6 +189,18 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     };
   }, [menuOpen, menuPos]);
   const jumpRef = useRef<HTMLInputElement | null>(null);
+  const jumpOpener = useRef<HTMLButtonElement | null>(null);
+  const focusJump = useRef(false);
+  useLayoutEffect(() => {
+    if (menuOpen && focusJump.current) jumpRef.current?.focus({ preventScroll: true });
+    focusJump.current = false;
+  }, [menuOpen]);
+  const closeJump = useCallback(() => {
+    setMenuOpen(false);
+    // A context menu has no trigger button. Return to the reader in that case.
+    const opener = menuPos ? null : jumpOpener.current;
+    (opener ?? scrollRef.current)?.focus({ preventScroll: true });
+  }, [menuPos]);
   /// 面板里的「跳页」输入（长文档没有内置目录时，这是唯一能直达的办法）。
   const [jumpInput, setJumpInput] = useState("");
   useEffect(() => {
@@ -247,6 +292,19 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     viewport.current = view;
     return () => { view.dispose(); viewport.current = null; };
   }, [book, scheduler, trace, allowProgress]);
+
+  useLayoutEffect(() => {
+    const signal = book?.doc.invalidated;
+    if (!book || !signal) return;
+    const lost = () => {
+      // A cleanup save must not associate the old page with a new file.
+      protectProgress.current = true;
+      onInvalidated(viewport.current?.page ?? book.target);
+    };
+    if (signal.aborted) lost();
+    else signal.addEventListener("abort", lost, { once: true });
+    return () => signal.removeEventListener("abort", lost);
+  }, [book, onInvalidated]);
 
   useLayoutEffect(() => viewport.current?.changeMode(mode), [mode]);
   useLayoutEffect(() => viewport.current?.schedule(), [searchOpen, hits.length > 0]);
@@ -373,8 +431,8 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     if (!Number.isFinite(pageNo)) return;
     goToPage(pageNo);
     setJumpInput("");
-    setMenuOpen(false);
-  }, [goToPage, jumpInput]);
+    closeJump();
+  }, [goToPage, jumpInput, closeJump]);
 
   /// 文内搜索：逐页取文本并即时匹配。
   /// 文本统一走 scheduler.getTextContent（P0-3）：与渲染/文本层共用同一份字节预算 LRU，
@@ -771,10 +829,12 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
         </button>
         {doc ? (
           <button type="button" className="lg-page-capsule" aria-live="polite" aria-atomic="true" title="跳页" aria-label={`第 ${currentPage} 页，共 ${doc.pageCount} 页，跳页`}
-            onClick={() => {
+            onClick={event => {
+              jumpOpener.current = event.currentTarget;
+              focusJump.current = !menuOpen;
+              jumpRef.current?.focus({ preventScroll: true });
               setMenuPos(null);
               setMenuOpen(true);
-              window.requestAnimationFrame(() => jumpRef.current?.focus());
             }}>
             <b>{currentPage}</b><span aria-hidden="true">/</span>{doc.pageCount}
           </button>
@@ -785,7 +845,11 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
         </button>
         <button type="button" className="lg-reader-menu-btn" title="阅读选项" aria-label="阅读选项"
           aria-haspopup="menu" aria-expanded={menuOpen} aria-controls="lg-reader-menu"
-          onClick={() => { setMenuPos(null); setMenuOpen((open) => !open); }}>
+          onClick={event => {
+            jumpOpener.current = event.currentTarget;
+            setMenuPos(null);
+            setMenuOpen((open) => !open);
+          }}>
           <span className="lg-more-dots" aria-hidden="true" />
         </button>
       </div>
@@ -829,7 +893,16 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
             {mode === "continuous" ? "切到单页翻页" : "切到连续滚动"}
             <kbd>M</kbd>
           </button>
-          <div className="lg-reader-menu-pair">
+          <div className="lg-reader-menu-pair" onKeyDown={event => {
+            if (event.key !== "Escape" && !(event.key === "Enter" && event.target === jumpRef.current)) return;
+            event.stopPropagation();
+            // Leave candidate acceptance and dismissal to the IME, including
+            // WebView key events carrying only the legacy composition code.
+            if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+            event.preventDefault();
+            if (event.key === "Enter") jumpToInput();
+            else closeJump();
+          }}>
             <input
               ref={jumpRef}
               className="lg-reader-menu-input"
@@ -837,12 +910,9 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
               min={1}
               max={doc?.pageCount ?? undefined}
               placeholder="页码"
+              aria-label="跳转页码"
               value={jumpInput}
               onChange={(e) => setJumpInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") jumpToInput();
-                if (e.key === "Escape") setMenuOpen(false);
-              }}
             />
             <button type="button" className="lg-reader-menu-fit" title="跳到输入的页码" onClick={jumpToInput}>
               跳页

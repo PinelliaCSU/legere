@@ -3,6 +3,9 @@
 // The worker tracks manual and reader pauses separately. Serializing the IPC
 // across sessions prevents a slow pause from arriving after the matching resume.
 
+import { CMD } from "../contracts/cmd";
+import { call } from "../core/ipc";
+
 export interface IndexYieldOptions {
   /// 连续交互多少毫秒后暂停（防抖动：翻一页不值得停索引）。
   pauseAfterMs?: number;
@@ -26,7 +29,6 @@ let pending: Promise<void> = Promise.resolve();
 
 function callIndexPause(paused: boolean): Promise<void> {
   const invoke = async (): Promise<void> => {
-    const [{ call }, { CMD }] = await Promise.all([import("../core/ipc"), import("../contracts/cmd")]);
     const send = () => call(CMD.INDEX_PAUSE, { paused, source: "reader" });
     // A release retry belongs to this request. It must not run after another
     // session's subsequent pause.

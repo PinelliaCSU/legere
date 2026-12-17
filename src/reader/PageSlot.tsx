@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactElement } from "react";
 import { API_ERROR_TEXT, isApiErrorCode } from "../contracts/errors";
+import type { TextContentHandle } from "../pdf-engine/types";
 import type { RenderScheduler } from "../render";
 import { releaseDetachedBitmap } from "../render/bitmap";
 import type { Trace } from "../render/trace";
@@ -32,19 +33,40 @@ export const PageSlot = memo(function PageSlot({
 
   // Keep text nodes stable across zoom. Canvas, highlights and selection share
   // the same transform from the rotated PDF viewport to the rounded CSS box.
+  const recoverText = useRef<((content?: TextContentHandle) => void) | null>(null);
   useEffect(() => {
     const host = layerRef.current;
     if (!host || !geometry) return;
-    let live = true;
     let destroy: (() => void) | undefined;
     const request = new AbortController();
-    void scheduler.getTextContent(pageNo, { signal: request.signal, layer: true }).then(content => {
-      if (!live || !content.items.some(item => item.str.trim())) return;
-      destroy = mountTextLayer(host, content, 1, geometry.heightPt).destroy;
-      trace("selectable", { pageNo });
-    }).catch(() => { if (live) trace("text-error", { pageNo }); });
-    return () => { live = false; request.abort(); destroy?.(); };
+    const install = (content: TextContentHandle) => {
+      if (request.signal.aborted || destroy) return;
+      recoverText.current = null;
+      if (!content.items.some(item => item.str.trim())) return;
+      try {
+        destroy = mountTextLayer(host, content, 1, geometry.heightPt).destroy;
+        trace("selectable", { pageNo });
+      } catch { trace("text-error", { pageNo }); }
+    };
+    const load = (allowRetry: boolean) => {
+      void scheduler.getTextContent(pageNo, { signal: request.signal, layer: true }).then(install, () => {
+        if (request.signal.aborted || destroy) return;
+        trace("text-error", { pageNo });
+        // A zoom can retry a failed extraction once per mount. A later
+        // search can always supply its own successful read at no extra cost.
+        recoverText.current = content => {
+          if (content) install(content);
+          else if (allowRetry) {
+            recoverText.current = null;
+            load(false);
+          }
+        };
+      });
+    };
+    load(true);
+    return () => { recoverText.current = null; request.abort(); destroy?.(); };
   }, [pageNo, scheduler, geometry, trace]);
+  useEffect(() => { recoverText.current?.(); }, [width, height]);
 
   const active = useRef<SearchCursor | null>(null);
   const mounted = useRef<{ ranges: typeof highlights; layer: ReturnType<typeof mountHighlights> } | null>(null);
@@ -61,6 +83,7 @@ export const PageSlot = memo(function PageSlot({
     const request = new AbortController();
     void scheduler.getTextContent(pageNo, { signal: request.signal, layer: true }).then(content => {
       if (!live) return;
+      recoverText.current?.(content);
       const layer = mountHighlights(host, content, highlights, 1, geometry.heightPt);
       mounted.current = { ranges: highlights, layer };
       const selected = active.current;
