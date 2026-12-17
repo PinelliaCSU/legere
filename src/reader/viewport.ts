@@ -86,14 +86,18 @@ export class ReaderViewport {
     return height ? (this.host.scrollTop + this.window.offset) / height : 0;
   }
 
+  private releaseNavigation() {
+    this.pinnedNavigation = false;
+    this.awaitingLanding = false;
+    this.reveal = 0;
+    this.onInteraction();
+  }
+
   private scrolled = () => {
     if (!this.expected || Math.abs(this.expected.x - this.host.scrollLeft) > .75 ||
       Math.abs(this.expected.y - this.host.scrollTop) > .75) {
-      this.pinnedNavigation = false;
-      this.awaitingLanding = false;
       this.remainder = { x: 0, y: 0 };
-      this.reveal = 0;
-      this.onInteraction();
+      this.releaseNavigation();
     }
     this.schedule();
   };
@@ -266,7 +270,8 @@ export class ReaderViewport {
     // The centre of an estimated sheet is not a user anchor. Keep an
     // explicit jump at the page origin until its actual size arrives,
     // unless a scroll, zoom or search reveal has taken ownership.
-    if (this.move || this.awaitingLanding) {
+    const landing = this.move || this.awaitingLanding;
+    if (landing) {
       this.awaitingLanding = !target.geometry;
       top = target.top - (single || this.current === 1 ? originY : hidden);
       left = 0;
@@ -304,9 +309,15 @@ export class ReaderViewport {
     height = host.clientHeight - hidden;
     top = host.scrollTop + offset - originY + hidden;
     left = host.scrollLeft;
+    const range = single ? { first: this.current, last: this.current } : book.index.visible(top, height, this.scale);
+    // An anchored zoom writes an expected scroll, even when it moves the
+    // destination offscreen. Use the clamped viewport so a visible footer
+    // match or last-page jump stays active even if another page is central.
+    if (this.pinnedNavigation && !landing && (this.current < range.first || this.current > range.last)) {
+      this.releaseNavigation();
+    }
     if (!single && !this.pinnedNavigation) this.current = this.pageAt(top + height / 2);
     this.onCurrent(this.current);
-    const range = single ? { first: this.current, last: this.current } : book.index.visible(top, height, this.scale);
     const pins = new Map<number, string>();
     const pin = (n: number, reason: string) => {
       if (n > 0 && n <= book.doc.pageCount && (!single || n === this.current)) pins.set(n, reason);

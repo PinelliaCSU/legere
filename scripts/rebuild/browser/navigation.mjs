@@ -1,11 +1,48 @@
 import { fixture, progress } from './driver.jsx'
-import { $, all, click, currentPage, expect, frame, jump, key, reader, search, slot, slots, text, until } from './dom.mjs'
+import { $, all, click, currentPage, expect, frame, jump, key, reader, search, slot, slots, text, until, visible } from './dom.mjs'
 
 const active = () => $('.lg-page [data-active-hit]')
 function gated(driver) {
   const input = fixture()
   driver.cleanup.push(input.release)
   return input
+}
+
+export async function zoomTarget(d) {
+  const { doc, release } = gated(d)
+  release()
+  // At minimum scale the last page cannot reach the top. The page in the
+  // centre is not the explicit destination, which must stay selected.
+  d.mount({ doc, progress: progress('continuous', 1200, 0.25), observe: true })
+  await d.waitForExact(1200, 0.25)
+  const host = reader()
+  const centre = () => host.getBoundingClientRect().top + host.clientHeight / 2
+  expect(slot(1200).getBoundingClientRect().top > centre(), 'Missing end-of-book clamp')
+  d.api.goToPage(900)
+  await d.waitForExact(900, 0.25)
+  await until('Visible measured zoom anchor', () => visible(text(902, 'PAGE902')))
+  const anchor = slot(902).getBoundingClientRect()
+  const clientX = Math.round(anchor.left + anchor.width / 2)
+  const clientY = Math.round(anchor.top + anchor.height / 2)
+  expect(clientY < host.getBoundingClientRect().top + host.clientHeight && currentPage() === 900,
+    'Jump lost the explicit page before zoom')
+  for (let i = 0; i < 8; i++) {
+    const accepted = host.dispatchEvent(new WheelEvent('wheel', {
+      bubbles: true, cancelable: true, ctrlKey: true, deltaY: -100, clientX, clientY,
+    }))
+    expect(!accepted, 'Reader did not consume Ctrl+wheel')
+    await frame()
+  }
+  await until('Cross-page zoom', () => d.api.scale > 1.4 && !visible(slot(900)))
+  const target = slot(902).getBoundingClientRect()
+  expect(target.top < centre() && target.bottom > centre(), 'Zoom did not place page 902 at the centre')
+  d.stats.zoomTarget = { page: currentPage(), scale: d.api.scale }
+  expect(currentPage() === 902 && d.api.currentPage === 902, 'Offscreen jump target stayed active after zoom')
+  await d.waitForExact(902, d.api.scale)
+  window.dispatchEvent(new PageTransitionEvent('pagehide'))
+  await until('Progress follows the zoomed page', () => d.stats.progress.at(-1) === 902)
+  key('ArrowRight')
+  await d.waitForVisibleCanvas(903)
 }
 
 export async function navigation(test) {
@@ -112,6 +149,7 @@ export async function navigation(test) {
     expect(host.scrollTop > 0 && d.stats.scrollError <= 1, 'Measurement undid a user scroll')
     expect(landings.every(item => Math.abs(item.left) <= 1 && Math.abs(item.topError) <= 1),
       'An explicit jump moved away from the top-left after first measurement')
+    await zoomTarget(d)
   })
 
   await test('text-layer-recovery', async d => {

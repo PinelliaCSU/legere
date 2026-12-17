@@ -1,6 +1,6 @@
 import { verifyDeepResume } from './deep-resume.mjs'
 import { createLegereDriver, progress } from './driver.jsx'
-import { navigation } from './navigation.mjs'
+import { navigation, zoomTarget } from './navigation.mjs'
 import { find } from './find.mjs'
 import { pdfs } from './pdfs.mjs'
 import { deepGesture, performanceCases, slowGesture } from './performance.mjs'
@@ -13,7 +13,7 @@ const params = new URLSearchParams(location.search)
 const suite = params.get('suite')
 const known = ['all', 'deep', 'mixed', 'navigation', 'find', 'pdfs', 'perf', 'lifetime', 'quality', 'app', 'range',
   'slow', 'continuous', 'long', 'stress', 'burst', 'audit', 'pressure', 'preferences', 'texts', 'frequent', 'modal',
-  'interactions', 'raw', 'prediction', 'turns', 'retirement', 'dense']
+  'interactions', 'raw', 'prediction', 'turns', 'retirement', 'dense', 'zoom-target']
 if (suite.split(',').some(name => !known.includes(name))) throw Error('Unknown suite ' + suite)
 performance.setResourceTimingBufferSize(1500)
 const report = { suite, browser: navigator.userAgent, dpr: devicePixelRatio, results: [], failures: [] }
@@ -62,6 +62,7 @@ if (enabled('mixed')) {
   }
 }
 if (enabled('navigation')) await navigation(test)
+else if (requested.includes('zoom-target')) await test('zoom-target', zoomTarget)
 if (enabled('preferences')) await (await import('./preferences.mjs')).preferences(test)
 if (enabled('find')) await find(test)
 if (enabled('pdfs')) await pdfs(test)
