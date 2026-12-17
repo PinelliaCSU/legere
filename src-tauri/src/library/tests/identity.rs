@@ -75,6 +75,151 @@ fn check_fresh(db: &Db, name: &str, old: i64) -> i64 {
 }
 
 #[test]
+fn v12_nested_roots_keep_ownership_and_import_unrelated_books() {
+    use crate::db::repo::path_key;
+    use crate::index::source::FileVersion;
+    use rusqlite::{params, Connection};
+
+    let base = temp_dir("v12-overlap");
+    let dir = base.join("books");
+    let child = dir.join("Sub_%");
+    let database = base.join("isolated.db");
+    let old = Connection::open(&database).unwrap();
+    old.execute_batch(
+        "CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY,name TEXT NOT NULL,applied_at TEXT NOT NULL);
+         INSERT INTO schema_migrations VALUES(1,'001_init','2025-01-01');",
+    )
+    .unwrap();
+    old.execute_batch(include_str!("../../../migrations/001_init.sql"))
+        .unwrap();
+    old.execute(
+        "INSERT INTO library_roots(id,path,display_name,created_at)
+         VALUES(1,?1,'child','a'),(2,?2,'parent','b')",
+        [path(&child), path(&dir)],
+    )
+    .unwrap();
+    // A library from v1.2 can have books owned in both directions. The child
+    // also has a missing document whose file has just returned to disk.
+    for (id, root, name, deleted) in [
+        (7, 1, "x.pdf", None),
+        (8, 1, "back.pdf", Some("2025-01-01")),
+        (9, 2, "y.pdf", None),
+    ] {
+        write_pdf(&child, name, b"legacy");
+        let file = child.join(name);
+        let version = FileVersion::at_path(&file).unwrap();
+        let rel = if root == 1 {
+            name.to_owned()
+        } else {
+            format!("Sub_%/{name}")
+        };
+        old.execute(
+            "INSERT INTO documents(id,library_root_id,rel_path,rel_path_key,abs_path,abs_path_key,
+             file_name,size_bytes,mtime_ms,page_count,meta_state,text_state,deleted_at,created_at,updated_at)
+             VALUES(?1,?2,?3,?4,?5,?6,?7,?8,?9,10,'ok','no_text',?10,'a','a')",
+            params![id, root, rel, path_key(&rel), path(&file), path_key(&path(&file)),
+                    name, version.size, version.mtime, deleted],
+        )
+        .unwrap();
+    }
+    old.execute_batch(
+        "INSERT INTO bookmarks(document_id,page_no,title,created_at,updated_at)
+           SELECT id,id,file_name,'a','a' FROM documents;
+         INSERT INTO reading_progress(document_id,page_no,updated_at)
+           SELECT id,id,'a' FROM documents;",
+    )
+    .unwrap();
+    drop(old);
+    write_pdf(&dir, "x.pdf", b"independent file with the same name");
+    let db = Db::open(&database).unwrap();
+    let scan = |id, dir: &Path| scan_root_with_now(&db, id, dir, far_future()).unwrap();
+    let parent = scan(2, &dir);
+    assert_eq!((parent.added, parent.revived, parent.updated), (1, 0, 0));
+    assert_eq!(parent.changed_ids, [10]);
+    check(&db, 8, "back.pdf", 8, None);
+    assert_eq!(scan(1, &child).changed_ids, [8]);
+    assert!(scan(2, &dir).changed_ids.is_empty());
+    assert!(scan(1, &child).changed_ids.is_empty());
+    check(&db, 7, "x.pdf", 7, Some("x.pdf"));
+    check(&db, 8, "back.pdf", 8, Some("back.pdf"));
+    check(&db, 9, "y.pdf", 9, Some("Sub_%/y.pdf"));
+    db.with_read(|c| {
+        let mut docs = SqlRepos.list_recent(c, 20)?;
+        docs.sort_by_key(|d| d.id);
+        assert_eq!(
+            docs.iter().map(|d| d.library_root_id).collect::<Vec<_>>(),
+            [1, 1, 2, 2]
+        );
+        assert_eq!(docs[3].rel_path, "x.pdf");
+        assert!(BookmarkRepo::list(&SqlRepos, c, 10)?.is_empty());
+        assert!(ProgressRepo::get(&SqlRepos, c, 10)?.is_none());
+        let jobs: i64 = c
+            .query_row(
+                "SELECT COUNT(*) FROM indexing_jobs WHERE state='queued'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(jobs, 2);
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
+fn concurrent_nested_scans_recheck_claims_between_batches() {
+    let base = temp_dir("overlap-batches");
+    let (db, parent, dir) = scan_fixture(&base);
+    let child = dir.join("child");
+    for i in 0..130 {
+        write_pdf(&child, &format!("{i}.pdf"), b"book");
+    }
+    let peer = Db::open(db.path()).unwrap();
+    let nested = peer
+        .transaction(|c| SqlRepos.add(c, &path(&child), "child"))
+        .unwrap()
+        .id;
+    // Force a second connection to claim every outstanding path between
+    // batches of the first scan. This interleaving must not depend on timing.
+    let mut competing = None;
+    let first = crate::library::scan::scan_incremental(&db, parent, &dir, far_future(), |_| {
+        assert!(competing.is_none());
+        competing = Some(scan_root_with_now(&peer, nested, &child, far_future()).unwrap());
+    })
+    .unwrap();
+    let second = competing.unwrap();
+    assert_eq!((first.added, second.added), (64, 66));
+    assert_eq!(
+        (first.changed_ids.len(), second.changed_ids.len()),
+        (64, 66)
+    );
+    assert!(scan_root_with_now(&db, parent, &dir, far_future())
+        .unwrap()
+        .changed_ids
+        .is_empty());
+    assert!(scan_root_with_now(&peer, nested, &child, far_future())
+        .unwrap()
+        .changed_ids
+        .is_empty());
+    db.with_read(|c| {
+        assert_eq!(SqlRepos.facts_by_root(c, parent)?.len(), first.added);
+        assert_eq!(SqlRepos.facts_by_root(c, nested)?.len(), second.added);
+        let jobs: i64 = c
+            .query_row(
+                "SELECT COUNT(*) FROM indexing_jobs j JOIN job_sources s ON s.job_id=j.id
+             JOIN documents d ON d.id=j.document_id AND d.library_root_id=s.root_id
+             WHERE j.state='queued' AND d.deleted_at IS NULL",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(jobs, 130);
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
 fn interrupted_move_recovers_after_restart_even_when_the_name_is_reused() {
     for reuse in [true, false] {
         let base = temp_dir("interrupted-move");

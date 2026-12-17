@@ -571,6 +571,51 @@ fn check_root(conn: &Connection, id: i64, path: &str) -> Result<(), ApiError> {
     Ok(())
 }
 
+// v1.2 permitted nested roots, but abs_path_key has always been globally
+// unique. Preserve the owner already recorded in the library, including a
+// missing book that may return with bookmarks. New roots cannot overlap.
+fn foreign_paths(
+    conn: &Connection,
+    id: i64,
+    path: &str,
+) -> Result<Option<HashSet<String>>, ApiError> {
+    let key = path_key(path);
+    let prefix = format!("{key}/");
+    let fail = |e| db_err("核对旧版库根归属失败", e);
+    let mut roots = conn
+        .prepare_cached("SELECT path FROM library_roots WHERE id<>?1")
+        .map_err(fail)?;
+    let mut overlap = false;
+    for other in roots
+        .query_map([id], |r| r.get::<_, String>(0))
+        .map_err(fail)?
+    {
+        let other = path_key(&other.map_err(fail)?);
+        if other == key
+            || other.starts_with(&prefix)
+            || key.strip_prefix(&other).is_some_and(|s| s.starts_with('/'))
+        {
+            overlap = true;
+            break;
+        }
+    }
+    if !overlap {
+        return Ok(None);
+    }
+    // The binary prefix range uses the existing unique index. This one read
+    // prevents repeated scans from scheduling writes for a whole foreign tree.
+    let mut stmt = conn
+        .prepare_cached(
+            "SELECT abs_path_key FROM documents
+             WHERE library_root_id<>?1 AND abs_path_key>=?2 AND abs_path_key<?3",
+        )
+        .map_err(fail)?;
+    let rows = stmt
+        .query_map(params![id, prefix, format!("{key}0")], |r| r.get(0))
+        .map_err(fail)?;
+    rows.collect::<Result<_, _>>().map(Some).map_err(fail)
+}
+
 #[derive(Clone, Copy)]
 enum UpdateKind {
     Content,
@@ -584,6 +629,51 @@ enum Change<'a> {
     Update(i64, &'a FoundFile, UpdateKind),
     Remove(i64),
     Identify(i64, &'a str),
+}
+
+// Two legacy watchers may see an unregistered book at the same time.
+// Recheck all destinations in one query under the batch's BEGIN IMMEDIATE.
+fn competing_claims(
+    conn: &Connection,
+    root: i64,
+    batch: &[Change<'_>],
+) -> Result<[bool; WRITE_BATCH], ApiError> {
+    let mut taken = [false; WRITE_BATCH];
+    let keys: Vec<_> = batch
+        .iter()
+        .map(|change| match change {
+            Change::New(file) | Change::Update(_, file, _) => Some(path_key(&file.abs_path)),
+            _ => None,
+        })
+        .collect();
+    if keys.iter().all(Option::is_none) {
+        return Ok(taken);
+    }
+    let json = serde_json::to_string(&keys).map_err(|e| ApiError::internal(e.to_string()))?;
+    let fail = |e| db_err("复核重叠库根的文件归属失败", e);
+    let mut stmt = conn
+        .prepare_cached(
+            "SELECT k.key FROM json_each(?1) k CROSS JOIN documents d
+             WHERE d.abs_path_key=k.value AND d.library_root_id<>?2",
+        )
+        .map_err(fail)?;
+    for row in stmt
+        .query_map(params![json, root], |r| r.get::<_, u32>(0))
+        .map_err(fail)?
+    {
+        let index = row.map_err(fail)? as usize;
+        // A move can depend on another move in this batch. Never apply
+        // part of a stale reassignment or silently suppress SQL errors.
+        if !matches!(batch[index], Change::New(_)) {
+            return Err(ApiError::new(
+                ApiErrorCode::Busy,
+                "文献归属已变化，请重试",
+                true,
+            ));
+        }
+        taken[index] = true;
+    }
+    Ok(taken)
 }
 
 fn reserve_missing(
@@ -747,7 +837,25 @@ pub(crate) fn scan_checked(
     let started = Instant::now();
     let mut inventory = inventory(path, now_ms, probe)?;
     let walk_us = started.elapsed().as_micros() as u64;
-    let existing = db.with_read(|conn| SqlRepos.facts_by_root(conn, id))?;
+    let (existing, foreign) = crate::db::catalog::snapshot(db, |conn| {
+        Ok((
+            SqlRepos.facts_by_root(conn, id)?,
+            foreign_paths(conn, id, &normalized)?,
+        ))
+    })?;
+    let overlapping = foreign.is_some();
+    if let Some(keys) = foreign.filter(|keys| !keys.is_empty()) {
+        let keep = |file: &FoundFile| !keys.contains(&path_key(&file.abs_path));
+        inventory.found.retain(keep);
+        inventory.future.retain(keep);
+        let root = path_key(&normalized);
+        inventory
+            .settling
+            .retain(|rel, _| !keys.contains(&format!("{root}/{rel}")));
+        if inventory.settling.is_empty() {
+            inventory.retry_in = None;
+        }
+    }
     db.future_files.settle(
         id,
         &existing,
@@ -816,7 +924,17 @@ pub(crate) fn scan_checked(
         let mut ids = Vec::with_capacity(batch.len());
         db.transaction(|tx| {
             check_root(tx, id, &normalized)?;
-            for change in batch {
+            let taken = if overlapping {
+                competing_claims(tx, id, batch)?
+            } else {
+                [false; WRITE_BATCH]
+            };
+            for (change, claimed) in batch.iter().zip(taken) {
+                if claimed {
+                    outcome.added -= 1;
+                    outcome.scanned -= 1;
+                    continue;
+                }
                 if let Some(doc_id) = change.apply(tx, id, &changes.displaced)? {
                     if matches!(change, Change::Update(old, _, UpdateKind::ReusedPath) if *old != doc_id) {
                         outcome.revived -= 1;
