@@ -2,11 +2,14 @@ import type { TextContentHandle } from "../pdf-engine/types";
 import type { TextRequest } from "./types";
 
 type Work = () => Promise<TextContentHandle>;
+type Result = { value: TextContentHandle } | { error: unknown };
+type Active = { task: Promise<TextContentHandle>; subscribers: Set<Waiter> };
 type Waiter = {
   page: number;
   layer: boolean;
   start: Work;
-  begin: (task: Promise<TextContentHandle>) => void;
+  begin: (job: Active) => void;
+  finish: (result: Result) => void;
   cancel: () => void;
 };
 
@@ -18,7 +21,7 @@ const NORMAL = 6;
 const STABLE_MS = 100;
 
 export class TextQueue {
-  private readonly active = new Map<number, Promise<TextContentHandle>>();
+  private readonly active = new Map<number, Active>();
   private readonly waiting = new Set<Waiter>();
   private destination = 0;
   private reserve?: ReturnType<typeof setTimeout>;
@@ -45,38 +48,54 @@ export class TextQueue {
     const { signal, layer = false } = options ?? {};
     if (signal?.aborted) return Promise.reject(signal.reason);
     const shared = this.active.get(page);
-    if (shared) return shared;
-    if (this.running < NORMAL || (!layer && this.running < NORMAL + 1)) return this.run(page, start);
+    if (!signal) {
+      if (shared) return shared.task;
+      if (this.running < NORMAL || (!layer && this.running < NORMAL + 1)) return this.run(page, start).task;
+    }
+    // A page can stall in PDF.js long after many previous layers or searches
+    // were abandoned. Only one continuation owns the underlying task. Keep
+    // each consumer removable even after promotion from the waiting queue.
     return new Promise((resolve, reject) => {
-      const remove = () => {
-        signal?.removeEventListener("abort", waiter.cancel);
-        this.waiting.delete(waiter);
-      };
+      let owner: Active | undefined;
       const waiter: Waiter = {
         page, layer, start,
-        begin: task => { remove(); resolve(task); },
-        cancel: () => {
-          remove();
-          reject(signal?.reason ?? new DOMException("文档已关闭", "AbortError"));
+        begin: job => {
+          this.waiting.delete(waiter);
+          owner = job;
+          job.subscribers.add(waiter);
         },
+        finish: result => {
+          signal?.removeEventListener("abort", waiter.cancel);
+          this.waiting.delete(waiter);
+          owner?.subscribers.delete(waiter);
+          if ("error" in result) reject(result.error);
+          else resolve(result.value);
+        },
+        cancel: () => waiter.finish({ error: signal?.reason ?? new DOMException("文档已关闭", "AbortError") }),
       };
-      this.waiting.add(waiter);
       signal?.addEventListener("abort", waiter.cancel, { once: true });
-      this.drain();
+      if (shared) waiter.begin(shared);
+      else {
+        this.waiting.add(waiter);
+        this.drain();
+      }
     });
   }
 
   private run(page: number, start: Work) {
-    const task = start();
-    this.active.set(page, task);
-    for (const waiter of this.waiting) if (waiter.page === page) waiter.begin(task);
-    const settle = () => {
-      if (this.active.get(page) !== task) return;
+    let task: Promise<TextContentHandle>;
+    try { task = start(); } catch (error) { task = Promise.reject(error); }
+    const job: Active = { task, subscribers: new Set() };
+    this.active.set(page, job);
+    for (const waiter of this.waiting) if (waiter.page === page) waiter.begin(job);
+    const settle = (result: Result) => {
+      for (const waiter of job.subscribers) waiter.finish(result);
+      if (this.active.get(page) !== job) return;
       this.active.delete(page);
       this.drain();
     };
-    void task.then(settle, settle);
-    return task;
+    void task.then(value => settle({ value }), error => settle({ error }));
+    return job;
   }
 
   private cancelReserve() {

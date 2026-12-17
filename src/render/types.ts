@@ -75,7 +75,7 @@ export interface RenderScheduler {
 }
 
 export interface TextRequest {
-  /** Remove queued work when the layer unmounts or the search is superseded. */
+  /** Remove queued work or detach this consumer from an active shared extraction. */
   signal: AbortSignal;
   /** Page layers share normal capacity. Direct searches have a reserved slot. */
   layer?: boolean;
