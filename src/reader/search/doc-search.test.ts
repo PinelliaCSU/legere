@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createSearchTextCache, findInPage, normalizeForKey, scanFromOrigin, searchPages, snippetAt, stepOccurrence } from "./doc-search";
+import { createSearchTextCache, findInPage, normalizeForKey, scanFromOrigin, searchPages, snippetAt, snippetPreview, stepOccurrence } from "./doc-search";
 import { buildTextContent } from "../../pdf-engine/text-content";
 import type { TextItem } from "../../pdf-engine/types";
 
@@ -61,6 +61,19 @@ describe("searchPages + snippet", () => {
     const snip = snippetAt(long, 50, 52);
     expect(snip.startsWith("…") && snip.endsWith("…")).toBe(true);
     expect(snip.length).toBeLessThan(60);
+  });
+
+  it("摘要边缘保留完整的补充平面字符和 UTF-16 命中位置", () => {
+    const sample = "𠀀" + "甲".repeat(17) + "X" + "乙".repeat(17) + "😀";
+    expect(findInPage(sample, "X")).toEqual([[19, 20]]);
+    expect(snippetAt(sample, 19, 20)).toBe(sample);
+    expect(snippetAt("前" + sample + "后", 20, 21)).toBe("…" + sample + "…");
+  });
+
+  it("列表预览在字符中间遇到长度上限时向前收一位", () => {
+    expect(snippetPreview("文".repeat(39) + "𠀀后")).toBe("文".repeat(39));
+    expect(snippetPreview("文".repeat(38) + "𠀀后")).toBe("文".repeat(38) + "𠀀");
+    expect(snippetPreview("短文")).toBe("短文");
   });
 });
 

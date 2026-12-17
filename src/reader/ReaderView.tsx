@@ -23,7 +23,7 @@ import { BookmarkDrawer } from "./BookmarkDrawer";
 import { OutlineDrawer } from "./OutlineDrawer";
 import { ReadingHistory } from "./ReadingHistory";
 import { createIndexYield } from "./index-yield";
-import { createSearchTextCache, scanFromOrigin, stepOccurrence, type SearchCursor } from "./search/doc-search";
+import { createSearchTextCache, scanFromOrigin, snippetPreview, stepOccurrence, type SearchCursor } from "./search/doc-search";
 import { packHit, type PackedHit } from "./search/packed-hits";
 import {
   clampScale,
@@ -797,7 +797,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
                     className={hit.pageNo === activeHit?.pageNo ? "is-active" : ""}
                     onClick={() => selectHit({ pageNo: hit.pageNo, rangeIndex: 0 })}
                   >
-                    p{hit.pageNo} · {hit.ranges.length} 处 · {hit.snippet.slice(0, 40)}
+                    p{hit.pageNo} · {hit.ranges.length} 处 · {snippetPreview(hit.snippet)}
                   </button>
                 </li>
               ))}

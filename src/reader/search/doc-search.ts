@@ -196,10 +196,26 @@ function matchTypedHyphens(text: string, needle: string, first: number, emit: (f
   }
 }
 
+// Match offsets are UTF-16 positions. Keep them unchanged and adjust just
+// the display boundaries when a cut would split a surrogate pair.
+function splitsPair(text: string, at: number): boolean {
+  const left = text.charCodeAt(at - 1);
+  const right = text.charCodeAt(at);
+  return left >= 0xd800 && left <= 0xdbff && right >= 0xdc00 && right <= 0xdfff;
+}
+
+export function snippetPreview(text: string): string {
+  const limit = 40;
+  if (text.length <= limit) return text;
+  return text.slice(0, splitsPair(text, limit) ? limit - 1 : limit);
+}
+
 /// 取命中附近的一行上下文。
 export function snippetAt(text: string, start: number, end: number): string {
-  const from = Math.max(0, start - SNIPPET_RADIUS);
-  const to = Math.min(text.length, end + SNIPPET_RADIUS);
+  let from = Math.max(0, start - SNIPPET_RADIUS);
+  let to = Math.min(text.length, end + SNIPPET_RADIUS);
+  if (splitsPair(text, from)) from--;
+  if (splitsPair(text, to)) to++;
   const head = from > 0 ? "…" : "";
   const tail = to < text.length ? "…" : "";
   return head + text.slice(from, to).replace(/[\r\n]+/g, " ") + tail;
