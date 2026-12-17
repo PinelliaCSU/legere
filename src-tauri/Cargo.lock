@@ -2001,6 +2001,7 @@ dependencies = [
  "flate2",
  "jieba-rs",
  "lopdf",
+ "memchr",
  "notify",
  "rusqlite",
  "serde",

@@ -3,6 +3,7 @@
 // 边界：不做队列与调度（M10）、不写检索 SQL（M11）、不扫描目录（M04）、不做 OCR。
 
 pub mod extract;
+mod pdf_input;
 pub mod segment;
 pub(crate) mod source;
 pub mod writer;

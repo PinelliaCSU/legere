@@ -68,7 +68,7 @@ impl TextExtractor for LopdfExtractor {
         #[cfg(test)]
         crate::jobs::gates::reach("extract");
         let opened = Instant::now();
-        let result = Document::load_from(file);
+        let result = super::pdf_input::load(file);
         tracing::debug!(
             elapsed_us = opened.elapsed().as_micros() as u64,
             "index.open"
@@ -257,6 +257,14 @@ fn append_stream(doc: &Document, stream: &lopdf::Stream, bytes: &mut Vec<u8>) ->
 }
 
 fn decode_page(doc: &Document, id: ObjectId) -> lopdf::Result<String> {
+    decode_page_with_font_limit(doc, id, lopdf::DEFAULT_MAX_DECOMPRESSED_SIZE)
+}
+
+fn decode_page_with_font_limit(
+    doc: &Document,
+    id: ObjectId,
+    font_limit: usize,
+) -> lopdf::Result<String> {
     let page = doc.get_dictionary(id)?;
     if !page.has(b"Contents") {
         return Ok(String::new());
@@ -285,8 +293,18 @@ fn decode_page(doc: &Document, id: ObjectId) -> lopdf::Result<String> {
     let mut encodings = BTreeMap::new();
     for (name, font) in doc.get_page_fonts(id)? {
         if font.has(b"ToUnicode") || font.has(b"Encoding") {
-            if let Ok(encoding) = font.get_font_encoding(doc) {
-                encodings.insert(name, encoding);
+            match font.get_font_encoding_with_limit(doc, font_limit) {
+                Ok(encoding) => {
+                    encodings.insert(name, encoding);
+                }
+                // A size limit is a failed page, never a successful fallback
+                // to incorrectly decoded text. Retain other font fallbacks.
+                Err(
+                    e @ lopdf::Error::Decompress(lopdf::DecompressError::MemoryLimitExceeded {
+                        ..
+                    }),
+                ) => return Err(e),
+                Err(_) => {}
             }
         }
     }
@@ -422,6 +440,33 @@ mod stream_tests {
             content.to_vec(),
         ))
         .into()
+    }
+
+    #[test]
+    fn a_font_decompression_limit_failure_must_not_publish_fallback_text() {
+        use std::io::Write;
+        let mut doc = Document::new();
+        let mut encoder = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
+        encoder.write_all(&[b' '; 4096]).unwrap();
+        let unicode = doc.add_object(Stream::new(
+            dictionary! {"Filter"=>"FlateDecode"},
+            encoder.finish().unwrap(),
+        ));
+        let font = doc.add_object(
+            dictionary! {"Type"=>"Font","Subtype"=>"Type1","BaseFont"=>"Helvetica",
+            "ToUnicode"=>unicode,"Encoding"=>"WinAnsiEncoding"},
+        );
+        let text = stream(&mut doc, b"BT /F1 10 Tf (hello) Tj ET", Object::Null);
+        let page = doc.add_object(dictionary!{
+            "Type"=>"Page","Resources"=>dictionary!{"Font"=>dictionary!{"F1"=>font}},"Contents"=>text
+        });
+        assert_eq!(decode_page(&doc, page).unwrap().trim(), "hello");
+        assert!(matches!(
+            decode_page_with_font_limit(&doc, page, 1024),
+            Err(lopdf::Error::Decompress(
+                lopdf::DecompressError::MemoryLimitExceeded { .. }
+            ))
+        ));
     }
 
     #[test]
