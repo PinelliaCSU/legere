@@ -1,0 +1,42 @@
+diff --git a/src/reader/viewport.ts b/src/reader/viewport.ts
+--- a/src/reader/viewport.ts
++++ b/src/reader/viewport.ts
+@@ -61,1 +61,3 @@
+-  private burst = false;
++  private burst = false;
++  private coldSteps = 0;
++  private repeatPreviews = false;
+@@ -118,1 +120,7 @@
+-    this.burst = this.turnPage === to && now - this.lastStep < 20;
++    const consecutive = this.turnPage === to && !reveal && now - this.lastStep < 50;
++    this.burst = consecutive && now - this.lastStep < 20;
++    if (!consecutive) this.coldSteps = 0;
++    // Two turns without a prepared bitmap indicate that a single neighbour
++    // needs more time, even at normal key-repeat cadence. Preserve its exact
++    // viewport as well, within the same four speculative raster limit.
++    this.repeatPreviews = !this.burst && this.coldSteps >= 2;
+@@ -124,2 +132,5 @@
+-    this.reveal = reveal ? this.current : 0;
+-    this.flush();
++    this.reveal = reveal ? this.current : 0;
++    this.flush();
++    if (this.turnPage && this.coldSteps < 2) {
++      this.coldSteps = this.scheduler.getPageState(to)?.tiles.length ? 0 : this.coldSteps + 1;
++    }
+@@ -360,1 +371,2 @@
+-      const horizon = this.burst ? BURST_PREVIEWS + 1 : 1;
++      const previews = this.burst || this.repeatPreviews;
++      const horizon = previews ? BURST_PREVIEWS + 1 : 1;
+@@ -368,2 +380,2 @@
+-          if (this.burst) (turnPreviews ??= []).push(measuredPage);
+-          else turnPage = measuredPage;
++          if (previews) (turnPreviews ??= []).push(measuredPage);
++          if (!this.burst && i === 1) turnPage = measuredPage;
+diff --git a/src/render/tiles.ts b/src/render/tiles.ts
+--- a/src/render/tiles.ts
++++ b/src/render/tiles.ts
+@@ -108,1 +108,3 @@
+-    const ahead = future.filter(tile => tile.visible).slice(0, 4).map(tile => ({ ...tile, visible: false }));
++    const previews = result.filter(tile => tile.preview);
++    const ahead = future.filter(tile => tile.visible && !previews.some(t => t.key === tile.key))
++      .slice(0, 4 - previews.length).map(tile => ({ ...tile, visible: false }));

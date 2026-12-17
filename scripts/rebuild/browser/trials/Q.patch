@@ -1,0 +1,6 @@
+diff --git a/src/pdf-engine/engine.ts b/src/pdf-engine/engine.ts
+--- a/src/pdf-engine/engine.ts
++++ b/src/pdf-engine/engine.ts
+@@ -452,1 +452,1 @@
+-        ...(transport ? { range: transport, rangeChunkSize: RANGE_CHUNK, disableStream: true, disableAutoFetch: true }
++        ...(transport ? { range: transport, rangeChunkSize: RANGE_CHUNK, disableStream: true, disableAutoFetch: true, enableHWA: true }

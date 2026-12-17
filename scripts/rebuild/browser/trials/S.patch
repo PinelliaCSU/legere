@@ -1,0 +1,7 @@
+diff --git a/src/reader/viewport.ts b/src/reader/viewport.ts
+--- a/src/reader/viewport.ts
++++ b/src/reader/viewport.ts
+@@ -127,1 +127,2 @@
+-      void this.scheduler.prefetchText([n]);
++      const lead = n + (turn.exact ? 0 : 2 * (turn.next - to));
++      if (lead >= 1 && lead <= this.book.doc.pageCount) void this.scheduler.prefetchText([lead]);

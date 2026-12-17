@@ -11,15 +11,30 @@ const root = await realpath(fileURLToPath(new URL('../../', import.meta.url)))
 const temp = join(root,'.tmp','rebuild')
 const args = process.argv.slice(2)
 const scan = args.includes('--scan')
-const commit = scan ? '413a64fe6f24c099ea0591f301fbfc84617c2f1f' : 'f094f0ef190482f77973cf6935f91f5d4b14e57b'
+const plates = args.includes('--plates')
+assert(!(scan && plates))
+// Compare the canvas option and resource lead on the integrated reader.
+const integrated = plates && args.some(a=>['Q','S','QS'].includes(a))
+const pressure = plates && args.some(a=>['N','O','I','E'].includes(a))
+// Keep the measured and warm distances fixed. Change only the division of
+// four non-visible jobs between nearby previews and next-page exact pixels.
+const repeat = plates && args.some(a=>/^K[0-4]$/.test(a))
+const commit = repeat ? '50ce7a2e785035f5e0d7d40e74aa739203010d0e' :
+  pressure ? 'ca097cd859021d59dc4a68980e6bf5c959a62f7a' :
+  integrated ? '6721a700a0bee264080ac268774fc5ec4cb63d13' :
+  plates ? 'f7d647f30d9b5928b9bc8d19223b8eee889234f8' :
+  scan ? '413a64fe6f24c099ea0591f301fbfc84617c2f1f' : 'f094f0ef190482f77973cf6935f91f5d4b14e57b'
 const dry = args.includes('--dry')
-const cases = args.filter(a=>a!=='--dry' && a!=='--scan')
+const cases = args.filter(a=>!['--dry','--scan','--plates'].includes(a))
 const variants = scan ? ['A','M'] : ['A','B','D','BD','F','FD','L','G','BG','FG','FDG',
   'BH','BJ','BJD','BJG','BJDG','BHG','BHJ','BHJDG','BGK','FGK']
-assert(cases.length && cases.every(c=>variants.includes(c)), 'Unknown isolated candidate')
+assert(cases.length && cases.every(c=>repeat ? ['A','K0','K1','K2','K3','K4'].includes(c) :
+  pressure ? ['A','N','O','I','E'].includes(c) :
+  integrated ? ['A','Q','S','QS'].includes(c) :
+  plates ? /^(A|[PRTUVWXYZ]{1,9})$/.test(c) : variants.includes(c)), 'Unknown isolated candidate')
 await mkdir(temp,{recursive:true})
 assert.equal(await realpath(temp),resolve(temp))
-const folder = await mkdtemp(join(temp,scan?'scan-':'turns-'))
+const folder = await mkdtemp(join(temp,plates?'plate-turns-':scan?'scan-':'turns-'))
 const src = join(folder,'app')
 const archive = join(folder,'source.tar')
 const run = (file,...args) => execFileSync(file,args,{cwd:root,windowsHide:true,stdio:'inherit'})
@@ -35,10 +50,12 @@ const adapter = join(src,'src/pdf-engine/index.ts')
 const engine = join(src,'src/pdf-engine/engine.ts')
 const transport = join(src,'src/pdf-engine/range-source.ts')
 const paths = {viewport,scheduler,adapter,engine,transport}
+if (plates) Object.assign(paths,{tiles:join(src,'src/render/tiles.ts'),types:join(src,'src/render/types.ts')})
+if (pressure || repeat) paths.turns = join(src,'src/reader/turns.ts')
 const sources = await Promise.all(Object.values(paths).map(async file=>[file,await readFile(file)]))
 for (const id of cases) {
   for(const [file,bytes] of sources) await writeFile(file,bytes)
-  for (const key of id) {
+  for (const key of repeat ? [id] : id) {
     if (key==='A') continue
     const patch = await readFile(new URL('./browser/trials/'+(key==='F'?'B':key)+'.patch',import.meta.url),'utf8')
     // J inserts three lines before the text queue. D's zero-context

@@ -55,25 +55,30 @@ for (const [type,exe] of Object.entries(executables)) {
 await mkdir('.tmp/rebuild',{recursive:true})
 const scratch = await mkdtemp('.tmp/rebuild/package-tests-')
 const tests = {}
+const baseline = (await digest(values.baseline)).sha256
 async function check(name,exe,...args) {
   const file = join(scratch,name+'.json')
   console.log('Isolated verification',name)
   await execute('desktop.mjs',['--samples',values.samples,'--exe',exe,'--out',file,...args])
   const result = JSON.parse(await readFile(file,'utf8'))
   assert(result.isolated && result.shutdowns.length && result.shutdowns.every(s=>s.withinLimit && s.code===0))
+  const programs = [(await digest(exe)).sha256]
+  if (args.includes('--upgrade')) programs.unshift(baseline)
+  assert.deepEqual(result.programs,programs)
   const { audit,journey,savedPage,restarted,reloaded,yields,indexed,backgroundHits,exercise,home,
     originalBackupUnchanged,before,afterUpgrade,afterRollback,indexAfterZoom,indexAfterClose,
     version,hash,isolated,shutdowns } = result
-  tests[name] = { version,hash,isolated,shutdowns,audit,journey,savedPage,restarted,reloaded,yields,
+  tests[name] = { version,hash,programs,isolated,shutdowns,assets:result.assets,audit,journey,savedPage,restarted,reloaded,yields,
     indexed,backgroundHits,exercise,home,originalBackupUnchanged,before,afterUpgrade,afterRollback,
     indexAfterZoom,indexAfterClose }
 }
 for (const [type,exe] of Object.entries(executables)) {
-  await check(type+'Audit',exe,'--audit')
+  await check(type+'Audit',exe,'--audit','--verify-assets')
   await check(type+'Reading',exe,'--indexing','--integration')
 }
+assert(tests.msiAudit.assets?.count>0)
+assert.deepEqual(tests.msiAudit.assets,tests.nsisAudit.assets)
 await check('standaloneIndex',standalone,'--exercise','--indexing')
 await check('roundTrip',standalone,'--upgrade','--baseline',values.baseline,'--restore',restore)
-const baseline = (await digest(values.baseline)).sha256
 await writeFile(values.out, JSON.stringify({version,archive,files,payloads,baseline,tests},null,2)+'\n',{flag:'wx'})
 console.log('All six package journeys passed.',archive.sha256)

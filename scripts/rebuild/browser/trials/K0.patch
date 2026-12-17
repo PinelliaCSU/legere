@@ -1,0 +1,7 @@
+diff --git a/src/reader/viewport.ts b/src/reader/viewport.ts
+--- a/src/reader/viewport.ts
++++ b/src/reader/viewport.ts
+@@ -384,1 +384,2 @@
+-          if (previews && !reserve?.includes(n) && (turnPreviews?.length ?? 0) < BURST_PREVIEWS) {
++          const limit = exact && !reserve && !this.turn.empty ? 0 : BURST_PREVIEWS;
++          if (previews && !reserve?.includes(n) && (turnPreviews?.length ?? 0) < limit) {

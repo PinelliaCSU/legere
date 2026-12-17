@@ -1,29 +1,10 @@
 # 05 · API 契约
 
-> 冻结契约。依据 master_plan §5.5、§7.2。**所有模块必须严格按本文档实现命名、参数、返回值与错误码**；M02 负责把这些定义落成可编译的 Rust 结构与 TS 类型。
+本文描述 v1.3 桌面版的公开命令、事件与阅读器接口。参数和返回值的可编译定义见 [CommandMap](../src/contracts/cmd.ts)、[前端类型](../src/contracts/types.ts)、[Rust DTO](../src-tauri/src/contracts/dto.rs) 与 [错误模型](../src-tauri/src/error.rs)。
 
 ## 1. 错误模型
 
-Rust：
-
-```rust
-#[derive(Debug, Clone, Serialize)]
-pub struct ApiError {
-    pub code: ApiErrorCode,      // 稳定枚举，前端按此分支
-    pub message: String,         // 面向用户的中文短句（可由前端覆盖文案）
-    pub detail: Option<String>,  // 技术细节，仅日志/调试展示
-    pub retriable: bool,         // 是否值得重试（决定 UI 是否给「重试」按钮）
-}
-
-#[derive(Debug, Clone, Copy, Serialize)]
-pub enum ApiErrorCode {
-    E_INVALID_ARG, E_NOT_FOUND, E_DB, E_IO, E_PERMISSION,
-    E_PDF_CORRUPT, E_PDF_ENCRYPTED, E_PDF_NO_TEXT,
-    E_BUSY, E_UNSUPPORTED, E_CANCELED, E_INTERNAL,
-}
-```
-
-TypeScript：
+Rust 将枚举项序列化为以下错误码。缺少详情时省略 `detail`。
 
 ```ts
 export type ApiErrorCode =
@@ -39,7 +20,7 @@ export interface ApiError {
 }
 ```
 
-错误码语义表：
+下表列出常见情况。调用者以每个响应的 `retriable` 判断能否重试。
 
 | code | 何时使用 | retriable |
 |---|---|---|
@@ -51,14 +32,16 @@ export interface ApiError {
 | `E_PDF_CORRUPT` | PDF 结构损坏、无法解析 | false |
 | `E_PDF_ENCRYPTED` | 需要密码 | false |
 | `E_PDF_NO_TEXT` | 可打开但无可提取文本（扫描件） | false |
-| `E_BUSY` | 同类任务已在进行（如已在扫描） | true |
+| `E_BUSY` | 任务正在执行、库列表并发变更或文件身份待核对 | true |
 | `E_UNSUPPORTED` | 当前 SQLite/平台能力不支持（如无 FTS5） | false |
 | `E_CANCELED` | 调用方主动取消 | false |
 | `E_INTERNAL` | 兜底，不应出现 | true |
 
-规则：内部用 `thiserror` 定义领域错误，Command 层统一转换；**禁止**把 `anyhow`/`Box<dyn Error>` 的字符串直接暴露。
+命令以 `ApiError` 返回失败信息。`message` 供用户阅读，底层错误的补充信息保存在 `detail`。
 
 ## 2. 通用 DTO
+
+以下为主要字段。完整结构和枚举以本页开头链接的定义为准。
 
 ```ts
 export interface PageDto<T> { items: T[]; total: number; offset: number; limit: number }
@@ -80,14 +63,14 @@ export interface DocumentDto {
   metaState: MetaState; textState: TextState;
   lastOpenedAt: string | null;
   hasProgress: boolean;                 // 便宜的一列，列表/筛选用
-  progressPage: number | null;          // R20：LEFT JOIN reading_progress.page_no，供主页转盘/列表直接显示「读到第几页」
+  progressPage: number | null;          // LEFT JOIN reading_progress.page_no，供主页转盘/列表直接显示「读到第几页」
 }
 
 export interface DocumentDetailDto extends DocumentDto {
   absPath: string;
   pdfSubject: string | null; pdfKeywords: string | null;
   pdfProducer: string | null; pdfCreator: string | null; pdfCreationDate: string | null;
-  indexErrorCode: ApiErrorCode | null; indexErrorMsg: string | null;
+  indexErrorCode: string | null; indexErrorMsg: string | null;
   bookmarks: BookmarkDto[];
   progress: ProgressDto | null;
 }
@@ -95,13 +78,32 @@ export interface DocumentDetailDto extends DocumentDto {
 export interface DocumentQuery {
   text?: string;                 // 文件名/标题模糊匹配
   rootIds?: number[];
+  folder?: string;              // 库根内以 / 分隔的目录，含其后代。省略或空串表示全部
   textStates?: TextState[];
   sort: "name" | "recent" | "added" | "size";
   order: "asc" | "desc";
   offset: number; limit: number; // limit 上限 200
 }
 
-export interface DocumentSourceDto { url: string; pageCount: number | null; fileName: string }
+export interface DirectoryQuery {
+  rootId: number | null; path: string; offset: number; limit: number;
+}
+export interface FolderDto {
+  rootId: number; path: string; name: string; docCount: number; hasChildren: boolean;
+}
+export interface DirectoryPageDto {
+  items: FolderDto[]; total: number; documents: number; offset: number; limit: number;
+}
+export interface LibraryResumeDto {
+  activeDocumentId: number | null; latest: DocumentDto | null;
+}
+export interface ScanOutcomeDto {
+  scanned: number; added: number; updated: number; revived: number; removed: number;
+  incompleteRoots: number; settling: number;
+}
+export interface DocumentSourceDto {
+  url: string; sizeBytes: number; pageCount: number | null; fileName: string;
+}
 
 export interface ProgressDto {
   documentId: number; pageNo: number;
@@ -115,7 +117,8 @@ export interface BookmarkDto {
 }
 
 export interface IndexStatusDto {
-  paused: boolean; workers: number;
+  workerOwner: "starting" | "local" | "external";
+  paused: boolean; manualPaused: boolean; workers: number;
   queued: number; running: number;
   documentsIndexed: number; documentsPending: number;
   documentsFailed: number; documentsNoText: number;
@@ -134,73 +137,61 @@ export interface GlobalSearchParams {
 export interface GlobalSearchHitDto {
   pageNo: number;
   snippet: string;              // 原始文本上下文（含省略号）
-  ranges: [number, number][];   // snippet 内的命中区间（字符索引，左闭右开）
+  ranges: [number, number][];   // 页内 raw_text 的 Unicode 标量序号，左闭右开
 }
 
 export interface GlobalSearchResultDto {
   document: DocumentDto;
+  hits: GlobalSearchHitDto[];
   hitCount: number;   // = 命中**页数**（不是命中次数）；与 hits.length 的关系：hitCount 可为全量页数，hits 最多 hitsPerDocument 条
 }
 
 export interface GlobalSearchPageDto {
-  items: GlobalSearchResultDto[]; totalDocuments: number;
+  items: GlobalSearchResultDto[]; totalDocuments: number; snapshot: string;
   offset: number; limit: number; tookMs: number;
 }
 
 export interface AppInfoDto {
   version: string; dataDir: string; dbPath: string;
   ftsEnabled: boolean; contentlessDelete: boolean;
-  textEngine: string;              // 实际生效的文本提取实现名，如 "pdfium" | "pdf-extract"
+  textEngine: string;              // 当前离线提取实现为 "lopdf"
 }
 
-export type SettingsMapDto = Record<string, string>; // value 为 JSON 字符串
+export type SettingsMapDto = Record<string, string>; // 值按字符串保存，具体格式由设置项定义
 ```
 
-Rust 侧与上表一一对应的结构（`serde`）：
-
-- 命名：`#[serde(rename_all = "camelCase")]`，与 TS 字段名**完全一致**。
-- 可选字段：`Option<T>` ↔ `T | null`（不是 `undefined`）。
-- 枚举以字符串序列化（`#[serde(rename_all = "snake_case")]` 仅用于 `TextState`/`MetaState`/`ReadMode`/`SearchMode`，其余按定义）。
-
-DTO ↔ 表映射（不暴露给前端，仅内部参考）：
-
-| DTO | 来源 |
-|---|---|
-| `DocumentDto` | `documents` 子集 + `EXISTS(reading_progress)` → `hasProgress` |
-| `DocumentDetailDto` | `documents` 全列 + `bookmarks` + `reading_progress` |
-| `IndexStatusDto` | 内存调度器快照 + `documents` 聚合计数 |
-| `GlobalSearchResultDto` | `page_fts` 命中 → `page_text.raw_text` 取上下文 → `documents` 取展示字段 |
+序列化的字段采用 `camelCase`。请求可省略标有 `?` 的字段，响应中可空的值一般用 `null`。`DocumentDto` 从文献和进度表左连接获取，`progressPage` 支持主页直接展示进度。`IndexStatusDto` 汇总调度状态、持久队列及文献状态。检索结果先按文献和页选出目标，再提取原文片段。
 
 ## 3. Command 注册表
 
-命名规范：`snake_case`，`<域>_<动作>`。全部为**异步** Command（`async fn`），单次调用延迟目标 < 50ms（除扫描/重建这类立即返回的启动型命令）。
+所有命令使用 `snake_case`，并以 `async fn` 注册。表中列出典型错误。读写数据库的命令还可能返回 `E_DB`，执行线程异常时可能返回 `E_INTERNAL`。
 
 | # | Command | 入参 | 返回 | 错误码 | 归属 |
 |---|---|---|---|---|---|
 | 1 | `ping` | — | `{ ok: true, version: string }` | `E_INTERNAL` | M01 |
-| 2 | `app_info` | — | `AppInfoDto { version, dataDir, dbPath, ftsEnabled, contentlessDelete, textEngine }` | `E_INTERNAL` | M01/M03/M09 |
+| 2 | `app_info` | — | `AppInfoDto { version, dataDir, dbPath, ftsEnabled, contentlessDelete, textEngine }` | `E_DB` | M01/M03/M09 |
 | 3 | `library_root_list` | — | `LibraryRootDto[]` | `E_DB` | M04 |
-| 4 | `library_root_add` | `{ path: string }` | `LibraryRootDto` | `E_INVALID_ARG`, `E_IO`, `E_PERMISSION`, `E_DB` | M04 |
+| 4 | `library_root_add` | `{ path: string }` | `LibraryRootDto` | `E_NOT_FOUND`, `E_INVALID_ARG`, `E_IO`, `E_PERMISSION`, `E_BUSY`, `E_DB` | M04 |
 | 5 | `library_root_remove` | `{ id: number, purge: boolean }` | `void` | `E_NOT_FOUND`, `E_DB` | M04 |
-| 6 | `library_scan_start` | `{ rootId?: number }` | `{ started: boolean, reason?: string }` | `E_BUSY` | M04 |
+| 6 | `library_scan_start` | `{ rootId?: number }` | `{ started: boolean, reason?: string }` | `E_DB` | M04 |
 | 7 | `document_list` | `{ query: DocumentQuery }` | `PageDto<DocumentDto>` | `E_INVALID_ARG`, `E_DB` | M04 |
 | 8 | `document_get` | `{ id: number }` | `DocumentDetailDto` | `E_NOT_FOUND` | M04 |
-| 9 | `document_url` | `{ id: number }` | `DocumentSourceDto` | `E_NOT_FOUND`, `E_IO` | M04 |
+| 9 | `document_url` | `{ id: number }` | `DocumentSourceDto` | `E_NOT_FOUND`, `E_IO`, `E_PERMISSION`, `E_BUSY`, `E_DB` | M04 |
 | 10 | `document_recent` | `{ limit: number }` | `DocumentDto[]` | `E_DB` | M04 |
 | 11 | `document_touch_opened` | `{ id: number }` | `void` | `E_NOT_FOUND` | M04 |
 | 12 | `document_record_delete` | `{ id: number }` | `void` | `E_NOT_FOUND`, `E_DB` | M04 |
 | 29 | `library_root_update` | `{ id: number, displayName: string }` | `LibraryRootDto` | `E_NOT_FOUND`, `E_INVALID_ARG`, `E_DB` | M04 |
-| 30 | `library_root_replace` | `{ id: number, path: string }` | `LibraryRootDto` | `E_NOT_FOUND`, `E_INVALID_ARG`, `E_IO`, `E_DB` | M04 |
-| 31 | `library_scan_now` | `{ rootId?: number }` | `ScanOutcomeDto { scanned, added, updated, revived, removed }` | `E_DB` | M04 |
+| 30 | `library_root_replace` | `{ id: number, path: string }` | `LibraryRootDto` | `E_NOT_FOUND`, `E_INVALID_ARG`, `E_IO`, `E_PERMISSION`, `E_BUSY`, `E_DB` | M04 |
+| 31 | `library_scan_now` | `{ rootId?: number }` | `ScanOutcomeDto` | `E_IO`, `E_PERMISSION`, `E_DB`, `E_CANCELED` | M04 |
 | 32 | `library_pick_folder` | — | `string \| null`（null = 用户取消） | `E_UNSUPPORTED`, `E_INTERNAL` | M04 |
 | 33 | `document_reading_history` | `{ currentId: number }` | `ReadingHistoryItem[]`（id、fileName、pdfTitle），按最后打开时间倒序，最多五本，排除当前、未读和已移除的文献 | `E_DB` | M04 |
-
-> #29 / #30 为后加的两条（R22 / R23），#31 / #32 为 R24 新增，一律追加在表尾而不改动既有 1–28 的编号。
+| 34 | `library_directory` | `{ query: DirectoryQuery }` | `DirectoryPageDto` | `E_INVALID_ARG`, `E_DB` | M04 |
+| 35 | `library_resume` | `{}` | `LibraryResumeDto` | `E_DB` | M04 |
 | 13 | `index_enqueue` | `{ documentId: number, priority?: number }` | `{ jobId: number }` | `E_NOT_FOUND` | M10 |
 | 14 | `index_cancel` | `{ jobId: number }` | `void` | `E_NOT_FOUND` | M10 |
 | 15 | `index_status` | — | `IndexStatusDto` | `E_DB` | M10 |
-| 16 | `index_pause` | `{ paused: boolean }` | `void` | — | M10 |
-| 17 | `index_rebuild_all` | `{ rootId?: number }` | `{ started: boolean }` | `E_BUSY`, `E_DB` | M10 |
+| 16 | `index_pause` | `{ paused: boolean, source?: "reader" \| "manual" }` | `void` | `E_INVALID_ARG`, `E_BUSY` | M10 |
+| 17 | `index_rebuild_all` | `{ rootId?: number }` | `{ started: boolean, enqueued: number }` | `E_DB` | M10 |
 | 18 | `search_global` | `{ params: GlobalSearchParams }` | `GlobalSearchPageDto` | `E_INVALID_ARG`, `E_UNSUPPORTED`, `E_DB` | M11 |
 | 19 | `search_global_count` | `{ params: GlobalSearchParams }` | `{ documents: number, pages: number }` | `E_INVALID_ARG` | M11 |
 | 20 | `bookmark_list` | `{ documentId: number }` | `BookmarkDto[]` | `E_DB` | M12 |
@@ -208,20 +199,34 @@ DTO ↔ 表映射（不暴露给前端，仅内部参考）：
 | 22 | `bookmark_update` | `{ id, title?, note?, color? }` | `BookmarkDto` | `E_NOT_FOUND`, `E_INVALID_ARG` | M12 |
 | 23 | `bookmark_delete` | `{ id: number }` | `void` | `E_NOT_FOUND` | M12 |
 | 24 | `progress_get` | `{ documentId: number }` | `ProgressDto \| null` | `E_DB` | M12 |
-| 25 | `progress_save` | `{ progress: ProgressDto }` | `void` | `E_INVALID_ARG`, `E_DB` | M12 |
+| 25 | `progress_save` | `{ progress: ProgressDto }` | `void` | `E_NOT_FOUND`, `E_DB` | M12 |
 | 26 | `settings_get_all` | — | `SettingsMapDto` | `E_DB` | M13 |
 | 27 | `settings_set` | `{ key: string, value: string }` | `void` | `E_INVALID_ARG`, `E_DB` | M13 |
-| 28 | `db_integrity_check` | — | `{ ftsRows, pageTextRows, orphanPages, mislabeledDocuments: number[] }` | `E_DB` | M03 |
+| 28 | `db_integrity_check` | — | `IntegrityReportDto` | `E_DB` | M03 |
 
-约束：
+前端传递一个参数对象，无参数时传 `{}`。目录选择、磁盘扫描、全库检索和长事务在阻塞线程执行。`library_scan_start` 安排扫描并返回启动状态，无可用根时返回 `started: false`。应用中的刷新、添加和替换使用 `library_scan_now` 等待扫描结果，正文提取随后在后台执行。
 
-1. 入参一律为**单对象**（`{...}`），便于演进而非破坏调用方。
-2. 需要「立即返回、后台继续」的操作（扫描、重建）返回 `started`，进度走事件。
-3. 列表类必须分页，`limit` 有服务端上限（`document_list` 200 / `search_global` 50）。
-4. 不允许在 Command 里解析 PDF 或做超过 50ms 的 CPU 工作（扫描/索引一律走任务系统）。
-5. `library_root_remove { id, purge }` 的 `purge` 语义（R16 冻结）：`false` = 删除库根并级联清理 `documents`/`page_text`/FTS/书签/进度/任务；`true` = 在 `false` 基础上额外 `VACUUM` 以回收磁盘。**两种取值都不删除、不移动用户磁盘上的任何 PDF 文件**。
-6. `bookmark_list` 对不存在的 `documentId` 返回**空数组**（不报错）；`progress_save` 对不存在的 `documentId` 返回 `E_NOT_FOUND`（先做存在性检查，不要让它变成外键错误 `E_DB`）。见 R19。
-7. `db_reset` 为 debug-only 内部命令（R13）：`#[cfg(debug_assertions)]`，**不进** `CMD` 注册表与 `COMMAND_NAMES` 比对集合。
+现有界面调用 27 个命令。另有 8 个已注册接口供诊断、独立调用和保留兼容性使用，分别为 `app_info`、`db_integrity_check`、`library_scan_start`、`document_get`、`document_record_delete`、`index_enqueue`、`index_cancel` 和 `search_global_count`。全库检索页面直接使用 `search_global` 的总数。扫描直接写入队列。
+
+### 3.1 v1.3 分页、续读与后台任务
+
+- `library_directory` 的 `rootId: null, path: ""` 取非空库根。指定库根后只取当前路径的直接子目录。`total` 表示这一层的目录数，`documents` 表示当前路径及子树内的文献数，含直接放在当前路径的文件。前端按每层 50 个目录、每页 100 本书请求。`document_list` 的文件名与标题过滤将 `%`、`_` 当作普通字符。
+- `library_resume` 在同一快照中核对启动时保存的文献 id，并读取上次打开的有效文献。主页另取最近 100 本。最近文献和 `sort: "recent"` 都按 SQLite 时间值排序，可同时处理带毫秒和不带毫秒的时间戳。目录与文献页在进入文献库时加载。
+- 扫描将新增、修改和复活的文献与持久任务分批原子提交。每批至多 64 本。前端无需逐本调用 `index_enqueue`。`incompleteRoots` 统计本次未完整读取的根，`settling` 统计尚未稳定满两秒的文件。局部不可读时保留原记录并安排复查。所有目标均失败时返回错误。
+- `index_status` 和进度事件中的 `workerOwner` 表示工作锁归属。启动或重试期间为 `starting`，本进程持锁为 `local`，其他进程持锁为 `external`。只有 `local` 提供有效的 `paused`、`manualPaused` 和 `current`。其他状态下这三项分别返回 `false`、`false` 和 `null`，文献和队列统计仍取自同一书库。
+- `index_pause` 缺省来源为 `manual`。未持锁时，手动请求返回 `E_BUSY`。阅读让行只记录本窗口当前的交互，接管时仍在交互才暂停。持锁窗口的手动暂停和阅读让行均解除后才继续。WebView 重载释放旧页面的 `reader` 暂停，保留手动暂停。重建命令的 `enqueued` 为新登记任务数。
+- 全库检索在一个只读快照中选取文献和页。`snapshot` 标识此次查询按分数排列的文献、代次、各书命中页数和入选页。不同分页的标识变化时，前端重读首页并提示结果变化。改变关键词、关闭面板时丢弃尚未完成的旧请求。
+
+### 3.2 文献根和进度
+
+- `library_root_update` 仅更改显示名，去首尾空白后要求 1–120 字。文献路径使用规范化键判重。
+- `library_root_add` 重复选择同一实际目录时返回原库。添加、替换都先解析目录别名，拒绝相互包含的根和占用另一库目录的替换，返回 `E_INVALID_ARG`。检查期间库列表或路径发生变化时，写事务返回可重试的 `E_BUSY`，原记录保持不变。
+- `library_root_replace` 传回原目录时保留原记录。选用另一目录时，在同一事务内清除原根的文献、正文、全文索引、任务、书签和进度，随后切换库根路径。路径与其他库冲突时拒绝更改。
+- `library_root_remove` 删除库根及上述关联记录。`purge: true` 在提交删除后再执行 `VACUUM` 回收空间。回收失败时，之前提交的删除仍然有效。替换和移除均保留磁盘上的 PDF。确认提交后，当前弹窗在操作返回前暂停关闭和取消，替换与移除的 IPC 等待上限为 60 秒。
+- 同根移动优先按唯一的卷号和文件编号匹配。等待写入稳定期间保留原记录。交换文件名、移到另一本文献的原路径时，书签和进度仍归各自的文献 id。无法唯一识别的硬链接不合并。
+- `document_url` 按已启用的库根和未删除的文献查找当前路径。原生身份已登记且该路径被不同文件占用时返回可重试的 `E_BUSY`，等待目录核对后重试。同一文件原地改写时仍可打开。老库原生身份为空时按原路径读取，首次核对后补齐身份。
+- `bookmark_list` 对未知文献返回空数组。`bookmark_update` 未传或传入 `null` 的字段沿用旧值，传入空字符串可清空原备注。
+- `progress_save` 对未知或已删除文献返回 `E_NOT_FOUND`，按更新时间防止旧保存覆盖新进度。若旧机器时间偏快，阅读器仅对本书按已读时间递增。显式跳页可先显示，保存时等待此前发出的进度读取。后续读取不会改变已发起保存的时间。超前的进度时间只用于判断顺序，保留 `document_touch_opened` 登记的有效 UTC 历史，迟到的旧书保存不会挤掉刚刚打开的书。
 
 ## 4. 事件注册表
 
@@ -230,18 +235,19 @@ DTO ↔ 表映射（不暴露给前端，仅内部参考）：
 | 事件 | payload | 发送方 | 节流 |
 |---|---|---|---|
 | `app://ready` | `{ version: string }` | M01 | 一次 |
-| `library://scan-progress` | `{ rootId: number \| null, phase: "walking" \| "finalizing" \| "done", scanned: number, added: number, updated: number, removed: number, error: ApiError \| null }` | M04 | 200ms |
-| `library://changed` | `{ kinds: ("added" \| "updated" \| "removed")[], documentIds: number[], rootId: number \| null }` | M04 | 300ms（聚合） |
-| `index://progress` | `IndexStatusDto` | M10 | 250ms（≤4 次/秒） |
-| `index://job-finished` | `{ jobId: number, documentId: number, state: "done" \| "failed" \| "canceled", error: ApiError \| null }` | M10 | 每任务一次 |
+| `library://scan-progress` | `{ rootId: number \| null, phase: "walking" \| "finalizing" \| "done", scanned: number, added: number, updated: number, removed: number, error: ApiError \| null }` | M04 | 每根扫描的开始与结束 |
+| `library://changed` | `{ kinds: ("added" \| "updated" \| "removed")[], documentIds: number[], rootId: number \| null }` | M04 | 每轮扫描汇总，视图按 250ms 合并刷新 |
+| `index://progress` | `IndexStatusDto` | M10 | 持锁窗口 250 ms，其他窗口每 2 秒检查，仅上报变化 |
+| `index://job-finished` | `{ jobId: number, documentId: number, state: "done" \| "failed" \| "canceled", error: ApiError \| null }` | M10 | 持锁窗口每任务一次 |
 
 规则：
 
-1. 事件 payload 必须是 DTO，不得发送裸字符串。
+1. 事件参数使用结构化对象。`library://scan-progress` 的实际发送阶段为 `walking` 和 `done`，类型保留 `finalizing`。
 2. 事件是**通知**而非**状态源**：前端收到事件后应重新拉取必要数据（或按 payload 做增量更新），不得仅靠事件推算全量状态。
-3. 前端卸载时取消所有 `listen` 句柄；重复订阅必须在 `ipc.ts` 层去重。
+3. 重复订阅在 `ipc.ts` 层复用正在建立或已完成的 `listen`。最后一个订阅者卸载后释放句柄。订阅失败后允许重试。
+4. 扫描变化涉及 128 本以内时传送具体 id。更大批次或整根操作以空 `documentIds` 和 `rootId` 标识需要重新读取的范围。
 
-## 5. IPC 客户端（M02 交付）
+## 5. IPC 客户端
 
 ```ts
 // src/core/ipc.ts
@@ -254,228 +260,60 @@ export async function subscribe<E extends keyof EventMap>(
 ): Promise<() => void>;
 ```
 
-要求：`call` 捕获 Tauri 抛出的错误对象并归一化为 `ApiError`；未知错误一律 `E_INTERNAL` 且保留原始字符串到 `detail`；`timeoutMs` 默认 15000（`search_global` 建议 20000）。
+`call` 通过 `IpcError` 统一错误形状，未知错误使用 `E_INTERNAL`。默认超时为 15 秒。目录选择允许 300 秒，显式扫描允许 120 秒。客户端超时仅停止等待，已提交的后台事务仍然有效。
 
 ## 6. `pdf://` 协议契约
 
-- URL（**R21 修订**）：前端必须使用**平台映射形态**，不要直连 scheme。
-  - Windows：http://pdf.localhost/doc/{documentId}?v={mtime_ms}
-  - macOS / Linux：按 Tauri 在该平台的实际映射调整（通常为 pdf://localhost/doc/{id}）
-  - 后端 handler 同时接受 pdf://doc/{id}、pdf://localhost/doc/{id}、http://pdf.localhost/doc/{id} 三种形态并解析出同一 id；**document_url 命令必须返回当前平台可用的形态**。
-  - 实测依据（2026-11-18，release + 生产目录 + 真实页面）：前端用 pdf://doc/1 直接 fetch 得到 TypeError: Failed to fetch；用 http://pdf.localhost/doc/1 得到 200 / 带 Range 得到 206 + bytes 0-9/599。
-- **CORS（R21 新增，必需）**：页面源是 tauri://localhost，协议源不同，属跨源请求。响应必须带
-  Access-Control-Allow-Origin、Access-Control-Allow-Methods: GET, HEAD, OPTIONS、
-  Access-Control-Allow-Headers: range, if-range, accept, content-type、
-  Access-Control-Expose-Headers: content-range, accept-ranges, content-length, content-type；
-  并必须应答 OPTIONS 预检（Range 不在 CORS 安全列表内，会触发预检）。缺任一项，前端都是 Failed to fetch（请求能到后端，但 JS 读不到响应）。
-- 支持方法：`GET`、`HEAD`；必须处理 `Range: bytes=start-[end]`，返回 `206 Partial Content` + `Content-Range`；不支持 Range 时返回 `200` + 完整流（PDF.js 可退化为一次性加载）。
-- 响应头：`Content-Type: application/pdf`、`Accept-Ranges: bytes`、`Content-Length`。
-- 错误：文档不存在 → `404`；无权限 → `403`；路径逃逸（`..`）→ `400`（必须校验 id 而非拼接路径）；Range 越界或格式非法 → `416` + `Content-Range: bytes */{size}`。
-- `?v={mtime_ms}` 只作缓存击穿用，**不参与校验**（不匹配也不报错，仍按 document_id 提供当前内容）。
-- Range 判定顺序（终裁，R15）：语法非法 → `400`；`start >= size` → `416` + `Content-Range: bytes */{size}`；`end >= size` → 夹取到 `size-1` 并返回 `206`（标准语义，不是错误）；跨度 > `RANGE_MAX_BYTES = 8 MiB` → 截断 `end` 并返回 `206`。
-- 为什么 `start` 越界必须是 `416` 而不是夹取：夹取会让 PDF.js 拿着错位的字节当成目标区间解析，比明确失败更难诊断；`end` 越界夹取则是服务端标准行为。
-- 安全：只允许通过 `document_id` 查库获取真实路径，**永不**接受路径参数。
+只接收文献 ID，由 Rust 查当前启用库中未删除的路径。每次读取都核验版本，文件操作和复制都在元数据锁之外。Windows 使用 `http://pdf.localhost/doc/{documentId}?v={mtime_ms}&rev={source_rev}`，其他桌面平台使用 `pdf://localhost/doc/{documentId}?v={mtime_ms}&rev={source_rev}`。解析器仍识别 `pdf://doc/{id}`。前端以 `document_url` 的结果为准，`sizeBytes` 对应请求时的文件长度。
 
-## 7. PDF Engine 与 Render Scheduler 接口（L2/L3 内部契约）
+- GET 和 HEAD 共用响应计划，HEAD 只返回头。OPTIONS 预检为 204。跨源响应允许 range、if-range、accept 和 content-type 请求头，并暴露 content-range、accept-ranges、content-length、content-type 与 etag。
+- 完整响应返回 200。单段 Range 的闭区间响应返回 206 和真实的 Content-Range，结束位置夹在文件末尾和单次 8 MiB 上限内。非法语法为 400，起点越界为 416 并带 `bytes */{size}`。
+- 禁止访问返回 403，文献记录消失或指定 rev 失效返回 404，源文件缺失返回 410，占用返回 423。已登记的原生身份与当前句柄不同，或读取期间发现版本变化时返回 409。历史 URL 可省略 rev。正常响应的 ETag 包含完整文件版本的指纹，禁止混合不同标识的分段。
+- 超过 8 MiB 的文档默认启用 PDF.js 自定义分段传输，首段 256 KiB，此后以 16 KiB 为基础请求粒度。引擎负责半开到闭区间换算、拆分、ETag 与长度校验、取消与有界回退。细节见 [PDF 适配器](06-pdf-engine-design.md)。
 
-```ts
-// 类型归属（R18）：下面这个代码块是**类型契约**，落地文件按模块拆分，禁止两个模块各定义一份同义类型。
-//   src/pdf-engine/types.ts  → PdfEngine / DocumentHandle / PageHandle / PageGeometry / RenderRequest /
-//                              RenderTaskHandle / TextContentHandle / TextItem / OutlineNode / PdfMetadata
-//   src/render/types.ts      → PageState / PageRenderState / ViewportState / RenderBudget / RenderScheduler
-// M05 与 M06 各自只写自己那份；跨模块一律 import，缺类型时报告契约缺口，不得自建。
-export interface PdfEngine {
-  openDocument(src: { url: string; docId: number }): Promise<DocumentHandle>;
-}
+## 7. PDF 引擎与调度器
 
-export interface DocumentHandle {
-  readonly docId: number;
-  readonly pageCount: number;
-  getPage(pageNo: number): Promise<PageHandle>;      // pageNo 1-based，内部缓存 PageProxy
-  getOutline(): Promise<OutlineNode[]>;              // 失败返回 []
-  getMetadata(): Promise<PdfMetadata>;               // 字段缺失返回 null
-  dispose(): Promise<void>;                          // 幂等
-}
+以下源文件是可编译的接口定义，变更由类型检查、生命周期与浏览器测试共同验证。
 
-export interface PageHandle {
-  readonly pageNo: number;
-  readonly geometry: PageGeometry;                   // 以 PDF point 为单位
-  getTextContent(): Promise<TextContentHandle>;      // 惰性，LRU 缓存
-  render(req: RenderRequest): RenderTaskHandle;      // 必须可取消
-}
+| 契约 | 所有权与约束 |
+|---|---|
+| [PdfEngine 与 DocumentHandle](../src/pdf-engine/types.ts) | `openDocument({url,docId,sizeBytes?,signal?})`，文档由会话持有。getPage 接收 1 起始页码，目录和元数据异步获取。dispose 幂等 |
+| PageHandle | geometry 已应用页面旋转。render 接收比例、可选设备像素比及设备像素裁切矩形。任务可取消。文本偏移为 JavaScript UTF-16 码元 |
+| [ViewportState 与 WindowPage](../src/render/types.ts) | 已测窗口页包含 pageNo、top、left、width、height、geometry。scrollTop 和 scrollLeft 为相对页面容器的逻辑 CSS 坐标，单页模式必须传 currentPage |
+| [RenderScheduler](../src/render/scheduler.ts) | setDocument 负责淘汰工作和缓存，会话负责销毁文档。setViewport 只接收本帧窗口。subscribe(pageNo, notify) 返回取消函数，getPageState(pageNo) 的快照只在该页变化时更新 |
+| [RenderBudget](../src/render/types.ts) | 默认 `maxConcurrent = 3`，`cacheBytes = 268435456`（位图 256 MiB），`prefetchPages = 1`。小页可预取相邻一页，内存紧张时优先保障可见区域。视口自身超限时通过 metrics 报告 protectedBytes 和 overBudget |
+| PageRenderState | tiles 是页面实际挂载的图块，附归一化边界、栅格比例、设备像素比与画布。等待精绘期间可包含填补缺口所需的旧块，实际栅格比例可与显示比例不同。retry(pageNo) 允许局部重试 |
+| 文本 | getTextContent(pageNo, request?) 是阅读器内取文本的共用入口。request 可传 signal 取消排队或立即解除该调用者对已启动任务的订阅，以 layer 标识页槽请求。共享的 PDF.js 提取直至结束仍占用原并发名额，不影响其他订阅者。prefetchText 使用同一在途请求与缓存。空闲文本预取默认关闭，启用后并发限制在 1–4。itemStarts 为每项的 UTF-16 起始偏移 |
+| [ReaderApi](../src/reader/ReaderView.tsx) | 暴露当前模式、比例、页号和页数，并支持 setMode、setScale、goToPage、getSelectionText。高亮和滚动补偿由阅读器管理 |
 
-export interface PageGeometry { widthPt: number; heightPt: number; rotation: 0 | 90 | 180 | 270 }
-
-export interface RenderRequest {
-  scale: number;                // 与 devicePixelRatio 相乘在 engine 内部完成
-  backgroundColor?: string;
-  pixelRatio?: number;           // 默认为当前设备像素比
-  clipBox?: { x: number; y: number; w: number; h: number }; // 旋转后视口左上角起算的设备像素
-}
-
-export interface RenderTaskHandle {
-  readonly promise: Promise<HTMLCanvasElement>;
-  cancel(): void;
-}
-
-export interface TextContentHandle {
-  items: TextItem[];
-  text: string;                 // items[i].str 依阅读顺序拼接；item 之间**不插入分隔符**，行间插入 '\n'
-  itemStarts: number[];         // 与 items 等长；text.slice(itemStarts[i], itemStarts[i]+items[i].str.length) === items[i].str
-}
-
-// 单位：scale = 1 的页面 CSS 像素（等价于 PDF point）。使用方自行乘当前 scale；
-// 因此文本缓存可跨缩放复用，不得在缓存里存已乘 scale 的坐标。
-export interface TextItem { str: string; x: number; y: number; width: number; height: number; fontSize: number }
-
-export interface OutlineNode { title: string; pageNo: number | null; children: OutlineNode[] }
-export interface PdfMetadata { title: string | null; author: string | null; subject: string | null;
-  keywords: string | null; producer: string | null; creator: string | null; creationDate: string | null }
-
-export type PageState = "idle" | "queued" | "rendering" | "ready" | "error";
-export interface PageRenderState {
-  pageNo: number; state: PageState;
-  canvas: HTMLCanvasElement | null;
-  tiles: TileBitmap[]; // 按绘制次序，每块携带 canvas、实际比例及相对页面的位置和大小
-  // scale 为当前请求比例。过渡期间可同时显示旧比例和新比例的块。
-  scale: number | null;
-  error: ApiError | null;
-}
-
-export type ViewportState = {
-  scale: number;
-  scrollTop: number; scrollLeft?: number; pixelRatio?: number; viewportHeight: number; viewportWidth: number;
-  pageGeometries: PageGeometry[];   // index 0 = page 1
-} & ({ mode: "continuous" } | { mode: "single"; currentPage: number });
-
-// 默认值可被 setBudget 覆盖：maxConcurrent 3、cacheBytes 268435456(256 MiB)、prefetchPages 1
-export interface RenderBudget { maxConcurrent: number; cacheBytes: number; prefetchPages: number }
-
-export interface RenderScheduler {
-  // 语义：调用即以新文档替换旧文档 —— 必须先取消旧文档全部任务、清空两级缓存、
-  // 并对旧 DocumentHandle 调用 dispose()（或按调用方约定交回所有权）。传 null 表示纯释放。
-  setDocument(handle: DocumentHandle | null): void;
-  setViewport(v: ViewportState): void;
-  setBudget(b: Partial<RenderBudget>): void;
-  getPageState(pageNo: number): PageRenderState | undefined;
-  retry(pageNo: number): void;      // 单页失败后的显式重试（失败页默认不再自动入队）
-  subscribe(cb: (states: ReadonlyMap<number, PageRenderState>) => void): () => void;
-  // 文本提取的唯一入口。选字、预取与文内搜索共用同一份
-  // 字节预算 LRU 与在途去重；调用方不得再自己 getPage + getTextContent。
-  getTextContent(pageNo: number): Promise<TextContentHandle>;
-  // v0.13 增补（R25）：批量预热文本（搜索扫描、空闲预取），并发夹取到 [1,4]，
-  // 单页失败不抛出（错误留给该页渲染或搜索自己上报）。
-  prefetchText(pageNos: number[], opts?: { concurrency?: number; shouldContinue?: () => boolean }): Promise<void>;
-  dispose(): void;                  // 幂等：取消任务、释放 canvas、清空缓存
-}
-```
-
-Reader 交互层公开的 hook：
-
-```ts
-export interface ReaderApi {
-  mode: ReadMode; scale: number; currentPage: number; pageCount: number;
-  setMode(m: ReadMode): void;
-  setScale(s: number, anchor?: { pageNo: number; ratioX: number; ratioY: number }): void;
-  goToPage(pageNo: number, opts?: { highlightRanges?: [number, number][] }): void;
-  getSelectionText(): string;
-}
-```
+关闭时 [ReaderSession](../src/reader/session.ts) 调用调度器的 `setDocument(null)` 取消任务并清空图块和文本缓存，随后调用文档句柄的 `dispose()`。滚动、缩放、窗口坐标与缓存压力策略见 [渲染与性能](08-rendering-and-performance.md)。
 
 ## 8. 分页、体积与性能约定
 
 | 约定 | 值 |
 |---|---|
-| 列表默认页大小 | 50（上限 200） |
+| 目录、文献和最近阅读 | 目录每页 50，文献每页 100，主页最近 100。三种请求在服务端的条数范围均为 1–200 |
 | 搜索结果默认每文档命中页 | 3（上限 5） |
-| 搜索一次返回的文档数上限 | 50 |
-| 单次 IPC payload 上限（设计目标） | < 1MB；超出即改为分页或流式 |
+| 搜索每页文献数 | 界面每页 20，命令校验 1–50 |
+| 单次 IPC 数据量 | 目标小于 1 MB。检索按文献分页，命中区间保留完整结果，极密集页面可能超过目标 |
 | 禁止经 IPC 传输 | PDF 字节、canvas 图像、完整页面文本（除单页上下文片段） |
 
-## 9. 命名与文件规范（全项目）
+## 9. 契约校验
 
-| 对象 | 规范 |
+运行 `node scripts/check-contracts.mjs`。脚本检查 TS 与 Rust 的 DTO 和事件字段名、事件常量、错误码，以及命令在常量、CommandMap、后端注册和本文表格中的名字。它还核对本文的事件名和三项默认渲染预算。命令入参核对顶层键名，忽略 Tauri 注入的状态与应用句柄。可选值、实际序列化、并发行为和返回值语义还需类型检查、Rust 测试与桌面回归。
+
+## 10. 后端数据边界
+
+| 实现 | 职责 |
 |---|---|
-| Tauri Command | `snake_case`（前端调用同名） |
-| 事件 | `域://事件` |
-| Rust 模块/文件 | `snake_case.rs`，一个文件一个关注点，单文件 > 600 行需拆分 |
-| Rust 类型 | `PascalCase`；DTO 以 `Dto` 结尾；内部行类型以 `Row` 结尾 |
-| TS 文件 | 组件 `PascalCase.tsx`，逻辑 `kebab-case.ts` |
-| TS 类型 | `PascalCase`，与 Rust DTO 同名 |
-| React hook | `useXxx` |
-| 常量对象 | `CMD`、`EVT`（`as const`） |
-| 测试文件 | `*.test.ts` / `#[cfg(test)]` 或 `tests/*.rs` |
+| [AppState](../src-tauri/src/state.rs) 与 [Db](../src-tauri/src/db/mod.rs) | 短锁取得共享数据库句柄。写连接串行，读取使用独立连接，空闲时保留至多 4 条。长操作使用阻塞线程。 |
+| [SqlRepos](../src-tauri/src/db/repo.rs) | 实现 LibraryRootRepo、DocumentRepo、SettingsRepo、BookmarkRepo、ProgressRepo。正文与 FTS 的配对写入由 insert_index_page 等内部函数负责。 |
+| [catalog](../src-tauri/src/db/catalog.rs) | 文献投影、目录聚合、文献列表、历史续读和只读快照。 |
+| [扫描](../src-tauri/src/library/scan.rs) 与 [监控](../src-tauri/src/library/watch.rs) | 同一库根串行核对。磁盘遍历在写事务外，文献及任务一并提交。提交后失效缓存、通知工作线程。 |
+| [索引任务](../src-tauri/src/jobs/store.rs) | 记录来源版本，领取、取消及恢复任务。候选代次完成后才能发布。 |
+| [全库检索](../src-tauri/src/search/mod.rs) | 在同一只读事务内选择可见文献、命中页和对应的正文。 |
+| [协议响应](../src-tauri/src/protocol/serve.rs) | 从文献 id 解析当前源，核验文件身份和版本，记录同时持有的响应字节峰值。 |
 
-## 10. 契约一致性检查（M02 必须提供）
+## 11. 历史修订
 
-1. `scripts/check-contracts.mjs`：读取 `src/contracts/*.ts` 与 `src-tauri/src/contracts/*.rs` 中 DTO 字段名，输出差集；非空即失败。
-2. Command 注册表覆盖测试：`CMD` 常量集合 == Rust 侧 `#[tauri::command]` 注册集合（用生成的清单文件比对）。
-3. 错误码完整性测试：Rust 枚举每个变体在 TS 中都有对应值。
-
-## 11. Repository Trait 清单（权威）
-
-数据库访问**只允许**经由下列 8 个 trait；业务模块（M04/M09/M10/M11/M12/M13）不得写裸 SQL。完整方法签名由 M03 在 `module-prompts/03-database.md §8` 中给出，**自本节起视为冻结契约**（改签名 = 架构变更）。
-
-| trait | 负责表 | 关键职责（方法名以 03-database §8 为准） |
-|---|---|---|
-| `LibraryRootRepo` | `library_roots` | list / get / add / remove(purge) / set_enabled / set_last_scanned_at |
-| `DocumentRepo` | `documents` | list(分页) / get_detail / recent / touch_opened / facts_by_root / find_by_abs_path / find_by_rel_path / insert_found / update_facts / revive / move_to_root / merge_into / soft_delete / set_states / set_page_count_and_meta / reset_indexing_to_pending |
-| `PageTextRepo` | `page_text` | page_ids / raw_text / count_for_document / count_all（**只读**：写入统一走 `FtsRepo`） |
-| `FtsRepo` | `page_fts` + `page_text` 复合 | insert_page_with_fts（返回 `page_text.id`，保证与 rowid 相等）/ delete_document_index（先 FTS 后 page_text）/ clear_all / count |
-| `JobRepo` | `indexing_jobs` | enqueue / get / mark_running / mark_finished / bump_attempts / cancel / requeue_running / counts |
-| `BookmarkRepo` | `bookmarks` | list / get / create / update / delete |
-| `ProgressRepo` | `reading_progress` | get / upsert / clamp_page / had_progress |
-| `SettingsRepo` | `app_settings` | get_all / get / set / delete |
-
-硬约束：
-
-1. 全部方法返回 `Result<_, ApiError>`；读方法收 `&Connection`，写方法收 `&Transaction<'_>`。
-2. **trait 实现自己不开事务**——事务边界归调用方（保证「删 FTS + 删 page_text + 删 documents」在同一事务）。
-3. 行类型（`DocFact` / `NewDocument` / `JobRow` / `JobCounts` / `IntegrityReport`）仅内部使用，不出现在 DTO 里。
-
-## 12. 内部缝合接口（已批准，非契约级）
-
-模块间少量必要的窄接口，实现放在**提供方**目录内，消费方只依赖 trait，不改契约：
-
-| 接口 | 提供方 | 消费方 | 用途 |
-|---|---|---|---|
-| `IndexJobSink` | M10（`jobs/`） | M04 | 扫描/监控发现变更后投递 `meta`/`text` 任务，避免 M04 直接依赖 M10 内部结构 |
-| `DocumentPathResolver` | M01（`protocol/`） | M04 | `pdf://` 协议需要把 `document_id` 解析成真实路径，避免协议层直接依赖 Repository |
-| `ProgressPort` | M12（实现） / M14（装配注入） | M07 | M07 只做「节流 1s + flush」并调用注入的端口，**禁止直接 `invoke("progress_save")`**；这样阅读器可单测且不依赖 IPC |
-| `getItemRanges(items)` | M05 | M08 | `itemStarts`（契约字段）的便捷封装；两者不一致时以 `itemStarts` 为准。**不是契约字段**，可省 |
-
-约束：这两个接口不属于 `CMD`/`EVT` 注册表，不暴露给前端；若它们需要扩展，仍走「接口需求 → Lead 批准」流程。
-
-## 13. 修订记录（Lead 裁决）
-
-以下修订由 Lead 在模块文档编写期间裁决，均为**向后兼容的澄清或字段新增**，未删除任何既有字段。实现方以本表为最新口径。
-
-| 修订 | 内容 | 原缺口 | 影响 |
-|---|---|---|---|
-| R1 | `TextContentHandle` 新增 `itemStarts: number[]`；`text` 的拼接规则冻结为「item 之间不插分隔符，行间插 `'\n'`」 | 06 §11.4-1 | M05 产出该字段，M08 依它把字符区间映射回 TextItem，保证高亮可逆 |
-| R2 | `TextItem` 坐标单位冻结为 **scale=1 的页面 CSS 像素（= PDF point）**，使用方自行乘 scale | 06 §11.4-2 | M05 缓存跨缩放复用；M08 显示时乘 scale |
-| R3 | `RenderBudget` 默认值冻结：`maxConcurrent = 2`、`cacheBytes = 268435456`(256 MiB)、`prefetchPages = 2` | 08 §12-1 | M06 以此为初始预算，M07 不得私传不同值 |
-| R4 | `setDocument(handle)` 语义冻结：换文档即「取消旧任务 → 清两级缓存 → 释放旧 DocumentHandle」；传 `null` 表示纯释放。**不新增方法** | 08 §12-2 | M06 依此实现销毁顺序；不构成架构变更 |
-| R5 | `PageRenderState.scale` 允许不等于 `ViewportState.scale`，此时为 LOD 预览；消费方不得据此判定渲染失败 | 08 §12-3 | M06 产出、M07 消费 |
-| R6 | 修正 02 §5 时序图中的笔误 `document_open_url` → `document_url`（以 §3 第 9 行为准） | 10 §0-6 | 无（仅文档一致性） |
-| R7 | 新增 §11 Repository Trait 清单（8 个 trait），并修正 03 §2 M03 的错误指针（原文让读者去 05 §3 找 trait，实为 Command 表） | 03 §2 / M03 §8 | M03 直接依此实现；M04/M09/M11/M12/M13 只能依赖这些 trait |
-| R8 | `AppInfoDto` 定名并冻结，新增 `textEngine` 字段（原 `app_info` 只给字段没给类型，且无法暴露实际文本提取引擎） | 05 §3 #2 / M09 §8 | M01 产出、M09 填充、M14 展示诊断信息 |
-| R9 | `GlobalSearchResultDto.hitCount` 语义冻结为**命中页数**（非命中次数） | 05 §2 / M11 §9 | M11 产出、M14 消费 |
-| R10 | `pdf://` 补充：Range 越界/非法 → `416` + `Content-Range: bytes */{size}`；`?v=` 不参与校验；单次跨度上限 32 MiB | 05 §6 / M01 | M01 实现、M05 依赖 |
-| R11 | 修正 03 §2 M10 的 `index_pause/resume` → 仅 `index_pause { paused }`（恢复 = `paused:false`）；修正 03 §2 M04 的 `document_delete_record` → `document_record_delete` | M10 §8 / M04 §8 | 无（对齐 05 §3） |
-| R12 | 明确"只为实际存在的文件排任务"：`C3`（文件消失/软删除）只清理索引，不排 `meta`/`text` 任务 | 02 §8 / M04 §8 | M04 依此实现，M10 队列不被幽灵文档占满 |
-| R13 | `db_reset` 定为 **debug-only 内部命令**：`#[cfg(debug_assertions)]`，**不进入** `CMD` 注册表与 `COMMAND_NAMES` 比对集合 | 04 §5 / M02 §8 | 避免契约一致性检查误判 |
-| R14 | 批准两个内部缝合接口 `IndexJobSink`（M10 提供/M04 消费）与 `DocumentPathResolver`（M01 提供/M04 消费），见 §12 | M04 §8 / M01 §8 | 不暴露前端，非契约级 |
-| R15 | `pdf://` Range 判定顺序终裁：语法非法→`400`；`start >= size`→`416` + `Content-Range: bytes */{size}`；`end >= size`→夹取 `size-1` 返 `206`；跨度上限 `RANGE_MAX_BYTES = 8 MiB`→截断返 `206` | 09 §3.2（原文主张"不使用 416"，已改） | M01 实现；PDF.js 侧按标准 416 处理 |
-| R16 | `library_root_remove.purge` 语义冻结：`false`=级联清记录，`true`=额外 `VACUUM`；**两种取值都不删用户磁盘文件**。并冻结 `db_reset` 为 debug-only、不进 `CMD` | 09 §6 / M04 §8 | M04 依此实现，M02 不把 `db_reset` 纳入比对集合 |
-| R17 | 路径唯一性改由 `*_key` 列承担：`documents` 增加 `abs_path_key`(UNIQUE) / `rel_path_key`，`UNIQUE(library_root_id, rel_path_key)`；`abs_path`/`rel_path` 仅用于展示与打开文件。Repository 的 `find_by_abs_path`/`find_by_rel_path` 更名为 `..._key` | 09 §8（Windows 大小写不敏感击穿 UNIQUE） | M03 迁移与 trait、M04 查重/JOIN 全部走 key 列 |
-| R19 | `bookmark_list` 未知 documentId 返回空数组；`progress_save` 未知 documentId 返回 `E_NOT_FOUND`（不做成外键 `E_DB`） | M12 §8 / 12 §4 | M12 依此实现，M14 不必为「文档已删」单独兜错 |
-| R21 | pdf:// 契约修订：① 前端必须用平台映射形态（Windows：http://pdf.localhost/doc/{id}）；② 响应必须带完整 CORS 头并应答 OPTIONS 预检；③ document_url 返回当前平台可用形态 | 08 §6 / M01 实测 | M01 协议实现、M04 的 document_url、M05 的 PDF.js 加载 |
-| R20 | `DocumentDto` 新增 `progressPage`（LEFT JOIN `reading_progress.page_no`）；主页转盘的 `HomeBook.progress` 收敛为 `{ pageNo }`，取消「60 次 `progress_get`」的数据源方案 | 13 §4 / M14 §9 | M04 的 `document_list/recent` 查询各加一列；M14 直接消费 |
-| R22 | 新增 `library_root_update { id, displayName }` → `LibraryRootDto`：**只改显示名**（trim 后不得为空，最长 120 字）。路径变更不走这里——换文件夹等于换内容，必须走 R23，否则旧路径下的文档记录会留在库里，正是「改了文献库但旧文献还在」的成因。成功后发 `library://changed { kinds:[updated], rootId }` | 03/05 只有 add/remove，没有任何「改」的路径 | M04 命令 + `LibraryRootRepo::rename`；M14 文献库列表行操作 |
-| R23 | 新增 `library_root_replace { id, path }` → `LibraryRootDto`：把库根指向另一个文件夹，并在**同一事务内硬删除**该库根下全部文档记录（逐条走 `delete_record`，先清 contentless 的 `page_fts` 再删行，级联清 `page_text/bookmarks/reading_progress/indexing_jobs`），随后 `UPDATE library_roots SET path, last_scanned_at = NULL`，发 `library://changed { kinds:[removed], rootId }`，由前端再发起 `library_scan_start`。**为什么硬删除而不是软删除**：`documents` 上有 `UNIQUE (library_root_id, rel_path_key)`，软删除的行仍占着该键，换文件夹后同名文件会插入失败。路径与其它库根冲突时前置判为 `E_INVALID_ARG`，不把 `E_DB` 抛给前端。磁盘上的旧文件一个都不动（沿用 R16 的约定） | 没有任何「换库」的路径；用户只能移除再用添加，且旧记录会占着唯一键 | M04 命令 + `LibraryRootRepo::replace_path` / `DocumentRepo::purge_documents_of_root`；M03 无 schema 变更；M14 文献库列表行操作 |
-| R24 | 新增 `library_scan_now { rootId? }` → `ScanOutcomeDto { scanned, added, updated, revived, removed }`：**同步**扫描，扫完才返回计数（单库根失败只记日志并继续，不让整次刷新失败），期间照常发 `library://scan-progress`，并按实际变化发 `library://changed { kinds }`。**为什么必须新增**：`library_scan_start` 立即返回，前端无法知道「扫描完成」这一刻，于是「刷新」只能重读旧库（新增/删除的文本要重选路径才可见）。同时新增 `library_pick_folder` → `string \| null`（null = 用户取消），用系统文件管理器窗口代替手输绝对路径；Windows 侧走 `IFileOpenDialog + FOS_PICKFOLDERS`（复用 tauri 已缓存的 `windows` crate，不新增下载），其它平台返回 `E_UNSUPPORTED` | 没有任何可等待的扫描完成信号；添加/替换库根只能靠 `setTimeout(2000)` 猜 | M04 命令 + `library/dialog.rs`；M14 文献库工具栏「刷新」与添加/替换对话框 |
-| R25 | M06 新增两个方法 `getTextContent` / `prefetchText`（并把已实现但漏记的 `retry` 补进契约）。**为什么必须新增**：文本提取此前散落在四处（scheduler、M07 的几何循环、PageSlot 文本层、文内搜索），同一页可能被解析 2–3 次，搜索还完全绕开 `textCache`。新增后「谁解析文本」只有一个答案，M07 不再直接调用引擎 | 05 §7 缺文本入口，导致 08 §6 的文本 LRU 事实上没人共用 | M06 提供；M07 的文内搜索与文本层改为消费它（行为不变，仅去重） |
-| R18 | 引擎类型与调度类型分文件归属：`src/pdf-engine/types.ts`（M05）与 `src/render/types.ts`（M06），禁止双写同义类型 | 05 §7 原注释把两类都指向 pdf-engine | M05/M06 各自只写自己那份 |
-
-后续如需新增表格类字段，同样在本表登记 R7、R8…，不要在代码里悄悄改契约。
+[v1.2 契约及原修订编号](https://github.com/PinelliaCSU/legere/blob/61a5c147f0ed29c496c5cc5bc9ddb8763965c2a9/docs/05-api-contracts.md) 保留供追溯。v1.3 增加 `library_directory` 和 `library_resume`，并扩展目录过滤、扫描状态、来源版本和大小、索引暂停来源、重建计数及检索快照。当前命令和引擎入口以本页及其引用的源码为准。

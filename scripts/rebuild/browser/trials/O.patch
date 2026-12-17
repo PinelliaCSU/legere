@@ -1,0 +1,39 @@
+diff --git a/src/reader/viewport.ts b/src/reader/viewport.ts
+--- a/src/reader/viewport.ts
++++ b/src/reader/viewport.ts
+@@ -59,1 +59,3 @@
+-  private turn?: TurnPlan;
++  private turn?: TurnPlan;
++  private dry = 0;
++  private reserve: number[] = [];
+@@ -114,1 +116,12 @@
+-    this.current = to;
++    if (!this.turn || this.turn.exact || this.gesture) {
++      this.dry = 0;
++      this.reserve = [];
++    } else {
++      const step = to - this.current;
++      this.dry = this.scheduler.getPageState(this.current)?.tiles.length ? 0 : this.dry + 1;
++      this.reserve = this.reserve.filter(n => (n - to) * step > 0);
++      if (this.dry >= 8 && !this.reserve.length && this.turn.warm) {
++        this.reserve = [8, 16].map(k => to + step * k).filter(n => n > 0 && n <= this.book.doc.pageCount);
++      }
++    }
++    this.current = to;
+@@ -366,1 +379,6 @@
+-      const horizon = previews ? BURST_PREVIEWS + 1 : 1;
++      const horizon = previews ? BURST_PREVIEWS + 1 : 1;
++      for (const n of this.reserve) {
++        const box = this.box(n, width);
++        if (box.geometry) (turnPreviews ??= []).push({ ...box, geometry: box.geometry });
++        else if (this.pending.size < MEASUREMENT_LIMIT - 1) this.measure(n, true);
++      }
+@@ -374,1 +392,1 @@
+-          if (previews) (turnPreviews ??= []).push(measuredPage);
++          if (previews && !this.reserve.includes(n)) (turnPreviews ??= []).push(measuredPage);
+diff --git a/src/render/tiles.ts b/src/render/tiles.ts
+--- a/src/render/tiles.ts
++++ b/src/render/tiles.ts
+@@ -97,1 +97,1 @@
+-      if (distance < 1 || distance > 3) continue;
++      if (distance < 1 || distance > 16) continue;

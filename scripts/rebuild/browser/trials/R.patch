@@ -1,0 +1,27 @@
+diff --git a/src/render/scheduler.ts b/src/render/scheduler.ts
+--- a/src/render/scheduler.ts
++++ b/src/render/scheduler.ts
+@@ -35,1 +35,1 @@
+-  private readonly inFlight = new Map<string, { cancel?: () => void; pixels: number }>();
++  private readonly inFlight = new Map<string, { cancel?: () => void; pixels: number; previewPage?: number }>();
+@@ -125,1 +125,6 @@
+-      if (!keys.has(key) || (needsVisible && !visible.has(key) && !preparing?.has(key))) {
++      // A slow preview of the newly visible page can finish before the exact
++      // tiles. Keep this job only until the next page, seek or scale change.
++      if (job.previewPage !== undefined && v.mode === "single" && v.currentPage === job.previewPage &&
++          !v.gesture && last?.mode === "single" && last.scale === v.scale && last.pixelRatio === v.pixelRatio &&
++          this.budget.maxConcurrent > 1 && this.wanted.some(t => t.visible && !this.bitmaps.peek(t.key))) continue;
++      if (!keys.has(key) || (needsVisible && !visible.has(key) && !preparing?.has(key))) {
+@@ -288,1 +293,3 @@
+-    const job: { cancel?: RenderTaskHandle["cancel"]; pixels: number } = { pixels: 0 };
++    const job: { cancel?: RenderTaskHandle["cancel"]; pixels: number; previewPage?: number } = {
++      pixels: 0, previewPage: tile.preview ? tile.pageNo : undefined,
++    };
+@@ -305,1 +312,6 @@
+-      if (tile.preview && tile.scale !== this.rasterScale) this.previews.add(tile.key);
++      if (tile.preview && tile.scale !== this.rasterScale) {
++        this.previews.add(tile.key);
++        // publish() consumed the prior spares list when the user arrived.
++        // Offer this late result only as fallback for its own page.
++        if (this.viewport?.mode === "single" && this.viewport.currentPage === tile.pageNo) this.spares.push(tile);
++      }

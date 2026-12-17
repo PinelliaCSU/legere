@@ -219,3 +219,42 @@ export async function inspectReader({ send, evaluate, wait, nativeTree }) {
   assert(details.highlight.pixels.luma90-details.highlight.pixels.luma10>80,'Highlight obscures glyphs')
   return details
 }
+
+// Verify all sixteen steps in the independently generated image on page
+// 900 of the 526 MiB volume. Read real composited pixels, outside both the
+// glyphs and transitions, so an allocated yet blank image cannot pass.
+export async function inspectPlate({send,evaluate}) {
+  const { data } = await send('Page.captureScreenshot',{format:'png',fromSurface:true})
+  const sample = await evaluate(`(async()=>{
+    const image = new Image()
+    image.src = 'data:image/png;base64,${data}'
+    await image.decode()
+    const page = document.querySelector('[data-page="900"]')
+    const text = page.querySelector('.lg-text-layer').textContent
+    const r = page.getBoundingClientRect()
+    const b = parseFloat(getComputedStyle(page).borderLeftWidth)
+    const sx = image.width/innerWidth, sy = image.height/innerHeight
+    const canvas = document.createElement('canvas')
+    canvas.width = image.width
+    canvas.height = image.height
+    const ctx = canvas.getContext('2d')
+    ctx.drawImage(image,0,0)
+    const levels = []
+    const y = Math.round((r.top+b+(r.height-2*b)*(595-75-256+28)/595)*sy)
+    for (let i=0;i<16;++i) {
+      const x = Math.round((r.left+b+(r.width-2*b)*(42+(i+.5)*28)/842)*sx)
+      const bytes = ctx.getImageData(x-8,y-8,16,16).data
+      let min=255,max=0
+      for (let j=0;j<bytes.length;j+=4) {
+        if (bytes[j+3]!==255) throw Error('Image region outside the screen')
+        min=Math.min(min,bytes[j],bytes[j+1],bytes[j+2])
+        max=Math.max(max,bytes[j],bytes[j+1],bytes[j+2])
+      }
+      levels.push([min,max])
+    }
+    return { page:text.includes('P0900') && text.includes('DEEPANCHOR'),levels,pixels:16*16*16 }
+  })()`)
+  assert(sample.page)
+  assert.deepEqual(sample.levels,Array.from({length:16},(_,i)=>[i*17,i*17]))
+  return sample
+}

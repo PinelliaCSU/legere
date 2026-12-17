@@ -1,91 +1,83 @@
-# 19 · 手工测试指南（交付给用户完整测试）
+# 19 · v1.3 桌面与浏览器复验
 
-> 目的：把「机器能验的」与「只能人眼看的」分开，让测试有的放矢。
-> 每条都标注了**当前已知状态**，便于你区分「我没测到」与「已知有问题」。
+## 1. 隔离原则
 
-## 0. 启动方式
+只用脚本生成的 PDF、临时书库与专用 WebView2 配置。不要直接双击测试程序、设置真实库根或在日常数据目录做迁移。旧版也要先应用测试路径补丁。两版对照只比较内嵌生产资源的程序。测试目录、样本哈希、实际数据库、进程号、日志和 WebView2 路径任一不符都应中止。
+
+在仓库根目录执行 [构建步骤](../README.md)。需要 Node 24、Python 3、Rust MSVC、pnpm、Edge WebView2 和 Chrome。使用未占用的样本目录，已有样本可以复用。
 
 ```powershell
-cd C:\Users\Lenovo\Desktop\legere
-# 1) 前端产物（改过前端后必须重跑）
+python scripts/rebuild/make-fixtures.py --out .tmp/rebuild/desktop-pdfs --extra --range --stress --large-scan
+pnpm check-contracts
+pnpm check-theme
+pnpm typecheck
+pnpm test
 pnpm build
-# 2) 后端 + 应用。注意：本仓库把 CARGO_TARGET_DIR 指向了工作区的 .target
-#    （src-tauri/target 里的旧产物带 Low 完整性标签，已弃用）
-cd src-tauri
-$env:CARGO_TARGET_DIR = "C:\Users\Lenovo\Desktop\legere\.target"
-cargo build --release --features custom-protocol
-# 3) 构建产物带 Low 完整性标签，需重打一级（每次重建后都要做）
-icacls "C:\Users\Lenovo\Desktop\legere\.target\release\legere.exe" /setintegritylevel M
-# 4) 启动（注意是 .target，不是 src-tauri\target）
-C:\Users\Lenovo\Desktop\legere\.target\release\legere.exe
+cargo test --locked --manifest-path src-tauri/Cargo.toml
+node scripts/bench/search.mjs
+pnpm bench:zoom
+node scripts/rebuild/check-open.mjs
+node scripts/rebuild/frame-trace.test.mjs
+node --test scripts/rebuild/turn-validation.test.mjs
+node --test scripts/rebuild/embedded-assets.test.mjs
+node scripts/rebuild/verify-results.mjs
+node scripts/rebuild/report.test.mjs
+node scripts/rebuild/browser/run.mjs --samples .tmp/rebuild/desktop-pdfs --suite all --dpr 1
+foreach ($scale in @(1,1.25,1.5,2)) {
+    node scripts/rebuild/browser/run.mjs --samples .tmp/rebuild/desktop-pdfs --suite late-geometry,zoom-target --dpr $scale
+    if ($LASTEXITCODE) { throw "几何校正失败，DPR $scale" }
+}
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/desktop-pdfs --file extra/background-12000.pdf --deep --observe --out .tmp/rebuild/deep.json
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/desktop-pdfs --indexing --integration
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/desktop-pdfs --indexing --exercise
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/desktop-pdfs --observe --mode single --turns repeat
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/desktop-pdfs --observe --mode single --turns rapid
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/desktop-pdfs --observe --turns scroll
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/desktop-pdfs --observe --turns scroll --frame-trace --out .tmp/rebuild/scroll-trace.json
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/desktop-pdfs --audit --uia --verify-assets
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/desktop-pdfs --standby
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/desktop-pdfs --mode single --soak --cycles 60 --out .tmp/rebuild/soak60.json
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/desktop-pdfs --mode single --soak --cycles 60 --retention --out .tmp/rebuild/retention60.json
+python scripts/rebuild/make-fixtures.py --out .tmp/rebuild/volume --volume --range --extra --stress --large-scan
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/volume --file extra/plates-1200.pdf --plate --out .tmp/rebuild/plate.json
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/volume --file extra/plates-1200.pdf --volume-index --indexing --exercise --observe --out .tmp/rebuild/plate-index.json
+node scripts/rebuild/desktop.mjs --samples .tmp/rebuild/volume --file extra/plates-1200.pdf --mode single --soak --cycles 60 --retention --out .tmp/rebuild/plate60.json
+git diff --check
 ```
 
-数据目录：`%APPDATA%\com.legere.reader`（数据库 `legere.db`、日志 `logs\`）。
-想换位置可用环境变量：`LEGERE_DATA_DIR` / `LEGERE_LOG_DIR` / `LEGERE_WEBVIEW_DATA_DIR`。
+`verify-results.mjs` 读取仓库内已归档的对照结果，检查样本、完整性和验收断言。`report.test.mjs` 在专用的 Chrome 配置中检查离线报告能否正确切换场景和轮次。实际重新测量阅读器、目录和索引需要另跑对应的程序。`--frame-trace` 用于单独的滚动脚本诊断。`--retention` 仅用于独立的内存诊断。`--verify-assets` 只用于不计时的 `--audit` 或 `--integration`。它核对页面实际加载的入口，再对 `dist/assets` 及 `dist/pdfjs` 逐个读取同源内嵌文件并核验 SHA-256。需要与待测程序一起生成的 `dist`。调试映射文件只检查源码路径，不计入运行资源。测试书库、浏览器个人配置和打包产物都无需提交。
 
-## 1. 已验证通过（可跳过）
+[浏览器矩阵和故障用例](rebuild/browser.md) · [Windows 基线构建、升级与 ABBA](rebuild/windows.md) · [重复使用和内存观察](rebuild/retention.md) · [目录、导入与全库检索](rebuild/catalog.md) · [精确验收记录](rebuild/DELIVERY.md)
 
-| 项 | 证据 |
+### 从 Git 归档复验
+
+按 [Windows 对照步骤](rebuild/windows.md)生成带严格隔离入口的旧程序。提交全部产品源码、锁文件、驱动脚本和两份随包说明后，运行 [干净重建](../scripts/rebuild/clean-release.ps1)。该脚本会解出新的 HEAD 副本，使用独立的 Rust 输出目录，验证全部常规和按需测试，随后用内嵌前端检查阅读、重开、旧库升级和回退。离线运行需要提前备好锁定依赖。
+
+```powershell
+pwsh -NoProfile -File scripts/rebuild/clean-release.ps1 -Offline -Baseline .tmp/rebuild/v12.exe
+if ($LASTEXITCODE) { throw 'Clean release verification failed' }
+```
+
+记录脚本报告的提交、源码树及结果 JSON。核对界面输入、后端源码和配置、迁移及测试脚本的摘要。再将随包的 `WINDOWS.txt` 与 `index-rollback.md` 逐项对照。不同构建位置可能产生不同的程序摘要，需分别核对程序内嵌资源、测试清单和实际读写结果。交付 ZIP 的摘要以打包时产生的 .sha256 文件为准。
+
+## 2. 在隔离实例内核对产品行为
+
+| 操作 | 通过条件 |
 |---|---|
-| 协议 `pdf://` 的 200/206 + Range | 日志 `pdf:// 响应 status=206 content_range=Some("bytes 0-9/599")` |
-| 文献库扫描/增量/软删/复活 | 界面探针 `扫描后文档数 total=2`、`前三个文件名 beta.pdf, alpha.pdf` |
-| 索引链路 | `索引状态 indexed=2 failed=0 noText=0`、`文档状态 textState=indexed pageCount=1` |
-| 全局检索 | `搜索 Legere: documents=2 tookMs=7`、`首个命中 p1「Legere sample page」ranges=[[1,7]]` |
-| pdfjs 引擎 | 8 步全绿（pageCount/几何/文本/itemStarts 可逆/元数据/目录/渲染位图/释放） |
-| 主题令牌与对比度 | `check-theme`：3 套 × 15 令牌全部达标 |
-| 契约一致性 | `check-contracts`：18 DTO / 28 Command / 12 错误码 |
+| 书架、设置与主题 | 方向键、拖动、滚轮和书名可开书。居中书脊、标题和键盘焦点一致。草木纹样可开关，三主题与界面字号重开保留 |
+| 深页续读与显式定位 | 恢复 900，选择与复制文字，跨至 901。显式搜索命中优先。阻塞第 2 页仍能打开目标，迟到进度不夺回当前页 |
+| 连续与单页 | 前后页、目录和书签可达。超长书放大到 400% 后检查第 11750 页、最后一页及返回首部。窗口最小化后再恢复 |
+| 缩放和横移 | 相同页内点漂移至多 1 CSS px，边界钳制另报。旧图填充空缺，停手后逐块核对实际 DPR 的最终覆盖。跨屏切换 DPI 再核对 |
+| 文本与查找 | Ctrl+F、Enter、Shift+Enter、Esc、输入法组合、复制、跨页选区、旋转及双栏。按原文核对高亮、摘要和游标。未完成查找时切书 |
+| 全库与历史 | Ctrl+K 打开明确命中页，从「历史」回到前一本书。切回首页后书架焦点正常。重复按键、打开和关闭不会产生重复监听 |
+| 后台索引 | 正在提取时进书、缩放、翻页和保存。暂停后观察同书停止开新批次。手动暂停在交互结束后继续生效。取消、重试、重启后只见完整索引 |
+| 损坏和异常 | 检查无文字、加密、截断、源替换、失败页及目录失败。界面可返回、重试、打开其他书，错误不得覆盖已有进度 |
+| 升级和回退 | 在全新根启动 v1.2 并写入进度和书签。升级至 v1.3，新增记录。退出后以备份和新版副本导出到新目录，由 v1.2 验证保留记录 |
 
-## 2. 需要你人工验证（按优先级）
+## 3. 如何判断测量结果
 
-### P0 · 主页空间转盘（已知有缺陷，优先看）
+记录构建和样本 SHA-256、视口、DPR、显示器刷新率、后台工作、进程启动方式及原始时序。新进程不能证明磁盘缓存已清空。前端时间使用单调时钟，Rust 计时独立记录，用请求号关联。分列帧间隔、脚本耗时、停手清晰时间、画布记账、进程工作集。保留失败样本，尤其是首块后仍未精绘、间歇空白、资源释放延迟和极高频词的长尾。
 
-1. 打开应用默认进入「主页」。**当前已知问题**：环线与书脊整体偏向右下，看不出「书脊沿圆周排布」。
-   - 已取得的证据：界面调试输出 `size=1280x807 c=(640,371) r=274 inner=1280x860`——几何计算正确，
-     但渲染位置比计算值右移约 190px，说明问题在 DOM/CSS 层。
-   - 请确认：是否只有环线偏移？书脊是否也在同一偏移下（若书脊与环线错开，是两处问题）。
-2. 拖拽左右移动，书脊应随之转动；隐藏弧内的书**不应存在**（可用 DevTools 数 `[data-home-spine]`）。
-3. `←` / `→` 旋转一格；`Enter` 打开焦点书；滚轮应旋转（当前**未实现**，见 §4）。
-4. 书脊上应只有竖排书名，无进度条/无标记（D04/D12）。
-5. 空态：删掉所有库根后应显示「还没有文献 + 添加文献库」，不画环（D14）。
+只提交脱敏记录与生成器。不要上传书库、备份、用户名、绝对路径、正文、查询词、WebView2 配置或完整应用日志。以上为复验清单，实际已执行范围以交付报告为准。
 
-### P1 · 阅读器
-
-6. 从主页点一本书进入阅读器；应看到页面位图与可选择的文字（文字本身透明）。
-7. `Ctrl + / -` 缩放；`←/→` 翻页；`M` 切换连续/单页；`Esc` 返回。
-8. 底部页码胶囊显示 `当前页 / 总页数`；左右各一枚悬浮圆按钮（D15）。
-9. 关闭再打开同一本书，应恢复上次页码（进度回写间隔 1s）。
-10. 已知风险：`←/→` 同时被主页的键盘监听使用，若停留在主页按方向键可能与阅读器冲突（待修）。
-
-### P2 · 主题与设置
-
-11. 设置 → 主题 light/dark/paper 切换应**瞬时生效、无过渡动画**（A2）。
-12. paper 主题下页面区域应几乎看不出染色（光罩 6%，颜色差 ≤6/255）。
-13. 重启应用后主题应保持（写 `app_settings`）。
-
-### P3 · 全局搜索
-
-14. `Ctrl+K` 打开居中浮层；输入 ≥2 字回车搜索；点击结果应打开对应文献。
-15. 输入 1 个字应提示「请输入至少 2 个字」（E_INVALID_ARG）。
-
-## 2.5 本轮修复（2026-11-18 晚）
-
-- **阅读器空白已修**：页槽原本没有宽高（高度 0），canvas 绝对定位在零高容器里。现在页槽尺寸由 PageGeometry × scale 内联给出；截图已确认能显示真实页面（白页 + 文字 + 左侧悬浮按钮 + paper 主题）。
-- **环线定位已改**：改用与书脊相同的 transform 路径。**但由于缓存/进程原因本轮截图与上一版字节相同，未能确认生效**，请你实测。
-- 阅读器页面**水平居中仍偏移**（与环线同一现象），改用 flex 居中后截图未变化，怀疑构建产物未生效，需你在干净进程下确认。
-
-## 3. 已知问题清单（我这边未解决，不需要你复现）
-
-| # | 问题 | 现状 |
-|---|---|---|
-| 1 | 主页环线偏移（书脊正确） | 已改为与书脊同一条 transform 定位路径，**本次未复验** |
-| 2 | 滚动轮旋转未实现 | HomeSpace 未监听 wheel |
-| 3 | 书签面板 UI 未做 | 后端 8 条命令已就绪（bookmark_*） |
-| 4 | 索引进度条未做 | 事件 `index://progress` 已发 |
-| 5 | 文内搜索面板未接入 | `doc-search.ts` 逻辑与 9 条测试就绪，未接 UI |
-| 6 | `cargo test` 偶发 8 失败 | 疑为临时目录并发竞争，需按唯一目录加固 |
-| 7 | 打包（`tauri build` / NSIS）未验证 | M15 未开始 |
-
-## 4. 报告问题的方式
-
-把「你做了什么 → 看到什么 → 期望什么」写清楚；若涉及界面，附截图；若涉及错误，
-附 `%APPDATA%\com.legere.reader\logs\legere.log.*` 的最后 20 行。
+[v1.2 复验文档存档](https://github.com/PinelliaCSU/legere/blob/61a5c14/docs/19-manual-test.md)

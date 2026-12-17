@@ -4,8 +4,9 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 
-const [regular, special, program, recovery] = process.argv.slice(2)
+const [regular, special, program, recovery, offline] = process.argv.slice(2)
 assert(recovery, 'Supply the normal/ignored cargo test --lib logs, program and recovery binary')
+assert(offline===undefined || offline==='--offline','Expected optional --offline build mode')
 const digest = async path => createHash('sha256').update(await readFile(path)).digest('hex')
 const raw = await readFile(special,'utf8')
 function suite(text) {
@@ -14,9 +15,13 @@ function suite(text) {
   const [,passed,ignored,filtered,seconds] = values[0]
   return {passed:+passed,ignored:+ignored,filtered:+filtered,seconds:+seconds}
 }
-const main = suite(await readFile(regular,'utf8'))
+const testOutput = await readFile(regular,'utf8')
+const main = suite(testOutput)
+main.tests = [...testOutput.matchAll(/^test ([\w:]+) \.\.\. ok\s*$/gm)].map(m=>m[1]).sort()
+assert.equal(main.tests.length,main.passed)
+assert.equal(new Set(main.tests).size,main.passed)
 const ignored = suite(raw)
-assert(main.passed>=168 && main.ignored===5 && !main.filtered)
+assert(main.passed>=188 && main.ignored===5 && !main.filtered)
 assert(ignored.passed===main.ignored && ignored.filtered===main.passed && !ignored.ignored)
 const data = name => [...raw.matchAll(new RegExp('LEGERE_'+name+' (\\{.*\\})','g'))].map(m=>JSON.parse(m[1]))
 const index = data('INDEX').sort((a,b)=>a.pages-b.pages)
@@ -29,7 +34,7 @@ assert.equal(catalog[0].books,100000)
 const [,pages,withText,chars] = raw.match(/real pdf: pages=(\d+) with_text=(\d+) total_chars=(\d+)/)
 assert(+pages===1200 && pages===withText && +chars>0)
 const result = { version:'1.3.0', platform:process.platform, arch:process.arch,
-  build:'release --locked --offline --features custom-protocol',
+  build:'release --locked'+(offline?' --offline':'')+' --features custom-protocol',
   programSha256:await digest(program),restoreSha256:await digest(recovery),
   main,ignored,realPdf:{pages:+pages,withText:+withText,chars:+chars},index,imports,catalog:catalog[0] }
 const record = JSON.stringify(result,null,2)

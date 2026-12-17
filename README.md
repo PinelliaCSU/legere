@@ -1,4 +1,4 @@
-# Legere
+# Legere v1.3
 
 Legere 是一款 Windows 本地 PDF 阅读器。把存放 PDF 的文件夹添加为文献库，就能在弧形书架上翻书，也能凭记得的一句话找回原文所在的那一页。PDF 留在原目录，搜索索引、书签和阅读进度都保存在本机。
 
@@ -13,12 +13,43 @@ Legere 是一款 Windows 本地 PDF 阅读器。把存放 PDF 的文件夹添加
 - **放大看图表和扫描件。** 阅读大幅地图、宽表或高清扫描页时，Legere 会优先绘制视口内的图块。缩放过程中会暂时保留原有画面，再逐块补清细节。
 - **按自己的习惯阅读。** 支持连续阅读和单页阅读，可选浅色、深色或纸感主题。界面字号与 PDF 缩放可分别调整。下次打开时，从主页底部的「上次阅读」就能接着读。
 
+## v1.3 更新
+
+- 从深页继续阅读时优先解析目标页。连续模式只挂载附近页面，超长文档也可直接定位到末尾。
+- 连续缩放过程中保留已绘制的内容，停手后按屏幕实际分辨率补清。大 PDF 按需分段读入。
+- 后台索引分批写入，整本完成再切换检索结果。大书库分页读取，搜索不再只从最先取到的一批正文中选书。
+
 ## 安装与使用
 
-从 [GitHub Releases](https://github.com/PinelliaCSU/legere/releases/latest) 下载 Windows x64 安装包，选择 EXE 或 MSI 均可。运行需要 Microsoft Edge WebView2 Runtime。
+[GitHub Releases](https://github.com/PinelliaCSU/legere/releases) 提供已发布的 Windows x64 安装包。下载前核对版本，EXE 与 MSI 任选一种即可。运行需要 Microsoft Edge WebView2 Runtime。当前源码版本为 1.3.0。
+
+**从 v1.2 升级前请退出全部旧实例，留足备份和迁移空间。** 首次升级会在数据库旁保存经校验的 `.v1.bak`。请保管好备份。若需回退，先按[书库升级与回退](docs/rebuild/index-rollback.md)导出独立副本，避免旧程序直接打开新版数据库。
 
 首次打开后，进入 **文献库 → 添加文献库**，选择 PDF 所在的文件夹。Legere 会扫描其中的子文件夹，之后即可离线阅读和检索。
 
-## 附录 · v1.2 更新说明
+## 从源码构建
+
+Windows x64 需要 Visual Studio C++ 生成工具与 Windows SDK、Rust MSVC 工具链、Node.js 24、pnpm 10.26.1 和 WebView2。安装完成后在 PowerShell 7.2 或更新版本中，进入仓库根目录运行以下命令。
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm build
+./scripts/rebuild/release-env.ps1
+cargo build --locked --release --features custom-protocol --manifest-path src-tauri/Cargo.toml
+cargo build --locked --release --features custom-protocol --manifest-path src-tauri/Cargo.toml --example restore_v12
+pnpm exec tauri bundle --bundles msi nsis --ci
+```
+
+程序与安装包在 `src-tauri/target/release/` 和下级 `bundle/`。回退工具在 `examples/restore_v12.exe`。直接启动桌面程序或双击 `run-release.cmd` 会使用正常数据目录，可能升级日常书库。做开发验证请遵循[隔离复验步骤](docs/19-manual-test.md)。`diagnose.cmd` 只显示本次构建和已有日志的位置，不会启动阅读器。分享错误信息前请隐去个人路径和文献内容。
+
+如需同时生成带回退工具、操作说明与 SHA-256 清单的交付包，在 PowerShell 7.2 以上且已配置 Python 3 的环境中，将最后一行换成 `./scripts/rebuild/package.ps1`。脚本会解包核对 MSI 与 NSIS 内的程序，再将 ZIP 和校验文件写入 `artifacts/`。若同名交付包已存在，可以追加 `-Suffix rc2` 保留两次输出。
+
+[架构说明](docs/02-system-architecture.md) · [性能对照与已知限制](docs/rebuild/DELIVERY.md) · [工程进度](docs/rebuild/STATUS.md)
+
+## 历史版本
 
 v1.2 新增阅读历史菜单，升级后可以直接使用已有的阅读记录。[完整更新记录](https://github.com/PinelliaCSU/legere/releases/tag/v1.2)
+
+## 复核 v1.3
+
+在对应版本的完整源码目录用 Node.js 24 运行 `node scripts/rebuild/verify-results.mjs`，可离线核对归档数据、源码摘要、性能表与交付包清单。这个命令不启动应用，也不访问本机书库。需要重做实测时，参照 [Windows 桌面复测](docs/rebuild/windows.md#一次执行桌面复测)和[浏览器回归](docs/rebuild/browser.md#复跑)生成独立样本。

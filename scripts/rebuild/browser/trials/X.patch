@@ -1,0 +1,8 @@
+diff --git a/src/render/tiles.ts b/src/render/tiles.ts
+--- a/src/render/tiles.ts
++++ b/src/render/tiles.ts
+@@ -95,1 +95,3 @@
+-    for (const p of v.turnPreviews.slice(0, 3)) {
++    const choices = v.turnPreviews.slice(0, 3);
++    if (!v.turnPage) choices.reverse();
++    for (const p of choices) {

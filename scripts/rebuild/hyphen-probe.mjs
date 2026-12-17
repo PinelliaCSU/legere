@@ -84,7 +84,35 @@ async function scan(api, texts, cache, limit) {
 }
 const reference = await scan(A, corpus, A.createSearchTextCache())
 const current = await scan(B, corpus, B.createSearchTextCache())
-assert.deepEqual(current.hits, reference.hits)
+// v17 sliced at an exact UTF-16 offset, sometimes splitting a surrogate
+// pair. Independently enumerate allowed boundaries by iterating code points.
+// Check both complete snippets against their specifications. Only the display
+// endpoints may move. Interior unpaired surrogates in this corpus are data.
+let repaired = 0
+const expectedHits = reference.hits.map(hit => {
+  const text = corpus[hit.page.pageNo - 1]
+  const [start, end] = hit.page.ranges[0]
+  const left = Math.max(0, start - 18)
+  const right = Math.min(text.length, end + 18)
+  const render = (a, b) => (a ? '…' : '') + text.substring(a, b).replace(/[\r\n]+/g, ' ') +
+    (b < text.length ? '…' : '')
+  assert.equal(hit.page.snippet, render(left, right))
+  let index = 0, from = 0, to = 0
+  for (const char of text) {
+    index += char.length
+    if (index <= left) from = index
+    if (index >= right) { to = index; break }
+  }
+  assert.ok(left - from <= 1 && to >= right && to - right <= 1)
+  const snippet = render(from, to)
+  if (left !== from || right !== to) {
+    assert.notEqual(hit.page.snippet, snippet)
+    repaired++
+  } else assert.equal(hit.page.snippet, snippet)
+  return { ...hit, page: { ...hit.page, snippet } }
+})
+assert.ok(repaired > 0)
+assert.deepEqual(current.hits, expectedHits)
 assert.equal(current.bytes, reference.bytes)
 assert.equal(current.retained, reference.retained)
 
@@ -143,5 +171,7 @@ for (const api of [A, B]) {
 assert.equal(snippets[0].fullSHA256, snippets[1].fullSHA256)
 assert.equal(snippets[0].bytes, snippets[1].bytes)
 console.log(JSON.stringify({ node: process.version, scope: 'in-memory search only', sourceHashes, comparisons,
-  corpus: { pages: corpus.length, bytes: current.bytes, hitsSHA256: hash(JSON.stringify(current.hits)) },
+  corpus: { pages: corpus.length, bytes: current.bytes, hitPages: current.hits.length, repaired,
+    oldSHA256: hash(JSON.stringify(reference.hits)), expectedSHA256: hash(JSON.stringify(expectedHits)),
+    hitsSHA256: hash(JSON.stringify(current.hits)) },
   sequence, runs, snippets }, null, 2))

@@ -1,16 +1,18 @@
-// Reproduce release 18 checks and the paired reader ABBA without touching the published reports.
+// Reproduce the release checks and paired reader ABBA without touching the published reports.
 // Use one new run name for each independent experiment. All intermediate reports stay under .tmp.
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs, promisify } from 'node:util'
+import { browserDigest, browserInputs } from '../browser-inputs.mjs'
 
 const { values } = parseArgs({ options: {
   step: { type: 'string' }, run: { type: 'string' }, browser: { type: 'string' },
+  revision: { type: 'string', default: '25' },
   subject: { type: 'string', default: '.' }, baseline: { type: 'string', default: '.tmp/rebuild/base' },
   samples: { type: 'string', default: '.tmp/rebuild/browser-pdfs' }, large: { type: 'string' },
 } })
@@ -19,9 +21,10 @@ assert.match(values.run ?? '', /^[a-zA-Z0-9_-]+$/, 'Choose a fresh --run name')
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../..')
 const published = join(root, 'docs/rebuild/results')
-const folder = join(root, '.tmp/rebuild/browser-18-' + values.run)
+const version = values.revision
+assert(['18','20','21','22','23','24','25'].includes(version))
+const folder = join(root, '.tmp/rebuild/browser-' + version + '-' + values.run)
 const subject = join(folder, 'subject')
-const version = '18'
 const scales = [1, 1.25, 1.5, 2]
 const paired = [1, 1.5]
 const added = {
@@ -48,14 +51,7 @@ for (const group of Object.keys(added)) {
 assert.deepEqual(reference.checks.map(r => r.results.length), [107, 105, 105, 105])
 
 async function fingerprint() {
-  const hash = createHash('sha256')
-  const sources = (await readdir(subject, { recursive: true, withFileTypes: true }))
-    .filter(entry => entry.isFile()).map(entry => join(entry.parentPath, entry.name).slice(subject.length + 1).replaceAll('\\', '/'))
-  const scripts = (await readdir(here)).filter(name => /\.(jsx|mjs)$/.test(name) && !['matrix.mjs', 'summary.mjs'].includes(name))
-  for (const [dir, paths] of [[subject, sources], [here, scripts]]) {
-    for (const name of paths.sort()) hash.update(name).update(await readFile(join(dir, name)))
-  }
-  return { version, node: process.version, inputsSha256: hash.digest('hex') }
+  return { version, node: process.version, inputsSha256: await browserDigest(subject) }
 }
 const samplesFor = group => resolve(group === 'scan' ? values.large ?? values.samples : values.samples)
 async function checkFixtures(group) {
@@ -88,7 +84,7 @@ async function serialize(name, report) {
   const raw = await readFile(previousPath(name), 'utf8')
   const start = raw.indexOf('"snapshots": [')
   const end = raw.indexOf('\n  ]', start)
-  const existing = raw.indexOf('      "version": "18"', start)
+  const existing = raw.indexOf('      "version": "' + version + '"', start)
   const cut = existing === -1 ? end : raw.lastIndexOf(',\n    {', existing)
   assert.ok(start >= 0 && cut > start && end >= cut)
   const snapshot = JSON.stringify(report.snapshots.at(-1), null, 2).replace(/^/gm, '    ')
@@ -101,7 +97,7 @@ const metaPath = join(folder, 'metadata.json')
 if (values.step === 'checks') {
   await mkdir(dirname(folder), { recursive: true })
   await mkdir(folder)
-  for (const path of ['src', 'public', 'fixtures', 'src-tauri/icons', 'src-tauri/tauri.conf.json', 'tsconfig.json', 'package.json']) {
+  for (const path of browserInputs) {
     await cp(join(resolve(values.subject), path), join(subject, path), { recursive: true })
   }
   await writeFile(metaPath, JSON.stringify(await fingerprint()), { flag: 'wx' })
@@ -134,12 +130,39 @@ for (const [group, rows] of Object.entries(reference)) {
   const original = inputs[group]
   if (group === 'checks') bundle['browser-checks'] = { ...original, ...meta, reports }
   else {
-    const older = original.snapshots.filter(s => s.version !== version)
-    assert.deepEqual(older.map(s => s.version), ['14', '15', '16', '17'])
+    const older = original.snapshots.filter(s => +s.version < +version)
+    assert.deepEqual(older.map(s => s.version),
+      ['14', '15', '16', '17', '18', '20', '21', '24'].filter(v => +v < +version))
     bundle['browser-' + group] = { ...original, snapshots: [...older, { ...meta, reports }] }
   }
 }
 if (values.step === 'checks') process.exit(process.exitCode ?? 0)
+
+// This probe has its own red/green pair, independent of the 514 standard
+// cases. Rebuild green from the same frozen source as the paired timings.
+if (+version >= 24) {
+  const old = await parse(join(published,'late-geometry-21.json'))
+  const sha = async path => createHash('sha256').update(await readFile(path)).digest('hex')
+  const driverSha256 = await sha(join(here,'late-geometry.mjs'))
+  assert.equal(driverSha256,old.driverSha256)
+  const reports = []
+  const suite = 'late-geometry,zoom-target'
+  for (const dpr of scales) {
+    if (values.step === 'abba') await measure('late',dpr,'run.mjs',['--suite',suite])
+    const report = await parse(runPath('late',dpr))
+    assert.equal(report.browser,browser)
+    assert.equal(report.dpr,dpr)
+    assert.equal(report.suite,suite)
+    assert.deepEqual(report.failures,[])
+    const reference = old.green.reports.find(r=>r.dpr===dpr)
+    assert.deepEqual(report.results.map(r=>r.name).sort(),reference.results.map(r=>r.name).sort())
+    assert.equal(report.results.length,7)
+    reports.push(report)
+  }
+  const green = {version:+version,viewportSha256:await sha(join(subject,'src/reader/viewport.ts')),reports}
+  bundle['late-geometry'] = {driverSha256,red:old.red,green}
+  console.log('Late geometry:',reports.length*7)
+}
 
 if (values.step === 'abba') {
   await checkFixtures('checks')

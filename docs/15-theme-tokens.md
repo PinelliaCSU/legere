@@ -124,8 +124,8 @@
 
 | 状态 | 样式 |
 |---|---|
-| 普通命中 | `background: var(--lg-hit-bg)`，无描边 |
-| 当前命中 | `background: var(--lg-hit-active-bg)` + `outline: 1px solid var(--lg-hit-active-border)`，`outline-offset: 0` |
+| 普通命中 | `background: color-mix(in srgb, var(--lg-hit-bg) 26%, transparent)`，无描边 |
+| 当前命中 | `background: color-mix(in srgb, var(--lg-hit-active-bg) 38%, transparent)` + `outline: 1px solid var(--lg-hit-active-border)`，`outline-offset: 0` |
 | 选区（用户拖选） | 用浏览器原生 `::selection`，颜色由当前主题的 `--lg-accent` 派生（不引入新令牌） |
 
 约束：高亮矩形必须由文本层坐标计算，**不得**在 canvas 上绘制；跨行命中拆成多段，每段独立背景。

@@ -1,289 +1,75 @@
-# 08 · 渲染与性能（M06 Render Scheduler）
+# 08 · 阅读器渲染与性能
 
-> 依据：02 §9 第 274 行（前端渲染并发默认 2）、02 §5 第 178 行（模式切换共享同一 `PDFDocumentProxy`）、03 §2 M06 卡第 84–93 行、05 §7 第 306–321 行（`ViewportState`/`RenderBudget`/`RenderScheduler`）。归属 `src/render/**`（03 §4 第 223 行）。
-> 单位约定：`pt` = PDF point，`css` = 页面 CSS 像素，`dev` = 设备像素（`dev = css × dpr`）；`pageGeometries[i]` 对应第 `i+1` 页（05 第 309 行）。视觉数值一律不在本文档给值，见 §12。
+本文对应 v1.3 的默认路径。历史设计和原始算例可在 [v1.2](https://github.com/PinelliaCSU/legere/blob/61a5c14/docs/08-rendering-and-performance.md) 查看。测量口径与实际数据见 [重构交付说明](rebuild/DELIVERY.md)。
 
-## 1. 页几何与布局模型
+## 1. 页几何与布局
 
-```text
-swap(i)   = rotation(i) % 180 !== 0                          # rotation 见 05 第 273 行
-w_i       = (swap ? heightPt : widthPt) × scale
-h_i       = (swap ? widthPt : heightPt) × scale
-canvasW_i = ceil(w_i × dpr),  canvasH_i = ceil(h_i × dpr)     # 位图尺寸，进 §5 预算
-```
+每次开书创建独立的 [ReaderSession](../src/reader/session.ts)。进度、设置和文档地址并行请求。文档打开后，按主动跳转、显式页码、上次页码、首页的顺序取目标。页码夹在有效范围内。模式和缩放沿用上次有效设置，未读过的书使用默认项。主动定位能打断尚未返回的进度或旧页请求。阅读设置与预取策略共用会话的同一次读取，迟到的默认项不能覆盖刚做的修改。
 
-**连续模式 top 偏移（前缀和，O(1) 查询）**：
+先测目标页，用引擎已旋转的尺寸估计其他页面。[PageIndex](../src/render/page-index.ts) 以 `round(heightPt × committedScale) + 12` 为估算步长，稀疏树状数组只保存已测的步长差。高度修正和位置反查为 O(log N)。总高度只计算 N−1 个间隙。上下各 32 CSS px 的留白及末尾间距由样式负责。首帧在布局阶段完成定位，避免误排首页或写回临时页号。
 
-```text
-padding, pageGap  = 见 §12（视觉待确认）
-H(1) = 0;  H(i) = H(i-1) + h_{i-1}^{scale=1}      # 只存 scale=1 的高度前缀和
-top_i    = padding + (i-1) × pageGap + scale × H(i)
-bottom_i = top_i + h_i
-totalH   = 2 × padding + Σ h_i + (n-1) × pageGap
-```
+## 2. 可见窗口和超长文档
 
-关键点：`H(i)` 以 **scale = 1** 存储，缩放时只换乘数、不重建数组 —— 缩放重排是 O(1) 公式替换，只有换文档才重算 `H`。
+[ReaderViewport](../src/reader/viewport.ts) 统一使用页面容器内容坐标，扣除实际容器偏移与查找栏遮挡。每次只向调度器传已测窗口，页号显式标识。连续阅读取相交页及两端各两页，单页模式只取当前页。选区途经的文字、焦点和待定位命中可额外固定，用 `data-pin` 标明。离屏固定页无需图块。
 
-**缩放后重排**（`k = s'/s`）：`h_i' = k·h_i`，`top_i' = padding + (i-1)·pageGap + s'·H(i)`。即 `padding`/`pageGap` **不参与缩放**，只有页内容按 `k` 伸缩。单测须断言：`scale` 翻倍后相邻两页仍恰好相隔 `pageGap`（否则放大时页间距一起变大，产生视觉漂移）。
+PDF.js 不能取消单次 `getPage`。视口至多同时发出 5 个常规尺寸请求。额度已满时只保留最新目的页，连续两帧未变则允许额外发出这一个请求。测试先挂起中途页，再连跳 100 次，确认末页可选字且等待队列不会随跳转次数增长。
 
-**单页模式居中**（只渲染第 `p` 页，容器仍可滚动以看长页）：
+[ScrollWindow](../src/reader/scroll-window.ts) 将超过 4,000,000 CSS px 的逻辑高度映射到有限的实体滚动范围，避免浏览器将第 11,750 页截到第 6,619 页附近。普通滚轮保留局部距离，拖动滚动条跳过两屏以上或到首尾时按比例映射。实体页槽减去同一窗口偏移。命中定位、图块、全书进度与总高仍使用完整逻辑坐标。高 DPI 下避免数千万像素处的浮点表示误差。
 
-```text
-offsetX = max(0, (viewportWidth  - w_p) / 2)
-offsetY = max(0, (viewportHeight - h_p) / 2)        # h_p > viewportHeight 时取 0
-totalH  = padding + h_p + padding;   top_p = padding + offsetY
-```
+## 3. 调度与优先级
 
-**DOM 策略（避免重排）**：外层 `position:relative; height:totalH`；每页绝对定位 `top:0` 并用 `transform: translate3d(offsetX, top_i, 0)` 定位；尺寸变化只写 `width/height`。滚动路径上禁止读 `offsetTop/offsetHeight`（§8）。
+主动跳向未测量页时，先保持目标页的左上对齐，实际尺寸到达后重新定位。用户主动滚动、缩放或跳到文字命中后，锚点由用户动作决定。跨页跳转不继承上一张纸的中心比例。目标页不足半屏时，窗口中心可能在另一张尚未测量的页面。跳转仍有效且没有缩放时，相邻页的高度修正保持目标页在屏幕上的位置。实际缩放若已使目标页离开视口，解除跳转定位，以可见页更新进度。详见[混排回归](rebuild/browser.md#相邻页高度迟到时的进度)。
 
-## 2. 可见页计算（O(log n) 二分）
+单页模式首次打开只绘制目标。用户向前或向后翻一页后，[视口](../src/reader/viewport.ts) 可额外测量该方向下一页，保留最后一个测量位置给主动跳转。调度器等当前可见图块完成，才按相同缩放和 DPR 预取下一页左上视口至多 4 个精确图块。它们不新增 DOM、文本层或受保护的缓存项。翻页时复用同一个画布。非相邻跳转、搜索定位、换模式或缩放都会取消预测。临时预取失败不会覆盖页面状态，真正翻到该页时再试。
 
-```text
-# tops[]、bottoms[] 单调递增；ε 取 0.5px 防边界抖动
-first = lowerBound(bottoms, scrollTop + ε)            # 第一页：底部越过视口顶
-last  = upperBound(tops, scrollTop + vh - ε) - 1      # 最后一页：顶部未超视口底
-visible = (first > last) ? ∅ : [first, last]           # ∅ = 视口落在 pageGap 空隙
+单页模式同方向连续两次翻页间隔小于 20 ms 时，通常已经来不及画出下一页的整屏。常规几何测量可提前四页。首先提交当前页的精绘任务，利用同一并发上限中的至多两个空位，为前方至多三页准备长边不超过 768 设备像素的整页预览。预览只作为所属页的临时补图，不能用于判定精绘完成。已翻过且不再提供可见像素的临时图立即从 LRU 移出，画布脱离页面后释放像素。首块到达前仍会出现短时空白，尤其是反向、首次进入连续翻页、图片解码缓慢或测量受阻时。见[实际翻页对照](rebuild/turns.md)。
 
-lowerBound(a,x): lo=0,hi=len; while lo<hi { mid=(lo+hi)>>1; a[mid]<x ? lo=mid+1 : hi=mid } return lo
-upperBound(a,x): 同上，条件改为 a[mid]<=x
-```
+[连续翻页预测](../src/reader/turns.ts)用文件大小和页数估算读取成本。文件超过 32 MiB 且平均每页至少 128 KiB 时，沿同一方向每步间隔小于 50 ms、连续两次抵达页面仍无图，长按翻页会提前测量四页。上一页直到离开时仍然无图，或还有固定预约时才保留预览，其余位置留给下一页精绘。精绘与预览合计最多四个屏外图块。进入四页预测前，若抵达时无图，仅为已获测量位置的相邻页发起一次资源预取。切换方向、暂停或跳转会丢弃前一段输入的记录。快速输入或上述长按期间，在第四页的测量得到准入后，每步至多向现有文本队列发起一次资源预取。长按时取前方第四页，快速输入时取第六页。后者只把同一项预取向前移两步，不为该页增加布局测量、画布或文本层。PDF.js 可以提前读取文字和共用资源，队列繁忙时跳过，不增加解析并发或文字缓存上限。
 
-复杂度：每帧两次二分，n = 1200 时约 22 次比较，可忽略；`tops/bottoms` 由 §1 公式按当前 scale 取值，不建数组。
+上述大文件连续离开八页都没有得到任何图块时，改用三个固定页号取得足够的解码时间。初始间隔为 6、12、18 页，到达一个目标再往前补一个。最多保留三个预览位置，测量仍限五个并给可见页留一个，提前量只影响调度。当前页的第一块精绘仍先发。已经排入的预览仅可在对应页到达时显示。最远的一张提前至少十二页完成时，停止补远端目标，按抵达顺序把位置还给近邻。停顿达到 50 ms、变向、跳转、切模式或缩放都会结束这一轮预测。详见[高负载下连续翻页](rebuild/turns.md#高负载下连续翻页)。
 
-**预取窗口**：`[first-k, last+k]` clamp 到 `[0,n-1]`，`k = RenderBudget.prefetchPages`（05 第 312 行），默认 2。**跳页保护**：若 `last-first > 30`（`goToPage` 或极小窗口），本轮只渲染 `visible`、跳过预取，下一帧稳定后补。
+当前页的预览如果仍在绘制，且未变更模式、缩放或 DPR，在有独立精绘位置时允许它完成。它先于精绘到达、页面仍无画布时立即通知该页，后续图块继续按帧合并。已翻过的迟到任务不能把画布附到下一页，预览失败不能覆盖正式绘制结果。
 
-## 3. 优先级打分
+[planTiles](../src/render/tiles.ts) 将裁切区换算到设备像素。默认按 1024 × 1024 分块。像素总数不超过一块、宽高均不超过 2048 的页直接绘制一次。大幅图只生成视口及邻接格。小页可预取相邻一页，跨度差超过 30 时关闭页间预取。预取图只进缓存，实际有需求时才挂到页面。
 
-```text
-d_i    = |center_i − (scrollTop + vh/2)| / vh ,  center_i = top_i + h_i/2
-dir_i  = 1 if (center_i − (scrollTop + vh/2)) × scrollSign > 0 else 0     # 在滚动方向前方
-cur_i  = 1 if i == currentPage else 0
-miss_i = |log2(cachedScale_i / scale)|        # 无缓存时取 missMax
-score_i = w1·d_i − w2·dir_i − w3·cur_i + w4·miss_i                        # 越小越优先
-```
+页分数越小越优先。中心距以视口高度为单位，顺滚动方向减 0.5，当前页减 0.8，分辨率失配加 `2 × abs(log2(cachedScale / scale))`，无旧图按 3 级失配。预取另加 1000。可见块先于预取，块内再按距视口中心的相对距离排序。默认最多三项并发，旧任务按工作对象身份取消。丢弃迟到画布时释放像素。缓存驱逐与 DOM 卸载分别释放对同一画布的引用，最后一个使用者退出后将像素尺寸归零。
 
-| 权重 | 默认 | 含义 | 为什么是这个量级 |
-|---|---|---|---|
-| `w1` | 1.0 | 距离 | 基准项，`d` 已归一化 |
-| `w2` | 0.5 | 方向偏好 | 半页提前量：让下一屏领先同距离的上一屏 |
-| `w3` | 0.8 | 当前页 | 略小于一页距离：优先当前页但不压制「下一步要看的」 |
-| `w4` | 2.0 | 缩放失配 | 重渲一页 12–40ms，远贵于布局距离差，故最大 |
-| `missMax` | 3 | 无缓存替代值 | 等价 `log2(8)`：最坏失配也不压过当前页之外的强偏好 |
+## 4. 缩放与锚点
 
-调参位置：`src/render/scheduler/priority.ts` 的单一常量 `PRIORITY_WEIGHTS`；改动必须同步本表与算例，单测只断言**排序结果**（`priority.test.ts`），不断言分数绝对值。
+连续手势改变显示比例，栅格比例相邻时复用旧图。跨越 2 的四次方根或 DPI 改变才切换栅格层，复用时留 128 设备像素边缘余量。调度器独占精绘定时器。首次等待 100 ms，连续输入根据近期事件间隔在 36–110 ms 之间取值。较长的间隔逐次衰减，避免慢滚中偶发的密集事件触发多次精绘。平移不会延后精绘。键盘、面板与适应宽度直接请求准确比例。
 
-**算例**（`vh=800`，视口中心 400，`s=1.5`，向下滚动）：页 A 中心 100、缓存 1.0 → `0.375 + 2×0.585 = 1.545`；页 B 中心 700、缓存 1.5、在前方 → `0.375 − 0.5 = −0.125`；页 C 中心 1400、缓存 1.5、在前方 → `1.25 − 0.5 = 0.75`。排序 B ≺ C ≺ A：先补当前屏下方，再更下方，最后才重渲缩放失配的上方旧页。
+手势中投影已提交步长差。停手后按最新比例重建已测部分，每 256 页检查时间，超过 2 ms 可让出一帧。提交前补齐新增测量并核对版本。按鼠标下或有效视口中心的页内比例还原同一屏幕点，间隙采用相邻纸边。滚动舍入余量带入下帧，边界钳制不累积。帧内用 React 同步提交几何与滚动修正，防止深页偏移跨帧出现白屏。
 
-## 4. 并发与取消
+## 5. 图块覆盖与内存
 
-**并发默认 2**（02 §9 第 274 行）。依据：单页渲染主线程占用约 12–40ms（待 §11 埋点固化），2 并发可在 16.7ms 帧窗口外错峰；实测 `maxConcurrent=3` 时会出现主线程 longtask 连击。
+[previousCoverage](../src/render/coverage.ts) 在归一化页面坐标中，从旧图中选取仍填补缺口的部分。若矩形切分产生超过 96 个碎片，切换为压缩坐标扫描线，用一行位图核对覆盖。新图到齐即移除旧图。CSS 共享边界端点在 1/16 CSS px 网格取整，适配常用 Windows DPI。最终栅格始终以请求比例和设备像素比生成。
 
-**缩放期间降到 1**：缩放会连续触发 `setViewport`，2 个高分辨率 canvas 同时进合成队列＝单帧双倍像素上传 → 掉帧。降为 1 后每帧最多一个新位图。判据：缩放期间 rAF 间隔 p95 < 20ms。恢复：最后一次 `setViewport` 后 200ms 无新请求 → 回 2。
+位图 LRU 默认 256 MiB，按实际像素宽 × 高 × 4 记账。保护可见区域与必要旧图。压力下先驱逐预取和离屏项，暂停新预取。视口自身超过预算时允许临时超额，记录 `protectedBytes` 与 `overBudget`，视口移开后回收。1 字节预算的回归测试要求每次跳页后只保留一页所需字节，关闭后归零。还有在途任务、GPU 资源、PDF.js 工作线程与浏览器开销，进程工作集须单独测量。
 
-| 触发 | 动作 | 期望结果 |
-|---|---|---|
-| 页滚出 `visible ∪ prefetch` | `cancel()` | 回 `"idle"`；若已有旧位图则保留旧 `"ready"` 作为 LOD 预览 |
-| `setViewport` 的 `scale` 变化 | 取消所有 scale 不匹配的 `"rendering"` | 不写 `error`，置 `"queued"` 重排 |
-| `setDocument(null)` | 取消全部 | 队列清空，`getPageState` 无值 |
-| 组件卸载 / `dispose()` | 取消全部 + 归还 canvas | 无残留 renderTask（05 第 320 行） |
-| 逐出目标正在渲染中 | **不取消**，逐出跳过该页（§5） | 防「刚画好就扔」 |
-| `goToPage` | 取消新窗口外全部 | 新窗口立即排队 |
+## 6. 文本、选区和查找
 
-**`renderTask.cancel()` 的已知异常**：取消后 `promise` 以「渲染已取消」类异常拒绝（类名/异常名待 V-01 抄录）。唯一正确形状：
+每页通过 `useSyncExternalStore` 订阅自身不可变快照。调度器每帧合并通知。文本层以基础尺寸挂载，缩放只改变变换矩阵。占位文字使用 CSS 生成，避免跨页复制多出换行。旋转、裁切、字宽和高亮使用同一显示坐标。同页命中复用已有矩形，切换当前项只改变需要更新的标记。背景与透明色混合，避免色块遮住底图的字。
 
-```ts
-task.promise.then(c => commit(pageNo, c))
-  .catch((e: unknown) => {
-    if (isRenderCancellation(e)) return restoreState(pageNo, "idle");   // 不写 error、不 console.error
-    commit(pageNo, null, errorMap.toApiError(e));                        // 05 第 303 行 error 字段
-  });
-```
+提取结果与在途请求由渲染、空闲预取和 Ctrl+F 共享。[文字请求队列](../src/render/text-queue.ts) 允许 6 个常规任务，另给直接查询和停留 100 ms 的当前页各留一个位置。切换页槽或查询时取消尚未开始的请求，并从已启动的共享任务中移除本次订阅。每次底层提取只安排一次回调。即使某一页一直无法返回，已经离开的文字层和取消的查找也不再通过该回调被保留。已启动的工作直到真正完成都计入并发数。任务饱和时停止预取。若底层解析连预留位置也一直阻塞，仍需等待有任务完成或重开文档。关闭文档时引擎终止在途操作。
 
-三条禁令：取消不得当失败写 `PageRenderState.error`；取消路径不得 `console.error`；`cancel` 后不得再向该 canvas 绘制（已分配的 canvas 归还池并标 `dirty`，复用前 `clearRect`）。
+原文 LRU 为 64 MiB，另有 8 MiB 规范化缓存，按 128 + 2 × UTF-16 长度 + 64 × 偏移段数估算。环形扫描保持已准入项，超额页仍正常检索。命中时可能再次取原文以生成摘要。空闲文本预取默认关闭，既有设置仍生效。
 
-## 5. Canvas 缓存
+当前查询结果单独计量。[页内偏移](../src/reader/search/packed-hits.ts) 逐项保存相邻起点差和长度，每页按最大值选用 8、16 或 32 位无符号整数。阅读器按显示需要只为前 60 个命中页生成摘要，计数、反向导航和循环仍覆盖所有命中。极长单页的区间存储仍随命中数增长。摘要按命中前后各 18 个 UTF-16 码元取上下文，遇到代理对会向外补全。列表预览最多 40 个码元，末端不保留半个字符。展示边界不改变原文命中范围。
 
-```text
-bytes_i = canvasW_i × canvasH_i × 4 = ceil(w_i×dpr) × ceil(h_i×dpr) × 4      # RGBA8
-```
+[高亮层](../src/reader/highlight.ts) 直接遍历压缩偏移。高密度页面把不重叠的水平矩形分组绘入 SVG 路径，按 128 处一组处理。活动项、旋转和需要独立叠色的部分保留定位框。改变活动项只更新相关组。缩放不重建已加载的文字层。一次取字失败时，后续缩放允许补取一次，查找成功获得的文本也可恢复选择功能。
 
-**三个典型页尺寸实算**（A4 = 595×842 pt）：
+## 7. 定位、恢复与关闭
 
-| 场景 | scale | dpr | 位图 | 字节 | ≈ MiB |
-|---|---|---|---|---|---|
-| 概览 | 1.0 | 1 | 595 × 842 | 595×842×4 = 2,003,960 | 1.91 |
-| 常规阅读 | 1.5 | 2 | 1,785 × 2,526 | 1,785×2,526×4 = 18,035,640 | 17.20 |
-| 高倍细读 | 2.0 | 2 | 2,380 × 3,368 | 2,380×3,368×4 = 32,063,360 | 30.58 |
+[进度写入](../src/reader/progress.ts) 按会话合并相同位置，失败允许重试。工作区保存每本书仍在提交的进度。新阅读器开书时先记录在途候选，再与数据库读取到的时间戳比较。显式跳转仍优先，其他书的写入不会阻塞本书。当读取进度失败时，页面会提示重试。停留在首页、按无效的上一页、只横向移动，都不能解除对旧进度的保护。关闭页面时提交最后一次已定位的位置，进程被强制中止时尚未提交的最后一次写入仍可能丢失。
 
-**LRU 容量换算**（`RenderBudget.cacheBytes` 建议默认 268435456 = 256 MiB）：
+查找从有效视口顶端循环，首个可用命中立即定位，随后约 32 ms 合并一次结果。逐项保留 UTF-16 区间和游标。目标页文字与高亮挂载后按实际矩形补偿两轴。用户主动跳转、滚动、关闭面板或切书会阻止旧请求重新夺取视口。靠近页脚的结果保留命中页号。
 
-| 单页 | 可存页数 | 实算 |
-|---|---|---|
-| 1.91 MiB | ≈ 134 | 268435456 / 2003960 = 133.9 |
-| 17.20 MiB | ≈ 14 | 268435456 / 18035640 = 14.9 |
-| 30.58 MiB | ≈ 8 | 268435456 / 32063360 = 8.4 |
+已定位后按变化保存进度，退出、切书和 `pagehide` 补写。普通续读获取进度失败时提示重试，主动翻页前保护已有记录。写入成功才确认该位置，失败时提示并允许相同位置再次写入。历史 `scrollRatio` 始终表示整书比例。关闭先使会话无效，再取消预取、查找、图块与传输，销毁工作线程。文档句柄的页缓存上限为 24。按真实 PDF.js 页对象跟踪渲染和文本使用者，最后一个使用者释放后才能清理被淘汰的页对象。
 
-结论：`cacheBytes` 必须按**字节**配置而非页数——同一份「20 页」配置在 1.0 与 2.0 缩放下相差 17 倍内存。
+## 8. 后台让位与观测
 
-```text
-protect = visible ∪ prefetch ∪ {状态为 "rendering" 或 "queued"}     # 当前可见页绝不逐出
-while usedBytes > cacheBytes:
-  cand = LRU 中 lastVisibleTs 最小的页
-  if cand ∉ protect: evict(cand)   # 归还 canvas、通知 M05 清理该页（06 §6）、usedBytes -= bytes
-  else: break                      # 只剩受保护页，记 warn 与 usedBytes 后放弃逐出
-```
+滚轮、有效的键盘动作、手动滚动、浮条翻页、目录和书签跳转、菜单缩放都通知索引让位。程序自身对齐锚点的滚动不延长等待。WebView 开始重新导航时后端会清除上一页拥有的阅读暂停，防止旧计时器销毁后无法恢复。
 
-预算不足时的降级顺序：① 跳过预取 → ② 只保留 `visible` → ③ 若单页仍超预算，按 `min(scale, sqrt(cacheBytes/(w·h·dpr²·4)))` 降级渲染并 `console.warn`（记录需求字节与实际字节）。可见页被逐出＝白页闪烁，视为缺陷。选择/高亮只依赖 TextLayer（06 §2），故逐出 canvas 不破坏选中态。
+阅读交互启动 150 ms 延迟暂停，连续静默 1.5 秒或退出后释放阅读暂停。用户手动暂停独立保留。恢复失败先立即重试一次。两次都失败或暂停的回执丢失时，窗口在 250 ms 后尝试释放阅读暂停，间隔逐次加倍到最多 30 秒。每个窗口最多一个待重试的定时器，新书产生新指令时取消它，各书的指令串行发送。后台工作在打开前后、解码页和批次边界检查状态。单次文件打开和单页同步解码不能中途抢占。
 
-## 6. TextContent 缓存
-
-成本：每页 items 按中文论文 600–1500 条估，单 item ≈ 180 B（1 串 + 6 number，V8 粗估，须按 §11 堆快照校准 ±50%）；`text` 串按 04 §8 第 196 行取 1.5–4 KB/页。
-
-```text
-page_bytes ≈ 1000 × 180 B + 3 KB ≈ 183 KB
-上限 200 页 → 200 × 183 KB ≈ 36.6 MB                 # 对应 §9 预算的 40MB 一格
-```
-
-上限默认 200 页，调参位置 `src/render/cache/text-content-lru.ts` 的 `MAX_TEXT_PAGES`。
-
-**为什么与 canvas 分开淘汰**：canvas 因缩放频繁全量失效（§4），而 `TextContent` 在 scale=1 空间（06 §4）与缩放无关。共用 LRU 会让每次缩放连带丢文本，M08 的搜索/高亮反复重取——这是「搜索时卡」的典型成因。**失效条件仅两处**：`dispose()`，或 `setDocument` 收到不同 `docId`。
-
-## 7. 缩放锚点稳定性
-
-```text
-输入: 旧 scale s、scrollTop S、鼠标视口内 vy、新 scale s'
-1. 文档坐标      Y = S + vy
-2. 页与页内比例   i = 满足 top_i ≤ Y < bottom_i 的页（§2 二分）;  r = (Y − top_i)/h_i
-3. 新页顶        top_i' = padding + (i-1)×pageGap + s'×H(i)
-4. 反解滚动      S' = top_i' + r × (s'/s) × h_i − vy
-水平方向:        Sx' = (Sx + vx) × (s'/s) − vx        # 连续模式无水平间隙
-```
-
-无鼠标时 `vy = viewportHeight/2`、`vx = viewportWidth/2`；单页模式退化为保持 `(pageNo, r)`，`S' = r×h'−vy`。
-
-**算例**：842pt 页、`padding=0, pageGap=0`（仅为算例简化）、`s=1, S=1000, vy=400` → `Y=1400` → `i=2`（覆盖 842–1684）、`r=0.6627`；`s'=1.5` → `top_2'=1263`、`S'=1263+0.6627×1263−400=1700.0`；用等价式 `Y×(s'/s)−vy = 1400×1.5−400 = 1700` 复核一致。
-
-**顺序**：算几何（纯函数）→ 写 `scrollTop` → `setViewport` → 请求渲染。禁止「先设 scrollTop 再量 `getBoundingClientRect`」（强制同步布局）。**验收式**：`|缩放后鼠标处文档坐标 − 缩放前| ≤ 0.5px`，单测固定页顶/页中/页底三个锚点。
-
-## 8. 滚动与 rAF 节流
-
-监听：容器上 `scroll`/`wheel`/`touchmove` 一律 `{ passive: true }`（本项目不靠它们阻止默认行为）；`scroll` 回调只写 `pendingScrollTop`，不计算不渲染。
-
-```ts
-let raf = 0;
-function onScroll(ev: Event): void {
-  pendingScrollTop = (ev.target as HTMLElement).scrollTop;
-  if (!raf) raf = requestAnimationFrame(flush);
-}
-function flush(): void {
-  raf = 0; const s = pendingScrollTop;
-  const { first, last } = computeVisible(s);            // §2 纯计算，不碰 DOM
-  applyLayout(s);                                       // 只写 transform
-  scheduler.setViewport({ mode, scale, scrollTop: s, viewportHeight, viewportWidth, pageGeometries });
-  if (userScrolling) scheduleProgressSave(s);           // 1000ms 尾随，归 M07/M12
-}
-```
-
-**避免 layout thrash 的四条做法**：① 读写在时间上分离——一帧内先把 `scrollTop/clientHeight` 各读一次存局部变量，再进入纯写阶段；② 滚动路径禁止 `offsetTop/offsetHeight/getBoundingClientRect`，尺寸用 §1 公式算；③ 只写 `transform`/`opacity`（与 13 §2 绝对约束 3 一致），尺寸改动集中在同一写阶段；④ 滚动路径不加 `will-change`（页多会图层爆炸），仅在缩放期间临时提升被缩放的 1–2 页。
-
-**节流参数**：滚动本身不节流（每帧一次才不掉页）；进度保存 1000ms 尾随；缩放合并 1 帧 + 100ms 尾随（保证最后一次一定落地）。
-
-## 9. 性能预算表
-
-| 指标 | 预算 | 打点（§11） |
-|---|---|---|
-| 首屏可读（首屏 3 页 / 100MB 中文论文） | **< 800ms** | `first-readable` |
-| 滚动帧率 | **≥ 55 fps**（帧预算 1000/55 = 18.18ms） | `scroll-frame` |
-| 缩放首帧响应 | **< 100ms** | `zoom-first-frame` |
-| 内存峰值（含缓存） | **< 900MB** | `mem-peak` |
-| 退出阅读后回落 | 2s 内 **< 600MB** | `mem-after-dispose` |
-
-**首屏 800ms 分解**（加总 = 800；任一项超支从余量扣）：
-
-| 阶段 | ms | 打点 |
-|---|---|---|
-| `document_url` invoke（05 §3 第 180 行） | 40 | `ipc.document_url` |
-| `pdf://` 首段字节（受 V-06/V-07 约束） | 120 | `pdf.first-byte` |
-| `getDocument` 头部解析 | 180 | `pdf.get-document` |
-| 第 1 页 `getPage` + 渲染（scale 1.5, dpr 1） | 140 | `pdf.render.page` |
-| TextLayer 挂载 | 60 | `pdf.text-layer` |
-| 布局 + 首次绘制 | 80 | `layout.first-paint` |
-| 余量（第 2、3 页填充与抖动） | 180 | — |
-
-**内存 900MB 分解**（加总 896 ≤ 900）：
-
-| 项 | MB | 说明 |
-|---|---|---|
-| WebView2 空壳基线 | 130 | 进程工作集，不可压 |
-| JS 堆（React + 契约层 + 应用态） | 120 | — |
-| canvas 缓存 | 256 | §5 的 `cacheBytes` 默认值 |
-| TextContent 缓存 | 40 | §6 的 200 页上限 |
-| pdfjs 解析/解码缓冲（含 worker 侧） | 200 | 终值由 V-07 实测替换 |
-| Rust 侧（SQLite page cache + 提取缓冲） | 150 | 后台索引常驻 |
-| **合计** | **896** | 距 900 仅 4MB → 上调 `cacheBytes` 前必须重测本表 |
-
-**回落路径**：`dispose()` 链（06 §5 第 1–3 步）300ms 内返回 → canvas 置 0 尺寸（06 §6）、文本缓存清空、文档代理 `destroy`；2s 是留给 WebView2 回收位图与 V8 增量 GC 的窗口。判据：< 600MB 且 `document.querySelectorAll("canvas").length === 0`。
-
-**缩放首帧 < 100ms 的做法**：不清空当前 canvas，先施加 `transform: scale(k)` 作预览（模糊但位置正确），清晰图完成后原地替换并复位。副作用「短暂模糊」是否接受见 §12 第 4 条。
-
-## 10. 与后端索引的资源竞争
-
-| 资源 | 前端（阅读） | 后端（索引） | 来源 |
-|---|---|---|---|
-| 并发 | `maxConcurrent = 2` | `spawn_blocking` 信号量 2，每批 8 页后 yield | 02 §9 第 272、274 行 |
-| 让位 | 靠自身取消机制 | 每批间检查 `index_pause` 与「是否出现 `priority < 当前`」 | 02 §9 第 277 行（无中断、无锁） |
-| DB | 只读 + 进度短事务 | 一事务 8 页批提交，目标 < 30ms | 04 §2 WAL + `busy_timeout = 5000` |
-
-CPU 峰值最多 4 个重任务（2 + 2）。**建议编排（跨模块，需 Lead 定归属，M06 不得直接调后端 Command，见 02 §2）**：由 M07/M14 在「用户连续交互 > 150ms」时调 `index_pause`（05 §3 第 187 行）、空闲 1.5s 后 resume——150ms/1.5s 防抖动，避免后端反复停在批边界空转。
-
-**验证「索引时滚动不掉帧」**：① 备 ≥500 篇库，打开 100MB 样本，`index_rebuild_all`（05 第 188 行）触发全库重建；② 30s 内每 200ms 滚 200px，同时用 rAF 记录 `performance.now()` 差值；③ 判据：帧间隔 p95 ≤ 18.18ms、丢帧率（>25ms 帧占比）≤ 1%、longtask ≤ 5 次/10s、`index://progress` 间隔 ≥ 250ms（05 第 217 行）；④ 对照组：`index_pause({paused:true})` 后同脚本，两组 p95 差 ≤ 2ms 即认定「索引不影响滚动」。
-
-## 11. 测量方法
-
-| 打点名 | 起点 | 终点 |
-|---|---|---|
-| `ipc.document_url` | `call("document_url")` 前 | 返回 |
-| `pdf.first-byte` | `openDocument` 进入 | 首个字节可用（adapter 内打点） |
-| `pdf.get-document` | `getDocument` 调用 | 文档代理就绪 |
-| `pdf.render.page` | `render()` 调用 | `promise` resolve |
-| `pdf.text-layer` | `mount()` 调用 | DOM 挂载完成 |
-| `layout.first-paint` | 首次 `setViewport` | 下一帧 rAF 回调 |
-| `first-readable` | `openDocument` 进入 | 首屏 3 页均 `state === "ready"` |
-| `zoom-first-frame` | `setScale` 调用 | 预览 transform 生效后的下一帧 |
-| `mem-peak` / `mem-after-dispose` | 阅读开始 / `dispose()` 后 2s | 内存读数 |
-
-```js
-new PerformanceObserver(list => { for (const e of list.getEntries()) report("longtask", e.duration); })
-  .observe({ type: "longtask", buffered: true });
-
-const gaps = []; let prev = performance.now();
-(function loop(now){ gaps.push(now - prev); prev = now;
-  if (gaps.length < 1800) requestAnimationFrame(loop);
-  else report("frame", { p95: quantile(gaps, .95), dropped: gaps.filter(g => g > 25).length / gaps.length }); })(prev);
-```
-
-**内存读取（按可用性降级）**：① `performance.memory.usedJSHeapSize` —— WebView2 可能不可用或精度截断，启动时先探测再降级；② `performance.measureUserAgentSpecificMemory()` —— 需 COOP/COEP，本项目未开启，通常走不通，仅记录；③ DevTools 堆快照三次比较趋势（校验 §6 的 183KB/页 与 06 §6 泄漏判据）；④ 进程工作集（最贴近 §9 口径）：
-
-```powershell
-Get-Process msedgewebview2 | Measure-Object WorkingSet64 -Sum | Select-Object @{n='MB';e={[math]::Round($_.Sum/1MB,1)}}
-```
-
-判据：读 100MB 样本时 < 900，`dispose()` 后 2s < 600。注意 `msedgewebview2` 可能被其它应用共享 → 先记基线，用差值判定。
-
-## 12.【待你确认】与契约缺口
-
-**【待你确认】**（M06 不得自取值，实现留 `TODO(ui-confirm)`）：
-
-1. `pageGap`（相邻页间距）数值及其换算基准（px 还是 rem）。
-2. `padding`（阅读容器上下留白）数值；单页/连续模式是否不同。
-3. 页容器是否加阴影/描边/圆角，缩放时是否保持恒定视觉厚度。
-4. 缩放期间是否接受「短暂模糊的放大预览」（§9 首帧策略依赖它；若要求清晰后才显示，100ms 预算需放宽）。
-5. 缩放档位：固定档还是连续缩放，是否允许超过 2.0 倍。
-6. 单页模式下长页（`h_p > viewportHeight`）纵向对齐：顶部对齐还是垂直居中。
-7. 页间空隙是否响应点击（如点击空隙翻页）。
-
-**契约缺口（Lead 已裁决，见 05 §11 修订记录）**：
-
-1. ~~`RenderBudget` 无默认值~~ → **R3 已冻结**：2 / 268435456(256 MiB) / 2。本文档 §2、§5 沿用。
-2. ~~`RenderScheduler` 缺换文档释放接口~~ → **R4 已冻结** `setDocument` 的释放语义，**不新增方法**（非架构变更）；本文档按语义实现销毁顺序。
-3. ~~`PageRenderState.scale` 语义未定义~~ → **R5 已冻结**：允许为旧值（LOD 预览），消费方不得判定失败。
+在测试 WebView 的会话存储中设 `legere.perf=1` 后重新开书，可监听 `legere:perf` 的会话、布局、尺寸、在途像素、缓存和文字事件。移除该键并重新开书即关闭。默认不采样，不保存正文。复跑命令见 [浏览器验收](rebuild/browser.md) 与 [桌面验收](rebuild/windows.md)。

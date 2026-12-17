@@ -1,0 +1,9 @@
+diff --git a/src/reader/viewport.ts b/src/reader/viewport.ts
+--- a/src/reader/viewport.ts
++++ b/src/reader/viewport.ts
+@@ -370,1 +370,4 @@
+-        } else if (this.pending.size < MEASUREMENT_LIMIT - 1) this.measure(n, true);
++        } else if (this.pending.size < MEASUREMENT_LIMIT - 1) this.measure(n, true);
++        if (i === horizon && i > 1 && (box.geometry || this.pending.has(n))) {
++          void this.scheduler.prefetchText([n]);
++        }

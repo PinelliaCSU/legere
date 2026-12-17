@@ -1,45 +1,43 @@
-diff --git a/src/render/scheduler.ts b/src/render/scheduler.ts
-index 92c423d..17d8b87 100644
---- a/src/render/scheduler.ts
-+++ b/src/render/scheduler.ts
-@@ -48,0 +49 @@ export class RenderSchedulerImpl implements RenderScheduler {
-+  private turnDelay?: { page: number; timer?: ReturnType<typeof setTimeout> };
-@@ -51,0 +53,2 @@ export class RenderSchedulerImpl implements RenderScheduler {
-+    clearTimeout(this.turnDelay?.timer);
-+    this.turnDelay = undefined;
-@@ -240,0 +244,24 @@ export class RenderSchedulerImpl implements RenderScheduler {
-+  private deferPreviewExact(): boolean {
-+    const v = this.viewport;
-+    const page = v?.mode === "single" && v.turnPreviews?.length ? v.currentPage : undefined;
-+    const state = page && this.states.get(page);
-+    if (!page || !state || state.state !== "rendering" || !state.tiles.length ||
-+        !state.tiles.every(tile => tile.preview && tile.scale < this.rasterScale)) {
-+      clearTimeout(this.turnDelay?.timer);
-+      this.turnDelay = undefined;
-+      return false;
-+    }
-+    if (this.turnDelay?.page === page) return this.turnDelay.timer !== undefined;
-+    clearTimeout(this.turnDelay?.timer);
-+    this.turnDelay = undefined;
-+    if (this.wanted.some(t => t.visible && this.inFlight.has(t.key))) return false;
-+    const wait: { page: number; timer?: ReturnType<typeof setTimeout> } = { page };
-+    this.turnDelay = wait;
-+    wait.timer = setTimeout(() => {
-+      if (this.turnDelay !== wait) return;
-+      wait.timer = undefined;
-+      this.pump();
-+    }, 12);
-+    return true;
-+  }
-+
-@@ -243,0 +271 @@ export class RenderSchedulerImpl implements RenderScheduler {
-+    const holdExact = this.deferPreviewExact();
-@@ -250 +278 @@ export class RenderSchedulerImpl implements RenderScheduler {
--      if (first && !this.inFlight.has(first.key)) void this.render(this.doc, first);
-+      if (!holdExact && first && !this.inFlight.has(first.key)) void this.render(this.doc, first);
-@@ -268 +296,4 @@ export class RenderSchedulerImpl implements RenderScheduler {
--      if (tile.visible) awaitingVisible = true;
-+      if (tile.visible) {
-+        awaitingVisible = true;
-+        if (holdExact) continue;
+diff --git a/src/reader/viewport.ts b/src/reader/viewport.ts
+--- a/src/reader/viewport.ts
++++ b/src/reader/viewport.ts
+@@ -59,1 +59,3 @@
+-  private turn?: TurnPlan;
++  private turn?: TurnPlan;
++  private dry = 0;
++  private reserve: number[] = [];
+@@ -114,1 +116,16 @@
+-    this.current = to;
++    if (!this.turn?.previews || this.gesture) {
++      this.dry = 0;
++      this.reserve = [];
++    } else {
++      const step = to - this.current;
++      this.dry = this.scheduler.getPageState(this.current)?.tiles.length ? 0 : this.dry + 1;
++      this.reserve = this.reserve.filter(n => (n - to) * step > 0);
++      if (this.turn.warm && (this.dry >= 8 || this.reserve.length)) {
++        while (this.reserve.length < BURST_PREVIEWS) {
++          const n = (this.reserve.at(-1) ?? to) + step * 4;
++          if (n < 1 || n > this.book.doc.pageCount) break;
++          this.reserve.push(n);
++        }
 +      }
++    }
++    this.current = to;
+@@ -366,1 +383,6 @@
+-      const horizon = previews ? BURST_PREVIEWS + 1 : 1;
++      const horizon = previews ? BURST_PREVIEWS + 1 : 1;
++      for (const n of this.reserve) {
++        const box = this.box(n, width);
++        if (box.geometry) (turnPreviews ??= []).push({ ...box, geometry: box.geometry });
++        else if (this.pending.size < MEASUREMENT_LIMIT - 1) this.measure(n, true);
++      }
+@@ -374,1 +396,1 @@
+-          if (previews) (turnPreviews ??= []).push(measuredPage);
++          if (previews && !this.reserve.includes(n)) (turnPreviews ??= []).push(measuredPage);
+diff --git a/src/render/tiles.ts b/src/render/tiles.ts
+--- a/src/render/tiles.ts
++++ b/src/render/tiles.ts
+@@ -97,1 +97,1 @@
+-      if (distance < 1 || distance > 3) continue;
++      if (distance < 1 || distance > 12) continue;

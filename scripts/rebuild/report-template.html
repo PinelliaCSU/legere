@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Legere v1.3 · Windows 性能实测</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#faf9f4,#171e1b);
+  --ink: light-dark(#192c27,#f0efe8);
+  --muted: light-dark(#505f59,#b1c0ba);
+  --hair: light-dark(#d6dcd5,#384641);
+  --tint: light-dark(#e6efe9,#243b33);
+  --a: light-dark(#7a7770,#b5b5af);
+  --b: light-dark(#10624f,#87ddbd);
+  --loss: light-dark(#994431,#ffab96);
+  font: 15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;
+  background:var(--paper);color:var(--ink);font-variant-numeric:tabular-nums
+}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1180px;padding:24px clamp(16px,4vw,56px) 50px}
+header,.row,.key,.legend,nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{border-bottom:1px solid var(--hair);padding-bottom:14px}
+.brand,h1,h2{font-family:Georgia,"Songti SC",SimSun,serif}
+.brand{color:var(--b);font-size:27px;letter-spacing:-.6px}
+h1{font-size:clamp(31px,5vw,46px);line-height:1.2;letter-spacing:.01em;margin:34px 0 12px}
+h2{font-size:23px;margin:0}
+p{margin:8px 0;color:var(--muted)}
+header p,footer,small,.caption{font-size:13px;color:var(--muted)}
+.caption{line-height:1.6}
+nav{border-bottom:1px solid var(--hair);margin:24px 0;gap:28px}
+button,select,input{font:inherit;color:inherit;accent-color:var(--b)}
+button{cursor:pointer;background:none;border:none;color:var(--muted);padding:12px 0;border-bottom:3px solid transparent}
+button[aria-pressed=true]{border-color:var(--b);color:var(--b);font-weight:600}
+select{padding:9px 28px 9px 10px;max-width:100%;border-radius:6px;border:1px solid var(--hair);background:var(--paper)}
+.key{gap:12px}
+.legend{font-size:14px}
+.legend span:before{content:"";display:inline-block;height:9px;width:19px;background:var(--a);margin-right:7px}
+.legend span+span:before{background:var(--b)}
+#readout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(315px,1fr);gap:clamp(20px,4vw,58px);margin-top:28px}
+#measures{border-top:1px solid var(--hair)}
+.m{width:100%;padding:12px;display:grid;grid-template-columns:134px minmax(40px,1fr) 86px 74px;gap:10px;align-items:center;text-align:left;border-bottom:1px solid var(--hair);color:var(--ink)}
+.m[aria-pressed=true]{background:var(--tint);font-weight:500;color:var(--ink);border-color:var(--hair)}
+.m:hover{background:var(--tint)}
+.m small{display:block}
+.pair{display:grid;align-content:center;gap:4px;text-align:right;font-size:14px;line-height:1.2}
+.pair i{height:9px;display:block;background:var(--a)}
+.pair i+i{background:var(--b)}
+.pair .new{font-weight:600;color:var(--b)}
+.delta{text-align:right;color:var(--muted);font-size:14px}
+.gain{color:var(--b)}
+.loss{color:var(--loss)}
+.detail{align-self:start;min-width:0}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}
+th,td{padding:9px 5px;border-bottom:1px solid var(--hair)}
+th{font-weight:500;color:var(--muted)}
+th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}
+td:last-child{max-width:11em;font-size:13px}
+#note{margin-top:14px}
+#title{margin-bottom:6px}
+#trend{width:100%;height:270px;display:block;margin-top:24px;overflow:visible}
+#trend text{fill:var(--muted);font-size:12px}
+#trend line{stroke:var(--hair)}
+#trend path{stroke:var(--b);stroke-width:2;fill:none}
+#trend circle{fill:var(--b)}
+#trend .pointer{stroke:var(--b);stroke-dasharray:3 3}
+#cycle{display:block;width:100%;height:36px;margin:0}
+#cycleLabel{font-size:18px;color:var(--b);font-weight:600}
+#cycleDetail{min-height:48px;color:var(--ink)}
+footer{margin-top:32px;border-top:1px solid var(--hair);padding-top:16px}
+summary{cursor:pointer;color:var(--ink)}
+code{overflow-wrap:anywhere}
+@media(max-width:900px){#readout{grid-template-columns:1fr}.detail{width:100%}}
+@media(max-width:550px){
+  .m{grid-template-columns:100px minmax(20px,1fr) 68px 58px;padding:10px 4px;gap:5px;font-size:14px}
+  .pair,.delta,td:last-child,.m small{font-size:12px}
+  th,td{font-size:13px;padding:8px 3px}
+  #trend{height:220px}
+  header,.row,.key{gap:8px}
+  .key{width:100%;justify-content:space-between}
+  select{font-size:16px;max-width:78%}
+}
+@media(max-width:356px){.m{grid-template-columns:94px 1fr 68px}.delta{grid-column:3}}
+@media print {select,button{border:0}#readout{grid-template-columns:1fr 1fr}.m{break-inside:avoid}body{padding:8px}}
+</style>
+<header><div class="brand">Legere <small>v1.3</small></div><p>Windows 11 x64　·　WebView2 159</p></header>
+<main>
+<h1>阅读器性能实测</h1>
+<p id="device"></p>
+<nav aria-label="报告范围">
+<button type="button" id="compare" aria-controls="desktop" aria-pressed="true">版本对照</button>
+<button type="button" id="soak" aria-controls="memory" aria-pressed="false">连续开关书</button>
+</nav>
+<section id="desktop" aria-label="新旧版本对照">
+  <div class="row">
+    <label class="key">场景<select id="scenario"></select></label>
+    <div class="legend"><span>v1.2</span><span>v1.3</span></div>
+  </div>
+  <p id="method"></p>
+  <div id="readout">
+    <div>
+      <div id="measures" role="group" aria-label="选择指标查看逐次测量"></div>
+      <p class="caption">选择指标可查看每一次测量。各行都从零开始，长度仅在同一行内可比。变化按 v1.2 计算，横线表示没有有效读数。</p>
+    </div>
+    <div class="detail">
+      <div aria-live="polite"><h2 id="title"></h2><p class="caption" id="pass"></p></div>
+      <table aria-label="八次独立进程的运行顺序及读数">
+        <thead><tr><th>版本</th><th id="unit">读数</th><th>CPU 忙率</th><th>整次检查</th></tr></thead>
+        <tbody id="runs"></tbody>
+      </table>
+      <p id="note" class="caption"></p>
+    </div>
+  </div>
+</section>
+<section id="memory" hidden aria-label="重复阅读的内存变化">
+  <div class="row">
+    <label class="key">组别<select id="group">
+      <option>混排书，自然运行</option><option>混排书，回收诊断</option><option>526 MiB 图文书，回收诊断</option>
+    </select></label>
+    <label class="key">读数<select id="kind">
+      <option>WebView2 工作集</option><option>主程序工作集</option><option>JS 堆</option>
+    </select></label>
+  </div>
+  <p>每组各用一个全新进程，在同一窗口重复阅读 60 轮，每轮翻 100 页。曲线记录回到主页 1.6 秒后的读数。</p>
+  <svg id="trend" role="img" aria-label="第 1 至 60 轮的内存读数，单位 MiB"></svg>
+  <label for="cycle" id="cycleLabel"></label>
+  <input id="cycle" type="range" min="1" max="60" value="60" step="1" aria-label="查看轮次">
+  <p id="cycleDetail" aria-live="polite"></p>
+  <p id="summary" class="caption"></p>
+</section>
+</main>
+<footer><details><summary>测试环境与程序校验值</summary>
+<p>AMD Ryzen 7 8845H，Windows 发行构建，使用相同合成文献和隔离数据库。开书从内嵌页面导航起算，不含预置书库、创建进程及连接时间。未清除系统文件缓存。缩放和翻页逐帧检查画面，首块出现后仍须通过完整覆盖和分辨率检查。</p>
+<p>主程序与 WebView2 分列，工作集可能包含重复的共享页，采样间隔约 100 ms。CPU 忙率指测量期间整台机器的平均繁忙程度。</p>
+<p>v1.2　SHA-256　<code id="hashA"></code></p>
+<p>v1.3　SHA-256　<code id="hashB"></code></p>
+</details></footer>
+<script id="data" type="application/json">__REPORT__</script>
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+const data = JSON.parse(el('data').textContent)
+const fmt = n => Number.isFinite(n) ? n.toLocaleString('zh-CN',{maximumFractionDigits:3}) : '—'
+const stat = {median:'中位数',sum:'合计',max:'最大值'}
+function aggregate(values,op) {
+  const v = values.filter(Number.isFinite).sort((a,b)=>a-b)
+  if (!v.length) return null
+  if (op==='sum') return v.reduce((a,b)=>a+b,0)
+  if (op==='max') return v.at(-1)
+  return (v[Math.floor(v.length/2)] + v[Math.floor((v.length-1)/2)])/2
+}
+const select = el('scenario')
+for (const t of data.trials) select.add(new Option(t.label))
+const processes = data.trials.reduce((sum,t)=>sum+t.byRun.length,0)
+el('device').textContent = processes+' 个独立进程　·　3 组长测　·　'+data.width+' × '+data.height+'　·　DPR '+data.dpr+'　·　120 Hz'
+el('hashA').textContent=data.releases.A
+el('hashB').textContent=data.releases.B
+const version = key => key==='A'?'v1.2':'v1.3'
+function compare() {
+  const t=data.trials[select.selectedIndex]
+  const trace=t.id==='scrollTrace'
+  const scroll=t.id==='scroll' || trace
+  const action=t.frames===60?'缩放':scroll?'滚动':'翻页'
+  const runs = key => t.byRun.filter(r=>r[0]===key && !r[2]).length
+  el('method').textContent='按 ABBA 交替两轮，每版 4 次。'+(t.frames?'每次'+action+'观察 '+t.frames+' 帧。':'')+
+    '每项取四次中位数，另有标注的除外。'+
+    (trace?'诊断单独运行。统计主线程脚本回调和微任务的去重时长，含同步调用与采样开销。':'')+
+    (t.id==='volumeIndex'||t.id==='indexing'?'后台同时索引另一份 12,000 页 PDF。':'')
+  el('pass').textContent='整次通过　v1.2　'+runs('A')+'/4　　 v1.3　'+runs('B')+'/4'
+  el('note').textContent='保留断言失败前取得的读数。'+(t.frames?
+    (action==='缩放'?'无图帧按目标页计算。':'无图帧按整屏计算，当前页无图也包含仅看得到相邻页的情况。')+
+    '帧间隔 p95 先在每次操作内计算。':'')+'峰值工作集取四次单进程峰值的中位数。'
+  function show(m,button) {
+    for (const b of el('measures').children) b.setAttribute('aria-pressed',String(b===button))
+    el('title').textContent=m.label+' · 逐次记录'
+    el('unit').textContent=m.unit
+    el('runs').replaceChildren()
+    t.byRun.forEach(([key,busy,failure],i)=>{
+      const row=el('runs').insertRow()
+      row.insertCell().textContent=version(key)
+      row.insertCell().textContent=fmt(m.series[i])
+      row.insertCell().textContent=fmt(busy)+'%'
+      const cell=row.insertCell()
+      cell.textContent=failure||'通过'
+      cell.className=failure?'loss':'gain'
+    })
+  }
+  const list=el('measures')
+  list.replaceChildren()
+  for (const m of t.values) {
+    const series=key=>m.series.filter((n,i)=>t.byRun[i][0]===key && Number.isFinite(n))
+    const [left,right]=['A','B'].map(series)
+    const a=aggregate(left,m.op),b=aggregate(right,m.op)
+    const ratio=a>0 && Number.isFinite(b) && left.length===right.length?100*(b/a-1):null
+    const change=ratio===null?'—':Math.abs(ratio)<0.05?'持平':(ratio>0?'+':'')+ratio.toFixed(1)+'%'
+    const best=Math.max(a||0,b||0)||1
+    const button=document.createElement('button')
+    button.type='button'
+    button.className='m'
+    const unit=stat[m.op]+' · '+m.unit
+    const read=(v,l)=>fmt(v)+(l>0 && l<4?' ('+l+')':'')
+    button.setAttribute('aria-label',m.label+' '+unit+'，v1.2 '+fmt(a)+'，v1.3 '+fmt(b)+'，变化 '+change)
+    button.innerHTML='<span>'+m.label+'<small>'+unit+'</small></span>'+
+      '<span class="pair" aria-hidden="true"><i style="width:'+100*(a||0)/best+'%"></i><i style="width:'+100*(b||0)/best+'%"></i></span>'+
+      '<span class="pair"><span>'+read(a,left.length)+'</span><span class="new">'+read(b,right.length)+'</span></span>'+
+      '<span class="delta '+(ratio>0?'loss':ratio<0?'gain':'')+'">'+change+'</span>'
+    button.onclick=()=>show(m,button)
+    list.append(button)
+  }
+  const first=t.frames && t.frames!==60?t.values.findIndex(m=>m.label===(trace?'帧内脚本 p95':'无图帧')):0
+  list.children[Math.max(0,first)].click()
+}
+function trend() {
+  if (el('memory').hidden) return
+  const svg=el('trend')
+  const group=el('group').selectedIndex, kind=el('kind').selectedIndex
+  const series=data.memory[group]
+  const values=series.rounds.map(row=>row[kind])
+  const i=el('cycle').valueAsNumber-1
+  const w=svg.clientWidth, h=svg.clientHeight
+  const step=Math.max(1,Math.ceil(Math.max(...values)/4))
+  const x=j=>46+(w-60)*j/(values.length-1)
+  const y=n=>h-30-(h-48)*n/(4*step)
+  const ticks=[0,1,2,3,4].map(j=>{
+    const py=y(j*step)
+    return '<line x1="46" x2="'+(w-14)+'" y1="'+py+'" y2="'+py+'"/><text x="38" y="'+(py+4)+'" text-anchor="end">'+fmt(j*step)+'</text>'
+  })
+  const axis=(w<470?[1,20,40,60]:[1,10,20,30,40,50,60]).map(n=>
+    '<text x="'+x(n-1)+'" y="'+(h-7)+'" text-anchor="middle">'+n+'</text>')
+  const line=values.map((v,j)=>(j?'L':'M')+x(j)+' '+y(v)).join(' ')
+  svg.innerHTML=ticks.join('')+axis.join('')+'<path d="'+line+'"/>'+
+    '<line class="pointer" x1="'+x(i)+'" x2="'+x(i)+'" y1="'+y(0)+'" y2="13"/>'+
+    '<circle cx="'+x(i)+'" cy="'+y(values[i])+'" r="4.5"/>'
+  const info=series.rounds[i]
+  el('cycleLabel').textContent='第 '+(i+1)+' 轮　'+el('kind').selectedOptions[0].text+'　'+fmt(values[i])+' MiB'
+  el('cycleDetail').textContent=(i%2?'每四帧翻一页':'每帧翻一页')+'，无图 '+info[3]+' / '+info[4]+
+    ' 帧，停手至精绘 '+fmt(info[5])+' ms，位图缓存峰值 '+fmt(info[6])+' MiB。'
+  el('summary').textContent=(group?'本组每十轮请求一次回收，图中读数取自回收前。':'前 60 轮未主动请求回收。')+
+    '结束后再停留 3 秒，WebView2 工作集为 '+fmt(series.atRest)+' MiB。最后一次诊断回收后为 '+
+    fmt(series.afterGc)+' MiB，抽查的 '+series.sampled+' 个画布仍有 '+series.retained+' 个存活。'
+}
+function view(memory) {
+  el('desktop').hidden=memory
+  el('memory').hidden=!memory
+  el('compare').setAttribute('aria-pressed',String(!memory))
+  el('soak').setAttribute('aria-pressed',String(memory))
+  if (memory) trend()
+}
+el('compare').onclick=()=>view(false)
+el('soak').onclick=()=>view(true)
+select.onchange=compare
+el('cycle').oninput=el('kind').onchange=el('group').onchange=trend
+window.addEventListener('resize',trend)
+compare()
+</script>
+</html>

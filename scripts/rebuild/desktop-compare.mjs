@@ -18,7 +18,11 @@ const { values } = parseArgs({ options:{
   scenario: { type:'string', default:'idle,indexing,single,compact,long,raw' },
   memory: { type:'boolean' },
   tuning: { type:'boolean' },
+  'baseline-version': { type:'string' },
 }})
+const referenceVersion = values['baseline-version'] ?? (values.tuning ? '1.3.0' : '1.2.0')
+assert(['1.2.0','1.3.0'].includes(referenceVersion))
+assert(!values.tuning || referenceVersion==='1.3.0')
 const run = promisify(execFile)
 const script = fileURLToPath(new URL('desktop.mjs',import.meta.url))
 const rounds = Number(values.rounds)
@@ -41,11 +45,17 @@ const cases = {
   long: ['--file','extra/background-12000.pdf'],
   raw: ['--file','extra/raw-35mp.pdf'],
   volume: ['--file','extra/plates-1200.pdf'],
+  platesRapid: ['--file','extra/plates-1200.pdf','--turns','rapid','--mode','single'],
+  platesSlow: ['--file','extra/plates-1200.pdf','--turns','rapid','--mode','single','--cpu-rate','3'],
+  platesRepeat: ['--file','extra/plates-1200.pdf','--turns','repeat','--mode','single'],
+  platesRepeatSlow: ['--file','extra/plates-1200.pdf','--turns','repeat','--mode','single','--cpu-rate','3'],
+  volumeIndex: ['--file','extra/plates-1200.pdf','--exercise','--indexing','--volume-index'],
   rapid: ['--turns','rapid','--mode','single'],
   rapidSlow: ['--turns','rapid','--mode','single','--cpu-rate','3'],
   repeat: ['--turns','repeat','--mode','single'],
   repeatSlow: ['--turns','repeat','--mode','single','--cpu-rate','3'],
   scroll: ['--turns','scroll'],
+  scrollTrace: ['--turns','scroll','--frame-trace'],
   range: ['--file','transport/range-1200.pdf'],
   shelf: ['--shelf'],
 }
@@ -100,11 +110,20 @@ for (const scenario of values.scenario.split(',')) {
       if (variant === 'B') console.error(err.stderr)
     }
     const result = JSON.parse(await readFile(file,'utf8'))
+    assert.deepEqual(result.programs,[releases[variant]],'Different executable started for this observation')
+    if (scenario==='scrollTrace') {
+      assert.equal(result.frameTrace?.frames?.length,240,'Incomplete scroll timeline')
+      assert.equal(result.frameTrace.scriptMs.n,240)
+    }
     const end = hostSample()
     const host = { startUtc:start.utc, endUtc:end.utc,
       busyPercent:Math.round((1-(end.idle-start.idle)/(end.total-start.total))*1000)/10 }
-    assert.equal(result.version,variant === 'A' && !values.tuning ? '1.2.0' : '1.3.0')
+    assert.equal(result.version,variant === 'A' ? referenceVersion : '1.3.0')
     assert(result.isolated)
+    if (result.viewportAfter) {
+      const { width,height,dpr } = result.environment
+      assert.deepEqual(result.viewportAfter,[width,height,dpr],'Window changed during measurement')
+    }
     if (out.environment) assert.deepEqual(result.environment,out.environment)
     else out.environment = result.environment
     const { protocol, rectangles, layoutMs, memory, environment, ...record } = result

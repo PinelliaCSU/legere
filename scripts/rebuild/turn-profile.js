@@ -13,15 +13,18 @@
       row.pending ??= d.pendingMeasurements
     }
     if (d.event==='measure') row.measure.push(d.pageNo-page)
-    if (d.event==='tile-start') row.start.push(d.pageNo-page)
-    if (d.event==='tile-ready') row.ready.push(d.pageNo-page)
+    if (d.event==='tile-start' || d.event==='tile-ready') {
+      const ready=d.event==='tile-ready'
+      row[ready?'ready':'start'].push(d.pageNo-page)
+      row.tiles.push([+(d.time-row.time).toFixed(2),ready?1:0,d.pageNo-page,d.scale])
+    }
     if (d.event==='tile-cancel') row.canceled++
     if (d.event==='canvas') row.paint ??= +(d.time-row.time).toFixed(2)
     if (d.event==='selectable') row.text ??= +(d.time-row.time).toFixed(2)
   }
   const key=e=>{
     if (e.key!=='ArrowRight') return
-    row={page:++page,time:at(),measure:[],start:[],ready:[],canceled:0}
+    row={page:++page,time:at(),measure:[],start:[],ready:[],tiles:[],canceled:0}
     rows.push(row)
   }
   window.__turnRequest=(header,start)=>{

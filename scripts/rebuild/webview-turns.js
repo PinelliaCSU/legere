@@ -1,4 +1,4 @@
-// Standalone WebView2 probe. Runs on the same 1,200-page mixed book at 150%.
+// Standalone WebView2 probe for the 1,200-page mixed and plate books at 150%.
 // Observe transient canvases separately from the exact final raster.
 (async mode => {
   const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
@@ -42,6 +42,7 @@
   observer.observe({ type:'longtask' })
   window.addEventListener('legere:perf',observe)
   let prev = await frame(), last
+  window.__legereFrameMark?.(0,prev)
   const start = performance.now()
   const rect = reader.getBoundingClientRect()
   const seen = new Set()
@@ -57,6 +58,8 @@
         text?.includes('P'+String(n).padStart(4,'0'))) {
       if (ready?.n===n) {
         metrics.settleMs = round(ready.time-last)
+        metrics.finalProof = { page:n, visible:status.visible, stale:status.stale, gap:status.gap,
+          textMatched:text.includes('P'+String(n).padStart(4,'0')), consecutive:2 }
         return true
       }
       ready = { n, time:performance.now() }
@@ -74,6 +77,7 @@
       handlers.push(performance.now()-last)
     }
     const now = await frame()
+    window.__legereFrameMark?.(i+1,now)
     frames.push(now-prev)
     prev = now
     const current = page()
@@ -101,6 +105,14 @@
   }
   metrics.elapsedMs = round(performance.now()-start)
   metrics.seenPages = seen.size
+  if (rapid) {
+    // Freeze the intersection before waiting for the final raster.
+    const intermediate = n => n > metrics.start && n < metrics.start + metrics.steps
+    const committed = Array.from(commits.keys()).filter(intermediate)
+    metrics.intermediatePages = Array.from(seen).filter(intermediate).length
+    metrics.intermediateCommits = committed.length
+    metrics.shownAndCommitted = committed.filter(n=>seen.has(n)).length
+  }
   metrics.framesMs = stats(frames)
   metrics.over25Ms = frames.filter(ms=>ms>25).length
   metrics.over50Ms = frames.filter(ms=>ms>50).length

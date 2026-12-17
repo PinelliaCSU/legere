@@ -1,0 +1,13 @@
+diff --git a/src/render/scheduler.ts b/src/render/scheduler.ts
+--- a/src/render/scheduler.ts
++++ b/src/render/scheduler.ts
+@@ -318,2 +318,7 @@
+-        this.inFlight.delete(tile.key);
+-        this.pump();
++        const first = tile.preview && this.viewport?.mode === "single" &&
++          this.viewport.currentPage === tile.pageNo && !this.states.get(tile.pageNo)?.tiles.length;
++        this.inFlight.delete(tile.key);
++        this.pump();
++        if (first && this.states.get(tile.pageNo)?.tiles.length && this.dirty.delete(tile.pageNo)) {
++          for (const cb of this.listeners.get(tile.pageNo) ?? []) cb();
++        }

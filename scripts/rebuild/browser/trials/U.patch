@@ -1,0 +1,36 @@
+diff --git a/src/render/scheduler.ts b/src/render/scheduler.ts
+--- a/src/render/scheduler.ts
++++ b/src/render/scheduler.ts
+@@ -40,1 +40,2 @@
+-  private readonly previews = new Set<string>();
++  private readonly previews = new Set<string>();
++  private refineTurn?: ReturnType<typeof setTimeout>;
+@@ -52,1 +53,3 @@
+-    this.docGeneration++;
++    this.docGeneration++;
++    clearTimeout(this.refineTurn);
++    this.refineTurn = undefined;
+@@ -81,1 +84,5 @@
+-    const last = this.viewport;
++    const last = this.viewport;
++    if (last?.currentPage !== v.currentPage || !v.turnPreviews || v.gesture || last?.scale !== v.scale) {
++      clearTimeout(this.refineTurn);
++      this.refineTurn = undefined;
++    }
+@@ -256,2 +263,14 @@
+-      if (first && !this.inFlight.has(first.key)) void this.render(this.doc, first);
+-      let slots = Math.min(2, this.budget.maxConcurrent - 1) -
++      const current = this.viewport.currentPage;
++      const covered = !!current && (this.states.get(current)?.tiles.length ||
++        Array.from(this.inFlight.values()).some(j => j.previewPage === current));
++      const defer = !this.viewport.turnPage && covered && first && !this.inFlight.has(first.key);
++      if (defer && this.refineTurn === undefined) {
++        this.refineTurn = setTimeout(() => {
++          this.refineTurn = undefined;
++          if (this.viewport && this.viewport.currentPage === current && !this.disposed) {
++            this.setViewport({ ...this.viewport, turnPreviews: undefined });
++          }
++        }, 14);
++      }
++      if (!defer && first && !this.inFlight.has(first.key)) void this.render(this.doc, first);
++      let slots = (defer ? this.budget.maxConcurrent : Math.min(2, this.budget.maxConcurrent - 1)) -

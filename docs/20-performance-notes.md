@@ -1,4 +1,14 @@
-# 20 · 打开速度（性能）记录
+# 20 · 性能与复现记录
+
+## v1.3
+
+[重构交付与实测对照](rebuild/DELIVERY.md) 汇总版本、设备、对照实验、失败项和已知代价。按场景查阅 [Windows WebView2](rebuild/windows.md)、[浏览器](rebuild/browser.md)、[十万页检索和目录](rebuild/catalog.md)、[渲染算法](08-rendering-and-performance.md) 和 [复验步骤](19-manual-test.md)。
+
+以下保留重构前的诊断与推导作为历史记录。旧版的数组布局、全量路径和接口描述仅适用于当时的提交，v1.3 的实现见[系统架构](02-system-architecture.md)。
+
+---
+
+## 历史归档 · v1.2 及更早的打开速度记录
 
 > 用户反馈：「书籍打开的时候速度很慢」。本文记录**已定位的原因**与**已做的优化**，以及下一步该测什么。
 

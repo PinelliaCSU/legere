@@ -2,46 +2,56 @@
 // network port. Both configurations run against the very same file tree.
 import { createServer } from 'vite'
 import assert from 'node:assert/strict'
-import { readFile, writeFile } from 'node:fs/promises'
-import { relative, resolve } from 'node:path'
+import { readdir, readFile, writeFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { createHash } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
+import { stableWatch, watchSample } from './watch-sample.mjs'
 
 const [config, out] = process.argv.slice(2)
 assert(config && out, 'node scripts/rebuild/watch-probe.mjs <vite.config.ts> <out.json>')
 const root = process.cwd()
+const configSha256 = createHash('sha256').update(await readFile(config)).digest('hex')
+const inputs = async dir => (await readdir(dir,{recursive:true})).map(s=>dir+'/'+s.replaceAll('\\','/'))
+const expected = [...await inputs('src'),...await inputs('public')]
 const start = performance.now()
 const ready = Promise.withResolvers()
 const watcherCounts = () => process.getActiveResourcesInfo().reduce((n,t) =>
   n + Number(t==='FSEventWrap' || t==='StatWatcher'),0)
+let failure
 const server = await createServer({
   root,configFile:resolve(config),logLevel:'error',server:{middlewareMode:true,hmr:false},
   plugins:[{name:'legere-watch-probe',configureServer(s) {
-    s.watcher.once('ready',()=>ready.resolve())
-    s.watcher.once('error',e=>ready.reject(e))
+    s.watcher.once('ready',()=>ready.resolve(performance.now()-start))
+    s.watcher.on('error',e=>{ failure=e; ready.reject(e) })
   }}],
 })
-const timer = setTimeout(()=>ready.reject(new Error('Watcher never became ready')),240000)
+const limit = 240000
+const timer = setTimeout(()=>ready.reject(new Error('Watcher never became ready')),limit)
 try {
-  await ready.promise
-  const report = {
-    node:process.version,configSha256:createHash('sha256').update(await readFile(config)).digest('hex'),
-    readyMs:+(performance.now()-start).toFixed(2),watchers:watcherCounts(),
-    rss:process.memoryUsage().rss,watchedFolders:0,watchedEntries:0,
-    sources:0,scratch:0,rustTarget:0,public:0,
+  const readyMs = +(await ready.promise).toFixed(2)
+  const quietMs = 2000
+  const stable = stableWatch(quietMs)
+  let firstCompleteMs, samples=0
+  while (true) {
+    if (failure) throw failure
+    const counts = watchSample(root,server.watcher.getWatched(),expected)
+    const watchers = watcherCounts()
+    const elapsed = +(performance.now()-start).toFixed(2)
+    if (elapsed>limit) throw Error('Watcher did not settle with full source and public coverage')
+    if (!counts.missing) firstCompleteMs ??= elapsed
+    samples++
+    const sample = { watchers,...counts }
+    if (stable(elapsed,sample)) {
+      assert(counts.sources>0 && counts.public>0 && counts.missing===0)
+      const report = { node:process.version,configSha256,readyMs,firstCompleteMs,
+        settledMs:elapsed,quietMs,samples,rss:process.memoryUsage().rss,...sample }
+      await writeFile(out,JSON.stringify(report,null,2)+'\n',{flag:'wx'})
+      console.log(report)
+      break
+    }
+    await delay(500)
   }
-  for (const [folder,entries] of Object.entries(server.watcher.getWatched())) {
-    const rel = relative(root,folder).replaceAll('\\','/')+'/'
-    if (rel.startsWith('../')) continue
-    report.watchedFolders++
-    report.watchedEntries += entries.length
-    if (rel.startsWith('src/')) report.sources += entries.length
-    if (rel.startsWith('.tmp/')) report.scratch += entries.length
-    if (rel.startsWith('public/')) report.public += entries.length
-    if (rel.startsWith('src-tauri/target/')) report.rustTarget += entries.length
-  }
-  assert(report.sources>0 && report.public>0)
-  await writeFile(out,JSON.stringify(report,null,2)+'\n',{flag:'wx'})
-  console.log(report)
 } finally {
   clearTimeout(timer)
   await server.close()

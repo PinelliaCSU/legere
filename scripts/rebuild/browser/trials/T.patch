@@ -1,0 +1,57 @@
+diff --git a/src/pdf-engine/range-source.ts b/src/pdf-engine/range-source.ts
+--- a/src/pdf-engine/range-source.ts
++++ b/src/pdf-engine/range-source.ts
+@@ -35,1 +35,39 @@
+-  private ahead?: Ahead;
++  private ahead?: Ahead;
++  private boundaries: number[] = [];
++  private matched = 0;
++  private spans: Ahead[] = [];
++
++  private contiguousPage(begin: number, end: number): Ahead | undefined {
++    if (!this.version || this.length <= MAX_FULL_FALLBACK_BYTES) return;
++    const c = RANGE_CHUNK;
++    const min = 8 * c, max = 32 * c;
++    const hit = this.spans.find(s => begin >= s.begin && end <= s.end);
++    if (end - begin !== c) {
++      if (end - begin >= min - c && end - begin <= max - c &&
++          this.boundaries.includes(begin - c) && this.boundaries.includes(end)) {
++        this.matched = end - begin + c;
++      }
++      if (hit && end - begin >= min - c) this.spans.splice(this.spans.indexOf(hit), 1);
++      return hit;
++    }
++    const a = this.boundaries.at(-1);
++    const b = this.boundaries.at(-2);
++    this.boundaries.push(begin);
++    if (this.boundaries.length > 8) this.boundaries.shift();
++    if (hit || a === undefined || b === undefined || !this.matched) return hit;
++    const stride = begin - a;
++    if (Math.abs(stride) < min || Math.abs(stride) > max ||
++        Math.abs(stride - (a-b)) > 2*c || Math.abs(Math.abs(stride)-this.matched) > 2*c) {
++      if (Math.abs(stride) > max) this.matched = 0;
++      return;
++    }
++    const lo = stride > 0 ? a + c : begin;
++    const hi = stride > 0 ? end : a;
++    if (this.spans.length === 4) {
++      if (this.spans[0]!.pending) return;
++      this.spans.shift();
++    }
++    const block = { begin:lo, end:hi, pending:true, data:this.load(lo, hi, "opened") };
++    this.spans.push(block);
++    return block;
++  }
+@@ -59,1 +97,1 @@
+-    let block = this.ahead;
++    let block = this.contiguousPage(begin, end) ?? this.ahead;
+@@ -79,1 +117,3 @@
+-      if (this.ahead === shared) this.ahead = undefined;
++      if (this.ahead === shared) this.ahead = undefined;
++      const index = this.spans.indexOf(shared);
++      if (index >= 0) this.spans.splice(index, 1);
+@@ -249,1 +289,3 @@
+-    this.control.abort(reason);
++    this.control.abort(reason);
++    this.spans = [];
++    this.boundaries = [];

@@ -1,0 +1,15 @@
+diff --git a/src/reader/viewport.ts b/src/reader/viewport.ts
+--- a/src/reader/viewport.ts
++++ b/src/reader/viewport.ts
+@@ -60,1 +60,2 @@
+-  private turn?: TurnPlan;
++  private turn?: TurnPlan;
++  private incomplete = false;
+@@ -118,1 +119,2 @@
+-    this.current = to;
++    this.incomplete = this.scheduler.getPageState(this.current)?.state !== "ready";
++    this.current = to;
+@@ -384,1 +386,2 @@
+-          if (previews && !reserve?.includes(n) && (turnPreviews?.length ?? 0) < BURST_PREVIEWS) {
++          const limit = exact && !reserve && !this.turn.empty ? (this.incomplete ? 1 : 0) : BURST_PREVIEWS;
++          if (previews && !reserve?.includes(n) && (turnPreviews?.length ?? 0) < limit) {

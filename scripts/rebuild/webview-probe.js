@@ -90,7 +90,7 @@
       result.peakSlots = Math.max(slots.length, result.peakSlots)
       const n = window.__target
       if (Number(reader.querySelector(".lg-page-capsule b")?.textContent) === n) {
-        const item = window.__paper(n, window.__pageSize && [...window.__pageSize,1.5])
+        const item = window.__paper(n, window.__pageSize && [...window.__pageSize,window.__openScale??1.5])
         if (item) {
           if (scan && item.visible !== result.scanTiles.visible.at(-1)?.count) {
             result.scanTiles.visible.push({ count: item.visible, time: now() })

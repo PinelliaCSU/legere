@@ -11,12 +11,12 @@ assert(inputs.length, 'Supply diag-turn-<case>-<layout>-<action>-<rate>.json pat
 const stats = values => {
   const a = values.filter(Number.isFinite).sort((a,b)=>a-b)
   if (!a.length) return {n:0}
-  return { n:a.length, p50:a[Math.floor(a.length / 2)], p95:a[Math.floor(.95 * a.length)], max:a.at(-1) }
+  return { n:a.length, p50:a[Math.floor(a.length / 2)], p95:a[Math.ceil(.95 * a.length) - 1], max:a.at(-1) }
 }
 const records = []
 for (const path of inputs) {
   const file = basename(path)
-  const match = /^diag-turn-([A-Z0-9]+)-(range|compact|mixed)-(repeat|rapid)-([13])\.json$/.exec(file)
+  const match = /^diag-turn-([A-Z0-9]+)-(range|compact|mixed|plates)-(repeat|rapid)-([13])\.json$/.exec(file)
   assert(match,file)
   const [,variant,layout,mode,rate] = match
   const bytes = await readFile(path)
@@ -34,8 +34,11 @@ for (const path of inputs) {
   assert(layout==='mixed' || ranges.length)
   records.push({
     file,variant,layout,mode,rate:Number(rate),hash:observation.hash,
+    programs:observation.programs,environment:observation.environment,
+    ...(layout==='plates' ? { tiles:rows.map(r=>r.tiles), turns:t } : {}),
     reportSha256:createHash('sha256').update(bytes).digest('hex'),
-    frames:t.framesMs,blank:t.blank,settleMs:t.settleMs,lag:t.lag,slots:t.peakSlots,
+    frames:t.framesMs,blank:t.blank,seenPages:t.seenPages,pagesCommitted:t.pagesCommitted,
+    settleMs:t.settleMs,lag:t.lag,slots:t.peakSlots,
     counts:t.counts,peakCacheBytes:t.peakCacheBytes,
     pending:stats(rows.map(r=>r.pending)),measure:stats(rows.flatMap(r=>r.measure)),
     nonCurrent:stats(rows.flatMap(r=>r.start.filter(offset=>offset!==0))),

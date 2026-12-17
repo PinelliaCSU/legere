@@ -35,6 +35,7 @@ export async function soak({ documentId, evaluate, invoke, send, wait, memory, s
       const s=window.__soak
       const live=s.refs.map(ref=>ref.deref()).filter(Boolean)
       return { timeOrigin:performance.timeOrigin, opens:s.opens, closes:s.closes,
+        viewport:[innerWidth,innerHeight,devicePixelRatio],
         slots:document.querySelectorAll('.lg-page').length,
         mounted:document.querySelectorAll('.lg-page canvas').length,
         sampled:s.refs.length, retained:live.length,
@@ -69,19 +70,23 @@ export async function soak({ documentId, evaluate, invoke, send, wait, memory, s
     await takeRefs()
     await evaluate("window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))")
     await wait('back from reader',()=>evaluate('!document.querySelector(".lg-reader") && !!'+shelf))
-    await wait('stored last page',async()=>(await invoke('progress_get',{documentId}))?.pageNo===1000)
+    const savedPage = await wait('stored last page',async()=>{
+      const n = (await invoke('progress_get',{documentId}))?.pageNo
+      return n===1000 && n
+    })
     // Clear only instrumentation arrays. Application caches and GC stay untouched.
     await evaluate(`['requests','transport','longTasks','layoutMs'].forEach(k=>{window.__reading[k].length=0})`)
     await delay(1600)
     const home = await snapshot()
     assert.equal(home.page.timeOrigin,base.page.timeOrigin)
     assert(home.page.opens===i+1 && home.page.closes===i+1)
+    assert.deepEqual(home.page.viewport,base.page.viewport,'Viewport changed during the soak')
     assert(home.page.slots===0 && home.page.mounted===0)
     const samples = memory.slice(start)
     assert(samples.length>10 && samples.every(m=>m.children>1))
     const finish = clock()
     const busyPercent = +(100*(1-(finish.idle-cpu.idle)/(finish.total-cpu.total))).toFixed(1)
-    runs.push({ readyMs,trip,home,busyPercent,samples:samples.length,
+    runs.push({ readyMs,trip,home,savedPage,busyPercent,samples:samples.length,
       peakHost:Math.max(...samples.map(s=>s.hostBytes)),
       peakWebview:Math.max(...samples.map(s=>s.webViewBytes)) })
     console.log(mode,i+1,trip.blank,home.working.webViewBytes,home.page.retained)
@@ -99,5 +104,8 @@ export async function soak({ documentId, evaluate, invoke, send, wait, memory, s
   await send('HeapProfiler.collectGarbage',{})
   await delay(1000)
   const collected = await snapshot()
+  for (const sample of [...checkpoints,rest,collected]) {
+    assert.deepEqual(sample.page.viewport,base.page.viewport)
+  }
   return { base,runs,rest,collected,...(retention ? {checkpoints} : {}) }
 }

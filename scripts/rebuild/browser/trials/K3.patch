@@ -1,0 +1,14 @@
+diff --git a/src/reader/viewport.ts b/src/reader/viewport.ts
+--- a/src/reader/viewport.ts
++++ b/src/reader/viewport.ts
+@@ -128,2 +128,4 @@
+-    if (turn?.warm && !this.gesture && !this.closed) {
+-      const { probe, page } = turn.warm;
++    const dense = (this.book.sourceBytes ?? 0) > 32 * 1024 ** 2 && (this.book.sourceBytes ?? 0) / this.book.doc.pageCount >= 128 * 1024;
++    const lead = turn?.warm ?? (dense && turn?.exact && !turn.previews && turn.misses ? { probe: turn.next, page: turn.next } : undefined);
++    if (lead && !this.gesture && !this.closed) {
++      const { probe, page } = lead;
+@@ -384,1 +386,2 @@
+-          if (previews && !reserve?.includes(n) && (turnPreviews?.length ?? 0) < BURST_PREVIEWS) {
++          const limit = exact && !reserve && !this.turn.empty ? 0 : BURST_PREVIEWS;
++          if (previews && !reserve?.includes(n) && (turnPreviews?.length ?? 0) < limit) {

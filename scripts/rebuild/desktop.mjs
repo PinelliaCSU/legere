@@ -1,6 +1,7 @@
 // Windows release integration. Drive only our own isolated WebView2, with the
 // ephemeral debugging port read from its freshly created user data directory.
 import assert from 'node:assert/strict'
+import { checkTurns } from './turn-validation.mjs'
 import { spawn, execFile } from 'node:child_process'
 import { createReadStream } from 'node:fs'
 import { mkdir, readFile, mkdtemp, realpath, readdir, copyFile, utimes, writeFile, lstat, rm } from 'node:fs/promises'
@@ -22,15 +23,20 @@ const { values } = parseArgs({ options: {
   indexing: { type: 'boolean' },
   shelf: { type: 'boolean' },
   exercise: { type: 'boolean' },
+  'volume-index': { type: 'boolean' },
   turns: { type: 'string' },
   'turn-profile': { type:'boolean' },
+  'frame-trace': { type:'boolean' },
   'cpu-rate': { type: 'string' },
   observe: { type: 'boolean' },
   integration: { type: 'boolean' },
   audit: { type: 'boolean' },
   standby: { type: 'boolean' },
   uia: { type: 'boolean' },
+  'verify-assets': { type: 'boolean' },
   seams: { type: 'boolean' },
+  plate: { type: 'boolean' },
+  deep: { type: 'boolean' },
   soak: { type: 'boolean' },
   cycles: { type: 'string' },
   retention: { type: 'boolean' },
@@ -41,10 +47,12 @@ const { values } = parseArgs({ options: {
   restore: { type: 'string', default: 'src-tauri/target/release/examples/restore_v12.exe' },
 } })
 assert.equal(process.platform, 'win32')
+const programDigests = new Set()
 async function guardedExecutable(path) {
   const exe = await realpath(path)
   const binary = await readFile(exe)
   assert(binary.includes('LEGERE_TEST_ROOT') && binary.includes('ready.json'), 'Executable lacks strict test isolation')
+  programDigests.add(createHash('sha256').update(binary).digest('hex'))
   return exe
 }
 let exe = await guardedExecutable(values.upgrade ? values.baseline : values.exe)
@@ -53,9 +61,16 @@ const sample = manifest.find(s => s.path === values.file)
 assert(['continuous', 'single'].includes(values.mode))
 if (values['cpu-rate']!==undefined) assert(values.turns && values['cpu-rate']==='3')
 if (values['turn-profile']) assert(values.turns==='rapid' || values.turns==='repeat')
+if (values['frame-trace']) assert(values.turns==='scroll' && values.observe && !values['cpu-rate'])
 if (values.turns) {
   assert(['rapid', 'repeat', 'scroll'].includes(values.turns))
-  assert(values.file==='transport/range-1200.pdf' ||
+  const plates = values.file==='extra/plates-1200.pdf'
+  if (plates) {
+    assert.equal(sample?.sha256,'04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d')
+    assert.equal(sample.pages,1200)
+    assert.equal(values.mode,'single')
+  }
+  assert(plates || values.file==='transport/range-1200.pdf' ||
     (values['turn-profile'] && ['reader/mixed-1200.pdf','transport/compact-1200.pdf'].includes(values.file)))
   assert.equal(values.mode, values.turns === 'scroll' ? 'continuous' : 'single')
   assert(!values.exercise && values.observe)
@@ -94,13 +109,24 @@ const include = async (relative, name) => {
   await copy(file, name)
 }
 if (values.indexing) await include('extra/background-12000.pdf', 'background.pdf')
+if (values['volume-index']) {
+  assert(values.indexing && values.exercise && values.observe && values.mode==='continuous')
+  assert.equal(sample.sha256,'04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d')
+}
 if (values.integration) await include('reader/short-12.pdf', 'second.pdf')
 if (values.integration) assert(values.indexing && !values.exercise, 'Use --integration --indexing without --exercise')
 if (values.uia) assert(values.audit, 'Use --uia with --audit')
+if (values['verify-assets']) assert((values.audit || values.integration) && !values.observe,
+  'Verify embedded resources during untimed auditing or integration only')
 if (values.seams) assert(['extra/scan-35mp.pdf','extra/raw-35mp.pdf'].includes(values.file))
+if (values.deep) assert(values.file==='extra/background-12000.pdf' && sample.pages===12000 &&
+  values.mode==='continuous' && values.observe && !values.turns && !values.catalog && !values.shelf &&
+  !values.indexing && !values.upgrade && !values.integration && !values.audit && !values.standby)
+if (values.plate) assert(values.file==='extra/plates-1200.pdf' && !values.exercise && !values.turns &&
+  !values.audit && !values.integration && !values.upgrade && !values.shelf && !values.catalog && !values.standby)
 if (values.soak) assert(!values.audit && !values.exercise && !values.upgrade && !values.integration &&
-  !values.turns && !values.catalog && !values.indexing && !values.observe &&
-  values.file==='transport/range-1200.pdf' && values.mode==='single')
+  !values.turns && !values.catalog && !values.indexing && !values.observe && !values.plate &&
+  ['transport/range-1200.pdf','extra/plates-1200.pdf'].includes(values.file) && values.mode==='single')
 if (values.cycles!==undefined) assert(values.soak && ['12','60'].includes(values.cycles))
 if (values.retention) assert(values.soak && values.cycles==='60')
 if (values.audit) assert(!values.exercise && !values.upgrade && !values.integration &&
@@ -128,7 +154,7 @@ const shutdowns = []
 let wroteReport = false
 async function saveReport() {
   if (!values.out) return
-  await writeFile(values.out, JSON.stringify({ ...result, shutdowns },null,2)+'\n')
+  await writeFile(values.out, JSON.stringify({ ...result, programs:[...programDigests], shutdowns },null,2)+'\n')
   wroteReport = true
 }
 async function stopApp() {
@@ -286,13 +312,19 @@ async function verify() {
     return reply.result.value
   }
   const invoke = (name, args = {}) => evaluate(
-    'window.__TAURI_INTERNALS__.invoke(' + JSON.stringify(name) + ',' + JSON.stringify(args) + ')')
+    'window.__TAURI_INTERNALS__.invoke(' + JSON.stringify(name) + ',' + JSON.stringify(args) + ')' +
+    '.catch(err=>{throw Error(' + JSON.stringify(name + ': ') + '+(err?.code??"IPC failed"))})')
   await wait('React mount', () => evaluate('!!document.querySelector(".lg-shell")'))
   const info = await invoke('app_info')
   assert.equal(normalize(info.dbPath), normalize(join(data,'legere.db')))
   assert((await readdir(logs)).some(name => name.startsWith('legere.log')))
   result.version = info.version
   result.isolated = true
+  if (values['verify-assets']) {
+    assert.equal(info.version,'1.3.0')
+    const {verifyEmbeddedAssets} = await import('./embedded-assets.mjs')
+    result.assets = await verifyEmbeddedAssets(evaluate)
+  }
   const pause = paused => invoke('index_pause', { paused, source: 'manual' })
   if (values.standby) {
     assert.equal(info.version, '1.3.0')
@@ -336,6 +368,22 @@ async function verify() {
     await saveReport()
     return
   }
+  // The DB ready marker confirms isolation, not worker ownership. Like
+  // IndexPauseButton, wait for the local lease before issuing a manual
+  // command. Do this in setup, before seeding or timing either version.
+  const preparation = performance.now()
+  const initial = await invoke('index_status')
+  let owner = initial.workerOwner
+  if (info.version==='1.3.0') {
+    if (owner==='starting') {
+      owner = await wait('initial worker ownership',async()=>{
+        const status = await invoke('index_status')
+        return status.workerOwner!=='starting' && status.workerOwner
+      },8000)
+    }
+    assert.equal(owner,'local','Unexpected peer in fresh isolated library')
+  }
+  result.workerPreparation = { initial:initial.workerOwner, owner, ms:Math.round(performance.now()-preparation) }
   await pause(true)
   assert((await invoke('index_status')).paused)
   if (values.catalog) {
@@ -385,7 +433,12 @@ async function verify() {
       cycles:Number(values.cycles??12),retention:values.retention})
     await saveReport()
     const { collected } = result.soak
+    for (const run of result.soak.runs) {
+      assert.equal(run.savedPage,1000)
+      checkTurns(run.trip)
+    }
     assert(collected.page.sampled>0 && collected.page.pixels===0, 'Sampled canvas pixels still held')
+    assert.equal(collected.page.retained,0,'Sampled canvas objects still held after collection')
     return
   }
   if (values.upgrade) {
@@ -521,8 +574,9 @@ async function verify() {
     assert(result.yields > 0 && result.journey.indexWhileReading)
     assert.deepEqual(count, { documents:1, pages:12000 })
   } else {
-    const target = sample.pages >= 900 ? 900 : 1
-    await invoke('progress_save', { progress: { documentId, pageNo: target, scrollRatio: 0, zoom: 1.5,
+    const target = values.deep ? 11750 : sample.pages >= 900 ? 900 : 1
+    const zoom = values.deep ? 4 : 1.5
+    await invoke('progress_save', { progress: { documentId, pageNo: target, scrollRatio: 0, zoom,
       mode: values.mode, updatedAt: new Date().toISOString() } })
     await invoke('settings_set', { key: 'reader.lastDocumentId', value: String(documentId) })
     const probe = await readFile(new URL('./webview-probe.js', import.meta.url), 'utf8')
@@ -533,9 +587,11 @@ async function verify() {
       sample.path === 'extra/background-12000.pdf' ? [595,842] :
       sample.path === 'reader/poster.pdf' ? [8000,9000] :
       target === 900 ? [842,595] : undefined
-    if (values.exercise) assert.equal(sample.path, 'transport/range-1200.pdf')
+    if (values.exercise) assert.equal(sample.path, values['volume-index']
+      ? 'extra/plates-1200.pdf' : 'transport/range-1200.pdf')
     await send('Page.addScriptToEvaluateOnNewDocument', { source:
-      'window.__target=' + target + ';window.__pageSize=' + JSON.stringify(knownPage) + ';\n' + probe })
+      'window.__target=' + target + ';window.__pageSize=' + JSON.stringify(knownPage) +
+      ';window.__openScale=' + zoom + ';\n' + probe })
     if (values.exercise || values.observe) await startMonitor()
     if (values.indexing) {
       assert(backgroundId)
@@ -595,6 +651,10 @@ async function verify() {
       const resumed = await invoke('index_status')
       result.pauseReload = { manual:held.manualPaused, held:held.paused, pausedAfterResume:resumed.paused }
     }
+    if (values.plate) {
+      const { inspectPlate } = await import('./desktop-audit.mjs')
+      result.plate = await inspectPlate({send,evaluate})
+    }
     if (/\/(raw|scan)-35mp\.pdf$/.test(sample.path)) {
       const { inspectScan } = await import('./desktop-audit.mjs')
       result.scan = await inspectScan({ send,evaluate })
@@ -617,6 +677,10 @@ async function verify() {
       const active = await invoke('index_status')
       result.indexAfterZoom = { paused: active.paused, running: active.running, page: active.current?.pageNo }
     }
+    if (values.deep) {
+      const { deepBook } = await import('./webview-deep.mjs')
+      result.deep = await deepBook({evaluate,send,wait})
+    }
     if (values.turns) {
       const turns = await readFile(new URL('./webview-turns.js', import.meta.url), 'utf8')
       if (values['turn-profile']) {
@@ -630,7 +694,11 @@ async function verify() {
         await send('Emulation.setCPUThrottlingRate',{rate:result.cpuRate})
       }
       try {
-        result.turns = await evaluate('window.__turnMode=' + JSON.stringify(values.turns) + ';\n' + turns)
+        const run = () => evaluate('window.__turnMode=' + JSON.stringify(values.turns) + ';\n' + turns)
+        if (values['frame-trace']) {
+          const { traceScroll } = await import('./frame-trace.mjs')
+          Object.assign(result,await traceScroll({ send,connection,evaluate,run }))
+        } else result.turns = await run()
       } finally {
         if (values['cpu-rate']) await send('Emulation.setCPUThrottlingRate',{rate:1})
       }
@@ -650,6 +718,7 @@ async function verify() {
       result.indexAfterClose = { paused: resumed.paused, running: resumed.running, page: resumed.current?.pageNo }
       result.memory = memory.slice()
       result.afterHome = await send('Runtime.getHeapUsage')
+      result.viewportAfter = await evaluate('[innerWidth,innerHeight,devicePixelRatio]')
     }
     await saveReport()
     console.log(JSON.stringify({ ...result, rectangles: undefined, memory: memory.length, protocol: result.protocol.length,
@@ -661,9 +730,11 @@ async function verify() {
       assert.equal(result.seams.differences,0,'Screen pixels differ from the source rasters')
     }
     if (values.exercise || values.observe) {
+      const { width,height,dpr } = result.environment
+      assert.deepEqual(result.viewportAfter,[width,height,dpr],'Window size changed during the journey')
       assert.equal(result.home.slots, 0)
       assert.equal(result.home.canvases, 0)
-      assert.equal(result.savedPage, result.turns?.final ?? (values.exercise ? 901 : target))
+      assert.equal(result.savedPage, result.turns?.final ?? (values.exercise ? 901 : values.deep ? 1 : target))
       assert(memory.length > 10 && memory.every(row => row.children > 1))
     }
     if (values.turns) {
@@ -676,7 +747,12 @@ async function verify() {
         assert(t.peakSlots<=(values.turns==='scroll'?6:1))
         assert(t.peakCacheBytes<=256*1024**2)
         assert(t.layoutMs.n>0 && t.layoutMs.p95<8)
+        if (values['frame-trace']) {
+          assert.equal(result.frameTrace.scriptMs.n,240)
+          assert(result.frameTrace.scriptMs.p95<8,'Scroll frame script p95 is at least 8 ms')
+        }
         assert(t.pagesCommitted>0 && t.maxCommitsPerPage>0)
+        if (values.turns!=='scroll') checkTurns(t,{ diagnostic:!!values['turn-profile'] })
       }
     }
     if (values.exercise) {
@@ -696,7 +772,7 @@ async function verify() {
     }
     assert(result.exact, 'Visible page did not reach exact coverage')
     if (values.audit) assert.deepEqual(result.pauseReload,{manual:true,held:true,pausedAfterResume:false})
-    if (result.version !== '1.2.0' && target === 900) {
+    if (result.version !== '1.2.0' && (target === 900 || values.deep)) {
       assert(result.selectable > 0, 'Missing target text layer')
       assert(result.session && result.measured && result.document, 'Missing application timings')
       assert.equal(result.firstPages[0],target)

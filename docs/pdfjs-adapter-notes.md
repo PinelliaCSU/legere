@@ -1,4 +1,6 @@
-# PDF.js 适配层抄录（V-01 门禁结论）
+# PDF.js 适配层历史抄录（V-01 门禁结论）
+
+这是早期适配时的版本笔记。v1.3 的加载、传输、取消和释放规则见 [PDF 引擎](06-pdf-engine-design.md) 与[当前入口](../src/pdf-engine/engine.ts)。
 
 > 抄录时间：2026-11-18；来源：本地 `node_modules/pdfjs-dist` 的类型定义（不是记忆、不是文档推测）。
 > 结论直接决定 `src/pdf-engine/adapter/` 的写法。

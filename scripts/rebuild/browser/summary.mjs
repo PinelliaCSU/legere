@@ -45,7 +45,18 @@ function line(label, test, property, unit = 1) {
   }
   table.push([label, ...loaded.flatMap(({ a, b }) => [value(a), value(b)])])
 }
-if (loaded[0].suite === 'frequent') {
+if (loaded[0].suite === 'dense') {
+  if (values.frames) throw Error('The dense suite does not collect a per-frame trace')
+  for (const [label, field] of [
+    ['命中数','matches'], ['首次高亮 ms','firstMs'], ['高亮节点数','nodes'],
+    ['被动路径数','passivePaths'], ['第一处到第二处 ms','navigation.0.ms'],
+    ['第二处到第一处 ms','navigation.1.ms'], ['第一处到末处 ms','navigation.2.ms'],
+    ['末处到第一处 ms','navigation.3.ms'],
+  ]) line(label,'dense-40000-pdf',field)
+  for (const [label, theme] of [['浅色','light'],['深色','dark'],['纸张','paper']]) {
+    line(label+'混排被动路径数','dense-mixed-'+theme,'passivePaths')
+  }
+} else if (loaded[0].suite === 'frequent') {
   if (values.frames) throw Error('Frequent search reports include frame metrics by default')
   for (const [name, property] of [
     ['命中数', 'final.count'], ['查找至首个可见高亮 ms', 'firstMs'], ['全量检索 ms', 'completeMs'],

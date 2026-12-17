@@ -1,211 +1,60 @@
-# 04 · 数据库设计
+# 04 · 数据库与一致性
 
-> 冻结契约。依据 master_plan §5.4。任何建表/改列都必须同步更新本文档与 05-api-contracts 的 DTO。
+v1.3 使用 SQLite 结构版本 3。真实定义见 [001](../src-tauri/migrations/001_init.sql)、[002](../src-tauri/migrations/002_index_generations.sql) 和 [003](../src-tauri/migrations/003_record_ids.sql)。保留最初的迁移以便在空库和既有书库上重放。数据库文件为数据目录下的 `legere.db`。
 
-## 1. 设计原则
+## 数据所有权
 
-1. **Schema 不是 API**：前端只见 DTO（05 §2），不见表名与列名。
-2. 时间统一用 **UTC ISO-8601 字符串**（`2025-01-31T12:00:00Z`），排序依赖字典序；文件 mtime 另存 `mtime_ms`（epoch 毫秒整数）用于精确增量比对。
-3. 路径为**规范化绝对路径**（Windows：正斜杠归一 + 盘符大写），唯一约束落在这里。
-4. 软删除用 `deleted_at`，物理清理由「清理记录」命令触发。
-5. 索引单位 = 页面：`page_text` 与 `page_fts` 一一对应，通过 `rowid` 绑定。
+| 数据 | 载体 | 生命周期 |
+|---|---|---|
+| 库根、文献、最近阅读 | `library_roots`、`documents` | 同名文件可以来自不同库。以路径键和文件身份做增量核对，历史按最近打开时间查询 |
+| 用户记录 | `bookmarks`、`reading_progress`、`app_settings` | 迁移逐字段核验，重建索引不会清除。移库应先核对根和文献归属 |
+| 记录编号 | `document_sequence`、`record_sequences` | 持久保存已分配的最高文献、库根和书签 ID，防止迟到请求误改新记录 |
+| 来源 | `documents.source_rev`、`file_identity`、`live_sources` | 文件修订、路径和根用于拒绝过期工作。旧库文件身份可能为空 |
+| 任务 | `indexing_jobs`、`job_sources`、`job_events` | 入队时捕捉来源。同一文献修订仅有一个活跃任务。完成事件和任务在同一存储边界处理 |
+| 候选及可见代次 | `index_generations`、`documents.active_gen` | 记录所有者、来源、已处理页、实际入索引页和总页数。发布时原子切换指针 |
+| 正文与全文检索 | `page_text`、`page_fts` | 正文按文献、代次、页号唯一。FTS5 行号对应正文 ID，删除正文会同步清理 FTS |
+| 升级核验 | `migration_origin`、`migration_repairs` | 记录原始备份的 SHA-256 与旧索引的可疑项。新建库没有上一版本备份 |
 
-## 2. 连接与 PRAGMA
+## 连接和事务
 
-```sql
-PRAGMA journal_mode = WAL;          -- 读写并发，索引不阻塞阅读
-PRAGMA foreign_keys = ON;           -- 级联删除必须生效
-PRAGMA busy_timeout = 5000;         -- 写竞争时最多等 5s
-PRAGMA synchronous = NORMAL;        -- WAL 下的合理折衷
-```
+[Db](../src-tauri/src/db/mod.rs) 使用 WAL、外键、5 秒 busy timeout 和 NORMAL 同步。数据库写操作串行化。后台变更在短事务开头获取写入保留，随后核对所有权。读取使用只读连接。连接池最多保留 4 个空闲读连接，额外并发借用的连接用完即释放。只有成功且恢复自动提交的连接能回池。
 
-连接策略：**一个写连接（串行队列）+ 多个只读连接**。所有写操作经 `WriteQueue` 串行化，避免 `SQLITE_BUSY` 抖动。
+共享状态的互斥锁只负责复制数据库句柄，不包住 SQL、文档解析或文件 I/O。检索中排名和正文读取共用读快照。另一次请求可能见到更新后的库，因此跨请求翻页的稳定性以库内容不变为前提。
 
-## 3. 完整 DDL（迁移 001_init）
+### 编号与近期阅读
 
-```sql
-CREATE TABLE schema_migrations (
-  version    INTEGER PRIMARY KEY,
-  name       TEXT NOT NULL,
-  applied_at TEXT NOT NULL
-);
+删除最高编号的库根或书签之后，SQLite 默认的整数主键分配可能复用该编号。003 从现存记录初始化各自的最大值。新建库根和书签时，一条 `INSERT … SELECT … RETURNING` 语句分配并返回编号，触发器在同一事务更新最大值。删除、级联移除、空间回收和重开均不会降低最大值。这一保护适用于升级后的正常操作，旧版早已删除且没有任何痕迹的 ID 无法还原。
 
--- 文献库根目录
-CREATE TABLE library_roots (
-  id              INTEGER PRIMARY KEY,
-  path            TEXT    NOT NULL UNIQUE,
-  display_name    TEXT    NOT NULL,
-  enabled         INTEGER NOT NULL DEFAULT 1 CHECK (enabled IN (0,1)),
-  created_at      TEXT    NOT NULL,
-  last_scanned_at TEXT
-);
+旧库可能只残留 `reader.lastDocumentId` 设置。迁移保留设置原值，为可能与以后导入相撞的编号单独预留一个空位。即使残留值很大也不会一次性跳过一大片可用编号。
 
--- 文献（一行 = 一个 PDF 文件）
-CREATE TABLE documents (
-  id               INTEGER PRIMARY KEY,
-  library_root_id  INTEGER NOT NULL REFERENCES library_roots(id) ON DELETE CASCADE,
-  rel_path         TEXT    NOT NULL,   -- 相对 root，'/' 分隔，保留原始大小写（展示用）
-  rel_path_key     TEXT    NOT NULL,   -- lower(rel_path)，唯一性判定用
-  abs_path         TEXT    NOT NULL,   -- 规范化绝对路径，保留大小写（展示 / 打开文件用）
-  abs_path_key     TEXT    NOT NULL UNIQUE,  -- lower(去尾分隔符的正斜杠路径)，唯一性判定用
-  file_name        TEXT    NOT NULL,   -- 原始文件名（含大小写），展示用
-  size_bytes       INTEGER NOT NULL,
-  mtime_ms         INTEGER NOT NULL,
-  page_count       INTEGER,
-  pdf_title        TEXT,
-  pdf_author       TEXT,
-  pdf_subject      TEXT,
-  pdf_keywords     TEXT,
-  pdf_producer     TEXT,
-  pdf_creator      TEXT,
-  pdf_creation_date TEXT,
-  meta_state       TEXT NOT NULL DEFAULT 'pending'
-                   CHECK (meta_state IN ('pending','ok','failed')),
-  text_state       TEXT NOT NULL DEFAULT 'pending'
-                   CHECK (text_state IN ('pending','indexing','indexed','no_text','failed')),
-  index_error_code TEXT,
-  index_error_msg  TEXT,
-  last_opened_at   TEXT,
-  deleted_at       TEXT,
-  created_at       TEXT NOT NULL,
-  updated_at       TEXT NOT NULL,
-  UNIQUE (library_root_id, rel_path_key)
-);
+最近阅读、文献历史和列表排序按 SQLite 的 `julianday` 比较时间，兼容旧版秒精度和新版毫秒精度。索引表达式先检查日期形状。历史数据中的 `now`、`subsec` 等动态日期指令不作为有效时间参与排序，避免旧记录在建索引时触发非确定性表达式错误。原字段值在迁移时保持不变。进度保存和回退合并也允许使用有效时间替代这些异常时间。
 
-CREATE INDEX idx_documents_root        ON documents(library_root_id);
-CREATE INDEX idx_documents_text_state  ON documents(text_state) WHERE deleted_at IS NULL;
-CREATE INDEX idx_documents_last_opened ON documents(last_opened_at DESC) WHERE last_opened_at IS NOT NULL;
-CREATE INDEX idx_documents_name        ON documents(file_name COLLATE NOCASE);
+## 单本文献的发布流程
 
--- 页面原始文本（索引的事实来源，也用于上下文与重建）
-CREATE TABLE page_text (
-  id          INTEGER PRIMARY KEY,          -- 同时是 page_fts 的 rowid
-  document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
-  page_no     INTEGER NOT NULL,             -- 1-based
-  raw_text    TEXT    NOT NULL,
-  char_count  INTEGER NOT NULL,
-  UNIQUE (document_id, page_no)
-);
+1. [扫描和入队](../src-tauri/src/library) 处理新增、复活、内容变更和删除。监控通知是重新扫描的触发器。读者重建同一来源的索引时，上次完整发布仍然可见。来源已经改变时，过期文本不能冒充新文献。
+2. [任务服务](../src-tauri/src/jobs/store.rs) 领取持久任务并分配唯一所有者。代次按 `building → published → retired` 转换，未成功的候选可直接退役。只凭文献 ID 无法发布或取消别的工作。
+3. [写入器](../src-tauri/src/index/writer.rs) 在写锁外打开文件、提取、分词。每批最多 8 页，文本与词项按 1 MiB 控制。单页独自超出额度时单独提交并记录。空白页推进处理进度，允许整书合法地结束为 `no_text`。
+4. 每批核对存储中的来源和所有权。最后一次事务校验处理页数、总数和来源，切换 `active_gen`，更新元数据，退役旧代次并完成任务。任一校验失败都不能只发布部分页面。
+5. 回收每次至多删除退役代次的 128 条正文。旧读快照仍能完成。主动取消、文件变更、异常中断和重开都须核对任务与候选代次的一致性。
 
-CREATE INDEX idx_page_text_doc ON page_text(document_id);
+搜索同时检查当前有效文献和可见代次。直接查 FTS 或按 `text_state` 统计无法体现发布状态。FTS 会短暂包含构建中和待回收的页面，空间高峰包含旧索引、新索引、WAL 和备份。SQLite 释放的页可再用，删除任务不会使文件立即缩小。
 
--- 分词后的检索表（contentless，只存倒排，不存原文）
-CREATE VIRTUAL TABLE page_fts USING fts5(
-  seg_text,
-  tokenize = 'unicode61 remove_diacritics 2',
-  content = '',
-  contentless_delete = 1
-);
+### 文件移动和临时离线
 
--- 索引任务（持久化，供崩溃恢复与 UI 进度）
-CREATE TABLE indexing_jobs (
-  id          INTEGER PRIMARY KEY,
-  document_id INTEGER REFERENCES documents(id) ON DELETE CASCADE,
-  kind        TEXT    NOT NULL CHECK (kind IN ('meta','text','reindex')),
-  priority    INTEGER NOT NULL DEFAULT 10,   -- 0=前台优先, 10=后台
-  state       TEXT    NOT NULL DEFAULT 'queued'
-              CHECK (state IN ('queued','running','done','failed','canceled')),
-  attempts    INTEGER NOT NULL DEFAULT 0,
-  error_code  TEXT,
-  error_msg   TEXT,
-  enqueued_at TEXT NOT NULL,
-  started_at  TEXT,
-  finished_at TEXT
-);
+后台索引可能在目录监控之前观察到原路径消失，或发现原路径已被另一文件占用。父目录可读时，写入器在确认任务归属后递增 `source_rev` 并撤销旧版本，保留原文件身份和阅读记录，复用 `indexing_jobs.kind='meta'` 安排目录核对。`ready_at_ms` 让核对任务可以跨进程重启恢复。普通目录扫描和后台核对使用同一把库根锁与文件关联算法，迟到任务不能复活已移除的库。
 
-CREATE INDEX idx_jobs_state    ON indexing_jobs(state, priority, enqueued_at);
-CREATE INDEX idx_jobs_document ON indexing_jobs(document_id);
+父目录不可访问时保留同源已发布版本，未完成的工作延后 60 秒并继续排队。离线期间不会耗尽普通文件异常的重试次数。待核对的路径若已被其他文件占用，打开命令和 PDF 协议都先比对原生文件编号，避免把新文件的内容交给原记录。具体故障用例见 [文件移动与离线恢复](rebuild/catalog.md#索引先于目录监控发现文件变化)。
 
--- 用户书签（与 PDF 内置 Outline 完全无关，Outline 不落库）
-CREATE TABLE bookmarks (
-  id          INTEGER PRIMARY KEY,
-  document_id INTEGER NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
-  page_no     INTEGER NOT NULL CHECK (page_no >= 1),
-  title       TEXT    NOT NULL,
-  note        TEXT,
-  color       TEXT,
-  created_at  TEXT NOT NULL,
-  updated_at  TEXT NOT NULL
-);
+## 升级与回退
 
-CREATE INDEX idx_bookmarks_doc ON bookmarks(document_id, page_no);
+**升级旧库前先退出所有旧进程。** [迁移代码](../src-tauri/src/db/migration.rs) 保留写入预留锁，以 SQLite 在线备份复制已提交数据和 WAL，校验版本、完整性及 SHA-256。Windows 在迁移前检查可用空间。空间不足、备份失败或一致性校验失败均中止。不要把仍在使用的 WAL 数据库只复制主文件。
 
--- 阅读进度（一文档一行）
-CREATE TABLE reading_progress (
-  document_id  INTEGER PRIMARY KEY REFERENCES documents(id) ON DELETE CASCADE,
-  page_no      INTEGER NOT NULL CHECK (page_no >= 1),
-  scroll_ratio REAL    NOT NULL DEFAULT 0,     -- 页内相对位置 0..1
-  zoom         REAL    NOT NULL DEFAULT 1.0,
-  mode         TEXT    NOT NULL DEFAULT 'continuous'
-               CHECK (mode IN ('continuous','single')),
-  updated_at   TEXT    NOT NULL
-);
+全部待执行迁移在一个 `BEGIN IMMEDIATE` 内完成。结构版本 1 直接升级到 3，原库旁只生成一份 `legere-<时间戳>-<进程号>.v1.bak`。如果打开的是重构期间的结构版本 2，则生成一份独立的 `.v2.bak`，保留已有的 v1 备份和摘要。即使最后一步失败，数据库仍保持升级前的结构版本。全新书库没有升级前备份。
 
--- 设置（键值，value 为 JSON 字符串）
-CREATE TABLE app_settings (
-  key        TEXT PRIMARY KEY,
-  value      TEXT NOT NULL,
-  updated_at TEXT NOT NULL
-);
-```
+迁移保留原文行号，核验旧版 FTS 行号、阅读数据和外键。旧版不记录每个空白页的完成情况，无法判定完整的索引将在后台重新提取。重开数据库不会再次执行已登记的迁移。
 
-## 4. 字段要点与易错处
+回退到 v1.2 时使用原始 v1 备份和停机后的 v1.3 完整副本导出到新目录。工具拒绝混用不匹配的备份，无法安全对齐的文献列在 `unmerged.json`。若旧备份中存在孤立的派生索引行或正文所对应的 FTS 行缺失，工具只在输出副本中修复并报告数量。保留两份源及导出结果，确认旧程序能读取后再决定后续使用哪份。
 
-| 字段 | 说明 |
-|---|---|
-| `documents.abs_path_key` | **唯一性只认这一列**（R17）。生成规则：`normalize_abs()` 后 `to_lowercase()`。Windows 文件系统大小写不敏感，若用 `abs_path` 直接 UNIQUE，`C:/Docs/A.pdf` 与 `c:/docs/a.pdf` 会是同一文件的两行。`abs_path` 保留大小写供展示与打开。 |
-| `documents.rel_path_key` | `lower(rel_path)`，与 `library_root_id` 组成唯一约束；扫描 diff 也用它做 join，避免大小写差异造成「假删除 + 假新增」。 |
-| `documents.abs_path` | 文件移动后若新 `abs_path_key` 已有记录 → **合并**（保留 id，更新路径），不新建。 |
-| `documents.deleted_at` | 软删除。同一路径重新出现时优先「复活」旧行（清 `deleted_at`），保持 id 稳定，书签与进度不丢。 |
-| `documents.text_state` | 索引状态唯一真源。`no_text` 与 `failed` 都是**终态**（除非 mtime 变化或手动重建）。 |
-| `page_text.id` | 必须与 `page_fts.rowid` 严格相等；由 `PageTextRepo::insert_page` 在同一事务内保证。`INTEGER PRIMARY KEY` 即 rowid 别名，不加 AUTOINCREMENT。 |
-| rowid 复用风险 | 删除后 SQLite 可能复用 rowid，因此删除页面必须在**同一事务**内先删 FTS 行再删 `page_text`，且不允许「删文档但留 FTS 行」。 |
-| `page_fts.content = ''` | contentless：不存原文。`seg_text` 只用于匹配，原始文本在 `page_text.raw_text`。 |
-| `contentless_delete = 1` | 允许 `DELETE FROM page_fts WHERE rowid = ?`。V-03 探针失败时降级为普通 FTS5 表（同列，去掉 `content=''`），功能不变、体积略增，Repository 内部自动选择分支。 |
-| `reading_progress.scroll_ratio` | 恢复时 `page_no` 需按新的 `page_count` 夹取（文件可能被替换）。 |
-| `app_settings.value` | JSON 字符串。读取失败或未知键 → 用默认值，不抛错。 |
-
-## 5. 迁移方案
-
-- 迁移文件：`src-tauri/migrations/001_init.sql`、`002_xxx.sql`…，用 `include_str!` 嵌入二进制。
-- `schema_migrations` 由 `db::run_migrations` 负责创建（必须先读版本号），**迁移脚本内不得重复建表** —— 首版曾因 001 里重复 `CREATE TABLE schema_migrations` 导致迁移失败（2026-11-18 修正）。
-- 启动流程：读 `schema_migrations.max(version)` → 顺序执行未应用文件（每个文件一个事务）→ 插入版本行。
-- 迁移**只增不改**：禁止修改已发布迁移文件；修正必须新增迁移。
-- 迁移失败：应用进入只读降级状态并在 UI 顶部显示 `E_DB` 错误，不得静默继续。
-- `db_reset` 仅 debug 构建可用（开发便利），release 构建不编译该命令。
-
-## 6. 一致性维护
-
-| 场景 | 处理 |
-|---|---|
-| 删除文档记录 | 同事务：先按 `document_id` 查 `page_text.id` 列表逐条 `DELETE FROM page_fts WHERE rowid=?`，再 `DELETE FROM documents WHERE id=?`（等级联清 `page_text`/`bookmarks`/`reading_progress`/`indexing_jobs`）。FTS 无外键，必须显式删。 |
-| 文档内容变更 | 同事务删除该文档全部 FTS 行与 `page_text` 行，`text_state='pending'`。 |
-| 索引中断 | 启动时 `UPDATE documents SET text_state='pending' WHERE text_state='indexing'`；`UPDATE indexing_jobs SET state='queued' WHERE state='running'`。 |
-| 一致性自检 | `db_integrity_check` 报告：FTS 行数 vs `page_text` 行数、孤儿 `page_text`、`text_state='indexed'` 但无页面文本的文档清单。只报告，不自动修。 |
-| 重建索引 | `index_rebuild_all`：清空 FTS 与 `page_text`，所有未删除文档置 `text_state='pending'`，重新入队。重建中途可读（已重建的文档可被搜到）。 |
-
-## 7. FTS5 检索表细节
-
-- tokenizer：`unicode61 remove_diacritics 2`。写入的 `seg_text` 是 **jieba 精确模式切分后的空格连接串**：原文「中文分词的效果」→「中文 分词 的 效果」。
-- 查询侧必须使用同一分词器与同一词典配置（V-04）。短语查询：`"中文 分词 的 效果"`（FTS5 短语 = 相邻 token 序列）；宽松查询：`中文 AND 分词`。
-- **不使用 trigram**（master_plan §3.4 明确警告：<3 字符中文查询受限）。
-- 排序：`bm25(page_fts)` 升序为默认相关度（bm25 返回负值，越小越相关）。
-- 注入防护：查询串先经 `sanitize_query` 去除 `" * ( ) : ^ - NEAR AND OR NOT` 等 FTS 语法字符，仅保留文字与数字，再分词构造 MATCH。
-
-## 8. 存储估算
-
-| 对象 | 估算 |
-|---|---|
-| 1000 篇论文（平均 15 页） | `page_text` 约 150MB；`page_fts` 约 150–250MB |
-| 4000 篇 | 约 0.6–1.5GB |
-| 单页文本平均 | 1.5–4KB（中文论文） |
-
-结论：可接受。若后续膨胀，可对 `page_text.raw_text` 加压缩列（迁移 002，非首版）。
-
-## 9. 测试要求
-
-- 迁移：空库 → 最新；从 001 库 → 最新；重复执行幂等。
-- 级联：删 root → documents 消失；删 document → page_text/bookmarks/progress/jobs 消失且 FTS 行同步删除。
-- FTS：连续 3 轮「插入-删除-插入」后查询不得返回已删文档（rowid 复用回归测试）。
-- 并发：一个写线程 + 三个读线程循环 10s，无 `SQLITE_BUSY` 逃逸。
-- 降级：强制走普通 FTS5 分支后，全部用例仍通过。
+- [操作步骤、合并范围和失败处置](rebuild/index-rollback.md)
+- [集成与故障复验](rebuild/DELIVERY.md) · [全库检索与导入](rebuild/catalog.md)
+- [v1.2 数据库说明存档](https://github.com/PinelliaCSU/legere/blob/61a5c14/docs/04-database-design.md)
