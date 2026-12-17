@@ -960,10 +960,18 @@ impl ProgressRepo for SqlRepos {
         if changed == 0 {
             return Ok(());
         }
+        // A corrected v1 clock can put progress ordering ahead of UTC.
+        // Keep an actual touch_opened time in that case. Using delivery
+        // time instead could promote A after the reader already opened B.
+        // Only a missing, invalid or itself future history needs a fallback.
         conn.execute(
-            "UPDATE documents SET last_opened_at=?1 WHERE id=?2
+            "UPDATE documents SET last_opened_at=
+               CASE WHEN julianday(?1)>julianday('now')
+                    THEN strftime('%Y-%m-%dT%H:%M:%fZ','now') ELSE ?1 END
+             WHERE id=?2
              AND (julianday(CASE WHEN last_opened_at GLOB '????-??-??*' THEN last_opened_at END) IS NULL
-                  OR (?1 GLOB '????-??-??*' AND julianday(?1)>=julianday(last_opened_at)))",
+                  OR (?1 GLOB '????-??-??*' AND julianday(?1)>=julianday(last_opened_at)
+                      AND (julianday(?1)<=julianday('now') OR julianday(last_opened_at)>julianday('now'))))",
             params![p.updated_at, p.document_id],
         )
         .map_err(|e| db_err("更新最近打开时间失败", e))?;

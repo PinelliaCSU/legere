@@ -297,6 +297,151 @@ fn v1_dirty_date_literals_survive_upgrade_and_cannot_block_real_progress() {
 }
 
 #[test]
+fn v1_progress_after_clock_correction_survives_late_saves_and_rollback() {
+    use super::repo::{ProgressRepo, SqlRepos};
+    use crate::commands::misc::save_progress;
+
+    let (old, path) = legacy("v1-clock-correction");
+    old.execute_batch(
+        "UPDATE reading_progress SET updated_at='2099-12-31T23:59:59Z' WHERE document_id=1;
+         UPDATE documents SET last_opened_at='2099-12-31T23:59:59Z' WHERE id=1;",
+    )
+    .unwrap();
+    drop(old);
+    let db = Db::open(&path).unwrap();
+    let read = || db.with_read(|c| SqlRepos.get(c, 1)).unwrap().unwrap();
+    let mut p = read();
+    assert_eq!(p.updated_at, "2099-12-31T23:59:59Z");
+    p.page_no = 1;
+    p.updated_at = "2026-12-16T00:00:00.000Z".into();
+    save_progress(&db, &p).unwrap();
+    assert_eq!(read().page_no, 2);
+
+    // The reader advances the observed v1 timestamp by one millisecond.
+    p.updated_at = "2099-12-31T23:59:59.001Z".into();
+    save_progress(&db, &p).unwrap();
+    assert_eq!(read().page_no, 1);
+    // Even an IPC caller without a separate touch_opened must not pin A
+    // above every subsequent opening by writing the logical clock to history.
+    let corrected = super::catalog::resume(&db).unwrap().latest.unwrap();
+    assert_eq!(corrected.id, 1);
+    let corrected_at = corrected.last_opened_at.unwrap();
+    assert!(corrected_at.ends_with('Z') && corrected_at.len() == 24);
+    assert!(corrected_at.as_str() < "2099-12-31T23:59:59Z");
+    let mut other = p.clone();
+    other.updated_at = "2100-01-01T00:00:00.000Z".into();
+    other.zoom = 2.0;
+    save_progress(&db, &other).unwrap();
+    p.page_no = 2;
+    p.updated_at = "2099-12-31T23:59:59.002Z".into();
+    save_progress(&db, &p).unwrap();
+    assert_eq!(read().updated_at, other.updated_at);
+
+    let out = path.with_file_name("restored");
+    super::restore::prepare_v12(&backup(&path), &path, &out).unwrap();
+    let back = Connection::open(out.join("legere.db")).unwrap();
+    assert_eq!(
+        value(
+            &back,
+            "SELECT COUNT(*) FROM reading_progress p JOIN documents d ON d.id=p.document_id
+             WHERE d.id=1 AND p.page_no=1 AND p.zoom=2.0
+               AND p.updated_at='2100-01-01T00:00:00.000Z'"
+        ),
+        1
+    );
+    let restored: String = back
+        .query_row("SELECT last_opened_at FROM documents WHERE id=1", [], |r| r.get(0))
+        .unwrap();
+    assert_eq!(restored, corrected_at);
+}
+
+#[test]
+fn delayed_progress_after_clock_correction_cannot_displace_the_next_book() {
+    use super::repo::{DocumentRepo, ProgressRepo, SqlRepos};
+    let (old, path) = legacy("v1-clock-history");
+    old.execute_batch(
+        "UPDATE reading_progress SET updated_at='2099-12-31T23:59:59Z' WHERE document_id=1;
+         UPDATE documents SET last_opened_at='2099-12-31T23:59:59Z' WHERE id=1;",
+    )
+    .unwrap();
+    drop(old);
+    let db = Db::open(&path).unwrap();
+    let mut delayed = db.with_read(|c| SqlRepos.get(c, 1)).unwrap().unwrap();
+    // Represent A's earlier touch with a fixed UTC value. The test must
+    // distinguish a late write even when both calls run in one millisecond.
+    db.with_write(|c| {
+        c.execute(
+            "UPDATE documents SET last_opened_at='2025-05-01T00:00:00.125Z' WHERE id=1",
+            [],
+        )
+        .unwrap();
+        SqlRepos.touch_opened(c, 2)
+    })
+    .unwrap();
+    delayed.page_no = 1;
+    delayed.updated_at = "2099-12-31T23:59:59.001Z".into();
+    crate::commands::misc::save_progress(&db, &delayed).unwrap();
+    assert_eq!(super::catalog::resume(&db).unwrap().latest.unwrap().id, 2);
+
+    let history = "SELECT COUNT(*) FROM documents d JOIN reading_progress p ON p.document_id=d.id
+                   WHERE d.id=1 AND d.last_opened_at='2025-05-01T00:00:00.125Z'
+                     AND p.page_no=1 AND p.updated_at='2099-12-31T23:59:59.001Z'";
+    assert_eq!(db.with_read(|c| Ok(value(c, history))).unwrap(), 1);
+    let out = path.with_file_name("restored");
+    super::restore::prepare_v12(&backup(&path), &path, &out).unwrap();
+    let back = Connection::open(out.join("legere.db")).unwrap();
+    assert_eq!(value(&back, history), 1);
+    assert_eq!(
+        value(
+            &back,
+            "SELECT id FROM documents WHERE id IN (1,2) ORDER BY last_opened_at DESC LIMIT 1"
+        ),
+        2
+    );
+}
+
+#[test]
+fn rollback_keeps_normal_history_and_unconfirmed_future_history() {
+    let (old, path) = legacy("v1-clock-guards");
+    old.execute_batch(
+        "UPDATE documents SET last_opened_at='2025-05-01T00:00:00.125Z' WHERE id=1;
+         UPDATE reading_progress SET updated_at='2025-05-01T00:00:00.125Z' WHERE document_id=1;
+         UPDATE documents SET last_opened_at='2099-12-31T23:59:59Z' WHERE id=2;
+         UPDATE reading_progress SET updated_at='2099-12-31T23:59:59Z' WHERE document_id=2;",
+    )
+    .unwrap();
+    drop(old);
+    let db = Db::open(&path).unwrap();
+    // A has advanced normally. B has no new progress to confirm a clock
+    // correction. Neither can replace its history with an earlier value.
+    db.transaction(|c| {
+        c.execute_batch(
+            "UPDATE documents SET last_opened_at='2024-01-01T00:00:00Z' WHERE id IN (1,2);
+             UPDATE reading_progress SET updated_at='2025-05-01T00:00:00.126Z' WHERE document_id=1;",
+        )
+        .unwrap();
+        Ok(())
+    })
+    .unwrap();
+    let original = backup(&path);
+    let digest = super::migration::digest(&original).unwrap();
+    let out = path.with_file_name("restored");
+    super::restore::prepare_v12(&original, &path, &out).unwrap();
+    assert_eq!(super::migration::digest(&original).unwrap(), digest);
+    let back = Connection::open(out.join("legere.db")).unwrap();
+    assert_eq!(
+        value(
+            &back,
+            "SELECT COUNT(*) FROM documents d JOIN reading_progress p ON p.document_id=d.id
+             WHERE (d.id=1 AND d.last_opened_at='2025-05-01T00:00:00.125Z'
+                    AND p.updated_at='2025-05-01T00:00:00.126Z')
+                OR (d.id=2 AND d.last_opened_at='2099-12-31T23:59:59Z')"
+        ),
+        2
+    );
+}
+
+#[test]
 fn a_stale_resume_setting_never_selects_a_newly_imported_book() {
     use super::repo::{DocumentRepo, LibraryRootRepo, NewDocument, SqlRepos};
     for (setting, expected) in [

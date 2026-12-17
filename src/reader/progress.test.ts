@@ -48,6 +48,91 @@ it("preserves newer external changes and lets a read failure reach the reader pr
   await saving;
 });
 
+const ahead = { ...original, updatedAt: "2099-12-31T23:59:59Z" };
+
+it("moves beyond a v1 clock correction only on the book whose timestamp was read", async () => {
+  const submitted: ProgressDto[] = [];
+  const transfers = new ProgressTransfers(async id => id === 7 ? ahead : null,
+    async value => { submitted.push(value); });
+  await transfers.read(7);
+  await transfers.save(7, position);
+  await transfers.save(7, { ...position, pageNo: 901 });
+  await transfers.read(8);
+  await transfers.save(8, position);
+  expect(submitted[0]?.updatedAt).toBe("2099-12-31T23:59:59.001Z");
+  expect(submitted[1]?.updatedAt).toBe("2099-12-31T23:59:59.002Z");
+  expect(Date.parse(submitted[2]!.updatedAt)).toBeLessThan(Date.parse(ahead.updatedAt));
+});
+
+it("orders explicit jumps saved before progress arrives, even across a fast reopen", async () => {
+  const delayed = deferred<ProgressDto>();
+  const write = deferred<void>();
+  const submitted: ProgressDto[] = [];
+  const load = vi.fn().mockReturnValueOnce(delayed.promise).mockResolvedValueOnce(ahead);
+  const transfers = new ProgressTransfers(load, value => {
+    submitted.push(value);
+    return value.documentId === 7 ? write.promise : Promise.resolve();
+  });
+  const opening = transfers.read(7);
+  const first = transfers.save(7, position);
+  const second = transfers.save(7, { ...position, pageNo: 901 });
+  const reopening = transfers.read(7);
+  await transfers.save(8, position);
+  expect(submitted.map(p => p.documentId)).toEqual([8]);
+  delayed.resolve(ahead);
+  expect(await opening).toEqual(ahead);
+  expect(await reopening).toMatchObject({ pageNo: 901, updatedAt: "2099-12-31T23:59:59.002Z" });
+  expect(submitted.slice(1).map(p => p.updatedAt)).toEqual([
+    "2099-12-31T23:59:59.001Z", "2099-12-31T23:59:59.002Z",
+  ]);
+  write.resolve();
+  await Promise.all([first, second]);
+});
+
+it("does not redate an earlier save using an external change first seen on reopen", async () => {
+  const delayed = deferred<ProgressDto>();
+  const external = { ...ahead, pageNo: 13, updatedAt: "2100-01-01T00:00:00Z" };
+  const load = vi.fn().mockReturnValueOnce(delayed.promise).mockResolvedValueOnce(external);
+  const submit = vi.fn().mockResolvedValue(undefined);
+  const transfers = new ProgressTransfers(load, submit);
+  const opening = transfers.read(7);
+  const earlier = transfers.save(7, position);
+  const reopening = transfers.read(7);
+  delayed.resolve(ahead);
+  await Promise.all([opening, earlier]);
+  expect(await reopening).toEqual(external);
+  expect(submit.mock.calls[0]?.[0].updatedAt).toBe("2099-12-31T23:59:59.001Z");
+  await transfers.save(7, position);
+  expect(submit.mock.calls[1]?.[0].updatedAt).toBe("2100-01-01T00:00:00.001Z");
+});
+
+it("ignores a superseded read and dirty dates when assigning the next timestamp", async () => {
+  const delayed = deferred<ProgressDto>();
+  const load = vi.fn().mockReturnValueOnce(delayed.promise)
+    .mockResolvedValueOnce({ ...original, updatedAt: "now" });
+  const submit = vi.fn().mockResolvedValue(undefined);
+  const transfers = new ProgressTransfers(load, submit);
+  const stale = transfers.read(7);
+  await transfers.read(7);
+  delayed.resolve(ahead);
+  await stale;
+  await transfers.save(7, position);
+  expect(Date.parse(submit.mock.calls[0]?.[0].updatedAt)).toBeLessThan(Date.parse(ahead.updatedAt));
+});
+
+it("keeps a failed read observable and releases an already requested explicit save", async () => {
+  const delayed = deferred<ProgressDto>();
+  const submit = vi.fn().mockResolvedValue(undefined);
+  const transfers = new ProgressTransfers(() => delayed.promise, submit);
+  const opening = transfers.read(7);
+  const explicit = transfers.save(7, position);
+  expect(submit).not.toHaveBeenCalled();
+  delayed.reject(new Error("offline"));
+  await expect(opening).rejects.toThrow("offline");
+  await explicit;
+  expect(submit).toHaveBeenCalledWith(expect.objectContaining({ ...position, documentId: 7 }));
+});
+
 it("a rejected candidate does not replace a valid read or get cached for the next open", async () => {
   const read = deferred<ProgressDto>();
   const write = deferred<void>();

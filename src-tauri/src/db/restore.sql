@@ -25,13 +25,26 @@ SELECT p.* FROM rescue.reading_progress p JOIN matched m ON m.id=p.document_id
 LEFT JOIN main.reading_progress old ON old.document_id=p.document_id
 WHERE julianday(CASE WHEN old.updated_at GLOB '????-??-??*' THEN old.updated_at END) IS NULL
    OR (p.updated_at GLOB '????-??-??*' AND julianday(p.updated_at)>=julianday(old.updated_at));
-INSERT OR REPLACE INTO main.reading_progress SELECT * FROM eligible_progress;
 CREATE TEMP TABLE eligible_history AS
 SELECT a.id,a.last_opened_at FROM rescue.documents a JOIN matched m ON m.id=a.id
 JOIN main.documents d ON d.id=a.id
 WHERE a.last_opened_at IS NOT NULL
   AND (julianday(CASE WHEN d.last_opened_at GLOB '????-??-??*' THEN d.last_opened_at END) IS NULL
-       OR (a.last_opened_at GLOB '????-??-??*' AND julianday(a.last_opened_at)>=julianday(d.last_opened_at)));
+       OR (a.last_opened_at GLOB '????-??-??*' AND julianday(a.last_opened_at)>=julianday(d.last_opened_at)))
+-- A v1 system clock was ahead. Only a strictly newer, already eligible
+-- progress record can prove a later read with a corrected UTC history.
+-- Compare against the original progress before replacing the rollback copy.
+UNION ALL
+SELECT a.id,a.last_opened_at FROM eligible_progress p
+JOIN main.reading_progress old ON old.document_id=p.document_id
+JOIN rescue.documents a ON a.id=p.document_id
+JOIN main.documents d ON d.id=a.id
+WHERE d.last_opened_at GLOB '????-??-??*' AND julianday(d.last_opened_at)>julianday('now')
+  AND old.updated_at GLOB '????-??-??*' AND julianday(old.updated_at)>julianday('now')
+  AND a.last_opened_at GLOB '????-??-??*' AND julianday(a.last_opened_at)<=julianday('now')
+  AND julianday(p.updated_at)>julianday(old.updated_at)
+  AND julianday(p.updated_at)>julianday(d.last_opened_at);
+INSERT OR REPLACE INTO main.reading_progress SELECT * FROM eligible_progress;
 UPDATE main.documents AS d SET last_opened_at=a.last_opened_at
 FROM eligible_history a WHERE d.id=a.id;
 
