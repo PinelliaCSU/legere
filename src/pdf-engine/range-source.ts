@@ -7,18 +7,22 @@ export const MAX_FULL_FALLBACK_BYTES = 32 * 1024 * 1024;
 // Scattered page trees can touch one object every few hundred KiB. Fetching
 // 256 KiB per node read an entire 1,200-page sample just to resolve the tree.
 export const RANGE_CHUNK = 16 * 1024;
+// One window at most. Sequential access can cross seven further chunks
+// without a new WebView request. Random page-tree probes keep their size.
+const STREAM_WINDOW = 8 * RANGE_CHUNK;
 // Dense directories at the front otherwise pay for a series of tiny round
 // trips. This prefix covers the local tree while later sparse reads stay small.
 export const INITIAL_RANGE = 256 * 1024;
 export const MAX_PARALLEL_RANGES = 8;
 
 type Waiter = { bytes: number; grant: () => void; fail: (reason: unknown) => void };
+type Ahead = { begin: number; end: number; data: Promise<Uint8Array>; pending: boolean };
 
 export class SourceChanged extends Error {}
 
 /** The protocol uses inclusive byte ranges. PDF.js asks for [begin,end) and
  * expects exactly one ArrayBuffer per request, even if the span exceeds 8 MiB.
- * No independent segment cache here: worker and Rust already own those bytes. */
+ * Keep only one short sequential window. The worker and Rust own the caches. */
 export class RangeSource {
   private version?: string;
   private control = new AbortController();
@@ -26,6 +30,9 @@ export class RangeSource {
   private active = 0;
   private bytesInFlight = 0;
   private waiting: Waiter[] = [];
+  private opened = false;
+  private previous?: { begin: number; end: number; direction: number };
+  private ahead?: Ahead;
   constructor(readonly url: string, readonly length: number, private request: typeof fetch = globalThis.fetch.bind(globalThis)) {
     if (!Number.isSafeInteger(length) || length < 1) throw new RangeError("无效的 PDF 长度");
   }
@@ -38,8 +45,40 @@ export class RangeSource {
     return this.load(0, Math.min(this.length, INITIAL_RANGE), "initial");
   }
 
-  readAfterOpen(begin: number, end: number) {
-    return this.load(begin, end, "opened");
+  enableReadAhead() {
+    this.opened = true;
+  }
+
+  async readAfterOpen(begin: number, end: number) {
+    this.validate(begin, end);
+    if (!this.opened || this.fallback) return this.load(begin, end, "opened");
+
+    const last = this.previous;
+    const direction = last?.end === begin ? 1 : last?.begin === end ? -1 : 0;
+    this.previous = end - begin === RANGE_CHUNK ? { begin, end, direction } : undefined;
+    let block = this.ahead;
+    if (!block || begin < block.begin || end > block.end) {
+      // Expand only the third consecutive fixed-size request. Do not
+      // queue speculative data behind a slow or already queued window.
+      if (!this.version || !this.previous || !direction || direction !== last?.direction || block?.pending) {
+        return this.load(begin, end, "opened");
+      }
+      const lo = direction < 0 ? Math.max(0, end - STREAM_WINDOW) : begin;
+      const hi = direction > 0 ? Math.min(this.length, begin + STREAM_WINDOW) : end;
+      block = this.ahead = { begin: lo, end: hi, pending: true, data: this.load(lo, hi, "opened") };
+    }
+
+    // PDF.js transfers each buffer, detaching it from the main thread.
+    // Never send a view of the shared bytes, even for the first caller.
+    const shared = block;
+    try {
+      const bytes = await shared.data;
+      shared.pending = false;
+      return this.admit(end - begin, () => bytes.slice(begin - shared.begin, end - shared.begin));
+    } catch (error) {
+      if (this.ahead === shared) this.ahead = undefined;
+      throw error;
+    }
   }
 
   private async load(begin: number, end: number, phase: "strict" | "initial" | "opened"): Promise<Uint8Array> {
@@ -56,6 +95,7 @@ export class RangeSource {
           if (large || phase !== "opened" || !this.version || !this.recoverable(err)) throw err;
           // Queue exactly one full response. Release the current reservation
           // before awaiting it, otherwise large spans could deadlock the FIFO.
+          this.ahead = undefined;
           this.fallback ??= this.admit(this.length, () => this.recover());
         }
       });
@@ -167,8 +207,10 @@ export class RangeSource {
     // A transient error (e.g. 503) may lack an ETag. Never accept its body,
     // and never retry an explicit source change as a transient transport error.
     if (response.status === 409 || (this.version && tag !== null && tag !== this.version)) {
+      const changed = new SourceChanged("文件在读取期间发生变化");
+      if (this.opened) this.abort(changed);
       await response.body?.cancel().catch(() => {});
-      throw new SourceChanged("文件在读取期间发生变化");
+      throw changed;
     }
     if (response.status !== 206 || !tag || tag.startsWith("W/") ||
       response.headers.get("content-range") !== "bytes " + begin + "-" + (end - 1) + "/" + this.length ||
@@ -203,8 +245,10 @@ export class RangeSource {
     return bytes;
   }
 
-  abort() {
-    this.control.abort();
+  abort(reason?: SourceChanged) {
+    this.control.abort(reason);
+    this.ahead = undefined;
+    this.previous = undefined;
     for (const item of this.waiting) item.fail(this.control.signal.reason);
     this.waiting = [];
     // An abort may beat the failed reader's continuation that would await it.

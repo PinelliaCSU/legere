@@ -62,6 +62,9 @@ export interface PageHandle {
 export interface DocumentHandle {
   readonly docId: number;
   readonly pageCount: number;
+  /// Terminal loss of the source, e.g. a changed ETag. Individual page
+  /// errors and ordinary disposal do not invalidate the document.
+  readonly invalidated?: AbortSignal;
   getPage(pageNo: number): Promise<PageHandle>;
   getOutline(): Promise<OutlineNode[]>;
   getMetadata(): Promise<PdfMetadata>;

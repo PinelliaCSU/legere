@@ -269,6 +269,7 @@ class DocumentHandleImpl implements DocumentHandle {
     private readonly closeWorker: () => Promise<void>,
     private readonly tasks: DocumentTasks,
     docId: number,
+    readonly invalidated: AbortSignal,
   ) {
     this.docId = docId;
     this.pageCount = doc.numPages;
@@ -408,6 +409,7 @@ export const pdfEngine: PdfEngine = {
     let rejectOpen!: (err: unknown) => void;
     const failed = new Promise<never>((_, reject) => { rejectOpen = reject; });
     const tasks = new DocumentTasks();
+    const invalidation = new AbortController();
     let destroyed = false;
     const destroyOnce = async () => {
       if (destroyed) return;
@@ -429,7 +431,9 @@ export const pdfEngine: PdfEngine = {
         try {
           const initial = await source.readInitial();
           transport = new LocalTransport(source, initial, err => {
-            tasks.stop(new PdfEngineError("E_IO", "PDF 文件已更改或读取失败，请重新打开"));
+              const failure = new PdfEngineError("E_IO", "PDF 文件已更改或读取失败，请重新打开");
+              tasks.stop(failure);
+              if (!destroyed) invalidation.abort(failure);
             rejectOpen(err);
             void destroyOnce();
           });
@@ -459,8 +463,9 @@ export const pdfEngine: PdfEngine = {
         await destroyOnce();
         throw new PdfEngineError("E_CANCELED", "文档已切换，本次打开被取消");
       }
+      if (transport) source?.enableReadAhead();
       logPdfInfo("openDocument 成功", { documentId: docId, pageCount: doc.numPages, elapsedMs: Date.now() - startedAt });
-      return new DocumentHandleImpl(doc, destroyOnce, tasks, docId);
+      return new DocumentHandleImpl(doc, destroyOnce, tasks, docId, invalidation.signal);
     } catch (err) {
       const stage: PdfErrorStage = "open";
       const error = toPdfEngineError(err, { stage });
