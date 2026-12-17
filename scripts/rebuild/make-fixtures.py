@@ -2,6 +2,7 @@
 """Generate reproducible Legere PDF fixtures using Python 3.8+ stdlib only."""
 import argparse
 import hashlib
+import io
 import json
 import os
 import zlib
@@ -34,7 +35,7 @@ def draw(x, y, size, content):
     return f"BT /F1 {size} Tf {x} {y} Td ({literal}) Tj ET\n"
 
 
-def content_stream(kind, label, page, width, height, padded):
+def content_stream(kind, label, page, width, height, padded, plate=False):
     if kind == "poster":
         parts = ["0.55 0.68 0.76 RG 2 w\n"]
         for x in range(0, width, 500):
@@ -54,6 +55,8 @@ def content_stream(kind, label, page, width, height, padded):
                  draw(42, height - 190, 13, "Select this line, then continue across the next page boundary."),
                  draw(42, height - 212, 13, "COMMONMARK"),
                  draw(42, 45, 12, f"END{page:04d}    size {width} x {height} pt")]
+        if plate:
+            parts.append("q 448 0 0 256 42 75 cm /Plate Do Q\n")
         if kind == "stress":
             for row in range(24):
                 parts.append(draw(42, height - 240 - 18 * row, 10,
@@ -67,13 +70,13 @@ def content_stream(kind, label, page, width, height, padded):
     return f"<< /Length {len(data)} >>\nstream\n".encode("ascii") + data + b"endstream"
 
 
-def document(kind, count, label, padded=False, directory_first=False):
+def document(kind, count, label, padded=False, directory_first=False, volume=None):
     # v1.4 with a shallow page tree, classic cross-reference table, no metadata
     # timestamps or compression. Object 1 is the catalog and 2 the pages root.
     objects = [None, None, None, b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"]
 
     def add(body):
-        objects.append(body if isinstance(body, bytes) else body.encode("ascii"))
+        objects.append(body.encode("ascii") if isinstance(body, str) else body)
         return len(objects) - 1
 
     def refs(ids):
@@ -86,9 +89,14 @@ def document(kind, count, label, padded=False, directory_first=False):
         pages = []
         for n in range(first, min(first + 24, count + 1)):
             w, h, rotation = geometry(kind, n)
-            stream = add(content_stream(kind, label, n, w, h, padded))
+            picture = ""
+            if volume is not None:
+                # Defer the 448 KiB image until its PDF object is written.
+                image_id = add(lambda page=n: calibration_plate(page))
+                picture = f"/XObject << /Plate {image_id} 0 R >> "
+            stream = add(content_stream(kind, label, n, w, h, padded, volume is not None))
             pages.append(add(f"<< /Type /Page /Parent {node} 0 R /MediaBox [0 0 {w} {h}] "
-                             f"/Rotate {rotation} /Resources << /Font << /F1 3 0 R >> >> "
+                             f"/Rotate {rotation} /Resources << /Font << /F1 3 0 R >> {picture}>> "
                              f"/Contents {stream} 0 R >>"))
         ids.extend(pages)
         objects[node] = (f"<< /Type /Pages /Parent 2 0 R /Count {len(pages)} "
@@ -106,27 +114,42 @@ def document(kind, count, label, padded=False, directory_first=False):
                         f"/Last {top+len(jumps)} 0 R >>").encode("ascii")
         outlines = f" /Outlines {top} 0 R"
     objects[1] = f"<< /Type /Catalog /Pages 2 0 R{outlines} >>".encode("ascii")
-    return serialize(objects, directory_first)
+    return serialize(objects, directory_first, volume)
 
 
-def serialize(objects, directory_first=False):
-    data = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+def serialize(objects, directory_first=False, destination=None):
+    data = destination if destination is not None else io.BytesIO()
+    data.write(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
     offsets = [0] * (len(objects) - 1)
     order = list(range(1, len(objects)))
     if directory_first:
         # Reorder only physical objects. IDs, content, geometry and total file
         # size stay identical. A scattered page tree can touch every chunk.
-        order.sort(key=lambda n: b"\nstream\n" in objects[n])
+        order.sort(key=lambda n: callable(objects[n]) or b"\nstream\n" in objects[n])
     for n in order:
-        body = objects[n]
-        offsets[n - 1] = len(data)
-        data.extend(f"{n} 0 obj\n".encode("ascii") + body + b"\nendobj\n")
-    start = len(data)
-    data.extend(f"xref\n0 {len(objects)}\n0000000000 65535 f \n".encode("ascii"))
+        body = objects[n]() if callable(objects[n]) else objects[n]
+        offsets[n - 1] = data.tell()
+        data.write(f"{n} 0 obj\n".encode("ascii") + body + b"\nendobj\n")
+    start = data.tell()
+    data.write(f"xref\n0 {len(objects)}\n0000000000 65535 f \n".encode("ascii"))
     for offset in offsets:
-        data.extend(f"{offset:010d} 00000 n \n".encode("ascii"))
-    data.extend(f"trailer\n<< /Size {len(objects)} /Root 1 0 R >>\nstartxref\n{start}\n%%EOF\n".encode("ascii"))
-    return bytes(data)
+        data.write(f"{offset:010d} 00000 n \n".encode("ascii"))
+    data.write(f"trailer\n<< /Size {len(objects)} /Root 1 0 R >>\nstartxref\n{start}\n%%EOF\n".encode("ascii"))
+    if destination is None:
+        return data.getvalue()
+
+
+def calibration_plate(page):
+    # 16 gray-scale steps and a page-specific raster line pattern. Actual
+    # XObjects used on every page, not a single shared image or padding.
+    steps = b"".join(bytes([level * 17]) * 56 for level in range(16))
+    lines = [steps * 112, b"\xff" * (896 * 16)]
+    ramp = bytes(range(256)) * 5
+    for row in range(384):
+        shift = (page * 7 + (row * (page + 1) // 17)) % 256
+        lines.append(ramp[shift:shift+896])
+    return stream(b"".join(lines), "/Type /XObject /Subtype /Image /Width 896 /Height 512 "
+                  "/ColorSpace /DeviceGray /BitsPerComponent 8")
 
 
 def stream(data, params=""):
@@ -205,7 +228,7 @@ endbfchar endcmap CMapName currentdict /CMap defineresource pop end end"""
     return serialize(objects)
 
 
-def generate(root, books, with_range, extra=False, stress=False, large_scan=False):
+def generate(root, books, with_range, extra=False, stress=False, large_scan=False, volume=False):
     # Fail closed if the requested destination exists, including a symlink.
     root.mkdir(parents=True, exist_ok=False)
     files = []
@@ -228,6 +251,19 @@ def generate(root, books, with_range, extra=False, stress=False, large_scan=Fals
     emit("reader/short-12.pdf", "short", 12, "BOOKLET")
     emit("reader/mixed-1200.pdf", "mixed", 1200, "MIXEDBOOK")
     emit("reader/poster.pdf", "poster", 1, "POSTERGRID")
+    if volume:
+        name = "extra/plates-1200.pdf"
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("xb") as out:
+            document("mixed", 1200, "PLATES", directory_first=True, volume=out)
+        os.utime(path, (MTIME, MTIME))
+        digest = hashlib.sha256()
+        with path.open("rb") as source:
+            for block in iter(lambda: source.read(1024 * 1024), b""):
+                digest.update(block)
+        files.append({"path": name, "pages": 1200, "label": "PLATES",
+                      "bytes": path.stat().st_size, "sha256": digest.hexdigest()})
     if stress:
         emit("extra/background-12000.pdf", "stress", 12000, "BACKGROUND")
     if large_scan:
@@ -265,9 +301,10 @@ def main():
     parser.add_argument("--extra", action="store_true", help="Add a scan, a CJK book and a damaged PDF")
     parser.add_argument("--stress", action="store_true", help="Add a separate, dense 12,000-page indexing workload")
     parser.add_argument("--large-scan", action="store_true", help="Add the same 35 MP scan as uncompressed image data")
+    parser.add_argument("--volume", action="store_true", help="Add a >512 MiB mixed book with 1,200 gray-scale plates")
     args = parser.parse_args()
     try:
-        generate(args.out, args.books, args.range, args.extra, args.stress, args.large_scan)
+        generate(args.out, args.books, args.range, args.extra, args.stress, args.large_scan, args.volume)
     except OSError as error:
         parser.exit(1, f"Cannot create fixtures: {error}. Use a fresh --out directory.\n")
 
