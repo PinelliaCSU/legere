@@ -20,7 +20,9 @@ pub enum RangeOutcome {
 }
 
 pub fn parse_range(header: Option<&str>, size: u64) -> RangeOutcome {
-    let Some(raw) = header else { return RangeOutcome::Full };
+    let Some(raw) = header else {
+        return RangeOutcome::Full;
+    };
     let raw = raw.trim();
     if raw.is_empty() {
         return RangeOutcome::Full;
@@ -46,21 +48,27 @@ pub fn parse_range(header: Option<&str>, size: u64) -> RangeOutcome {
 
     let (start, wanted_end) = if start_raw.is_empty() {
         // 后缀形式 bytes=-N：取最后 N 字节。
-        let Ok(suffix) = end_raw.parse::<u64>() else { return RangeOutcome::Invalid };
+        let Ok(suffix) = end_raw.parse::<u64>() else {
+            return RangeOutcome::Invalid;
+        };
         if suffix == 0 {
             return RangeOutcome::Unsatisfiable;
         }
         let start = size.saturating_sub(suffix);
         (start, size - 1)
     } else {
-        let Ok(start) = start_raw.parse::<u64>() else { return RangeOutcome::Invalid };
+        let Ok(start) = start_raw.parse::<u64>() else {
+            return RangeOutcome::Invalid;
+        };
         if start >= size {
             return RangeOutcome::Unsatisfiable;
         }
         if end_raw.is_empty() {
             (start, size - 1)
         } else {
-            let Ok(end) = end_raw.parse::<u64>() else { return RangeOutcome::Invalid };
+            let Ok(end) = end_raw.parse::<u64>() else {
+                return RangeOutcome::Invalid;
+            };
             if end < start {
                 return RangeOutcome::Invalid;
             }
@@ -69,7 +77,10 @@ pub fn parse_range(header: Option<&str>, size: u64) -> RangeOutcome {
     };
 
     let capped_end = wanted_end.min(start.saturating_add(RANGE_MAX_BYTES - 1));
-    RangeOutcome::Partial { start, end: capped_end }
+    RangeOutcome::Partial {
+        start,
+        end: capped_end,
+    }
 }
 
 #[cfg(test)]
@@ -84,38 +95,74 @@ mod tests {
 
     #[test]
     fn simple_range() {
-        assert_eq!(parse_range(Some("bytes=0-99"), 1000), RangeOutcome::Partial { start: 0, end: 99 });
+        assert_eq!(
+            parse_range(Some("bytes=0-99"), 1000),
+            RangeOutcome::Partial { start: 0, end: 99 }
+        );
     }
 
     #[test]
     fn open_ended_range_goes_to_eof() {
-        assert_eq!(parse_range(Some("bytes=100-"), 1000), RangeOutcome::Partial { start: 100, end: 999 });
+        assert_eq!(
+            parse_range(Some("bytes=100-"), 1000),
+            RangeOutcome::Partial {
+                start: 100,
+                end: 999
+            }
+        );
     }
 
     #[test]
     fn end_beyond_eof_is_clamped() {
-        assert_eq!(parse_range(Some("bytes=900-5000"), 1000), RangeOutcome::Partial { start: 900, end: 999 });
+        assert_eq!(
+            parse_range(Some("bytes=900-5000"), 1000),
+            RangeOutcome::Partial {
+                start: 900,
+                end: 999
+            }
+        );
     }
 
     #[test]
     fn start_beyond_eof_is_unsatisfiable() {
-        assert_eq!(parse_range(Some("bytes=1000-"), 1000), RangeOutcome::Unsatisfiable);
-        assert_eq!(parse_range(Some("bytes=5000-6000"), 1000), RangeOutcome::Unsatisfiable);
+        assert_eq!(
+            parse_range(Some("bytes=1000-"), 1000),
+            RangeOutcome::Unsatisfiable
+        );
+        assert_eq!(
+            parse_range(Some("bytes=5000-6000"), 1000),
+            RangeOutcome::Unsatisfiable
+        );
     }
 
     #[test]
     fn invalid_syntax() {
         assert_eq!(parse_range(Some("bytes=abc"), 1000), RangeOutcome::Invalid);
         assert_eq!(parse_range(Some("bytes=10"), 1000), RangeOutcome::Invalid);
-        assert_eq!(parse_range(Some("bytes=100-50"), 1000), RangeOutcome::Invalid);
+        assert_eq!(
+            parse_range(Some("bytes=100-50"), 1000),
+            RangeOutcome::Invalid
+        );
         assert_eq!(parse_range(Some("items=0-10"), 1000), RangeOutcome::Invalid);
-        assert_eq!(parse_range(Some("bytes=0-10,20-30"), 1000), RangeOutcome::Invalid);
+        assert_eq!(
+            parse_range(Some("bytes=0-10,20-30"), 1000),
+            RangeOutcome::Invalid
+        );
     }
 
     #[test]
     fn suffix_range() {
-        assert_eq!(parse_range(Some("bytes=-100"), 1000), RangeOutcome::Partial { start: 900, end: 999 });
-        assert_eq!(parse_range(Some("bytes=-0"), 1000), RangeOutcome::Unsatisfiable);
+        assert_eq!(
+            parse_range(Some("bytes=-100"), 1000),
+            RangeOutcome::Partial {
+                start: 900,
+                end: 999
+            }
+        );
+        assert_eq!(
+            parse_range(Some("bytes=-0"), 1000),
+            RangeOutcome::Unsatisfiable
+        );
     }
 
     #[test]
@@ -132,6 +179,9 @@ mod tests {
 
     #[test]
     fn empty_file_is_unsatisfiable_for_any_range() {
-        assert_eq!(parse_range(Some("bytes=0-10"), 0), RangeOutcome::Unsatisfiable);
+        assert_eq!(
+            parse_range(Some("bytes=0-10"), 0),
+            RangeOutcome::Unsatisfiable
+        );
     }
 }

@@ -350,7 +350,9 @@ fn v1_progress_after_clock_correction_survives_late_saves_and_rollback() {
         1
     );
     let restored: String = back
-        .query_row("SELECT last_opened_at FROM documents WHERE id=1", [], |r| r.get(0))
+        .query_row("SELECT last_opened_at FROM documents WHERE id=1", [], |r| {
+            r.get(0)
+        })
         .unwrap();
     assert_eq!(restored, corrected_at);
 }

@@ -427,7 +427,9 @@ impl IndexService {
                     // Local imports and reader gestures do not affect a
                     // different worker. Only shutdown interrupts this wait.
                     let ctl = service.control.lock().unwrap_or_else(|e| e.into_inner());
-                    let _guard = service.wake.wait_timeout_while(ctl, IDLE_CHECK, |c| !c.closed);
+                    let _guard = service
+                        .wake
+                        .wait_timeout_while(ctl, IDLE_CHECK, |c| !c.closed);
                     continue;
                 }
                 let dirty = service
@@ -435,14 +437,7 @@ impl IndexService {
                     .lock()
                     .unwrap_or_else(|e| e.into_inner())
                     .dirty;
-                service.wait(
-                    revision,
-                    if dirty {
-                        PROGRESS_THROTTLE
-                    } else {
-                        IDLE_CHECK
-                    },
-                );
+                service.wait(revision, if dirty { PROGRESS_THROTTLE } else { IDLE_CHECK });
             }
         });
     }

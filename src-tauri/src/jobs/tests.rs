@@ -807,8 +807,11 @@ fn standby_reports_only_changed_counts_without_consuming_events() {
     observer.poll(&db, &sink).unwrap();
     observer.poll(&db, &sink).unwrap();
     db.transaction(|c| {
-        c.execute("UPDATE documents SET last_opened_at='2026-12-16' WHERE id=?1", [doc])
-            .unwrap();
+        c.execute(
+            "UPDATE documents SET last_opened_at='2026-12-16' WHERE id=?1",
+            [doc],
+        )
+        .unwrap();
         Ok(())
     })
     .unwrap();
@@ -828,7 +831,9 @@ fn standby_reports_only_changed_counts_without_consuming_events() {
     let reports = sink.progress.borrow();
     assert_eq!(reports.len(), 3);
     assert_eq!((reports[1].1.queued, reports[2].1.queued), (1, 0));
-    assert!(reports.iter().all(|(_, s)| s.worker_owner == IndexWorkerOwner::External));
+    assert!(reports
+        .iter()
+        .all(|(_, s)| s.worker_owner == IndexWorkerOwner::External));
     assert!(sink.terminal.borrow().is_empty());
     assert_event(&db, job, JobFinishState::Canceled);
 }

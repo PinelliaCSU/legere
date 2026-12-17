@@ -24,7 +24,7 @@ mod imp {
             "当前环境不支持该功能",
             false,
         )
-            .with_detail("目录选择窗口只实现了 Windows 后端"))
+        .with_detail("目录选择窗口只实现了 Windows 后端"))
     }
 }
 

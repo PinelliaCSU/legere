@@ -23,5 +23,8 @@ pub fn detect(conn: &Connection) -> DbCapabilities {
         let _ = conn.execute_batch("DROP TABLE temp.legere_fts_probe2");
     }
 
-    DbCapabilities { fts5, contentless_delete }
+    DbCapabilities {
+        fts5,
+        contentless_delete,
+    }
 }
