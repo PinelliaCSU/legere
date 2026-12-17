@@ -30,6 +30,7 @@ export class RenderSchedulerImpl implements RenderScheduler {
   private readonly listeners = new Map<number, Set<() => void>>();
   private readonly dirty = new Set<number>();
   private notificationFrame = 0;
+  private resumeEdges = false;
   private protectedBytes = 0;
   private readonly inFlight = new Map<string, { cancel?: () => void; pixels: number }>();
   private readonly bitmaps = new BoundedLru<TileBitmap, string>(DEFAULT_BUDGET.cacheBytes);
@@ -71,6 +72,7 @@ export class RenderSchedulerImpl implements RenderScheduler {
     this.doc = doc;
     if (this.notificationFrame) cancelAnimationFrame(this.notificationFrame);
     this.notificationFrame = 0;
+    this.resumeEdges = false;
     this.dirty.clear();
     for (const page of this.listeners.values()) for (const cb of page) cb();
   }
@@ -164,6 +166,10 @@ export class RenderSchedulerImpl implements RenderScheduler {
       const changed = Array.from(this.dirty);
       this.dirty.clear();
       for (const no of changed) for (const cb of this.listeners.get(no) ?? []) cb();
+      if (this.resumeEdges) {
+        this.resumeEdges = false;
+        this.pump();
+      }
     };
     if (typeof requestAnimationFrame === "undefined") publish();
     else this.notificationFrame = requestAnimationFrame(publish);
@@ -268,6 +274,12 @@ export class RenderSchedulerImpl implements RenderScheduler {
       if (tile.visible) awaitingVisible = true;
       else if (awaitingVisible || this.protectedBytes >= this.budget.cacheBytes) break;
       if (this.inFlight.has(tile.key) || (!tile.visible && this.finishedPrefetch.has(tile.key))) continue;
+      // A clipped scan can resample the whole image on each replay. Let the
+      // page receive its finished tiles before starting work on its margins.
+      if (!tile.visible && this.notificationFrame && this.dirty.has(tile.pageNo)) {
+        this.resumeEdges = true;
+        continue;
+      }
       void this.render(this.doc, tile);
     }
   }

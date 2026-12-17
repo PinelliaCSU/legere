@@ -313,6 +313,85 @@ describe("调度器准入与去重（P0-1）", () => {
   });
 });
 
+describe("tile delivery before same-page edge work", () => {
+  function setup() {
+    const frames = new Map<number, FrameRequestCallback>();
+    let id = 0;
+    vi.stubGlobal("requestAnimationFrame", (fn: FrameRequestCallback) => {
+      frames.set(++id, fn);
+      return id;
+    });
+    vi.stubGlobal("cancelAnimationFrame", (n: number) => frames.delete(n));
+    const frame = () => {
+      const batch = Array.from(frames.values());
+      frames.clear();
+      for (const fn of batch) fn(performance.now());
+    };
+    const doc = new FakeDocument();
+    const scheduler = createRenderScheduler();
+    const deliveries: number[] = [];
+    scheduler.setDocument(doc);
+    scheduler.setBudget({ maxConcurrent: 3, prefetchPages: 0 });
+    scheduler.subscribe(1, () => deliveries.push(doc.renderCalls.length));
+    const moveTo = (page: number) => {
+      const box = { ...pages(page)[page - 1]!, left: 0, top: 0, width: 2380, height: 3368 };
+      scheduler.setViewport({ ...viewport(0), mode: "single", scale: 4, currentPage: page,
+        viewportWidth: 1400, viewportHeight: 1300, pages: [box] });
+    };
+    const close = () => {
+      scheduler.dispose();
+      vi.unstubAllGlobals();
+    };
+    return { scheduler, doc, deliveries, moveTo, frame, close };
+  }
+
+  it("delivers the four visible tiles in a single frame before drawing the five margins", async () => {
+    const { scheduler, doc, deliveries, moveTo, frame, close } = setup();
+    try {
+      moveTo(1);
+      await flush();
+      expect(scheduler.getPageState(1)?.state).toBe("ready");
+      expect(scheduler.getPageState(1)?.tiles).toHaveLength(4);
+      expect(doc.renderCalls).toHaveLength(4);
+      expect(deliveries).toEqual([]);
+      frame();
+      await flush();
+      frame();
+      expect(deliveries).toEqual([4]);
+      expect(doc.renderCalls).toHaveLength(9);
+      expect(scheduler.metrics().inFlight).toBe(0);
+    } finally { close(); }
+  });
+
+  it("honors a new plan without waiting for an old delivery or restarting its margins", async () => {
+    const { scheduler, doc, moveTo, frame, close } = setup();
+    try {
+      moveTo(1);
+      await flush();
+      moveTo(2);
+      await flush();
+      expect(scheduler.getPageState(2)?.state).toBe("ready");
+      expect(doc.renderCalls.filter(n => n === 2)).toHaveLength(9);
+      frame();
+      await flush();
+      expect(doc.renderCalls.filter(n => n === 1)).toHaveLength(4);
+    } finally { close(); }
+  });
+
+  it("drops queued margin work when the document closes before the frame", async () => {
+    const { scheduler, doc, moveTo, frame, close } = setup();
+    try {
+      moveTo(1);
+      await flush();
+      scheduler.setDocument(null);
+      frame();
+      await flush();
+      expect(doc.renderCalls).toHaveLength(4);
+      expect(scheduler.metrics().bitmapBytes).toBe(0);
+    } finally { close(); }
+  });
+});
+
 describe("bitmap fallback and cache lifetime", () => {
   it("keeps the old bitmap until the visible tiles arrive and reuses it on zoom-out", async () => {
     const scheduler = createRenderScheduler();

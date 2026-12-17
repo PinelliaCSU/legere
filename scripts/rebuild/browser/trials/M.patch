@@ -1,0 +1,19 @@
+diff --git a/src/render/scheduler.ts b/src/render/scheduler.ts
+--- a/src/render/scheduler.ts
++++ b/src/render/scheduler.ts
+@@ -32,0 +33 @@ export class RenderSchedulerImpl implements RenderScheduler {
++  private resumeEdges = false;
+@@ -73,0 +75 @@ export class RenderSchedulerImpl implements RenderScheduler {
++    this.resumeEdges = false;
+@@ -166,0 +169,4 @@ export class RenderSchedulerImpl implements RenderScheduler {
++      if (this.resumeEdges) {
++        this.resumeEdges = false;
++        this.pump();
++      }
+@@ -270,0 +277,6 @@ export class RenderSchedulerImpl implements RenderScheduler {
++      // A clipped scan can resample the whole image on each replay. Let the
++      // page receive its finished tiles before starting work on its margins.
++      if (!tile.visible && this.notificationFrame && this.dirty.has(tile.pageNo)) {
++        this.resumeEdges = true;
++        continue;
++      }

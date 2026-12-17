@@ -3,6 +3,8 @@
   sessionStorage.setItem("legere.perf", "1")
   const result = window.__reading = { requests: [], longTasks: [], layoutMs: [], peakSlots: 0, transport: [] }
   const now = () => Math.round(performance.now() * 10) / 10
+  const scan = window.__pageSize?.[0] === 1000 && window.__pageSize[1] === 1400
+  if (scan) result.scanTiles = { starts: [], ready: [], visible: [] }
   // Preserve the browser clock. Only a numeric id crosses the process
   // boundary. Never store a URL, a file path or the response content.
   const fetchNative = window.fetch.bind(window)
@@ -28,6 +30,10 @@
     if (["open", "document", "target", "measured"].includes(e.event)) result[e.event] ??= now()
     if (e.event === "layout") result.layoutMs.push(e.ms)
     if (e.event === "measure" || e.event === "target") result.requests.push(e.pageNo)
+    if (scan && e.pageNo === window.__target) {
+      if (e.event === "tile-start") result.scanTiles.starts.push(now())
+      if (e.event === "tile-ready") result.scanTiles.ready.push(now())
+    }
   })
   new PerformanceObserver(list => {
     for (const item of list.getEntries()) result.longTasks.push(Math.round(item.duration))
@@ -86,6 +92,9 @@
       if (Number(reader.querySelector(".lg-page-capsule b")?.textContent) === n) {
         const item = window.__paper(n, window.__pageSize && [...window.__pageSize,1.5])
         if (item) {
+          if (scan && item.visible !== result.scanTiles.visible.at(-1)?.count) {
+            result.scanTiles.visible.push({ count: item.visible, time: now() })
+          }
           if (item.visible && !result.first) {
             result.first = now()
             result.firstPages = [...new Set(result.requests)]

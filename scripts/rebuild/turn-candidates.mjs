@@ -9,15 +9,17 @@ import { fileURLToPath } from 'node:url'
 
 const root = await realpath(fileURLToPath(new URL('../../', import.meta.url)))
 const temp = join(root,'.tmp','rebuild')
-const commit = 'f094f0ef190482f77973cf6935f91f5d4b14e57b'
 const args = process.argv.slice(2)
+const scan = args.includes('--scan')
+const commit = scan ? '413a64fe6f24c099ea0591f301fbfc84617c2f1f' : 'f094f0ef190482f77973cf6935f91f5d4b14e57b'
 const dry = args.includes('--dry')
-const cases = args.filter(a=>a!=='--dry')
-assert(cases.length && cases.every(c=>['A','B','D','BD','F','FD','L','G','BG','FG','FDG',
-  'BH','BJ','BJD','BJG','BJDG','BHG','BHJ','BHJDG','BGK','FGK'].includes(c)), 'Unknown isolated candidate')
+const cases = args.filter(a=>a!=='--dry' && a!=='--scan')
+const variants = scan ? ['A','M'] : ['A','B','D','BD','F','FD','L','G','BG','FG','FDG',
+  'BH','BJ','BJD','BJG','BJDG','BHG','BHJ','BHJDG','BGK','FGK']
+assert(cases.length && cases.every(c=>variants.includes(c)), 'Unknown isolated candidate')
 await mkdir(temp,{recursive:true})
 assert.equal(await realpath(temp),resolve(temp))
-const folder = await mkdtemp(join(temp,'turns-'))
+const folder = await mkdtemp(join(temp,scan?'scan-':'turns-'))
 const src = join(folder,'app')
 const archive = join(folder,'source.tar')
 const run = (file,...args) => execFileSync(file,args,{cwd:root,windowsHide:true,stdio:'inherit'})
@@ -50,6 +52,7 @@ for (const id of cases) {
   const schedulerText = (await readFile(scheduler,'utf8')).replaceAll('\r\n','\n')
   if (id.includes('D')) assert(schedulerText.includes('}, request);\n    if (!request?.layer'))
   if (id.includes('J')) assert(schedulerText.includes('const holdExact = this.deferPreviewExact()'))
+  if (id.includes('M')) assert(schedulerText.includes('this.resumeEdges = true;'))
   for (const [key,file] of Object.entries(paths)) record[key]=await sha(file)
   if (!dry) {
     const target = join(temp,'d3-target')
