@@ -26,13 +26,31 @@ const DEFAULT_PAUSE_AFTER_MS = 150;
 const DEFAULT_RESUME_AFTER_MS = 1500;
 
 let pending: Promise<void> = Promise.resolve();
+let generation = 0;
+let recovery: ReturnType<typeof setTimeout> | undefined;
 
-function callIndexPause(paused: boolean): Promise<void> {
+function callIndexPause(paused: boolean, backoff = 250): Promise<void> {
+  const request = ++generation;
+  clearTimeout(recovery);
+  recovery = undefined;
   const invoke = async (): Promise<void> => {
     const send = () => call(CMD.INDEX_PAUSE, { paused, source: "reader" });
-    // A release retry belongs to this request. It must not run after another
-    // session's subsequent pause.
-    await (paused ? send() : send().catch(send));
+    try {
+      // One immediate release retry stays in the serialized command.
+      await (paused ? send() : send().catch(send));
+    } catch (error) {
+      // A timeout can mean a lost reply even when the pause took effect.
+      // Recover only the reader flag, including after disposal. A later
+      // interaction supersedes this timer across the whole window.
+      if (request === generation) {
+        recovery = setTimeout(() => {
+          if (request === generation) void callIndexPause(false, Math.min(backoff * 2, 30_000));
+        }, backoff);
+      }
+      // Keep the local desired state released while its retry is pending.
+      // A failed pause, on the other hand, can be requested next interaction.
+      if (paused) throw error;
+    }
   };
   pending = pending.then(invoke, invoke);
   return pending;

@@ -77,6 +77,57 @@ describe("阅读让位（P2-2）", () => {
     yieldTo.dispose();
   });
 
+  it("离开后连续恢复失败，只保留一个退避重试，成功后停止", async () => {
+    call.mockReset().mockResolvedValueOnce(undefined);
+    for (let i = 0; i < 4; ++i) call.mockRejectedValueOnce(new Error("lost reply"));
+    call.mockResolvedValue(undefined);
+    const reader = createIndexYield();
+    reader.notifyInteraction();
+    await vi.advanceTimersByTimeAsync(150);
+    reader.dispose();
+    await vi.advanceTimersByTimeAsync(249);
+    expect(call).toHaveBeenCalledTimes(3);
+    expect(vi.getTimerCount()).toBe(1);
+    await vi.advanceTimersByTimeAsync(500);
+    expect(call).toHaveBeenCalledTimes(5);
+    expect(vi.getTimerCount()).toBe(1);
+    await vi.advanceTimersByTimeAsync(61_000);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(call.mock.calls).toEqual([true, false, false, false, false, false].map(paused =>
+      ["index_pause", { paused, source: "reader" }]));
+  });
+
+  it("新书开始交互时撤销旧书的延迟恢复", async () => {
+    const lost = new Error("busy");
+    call.mockReset().mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(lost).mockRejectedValueOnce(lost).mockResolvedValue(undefined);
+    const old = createIndexYield();
+    old.notifyInteraction();
+    await vi.advanceTimersByTimeAsync(150);
+    old.dispose();
+    await vi.advanceTimersByTimeAsync(1);
+    const next = createIndexYield();
+    next.notifyInteraction();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(call.mock.calls.map(args => args[1].paused)).toEqual([true, false, false, true]);
+    next.dispose();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(call.mock.calls.map(args => args[1].paused)).toEqual([true, false, false, true, false]);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("暂停回复丢失后即使立即退出也会释放阅读标记", async () => {
+    call.mockReset().mockRejectedValueOnce(new Error("timeout")).mockResolvedValue(undefined);
+    const reader = createIndexYield();
+    reader.notifyInteraction();
+    await vi.advanceTimersByTimeAsync(150);
+    reader.dispose();
+    await vi.advanceTimersByTimeAsync(250);
+    expect(call.mock.calls).toEqual([true, false].map(paused =>
+      ["index_pause", { paused, source: "reader" }]));
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("跨书串行发送阅读暂停，旧书恢复重试不能越过新书暂停", async () => {
     vi.useRealTimers();
     let release!: () => void;
