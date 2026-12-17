@@ -47,6 +47,7 @@ pub struct Db {
     write: Mutex<Connection>,
     readers: Mutex<Vec<Connection>>,
     capabilities: DbCapabilities,
+    pub(crate) future_files: crate::library::scan::FutureFiles,
 }
 
 // Retain a few warm SQLite schemas. A fifth concurrent reader must never wait
@@ -70,6 +71,7 @@ impl Db {
             write: Mutex::new(conn),
             readers: Mutex::new(Vec::with_capacity(MAX_IDLE_READERS)),
             capabilities,
+            future_files: Default::default(),
         })
     }
 

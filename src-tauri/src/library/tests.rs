@@ -115,6 +115,59 @@ fn far_future() -> i64 {
 }
 
 #[test]
+fn far_future_files_settle_independently_across_roots_and_replacements() {
+    use std::time::{Duration, SystemTime};
+
+    let base = temp_dir("clock-skew");
+    let db = Db::open(&base.join("isolated.db")).unwrap();
+    let future = SystemTime::now() + Duration::from_secs(86_400);
+    let create = |dir: &Path, name: &str| {
+        write_pdf(dir, name, b"test");
+        std::fs::File::options()
+            .write(true)
+            .open(dir.join(name))
+            .unwrap()
+            .set_modified(future)
+            .unwrap();
+    };
+    let root = |name: &str| {
+        let dir = base.join(name);
+        create(&dir, "stable.pdf");
+        let id = db
+            .transaction(|c| SqlRepos.add(c, &dir.to_string_lossy().replace('\\', "/"), name))
+            .unwrap()
+            .id;
+        (id, dir)
+    };
+    let (a, first) = root("first");
+    let (b, second) = root("second");
+    create(&first, "changed.pdf");
+    let scan = |id, dir: &Path| super::scan::scan_root(&db, id, dir).unwrap();
+    let pending = scan(a, &first);
+    assert_eq!((pending.added, pending.settling), (0, 2));
+    assert_eq!(pending.retry_in, Some(Duration::from_secs(2)));
+    assert_eq!(scan(b, &second).settling, 1);
+    std::thread::sleep(Duration::from_secs(2));
+
+    // Change just the native identity, retaining both size and modification time.
+    std::fs::rename(first.join("changed.pdf"), first.join("previous")).unwrap();
+    create(&first, "changed.pdf");
+    let partial = scan(a, &first);
+    assert_eq!((partial.added, partial.settling), (1, 1));
+    assert_eq!(scan(b, &second).added, 1);
+    let stable = scan(b, &second);
+    assert_eq!((stable.added, stable.updated, stable.settling), (0, 0, 0));
+    assert_eq!(stable.retry_in, None);
+    db.with_read(|c| {
+        let records = SqlRepos.facts_by_root(c, a)?;
+        assert_eq!(records.len(), 1);
+        assert_eq!(records[0].rel_path, "stable.pdf");
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
 fn scan_end_to_end_add_update_remove_revive() {
     let lib = temp_dir("lib");
     let data_dir = temp_dir("db");

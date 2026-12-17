@@ -16,6 +16,7 @@ use crate::{
     },
     error::{ApiError, ApiErrorCode},
     jobs::store::{canceled, enqueue, ensure_owner, yield_if_needed, Job},
+    library::scan::{clock_ms, settle_deadline},
 };
 
 use super::{
@@ -93,9 +94,9 @@ impl Batch {
 /// intact until a scanner can associate both ends of the move. The deadline
 /// survives process exits. A normal watcher scan supersedes the probe.
 fn schedule_recheck(db: &Db, job: &Job, observed: Option<&FileVersion>) -> Result<(), ApiError> {
-    let now = crate::library::scan::clock_ms();
+    let now = clock_ms();
     let (size, mtime, due) = match observed {
-        Some(v) => (v.size, v.mtime, v.mtime.saturating_add(2000)),
+        Some(v) => (v.size, v.mtime, settle_deadline(v.mtime, now)),
         None => (job.size, job.mtime, now.saturating_add(2000)),
     };
     db.transaction(|c| {
@@ -178,7 +179,7 @@ fn open_verified(
             // gets the event. Leave the job durable but skip it until stable.
             c.execute(
                 "UPDATE indexing_jobs SET ready_at_ms=?1 WHERE id=?2 AND state='queued'",
-                params![version.mtime.saturating_add(2000), next],
+                params![settle_deadline(version.mtime, clock_ms()), next],
             )
             .map_err(|e| db_err("安排未稳定文件复查失败", e))?;
             Ok(())

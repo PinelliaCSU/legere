@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use rusqlite::{params, Connection};
+use sha2::{Digest, Sha256};
 
 use crate::db::repo::{path_key, set_file_identity, DocFact, DocumentRepo, NewDocument, SqlRepos};
 use crate::db::{db_err, io_err, now_utc, Db};
@@ -14,6 +15,20 @@ use crate::index::source::{same_saved_file, stable_file_key, FileVersion};
 
 const SETTLE_MS: i64 = 2_000;
 const WRITE_BATCH: usize = 64;
+const MAX_CLOCK_SKEW_MS: i64 = 5 * 60_000;
+const SETTLE: Duration = Duration::from_millis(SETTLE_MS as u64);
+
+// For a freshly observed version on a machine with a corrected clock, never
+// schedule the worker years in the future. It revalidates the whole version
+// when it takes the job. Small skews keep the usual mtime-based protection.
+pub(crate) fn settle_deadline(mtime: i64, now: i64) -> i64 {
+    let base = if mtime.saturating_sub(now) > MAX_CLOCK_SKEW_MS {
+        now
+    } else {
+        mtime
+    };
+    base.saturating_add(SETTLE_MS)
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FoundFile {
@@ -40,6 +55,7 @@ pub struct ScanOutcome {
 #[derive(Default)]
 struct Inventory {
     found: Vec<FoundFile>,
+    future: Vec<FoundFile>,
     settling: HashMap<String, String>,
     retry_in: Option<Duration>,
     incomplete: bool,
@@ -113,12 +129,17 @@ fn inventory(
                 }
             };
             let age = now_ms.saturating_sub(version.mtime);
-            // A queued metadata probe has already passed its persisted
-            // settlement deadline. A further change still starts a new wait.
+            // A due probe normally passed mtime + SETTLE_MS. A corrected
+            // deadline may expire while mtime is still in the future and
+            // cannot verify a replacement of equal length and timestamp.
             let due_here = due.is_some_and(|job| {
-                job.path == path && job.size == version.size && job.mtime == version.mtime
+                version.mtime <= now_ms
+                    && job.path == path
+                    && job.size == version.size
+                    && job.mtime == version.mtime
             });
-            if age < SETTLE_MS && !due_here {
+            let skewed = age < -MAX_CLOCK_SKEW_MS;
+            if !skewed && age < SETTLE_MS && !due_here {
                 result
                     .settling
                     .insert(path_key(&rel_path), version.identity);
@@ -127,16 +148,184 @@ fn inventory(
                 result.retry_in = Some(result.retry_in.map_or(delay, |old| old.min(delay)));
                 continue;
             }
-            result.found.push(FoundFile {
+            let file = FoundFile {
                 rel_path,
                 abs_path: path.to_string_lossy().replace('\\', "/"),
                 size_bytes: version.size,
                 mtime_ms: version.mtime,
                 identity: version.identity,
-            });
+            };
+            // A move probe may refer to the old native identity at the same
+            // path. Size and mtime alone cannot confirm a future-dated file.
+            if skewed {
+                result.future.push(file);
+            } else {
+                result.found.push(file);
+            }
         }
     }
     Ok(result)
+}
+
+// Only anomalous timestamps need cross-scan state. Keep a rotating window of
+// fingerprints, not paths or per-library snapshots. Nothing is written to disk.
+const FUTURE_BATCH: usize = 512;
+const FUTURE_ROOTS: usize = 64;
+const ROOT_WINDOW: Duration = Duration::from_secs(120);
+
+struct FutureBatch {
+    admitted: Instant,
+    observed: Instant,
+    cursor: usize,
+    whole: Option<[u8; 32]>,
+    versions: HashSet<[u8; 32]>,
+}
+
+#[derive(Default)]
+pub(crate) struct FutureFiles(Mutex<HashMap<i64, FutureBatch>>);
+
+impl FutureFiles {
+    fn settle(
+        &self,
+        root: i64,
+        existing: &[DocFact],
+        inventory: &mut Inventory,
+        now_ms: i64,
+        started: Instant,
+        finished: Instant,
+    ) {
+        // root_lock serializes this root. Never hold the shared lock while
+        // inspecting files, hashing identities or waiting on a database.
+        let mut roots = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let previous = roots.remove(&root);
+        // A removed or offline root may never call settle again.
+        roots.retain(|_, p| finished.saturating_duration_since(p.observed) < ROOT_WINDOW);
+        drop(roots);
+        if inventory.future.is_empty() {
+            return;
+        }
+
+        let known: HashSet<_> = existing
+            .iter()
+            .filter(|f| {
+                f.deleted_at.is_none() && f.mtime_ms.saturating_sub(now_ms) > MAX_CLOCK_SKEW_MS
+            })
+            .map(|f| {
+                (
+                    &f.abs_path,
+                    f.file_identity.as_deref(),
+                    f.size_bytes,
+                    f.mtime_ms,
+                )
+            })
+            .collect();
+        // Count only the interval between walks. A slow first inventory is
+        // not proof that the file at the end of the walk was stable.
+        let waiting = previous
+            .as_ref()
+            .filter(|p| started.saturating_duration_since(p.observed) < SETTLE);
+        let mut files = Vec::new();
+        for file in std::mem::take(&mut inventory.future) {
+            let key = (
+                &file.abs_path,
+                Some(file.identity.as_str()),
+                file.size_bytes,
+                file.mtime_ms,
+            );
+            if known.contains(&key) {
+                inventory.found.push(file);
+                continue;
+            }
+            let version: [u8; 32] = Sha256::new()
+                .chain_update(file.abs_path.as_bytes())
+                .chain_update([0])
+                .chain_update(file.identity.as_bytes())
+                .chain_update([0])
+                .chain_update(file.size_bytes.to_le_bytes())
+                .chain_update(file.mtime_ms.to_le_bytes())
+                .finalize()
+                .into();
+            files.push((file, version));
+        }
+        if files.is_empty() {
+            return;
+        }
+        let count = files.len();
+        let cursor = previous.as_ref().map_or(0, |p| p.cursor % count);
+        let mut whole = None;
+        if count > FUTURE_BATCH {
+            // A whole library with bad timestamps (including large rename
+            // cycles) can settle in two walks regardless of directory order.
+            files.sort_unstable_by(|(a, _), (b, _)| a.abs_path.cmp(&b.abs_path));
+            let mut hash = Sha256::new();
+            for (_, version) in &files {
+                hash.update(version);
+            }
+            let digest = hash.finalize().into();
+            let same = previous.as_ref().and_then(|p| p.whole) == Some(digest);
+            if same && waiting.is_none() {
+                inventory
+                    .found
+                    .extend(files.into_iter().map(|(file, _)| file));
+                return;
+            }
+            if same || waiting.is_none() {
+                whole = Some(digest);
+            }
+            // A changing file cannot stall every other candidate. Rotate
+            // the per-file window when the whole inventory is not stable.
+            files.rotate_left(cursor);
+        }
+        let mut next = FutureBatch {
+            admitted: previous.as_ref().map_or(finished, |p| p.admitted),
+            observed: waiting.map_or(finished, |p| p.observed),
+            cursor,
+            whole,
+            versions: HashSet::new(),
+        };
+        let mut delayed = false;
+        for (i, (file, version)) in files.into_iter().enumerate() {
+            let seen = previous
+                .as_ref()
+                .is_some_and(|p| p.versions.contains(&version));
+            if seen && waiting.is_none() {
+                inventory.found.push(file);
+                continue;
+            }
+            // An early watcher notification can invalidate an observation,
+            // but must not lend the old deadline to a newly seen version.
+            if seen || (waiting.is_none() && next.versions.len() < FUTURE_BATCH) {
+                next.versions.insert(version);
+                if waiting.is_none() {
+                    next.cursor = (cursor + i + 1) % count;
+                }
+            }
+            delayed = true;
+            inventory
+                .settling
+                .insert(path_key(&file.rel_path), file.identity);
+        }
+        if delayed {
+            inventory.retry_in = Some(inventory.retry_in.map_or(SETTLE, |d| d.min(SETTLE)));
+            // Preserve the rotation cursor even when an early notification
+            // invalidated every member of a busy window. An empty set cannot
+            // authorize any version, but restarting at zero would starve later files.
+            let mut roots = self.0.lock().unwrap_or_else(|e| e.into_inner());
+            if roots.len() == FUTURE_ROOTS {
+                // Give a waiting root a turn even when every occupied slot
+                // contains a continuously changing file. Never evict a new
+                // round simply because several roots alternate every second.
+                let oldest = roots
+                    .iter()
+                    .filter(|(_, p)| finished.saturating_duration_since(p.admitted) >= ROOT_WINDOW)
+                    .min_by_key(|(_, p)| p.admitted)
+                    .map(|(&id, _)| id);
+                let Some(id) = oldest else { return };
+                roots.remove(&id);
+            }
+            roots.insert(root, next);
+        }
+    }
 }
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -271,6 +460,19 @@ fn reconcile(
                     dependents.insert(old.id, fact.id);
                     d.displaced.insert(fact.id, old.id);
                 }
+            }
+        } else if incomplete {
+            // The previous book could have moved into the unreadable subtree.
+            // Keep its identity until a complete scan can distinguish that move
+            // from an atomic save in place. Both watcher and probe retry partial scans.
+            if let Some(old) = occupant.filter(|old| {
+                old.deleted_at.is_none()
+                    && old
+                        .file_identity
+                        .as_deref()
+                        .is_some_and(|id| stable_file_key(id) != stable_file_key(&file.identity))
+            }) {
+                protected.insert(old.id);
             }
         }
         bindings.push((file, source, occupant));
@@ -543,9 +745,17 @@ pub(crate) fn scan_checked(
         Ok(())
     })?;
     let started = Instant::now();
-    let inventory = inventory(path, now_ms, probe)?;
+    let mut inventory = inventory(path, now_ms, probe)?;
     let walk_us = started.elapsed().as_micros() as u64;
     let existing = db.with_read(|conn| SqlRepos.facts_by_root(conn, id))?;
+    db.future_files.settle(
+        id,
+        &existing,
+        &mut inventory,
+        now_ms,
+        started,
+        Instant::now(),
+    );
     let changes = reconcile(
         &existing,
         &inventory.found,
@@ -655,4 +865,215 @@ pub fn ensure_root_dir(path: &str) -> Result<PathBuf, ApiError> {
         );
     }
     Ok(p)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn file(path: &str, identity: &str, size: i64) -> FoundFile {
+        FoundFile {
+            rel_path: path.into(),
+            abs_path: format!("C:/library/{path}"),
+            size_bytes: size,
+            mtime_ms: 100,
+            identity: identity.into(),
+        }
+    }
+
+    fn active(id: i64, file: FoundFile) -> DocFact {
+        DocFact {
+            id,
+            rel_path_key: path_key(&file.rel_path),
+            rel_path: file.rel_path,
+            abs_path: file.abs_path,
+            size_bytes: file.size_bytes,
+            mtime_ms: file.mtime_ms,
+            file_identity: Some(file.identity),
+            deleted_at: None,
+        }
+    }
+
+    fn observe(
+        state: &FutureFiles,
+        root: i64,
+        mut files: Vec<FoundFile>,
+        start: Instant,
+        end: Instant,
+    ) -> Inventory {
+        for file in &mut files {
+            file.mtime_ms = MAX_CLOCK_SKEW_MS + 86_400_000;
+        }
+        let mut inventory = Inventory {
+            future: files,
+            ..Inventory::default()
+        };
+        state.settle(root, &[], &mut inventory, 0, start, end);
+        inventory
+    }
+
+    #[test]
+    fn future_observations_require_two_seconds_between_walks_and_do_not_bridge_a_gap() {
+        let state = FutureFiles::default();
+        let start = Instant::now();
+        let end = start + Duration::from_secs(20);
+        let book = || vec![file("a.pdf", "volume-1", 10)];
+        assert_eq!(observe(&state, 1, book(), start, end).settling.len(), 1);
+        let early = end + SETTLE - Duration::from_millis(1);
+        assert!(observe(&state, 1, book(), early, early).found.is_empty());
+        observe(&state, 1, vec![], early, early);
+        let next = end + SETTLE;
+        assert!(observe(&state, 1, book(), next, next).found.is_empty());
+        let ready = next + SETTLE;
+        assert_eq!(observe(&state, 1, book(), ready, ready).found.len(), 1);
+        assert!(state.0.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn a_stable_future_rename_cycle_larger_than_the_window_settles_together() {
+        let state = FutureFiles::default();
+        let count = FUTURE_BATCH + 1;
+        let mut files: Vec<_> = (0..count)
+            .map(|i| file(&format!("{i:04}.pdf"), &format!("v-{i}"), 10))
+            .collect();
+        let start = Instant::now();
+        let ready = start + SETTLE;
+        let early = ready - Duration::from_millis(1);
+        assert!(observe(&state, 1, files.clone(), start, start)
+            .found
+            .is_empty());
+        files.reverse();
+        assert!(observe(&state, 1, files.clone(), early, early)
+            .found
+            .is_empty());
+        let settled = observe(&state, 1, files, ready, ready);
+        assert_eq!(settled.found.len(), count);
+        assert!(settled.retry_in.is_none());
+        let existing: Vec<_> = (0..count)
+            .map(|i| {
+                let mut old = settled.found[i].clone();
+                old.identity
+                    .clone_from(&settled.found[(i + 1) % count].identity);
+                active(i as i64 + 1, old)
+            })
+            .collect();
+        assert_eq!(diff(&existing, &settled.found).moved.len(), count);
+    }
+
+    #[test]
+    fn early_changes_invalidate_the_whole_future_fingerprint_even_if_reverted() {
+        let state = FutureFiles::default();
+        let files: Vec<_> = (0..=FUTURE_BATCH)
+            .map(|i| file(&format!("{i:04}.pdf"), &format!("v-{i}"), 10))
+            .collect();
+        let start = Instant::now();
+        let ready = start + SETTLE;
+        let early = ready - Duration::from_millis(1);
+        for changed in [0, FUTURE_BATCH] {
+            let root = changed as i64;
+            observe(&state, root, files.clone(), start, start);
+            let mut modified = files.clone();
+            modified[changed].identity = "new-object".into();
+            assert!(observe(&state, root, modified, early, early)
+                .found
+                .is_empty());
+            let partial = observe(&state, root, files.clone(), ready, ready);
+            assert!(partial.settling.contains_key(&files[changed].rel_path));
+            assert!(partial.retry_in.is_some());
+            let later = ready + SETTLE;
+            let settled = observe(&state, root, files.clone(), later, later);
+            assert_eq!(settled.found.len(), files.len());
+        }
+    }
+
+    #[test]
+    fn future_observations_rotate_past_a_full_window_of_unstable_files() {
+        let state = FutureFiles::default();
+        let mut now = Instant::now();
+        for round in 0..3 {
+            let mut files: Vec<_> = (0..FUTURE_BATCH)
+                .map(|i| file(&format!("a{i}.pdf"), &format!("v-{i}-{round}"), 10))
+                .collect();
+            files.push(file("z.pdf", "stable", 10));
+            if round == 1 {
+                files.reverse();
+            }
+            // Every file in the first window changes before its deadline.
+            // Losing the cursor here would repeatedly select the same 512.
+            if round > 0 {
+                let early = now - SETTLE / 2;
+                assert!(observe(&state, 1, files.clone(), early, early)
+                    .found
+                    .is_empty());
+            }
+            let inventory = observe(&state, 1, files, now, now);
+            if round == 2 {
+                assert_eq!(inventory.found.len(), 1);
+                assert_eq!(inventory.found[0].rel_path, "z.pdf");
+            } else {
+                assert!(inventory.found.is_empty());
+            }
+            assert!(state.0.lock().unwrap()[&1].versions.len() <= FUTURE_BATCH);
+            now += SETTLE;
+        }
+    }
+
+    #[test]
+    fn future_observations_bound_active_roots_and_expire_removed_roots() {
+        let state = FutureFiles::default();
+        let start = Instant::now();
+        for round in 0..=1 {
+            let now = start + (ROOT_WINDOW / 2) * round;
+            for id in 1..=FUTURE_ROOTS as i64 {
+                let files = vec![file("a.pdf", &format!("v-{id}-{round}"), 10)];
+                assert!(observe(&state, id, files, now, now).found.is_empty());
+            }
+        }
+        let waiting = || vec![file("extra.pdf", "other", 11)];
+        let now = start + ROOT_WINDOW;
+        assert!(observe(&state, 0, waiting(), now, now).retry_in.is_some());
+        assert_eq!(state.0.lock().unwrap().len(), FUTURE_ROOTS);
+        let ready = now + SETTLE;
+        assert_eq!(observe(&state, 0, waiting(), ready, ready).found.len(), 1);
+        let later = ready + ROOT_WINDOW;
+        observe(&state, 0, vec![], later, later);
+        assert!(state.0.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn incomplete_scan_cannot_transfer_reading_data_to_a_replacement() {
+        // The original book moved into a temporarily unreadable directory.
+        // A different book already occupies its path, even with matching size/mtime.
+        let existing = [
+            active(1, file("a.pdf", "volume-1", 10)),
+            active(2, file("b.pdf", "volume-2", 20)),
+        ];
+        let replacement = file("a.pdf", "volume-3", 10);
+        let edited = file("b.pdf", "volume-2", 21);
+        let added = file("c.pdf", "volume-4", 30);
+        let partial = reconcile(
+            &existing,
+            &[replacement.clone(), edited.clone(), added.clone()],
+            &HashMap::new(),
+            true,
+        );
+        assert_eq!(
+            partial,
+            ScanDiff {
+                insert: vec![added],
+                update: vec![(2, edited)],
+                ..ScanDiff::default()
+            }
+        );
+
+        // When the directory reappears, only the moved book retains ID 1.
+        let moved = file("sub/a.pdf", "volume-1", 10);
+        let recovered = diff(&existing[..1], &[replacement.clone(), moved.clone()]);
+        assert_eq!(recovered.moved, vec![(1, moved)]);
+        assert_eq!(recovered.insert, vec![replacement.clone()]);
+
+        // A complete scan without a move still permits an atomic revision in place.
+        let revised = diff(&existing[..1], std::slice::from_ref(&replacement));
+        assert_eq!(revised.update, vec![(1, replacement)]);
+    }
 }

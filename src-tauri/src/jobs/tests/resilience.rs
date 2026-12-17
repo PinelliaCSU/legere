@@ -141,6 +141,77 @@ fn finish(db: &Db, books: i64) {
 }
 
 #[test]
+fn extreme_clock_skew_cannot_park_a_reindex_or_move_probe_until_tomorrow() {
+    use crate::library::scan::clock_ms;
+
+    for replace in [false, true] {
+        let (_base, db, _root, dir, a, _) = fixture();
+        let path = dir.join("a.pdf");
+        if replace {
+            fs::rename(&path, path.with_extension("previous")).unwrap();
+            pdf(&path, "replacement");
+        }
+        fs::File::options()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_modified(SystemTime::now() + Duration::from_secs(86_400))
+            .unwrap();
+        let before = clock_ms();
+        assert!(IndexService::new().tick(&db, None).unwrap());
+        let after = clock_ms();
+        let due = scalar(
+            &db,
+            "SELECT ready_at_ms FROM indexing_jobs WHERE priority=0 AND state='queued'",
+        );
+        assert!((before + 2000..=after + 2000).contains(&due), "due={due}");
+        check(&db, a, "a.pdf", "a.pdf", 7);
+    }
+}
+
+#[test]
+fn a_due_move_probe_does_not_bypass_another_replacement_with_a_future_mtime() {
+    use crate::library::scan::{scan_checked, settle_deadline};
+
+    let (_base, db, root, dir, a, _) = fixture();
+    let path = dir.join("a.pdf");
+    fs::rename(&path, path.with_extension("original")).unwrap();
+    pdf(&path, "replacement");
+    let future = SystemTime::now() + Duration::from_secs(86_400);
+    let stamp = || {
+        fs::File::options()
+            .write(true)
+            .open(&path)
+            .unwrap()
+            .set_modified(future)
+            .unwrap();
+    };
+    stamp();
+    assert!(IndexService::new().tick(&db, None).unwrap());
+    due(&db);
+    let job = store::claim(&db).unwrap().unwrap();
+    assert!(job.recheck.is_some());
+
+    // While the corrected deadline is pending another object takes this
+    // path, retaining both the observed length and the write timestamp.
+    let previous = path.with_extension("previous");
+    fs::rename(&path, &previous).unwrap();
+    fs::copy(&previous, &path).unwrap();
+    stamp();
+    let scan = |now| scan_checked(&db, root, &dir, now, Some(&job), |_| {}).unwrap();
+    // The clock has moved inside the normal skew window since the first probe.
+    for ahead in [299_999, 120_000] {
+        let now = job.mtime - ahead;
+        assert_eq!(settle_deadline(job.mtime, now), job.mtime + 2000);
+        let waiting = scan(now);
+        assert_eq!((waiting.updated, waiting.settling), (0, 1));
+        assert!(waiting.changed_ids.is_empty());
+    }
+    assert_eq!(scan(job.mtime + 2000).changed_ids, vec![a]);
+    check(&db, a, "a.pdf", "a.pdf", 7);
+}
+
+#[test]
 fn rename_before_publication_keeps_the_original_book() {
     let (_base, db, root, path, a, b) = fixture();
     let p = path.clone();
