@@ -119,12 +119,14 @@ export class ReaderViewport {
     if (turn && turn.misses < 2) {
       turn.misses = this.scheduler.getPageState(to)?.tiles.length ? 0 : turn.misses + 1;
     }
-    // Submit at most once per step, after visible draws. A full measurement
-    // queue, a stalled text worker or a gesture must not grow the horizon.
-    const n = turn?.warm;
-    if (n && !this.gesture && !this.closed && !this.failures.has(n) &&
-        (this.pending.has(n) || this.book.index.get(n) || this.geometry.has(n))) {
-      void this.scheduler.prefetchText([n]);
+    // Only warm resources if the last geometry probe was admitted. At most
+    // one text job per step, after visible draws, using the bounded text queue.
+    if (turn?.warm && !this.gesture && !this.closed) {
+      const { probe, page } = turn.warm;
+      if (!this.failures.has(page) && !this.failures.has(probe) &&
+          (this.pending.has(probe) || this.book.index.get(probe) || this.geometry.has(probe))) {
+        void this.scheduler.prefetchText([page]);
+      }
     }
   };
 

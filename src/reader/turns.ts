@@ -6,12 +6,12 @@ export interface TurnPlan {
   misses: number;
   previews: boolean;
   exact: boolean;
-  warm?: number;
+  warm?: { probe: number; page: number };
 }
 
 // A byte-dense book can spend multiple frames fetching a page's resources
-// before the first draw. Allow its fourth geometry probe to prepare text and
-// shared PDF resources, but never add a fifth page or a fourth preview.
+// before the first draw. Geometry still stops at four pages, previews at
+// three. Move the single text request two steps further out during a burst.
 export function planTurn(previous: TurnPlan | undefined, from: number, to: number, at: number,
   pages: number, sourceBytes = 0): TurnPlan | undefined {
   const step = to - from;
@@ -24,7 +24,8 @@ export function planTurn(previous: TurnPlan | undefined, from: number, to: numbe
   // At key repeat speed retain the exact next viewport. Only add previews
   // after two misses, and reset the history on pause or direction change.
   const previews = burst || (dense && misses >= 2);
-  const lead = to + step * (BURST_PREVIEWS + 1);
-  const warm = dense && previews && lead >= 1 && lead <= pages ? lead : undefined;
+  const probe = to + step * (BURST_PREVIEWS + 1);
+  const page = burst ? probe + 2 * step : probe;
+  const warm = dense && previews && page >= 1 && page <= pages ? { probe, page } : undefined;
   return { next, at, misses, previews, exact: !burst, warm };
 }
