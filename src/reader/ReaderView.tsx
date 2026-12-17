@@ -24,7 +24,7 @@ import { OutlineDrawer } from "./OutlineDrawer";
 import { ReadingHistory } from "./ReadingHistory";
 import { createIndexYield } from "./index-yield";
 import { createSearchTextCache, scanFromOrigin, stepOccurrence, type SearchCursor } from "./search/doc-search";
-import { packHit, unpackRanges, type PackedHit } from "./search/packed-hits";
+import { packHit, type PackedHit } from "./search/packed-hits";
 import {
   clampScale,
   fitPageScale,
@@ -61,7 +61,6 @@ let sessionId = 0;
 /// 命中页列表一次最多渲染多少条：1200 页的文档可能有上千个命中页，
 /// 全量塞进 DOM 只会让搜索条变成一条几万像素的长条（命中总数仍然如实显示）。
 const MAX_HITS_SHOWN = 60;
-const EMPTY_RANGES: [number, number][] = [];
 
 function visibleSearchTop(reader: HTMLElement): number {
   const bar = reader.querySelector(".lg-docsearch");
@@ -422,7 +421,10 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     let selected = false;
     let lastUpdate = performance.now();
     try {
-      for await (const { page, firstAhead } of scanFromOrigin(doc.pageCount, origin, query, requestText, cancelled, searchTextCache)) {
+      // The list uses only the first excerpts. Keep every page, count and
+      // occurrence navigable without reloading cached text for hidden rows.
+      const scan = scanFromOrigin(doc.pageCount, origin, query, requestText, cancelled, searchTextCache, MAX_HITS_SHOWN);
+      for await (const { page, firstAhead } of scan) {
         if (cancelled()) return;
         found.push(packHit(page));
         if (!selected && firstAhead >= 0) {
@@ -668,7 +670,6 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     }
     return { activePage, hitCount, ordinal };
   }, [activeHit, hits]);
-  const activeRanges = useMemo(() => activePage ? unpackRanges(activePage.ranges) : EMPTY_RANGES, [activePage]);
 
   return (
     <div
@@ -750,7 +751,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
       <div className="lg-pages" ref={pagesRef}>
         {layout.slots.map(slot => (
           <PageSlot key={slot.pageNo} layout={slot} scheduler={scheduler} trace={trace}
-            highlights={slot.pageNo === activePage?.pageNo ? activeRanges : EMPTY_RANGES}
+            highlights={slot.pageNo === activePage?.pageNo ? activePage.ranges : null}
             cursor={activeHit?.pageNo === slot.pageNo ? activeHit : null}
             revealHighlight={revealHighlight} onRetry={retryPage} />
         ))}

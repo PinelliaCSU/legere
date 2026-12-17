@@ -4,6 +4,7 @@ import type { RenderScheduler } from "../render";
 import { releaseDetachedBitmap } from "../render/bitmap";
 import type { Trace } from "../render/trace";
 import type { SearchCursor } from "./search/doc-search";
+import type { PackedRanges } from "./search/packed-hits";
 import type { PageSlotLayout } from "./viewport";
 import { mountHighlights } from "./highlight";
 import { mountTextLayer } from "./text-layer";
@@ -12,7 +13,7 @@ interface PageSlotProps {
   layout: PageSlotLayout;
   scheduler: RenderScheduler;
   trace: Trace;
-  highlights: [number, number][];
+  highlights: PackedRanges | null;
   cursor: SearchCursor | null;
   revealHighlight: (cursor: SearchCursor, boxes: DOMRect[]) => void;
   onRetry: (page: number) => void;
@@ -55,7 +56,7 @@ export const PageSlot = memo(function PageSlot({
   }, [cursor, highlights, revealHighlight]);
   useEffect(() => {
     const host = layerRef.current;
-    if (!host || !geometry || !highlights.length) return;
+    if (!host || !geometry || !highlights?.length) return;
     let live = true;
     const request = new AbortController();
     void scheduler.getTextContent(pageNo, { signal: request.signal, layer: true }).then(content => {

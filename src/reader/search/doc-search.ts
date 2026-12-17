@@ -22,47 +22,57 @@ const softHyphen = "\u00ad";
 // Every output UTF-16 unit points back to the original PDF.js text.
 // A discretionary hyphen can match either a typed hyphen or no character.
 function fold(input: string) {
-  let text = "";
   // Most normalized UTF-16 offsets equal the originals. Store only changes in the two deltas.
   const shifts: { at: number; startDelta: number; endDelta: number }[] = [];
   // No normalization offset can change on these runs. Handle ordinary
   // unbroken words in the engine while retaining the UTF-16 map for all
   // whitespace, discretionary breaks, surrogate pairs and case expansions.
+  if (input.charCodeAt(0) >= 0x3400 && /^[\u3400-\u9fff]+$/u.test(input)) return { text: input, shifts };
   if (/^[\x21-\x7e\u3400-\u9fff]+$/u.test(input)) return { text: input.toLowerCase(), shifts };
+  // Reading the end of a growing concatenated string at each wrap can
+  // repeatedly flatten the entire page. Keep runs separate until the end.
+  const parts: string[] = [];
+  let length = 0;
   let startDelta = 0;
   let endDelta = 0;
-  for (const token of input.matchAll(/\s+|./gsu)) {
+  for (const token of input.matchAll(/[\x21-\x7e\u00ad\u2010\u3400-\u9fff]+|\s+|./gsu)) {
     const start = token.index;
     const raw = token[0];
     const end = start + raw.length;
+    const code = raw.codePointAt(0)!;
     let value = raw;
     if (/^\s/u.test(raw)) {
       value = " ";
       if (/[\r\n]/.test(raw)) {
-        const previous = text.at(-1) ?? "";
-        if (/[-‐]/u.test(previous) && /\p{L}$/u.test(text.slice(-3, -1)) && /^\p{L}/u.test(input.slice(end, end + 2))) {
-          text = text.slice(0, -1) + softHyphen;
+        const tail = parts.slice(-3).join("").slice(-3);
+        const previous = tail.at(-1) ?? "";
+        if (/[-‐]/u.test(previous) && /\p{L}$/u.test(tail.slice(0, -1)) && /^\p{L}/u.test(input.slice(end, end + 2))) {
+          parts[parts.length - 1] = parts.at(-1)!.slice(0, -1) + softHyphen;
           continue;
         }
-        if (previous === softHyphen || (cjk.test(text.slice(-2)) && cjk.test(String.fromCodePoint(input.codePointAt(end) ?? 0)))) {
+        if (previous === softHyphen || (cjk.test(tail) && cjk.test(String.fromCodePoint(input.codePointAt(end) ?? 0)))) {
           continue;
         }
       }
     } else {
-      const code = raw.codePointAt(0)!;
       value = (code >= 0xff01 && code <= 0xff5e ? String.fromCodePoint(code - 0xfee0) : raw).toLowerCase();
     }
-    text += value;
-    for (let i = 0; i < value.length; i++) {
-      const at = text.length - value.length + i;
-      if (start - at !== startDelta || end - at - 1 !== endDelta) {
+    // A simple run has one constant offset. Each unit of a surrogate pair
+    // or case expansion must still map to the entire original character.
+    const direct = code <= 0xffff && raw.length === value.length;
+    for (let i = 0; i < (direct ? 1 : value.length); i++) {
+      const at = length + i;
+      const nextEnd = direct ? start - at : end - at - 1;
+      if (start - at !== startDelta || nextEnd !== endDelta) {
         startDelta = start - at;
-        endDelta = end - at - 1;
+        endDelta = nextEnd;
         shifts.push({ at, startDelta, endDelta });
       }
     }
+    parts.push(value);
+    length += value.length;
   }
-  return { text, shifts };
+  return { text: parts.join(""), shifts };
 }
 
 type SearchText = ReturnType<typeof fold>;
@@ -93,43 +103,97 @@ export function findInPage(text: string, query: string): [number, number][] {
 }
 
 function matchPage(page: SearchText, needle: string): [number, number][] {
-  if (!needle) return [];
+  if (!needle || needle.length > page.text.length) return [];
   const ranges: [number, number][] = [];
-  const discretionary = page.text.includes(softHyphen);
-  let from = 0;
-  while (from < page.text.length) {
-    if (!discretionary) {
-      const start = page.text.indexOf(needle, from);
-      if (start < 0) break;
-      from = start + needle.length;
-      ranges.push([originalOffset(page, start, false), originalOffset(page, from - 1, true)]);
-      continue;
+  const emit = (first: number, last: number) => {
+    ranges.push([originalOffset(page, first, false), originalOffset(page, last, true)]);
+  };
+  let next = page.text.indexOf(softHyphen);
+  const dash = next < 0 ? -1 : needle.search(/[-‐]/);
+  if (dash >= 0) {
+    // Before the first possible dash there is no discretionary break to
+    // skip, so only the preceding 'dash' units can still start a match.
+    const first = Math.max(0, page.text.search(/[-‐\u00ad]/) - dash);
+    if (page.text.length - first >= needle.length) matchTypedHyphens(page.text, needle, first, emit);
+    return ranges;
+  }
+  // No typed dash: omit discretionary breaks and advance the source cursor
+  // only on hits. Neither the joined string nor a second offset map is cached.
+  if (needle.length === 1) next = -1;
+  const text = next < 0 ? page.text : page.text.replaceAll(softHyphen, "");
+  let skipped = 0;
+  const restore = (at: number) => {
+    while (next >= 0 && next <= at + skipped) {
+      skipped++;
+      next = page.text.indexOf(softHyphen, next + 1);
     }
-    let start = page.text.indexOf(needle[0]!, from);
-    if (needle.startsWith("-") || needle.startsWith("‐")) {
-      const optional = page.text.indexOf(softHyphen, from);
-      if (optional >= 0 && (start < 0 || optional < start)) start = optional;
-    }
+    return at + skipped;
+  };
+  for (let from = 0; from < text.length;) {
+    const start = text.indexOf(needle, from);
     if (start < 0) break;
-    let end = start;
-    let matched = 0;
-    while (matched < needle.length && end < page.text.length) {
-      const ch = page.text[end];
-      if (ch === needle[matched] || (ch === softHyphen && /[-‐]/u.test(needle[matched]!))) {
-        matched++;
-      } else if (ch !== softHyphen) {
-        break;
-      }
-      end++;
-    }
-    if (matched === needle.length) {
-      ranges.push([originalOffset(page, start, false), originalOffset(page, end - 1, true)]);
-      from = end;
-    } else {
-      from = start + 1;
-    }
+    from = start + needle.length;
+    emit(restore(start), restore(from - 1));
   }
   return ranges;
+}
+
+// Shift-And with a special transition for a discretionary break. Bit j
+// means a prefix of j UTF-16 units is active. A soft hyphen advances a
+// prefix expecting either dash, otherwise it keeps that prefix in place.
+// This preserves greedy dash consumption without restarting at every overlap.
+function matchTypedHyphens(text: string, needle: string, first: number, emit: (first: number, last: number) => void) {
+  // A long phrase can span many 32-bit blocks. After removing all dashes
+  // its remaining characters must be contiguous, and the earliest such
+  // offset cannot exceed the source offset of any real match.
+  if (needle.length >= 32) {
+    const lower = text.replace(/[-‐\u00ad]/g, "").indexOf(needle.replace(/[-‐]/g, ""));
+    if (lower < 0) return;
+    first = Math.max(first, lower);
+  }
+  const masks = Array.from({ length: (needle.length >>> 5) + 1 }, () => new Map<string, number>());
+  let literals = 0, leading = 0;
+  for (let j = 0; j < needle.length; j++) {
+    const c = needle[j]!, mask = masks[j >>> 5]!, bit = 1 << (j & 31);
+    mask.set(c, (mask.get(c) ?? 0) | bit);
+    if (c === "-" || c === "‐") {
+      mask.set(softHyphen, (mask.get(softHyphen) ?? 0) | bit);
+      if (!literals) leading++;
+    } else literals++;
+  }
+  const states = new Uint32Array(masks.length);
+  const active = (j: number) => states[j >>> 5]! & (1 << (j & 31));
+  // Every match consumes exactly 'literals' non-dash units. Remember their
+  // candidate starts, including the earliest valid run of leading dashes.
+  const starts = new Uint32Array(literals);
+  let slot = 0, head = -1, high = 0;
+  states[0] = 1;
+  for (let i = first; i < text.length; i++) {
+    const c = text[i]!, soft = c === softHyphen;
+    let carry = 1;
+    for (let b = 0; b <= high; b++) {
+      const state = states[b]!;
+      const advance = state & (masks[b]!.get(c) ?? 0);
+      states[b] = (advance << 1) | carry | (soft ? state ^ advance : 0);
+      carry = advance >>> 31;
+    }
+    if (carry) states[++high] = carry;
+    while (high && !states[high]) high--;
+    if (soft || c === "-" || c === "‐") {
+      if (leading && (!soft || head < 0)) head = active(leading) ? i + 1 - leading : -1;
+    } else if (literals) {
+      starts[slot] = leading ? head : i;
+      slot = (slot + 1) % literals;
+      head = -1;
+    }
+    if (active(needle.length)) {
+      emit(literals ? starts[slot]! : i + 1 - needle.length, i);
+      states.fill(0);
+      states[0] = 1;
+      high = 0;
+      head = -1;
+    }
+  }
 }
 
 /// 取命中附近的一行上下文。
@@ -190,10 +254,12 @@ export async function* scanFromOrigin(
   read: (pageNo: number) => Promise<TextContentHandle>,
   cancelled: () => boolean,
   cache?: ReturnType<typeof createSearchTextCache>,
+  snippetLimit = Infinity,
 ) {
   const needle = normalizeForKey(query.trim());
   if (!needle) return;
   let yieldedAt = performance.now();
+  let hitPages = 0;
   for (let offset = 0; offset < pageCount && !cancelled(); offset++) {
     // Cached reads resolve in microtasks. Give painting and cancellation a turn, even on misses.
     if (performance.now() - yieldedAt >= 16) {
@@ -218,13 +284,16 @@ export async function* scanFromOrigin(
     }
     const ranges = matchPage(indexed, needle);
     if (!ranges[0]) continue;
-    content ??= await read(pageNo);
+    // The result strip shows only the first few hits. Cached matches beyond
+    // it still participate in navigation, without rereading their PDF text.
+    const showSnippet = hitPages++ < snippetLimit;
+    if (showSnippet || offset === 0) content ??= await read(pageNo);
     if (cancelled()) return;
-    const page = { pageNo, ranges, snippet: snippetAt(content.text, ...ranges[0]) };
+    const page = { pageNo, ranges, snippet: showSnippet ? snippetAt(content!.text, ...ranges[0]) : "" };
 
     let firstAhead = 0;
     if (offset === 0) {
-      const { items, itemStarts } = content;
+      const { items, itemStarts } = content!;
       let item = 0;
       firstAhead = page.ranges.findIndex(([, end]) => {
         while (item + 1 < items.length && itemStarts[item + 1]! < end) item++;

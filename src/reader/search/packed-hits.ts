@@ -2,9 +2,9 @@ import type { DocSearchHit } from "./doc-search";
 
 // A frequent character can occur millions of times in a long document.
 // Keep UTF-16 start deltas and lengths at the narrowest lossless width on
-// each page. Only the active highlight layer needs ordinary JS pairs.
+// each page. Highlight blocks can decode straight from the packed offsets.
 type Pairs = Uint8Array | Uint16Array | Uint32Array;
-type PackedRanges = { length: number; pairs: Pairs };
+export type PackedRanges = { length: number; pairs: Pairs };
 export interface PackedHit {
   pageNo: number;
   snippet: string;
@@ -31,12 +31,25 @@ export function packHit({ pageNo, snippet, ranges }: DocSearchHit): PackedHit {
   return { pageNo, snippet: Array.from(snippet).join(""), ranges: { length: ranges.length, pairs } };
 }
 
-export function unpackRanges({ pairs, length }: PackedRanges): DocSearchHit["ranges"] {
-  const result = new Array<[number, number]>(length);
-  let start = 0;
-  for (let i = 0; i < length; ++i) {
+// The returned start is the checkpoint for the next block. Callers can
+// replay a single block without decoding all preceding occurrences.
+export function visitRanges(
+  { pairs, length }: PackedRanges, first: number, until: number, previous: number,
+  visit: (start: number, end: number, index: number) => void,
+): number {
+  let start = previous;
+  const limit = Math.min(until, length);
+  for (let i = first; i < limit; ++i) {
     start += pairs[2 * i]!;
-    result[i] = [start, start + pairs[2 * i + 1]!];
+    visit(start, start + pairs[2 * i + 1]!, i);
   }
+  return start;
+}
+
+export function unpackRanges(ranges: PackedRanges): DocSearchHit["ranges"] {
+  const result = new Array<[number, number]>(ranges.length);
+  visitRanges(ranges, 0, ranges.length, 0, (start, end, index) => {
+    result[index] = [start, end];
+  });
   return result;
 }

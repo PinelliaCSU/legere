@@ -299,12 +299,14 @@ button, input, select, textarea { font-size: 0.833333rem; }
    even with user-select:none. Keep it out of the selectable text stream. */
 .lg-page-placeholder[data-loading]::before { content: "加载中…"; }
 .lg-text-layer { color: transparent; z-index: 1; }
-.lg-highlight-layer { z-index: 2; }
+.lg-highlight-layer {
+  z-index: 2;
+  --lg-hit-fill: color-mix(in srgb, var(--lg-hit-bg) 26%, transparent);
+}
 /* Printed text lives on the canvas below this layer. Opaque token colours
    would replace the actual glyphs, including coloured headings. */
-.lg-highlight-layer > div {
-  background: color-mix(in srgb, var(--lg-hit-bg) 26%, transparent);
-}
+.lg-highlight-layer > div { background: var(--lg-hit-fill); }
+.lg-highlight-layer > svg { fill: var(--lg-hit-fill); }
 .lg-highlight-layer > [data-active-hit] {
   background: color-mix(in srgb, var(--lg-hit-active-bg) 38%, transparent);
   outline: 1px solid var(--lg-hit-active-border);
