@@ -1,0 +1,867 @@
+{
+  "build": "Windows release, custom-protocol, single worker, new process per run",
+  "executableSha256": "84d7ed1a0f01c0f5041ec57ec10cf8e459644cb1c5d84a72be40d581e57cbd7d",
+  "workerTest": "jobs::tests::stress::index_with_foreground_reads_and_progress_saves",
+  "extractionSmoke": {
+    "test": "index::tests::real_pdf_extraction_smoke",
+    "fixtureSha256": "9746267e4be817bce8ab6bbd5634c39c94ce78d2a08d62790ab7845cc6dcb7b9",
+    "pages": 1200,
+    "pagesWithText": 1200,
+    "characters": 244869
+  },
+  "load": "Production writer, no artificial CPU load",
+  "rust": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "processor": "AMD64 Family 25 Model 117 Stepping 2, AuthenticAMD",
+  "sampling": "Process sampled every ~100ms across both files. Includes the warmed test harness. SQLite WAL sampled during each foreground round. Nearest-rank latency in microseconds.",
+  "records": [
+    {
+      "run": 1,
+      "case": "normal",
+      "fixtures": [
+        {
+          "elapsedUs": 113488,
+          "fileBytes": 824227,
+          "fixtureSha256": "9746267e4be817bce8ab6bbd5634c39c94ce78d2a08d62790ab7845cc6dcb7b9",
+          "foreground": {
+            "handleUs": {
+              "max": 3,
+              "n": 16,
+              "p50": 0,
+              "p95": 3,
+              "p99": 3,
+              "sum": 3
+            },
+            "progressUs": {
+              "max": 104,
+              "n": 4,
+              "p50": 96,
+              "p95": 104,
+              "p99": 104,
+              "sum": 378
+            },
+            "saveUs": {
+              "max": 460,
+              "n": 4,
+              "p50": 169,
+              "p95": 460,
+              "p99": 460,
+              "sum": 1070
+            },
+            "searchUs": {
+              "max": 6253,
+              "n": 4,
+              "p50": 422,
+              "p95": 6253,
+              "p99": 6253,
+              "sum": 7604
+            },
+            "urlUs": {
+              "max": 155,
+              "n": 4,
+              "p50": 141,
+              "p95": 155,
+              "p99": 155,
+              "sum": 541
+            },
+            "writeHoldUs": {
+              "max": 170,
+              "n": 4,
+              "p50": 159,
+              "p95": 170,
+              "p99": 170,
+              "sum": 640
+            },
+            "writeWaitUs": {
+              "max": 295,
+              "n": 4,
+              "p50": 0,
+              "p95": 295,
+              "p99": 295,
+              "sum": 412
+            }
+          },
+          "mainAfterBytes": 667648,
+          "mainBeforeBytes": 4096,
+          "pages": 1200,
+          "peakWalBytes": 4120032,
+          "progressEvents": 1,
+          "worker": {
+            "batchBytes": {
+              "max": 3140,
+              "n": 150,
+              "p50": 3136,
+              "p95": 3138,
+              "p99": 3138,
+              "sum": 470538
+            },
+            "batchUs": {
+              "max": 11008,
+              "n": 150,
+              "p50": 308,
+              "p95": 748,
+              "p99": 4891,
+              "sum": 67509
+            },
+            "decodeUs": {
+              "max": 166,
+              "n": 1200,
+              "p50": 17,
+              "p95": 30,
+              "p99": 52,
+              "sum": 21840
+            },
+            "openUs": {
+              "max": 6622,
+              "n": 1,
+              "p50": 6622,
+              "p95": 6622,
+              "p99": 6622,
+              "sum": 6622
+            },
+            "segmentUs": {
+              "max": 36,
+              "n": 1200,
+              "p50": 3,
+              "p95": 5,
+              "p99": 7,
+              "sum": 3685
+            },
+            "writeHoldUs": {
+              "max": 10972,
+              "n": 154,
+              "p50": 304,
+              "p95": 700,
+              "p99": 4879,
+              "sum": 67942
+            },
+            "writeWaitUs": {
+              "max": 159,
+              "n": 154,
+              "p50": 0,
+              "p95": 0,
+              "p99": 42,
+              "sum": 201
+            }
+          }
+        },
+        {
+          "elapsedUs": 2490428,
+          "fileBytes": 44820170,
+          "fixtureSha256": "bd4fc7e1a0921e1087b0cd99ea8c2ac2323126a46dabb2ad9e34154980d5425b",
+          "foreground": {
+            "handleUs": {
+              "max": 9,
+              "n": 344,
+              "p50": 0,
+              "p95": 0,
+              "p99": 1,
+              "sum": 18
+            },
+            "progressUs": {
+              "max": 3041,
+              "n": 86,
+              "p50": 104,
+              "p95": 189,
+              "p99": 3041,
+              "sum": 12943
+            },
+            "saveUs": {
+              "max": 22190,
+              "n": 86,
+              "p50": 201,
+              "p95": 10647,
+              "p99": 22190,
+              "sum": 175264
+            },
+            "searchUs": {
+              "max": 6563,
+              "n": 86,
+              "p50": 410,
+              "p95": 837,
+              "p99": 6563,
+              "sum": 44134
+            },
+            "urlUs": {
+              "max": 424,
+              "n": 86,
+              "p50": 172,
+              "p95": 297,
+              "p99": 424,
+              "sum": 16140
+            },
+            "writeHoldUs": {
+              "max": 10973,
+              "n": 86,
+              "p50": 148,
+              "p95": 694,
+              "p99": 10973,
+              "sum": 33565
+            },
+            "writeWaitUs": {
+              "max": 21578,
+              "n": 86,
+              "p50": 0,
+              "p95": 9584,
+              "p99": 21578,
+              "sum": 141364
+            }
+          },
+          "mainAfterBytes": 56909824,
+          "mainBeforeBytes": 4096,
+          "pages": 12000,
+          "peakWalBytes": 5421952,
+          "progressEvents": 10,
+          "worker": {
+            "batchBytes": {
+              "max": 39728,
+              "n": 1500,
+              "p50": 39312,
+              "p95": 39728,
+              "p99": 39728,
+              "sum": 59018916
+            },
+            "batchUs": {
+              "max": 27293,
+              "n": 1500,
+              "p50": 374,
+              "p95": 1434,
+              "p99": 11226,
+              "sum": 1211968
+            },
+            "decodeUs": {
+              "max": 1746,
+              "n": 12000,
+              "p50": 52,
+              "p95": 89,
+              "p99": 130,
+              "sum": 708330
+            },
+            "openUs": {
+              "max": 82257,
+              "n": 1,
+              "p50": 82257,
+              "p95": 82257,
+              "p99": 82257,
+              "sum": 82257
+            },
+            "segmentUs": {
+              "max": 631,
+              "n": 12000,
+              "p50": 25,
+              "p95": 46,
+              "p99": 53,
+              "sum": 348256
+            },
+            "writeHoldUs": {
+              "max": 27011,
+              "n": 1504,
+              "p50": 370,
+              "p95": 1421,
+              "p99": 11201,
+              "sum": 1193786
+            },
+            "writeWaitUs": {
+              "max": 10814,
+              "n": 1504,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0,
+              "sum": 11173
+            }
+          }
+        }
+      ],
+      "pauseAtPage8": [
+        {
+          "action": "resume",
+          "pauseUs": 121,
+          "actionToExitUs": 2395
+        },
+        {
+          "action": "cancel",
+          "pauseUs": 186,
+          "actionToExitUs": 1674
+        },
+        {
+          "action": "close",
+          "pauseUs": 138,
+          "actionToExitUs": 935
+        }
+      ],
+      "process": {
+        "samples": 26,
+        "lastSampleMs": 2844,
+        "cpuMs": 2640.62,
+        "maxPrivateBytes": 142966784.0,
+        "maxWorkingSetBytes": 148008960.0,
+        "maxThreads": 6.0
+      }
+    },
+    {
+      "run": 2,
+      "case": "normal",
+      "fixtures": [
+        {
+          "elapsedUs": 100046,
+          "fileBytes": 824227,
+          "fixtureSha256": "9746267e4be817bce8ab6bbd5634c39c94ce78d2a08d62790ab7845cc6dcb7b9",
+          "foreground": {
+            "handleUs": {
+              "max": 1,
+              "n": 16,
+              "p50": 0,
+              "p95": 1,
+              "p99": 1,
+              "sum": 1
+            },
+            "progressUs": {
+              "max": 236,
+              "n": 4,
+              "p50": 73,
+              "p95": 236,
+              "p99": 236,
+              "sum": 465
+            },
+            "saveUs": {
+              "max": 561,
+              "n": 4,
+              "p50": 322,
+              "p95": 561,
+              "p99": 561,
+              "sum": 1424
+            },
+            "searchUs": {
+              "max": 5938,
+              "n": 4,
+              "p50": 350,
+              "p95": 5938,
+              "p99": 5938,
+              "sum": 6927
+            },
+            "urlUs": {
+              "max": 206,
+              "n": 4,
+              "p50": 141,
+              "p95": 206,
+              "p99": 206,
+              "sum": 575
+            },
+            "writeHoldUs": {
+              "max": 168,
+              "n": 4,
+              "p50": 136,
+              "p95": 168,
+              "p99": 168,
+              "sum": 547
+            },
+            "writeWaitUs": {
+              "max": 388,
+              "n": 4,
+              "p50": 222,
+              "p95": 388,
+              "p99": 388,
+              "sum": 862
+            }
+          },
+          "mainAfterBytes": 667648,
+          "mainBeforeBytes": 4096,
+          "pages": 1200,
+          "peakWalBytes": 4173592,
+          "progressEvents": 1,
+          "worker": {
+            "batchBytes": {
+              "max": 3140,
+              "n": 150,
+              "p50": 3136,
+              "p95": 3138,
+              "p99": 3138,
+              "sum": 470538
+            },
+            "batchUs": {
+              "max": 6139,
+              "n": 150,
+              "p50": 286,
+              "p95": 777,
+              "p99": 5081,
+              "sum": 57373
+            },
+            "decodeUs": {
+              "max": 86,
+              "n": 1200,
+              "p50": 16,
+              "p95": 26,
+              "p99": 36,
+              "sum": 19253
+            },
+            "openUs": {
+              "max": 5591,
+              "n": 1,
+              "p50": 5591,
+              "p95": 5591,
+              "p99": 5591,
+              "sum": 5591
+            },
+            "segmentUs": {
+              "max": 59,
+              "n": 1200,
+              "p50": 3,
+              "p95": 6,
+              "p99": 8,
+              "sum": 3696
+            },
+            "writeHoldUs": {
+              "max": 6116,
+              "n": 154,
+              "p50": 280,
+              "p95": 757,
+              "p99": 5071,
+              "sum": 57921
+            },
+            "writeWaitUs": {
+              "max": 133,
+              "n": 154,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0,
+              "sum": 133
+            }
+          }
+        },
+        {
+          "elapsedUs": 2800539,
+          "fileBytes": 44820170,
+          "fixtureSha256": "bd4fc7e1a0921e1087b0cd99ea8c2ac2323126a46dabb2ad9e34154980d5425b",
+          "foreground": {
+            "handleUs": {
+              "max": 2,
+              "n": 380,
+              "p50": 0,
+              "p95": 0,
+              "p99": 1,
+              "sum": 7
+            },
+            "progressUs": {
+              "max": 1155,
+              "n": 95,
+              "p50": 116,
+              "p95": 227,
+              "p99": 1155,
+              "sum": 13029
+            },
+            "saveUs": {
+              "max": 24183,
+              "n": 95,
+              "p50": 279,
+              "p95": 13578,
+              "p99": 24183,
+              "sum": 217001
+            },
+            "searchUs": {
+              "max": 5703,
+              "n": 95,
+              "p50": 420,
+              "p95": 1104,
+              "p99": 5703,
+              "sum": 51205
+            },
+            "urlUs": {
+              "max": 338,
+              "n": 95,
+              "p50": 161,
+              "p95": 268,
+              "p99": 338,
+              "sum": 16310
+            },
+            "writeHoldUs": {
+              "max": 1011,
+              "n": 95,
+              "p50": 163,
+              "p95": 805,
+              "p99": 1011,
+              "sum": 27826
+            },
+            "writeWaitUs": {
+              "max": 23514,
+              "n": 95,
+              "p50": 74,
+              "p95": 12930,
+              "p99": 23514,
+              "sum": 188777
+            }
+          },
+          "mainAfterBytes": 56909824,
+          "mainBeforeBytes": 4096,
+          "pages": 12000,
+          "peakWalBytes": 5417832,
+          "progressEvents": 12,
+          "worker": {
+            "batchBytes": {
+              "max": 39728,
+              "n": 1500,
+              "p50": 39312,
+              "p95": 39728,
+              "p99": 39728,
+              "sum": 59018916
+            },
+            "batchUs": {
+              "max": 31216,
+              "n": 1500,
+              "p50": 465,
+              "p95": 1537,
+              "p99": 12763,
+              "sum": 1374188
+            },
+            "decodeUs": {
+              "max": 2268,
+              "n": 12000,
+              "p50": 58,
+              "p95": 102,
+              "p99": 154,
+              "sum": 802111
+            },
+            "openUs": {
+              "max": 94681,
+              "n": 1,
+              "p50": 94681,
+              "p95": 94681,
+              "p99": 94681,
+              "sum": 94681
+            },
+            "segmentUs": {
+              "max": 2436,
+              "n": 12000,
+              "p50": 26,
+              "p95": 48,
+              "p99": 58,
+              "sum": 388545
+            },
+            "writeHoldUs": {
+              "max": 31198,
+              "n": 1504,
+              "p50": 460,
+              "p95": 1490,
+              "p99": 12750,
+              "sum": 1365678
+            },
+            "writeWaitUs": {
+              "max": 462,
+              "n": 1504,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0,
+              "sum": 1062
+            }
+          }
+        }
+      ],
+      "pauseAtPage8": [
+        {
+          "action": "resume",
+          "pauseUs": 209,
+          "actionToExitUs": 2253
+        },
+        {
+          "action": "cancel",
+          "pauseUs": 121,
+          "actionToExitUs": 983
+        },
+        {
+          "action": "close",
+          "pauseUs": 143,
+          "actionToExitUs": 727
+        }
+      ],
+      "process": {
+        "samples": 28,
+        "lastSampleMs": 3073,
+        "cpuMs": 2890.62,
+        "maxPrivateBytes": 142970880.0,
+        "maxWorkingSetBytes": 148004864.0,
+        "maxThreads": 6.0
+      }
+    },
+    {
+      "run": 3,
+      "case": "normal",
+      "fixtures": [
+        {
+          "elapsedUs": 113557,
+          "fileBytes": 824227,
+          "fixtureSha256": "9746267e4be817bce8ab6bbd5634c39c94ce78d2a08d62790ab7845cc6dcb7b9",
+          "foreground": {
+            "handleUs": {
+              "max": 2,
+              "n": 16,
+              "p50": 0,
+              "p95": 2,
+              "p99": 2,
+              "sum": 2
+            },
+            "progressUs": {
+              "max": 126,
+              "n": 4,
+              "p50": 77,
+              "p95": 126,
+              "p99": 126,
+              "sum": 359
+            },
+            "saveUs": {
+              "max": 4751,
+              "n": 4,
+              "p50": 368,
+              "p95": 4751,
+              "p99": 4751,
+              "sum": 5758
+            },
+            "searchUs": {
+              "max": 6448,
+              "n": 4,
+              "p50": 555,
+              "p95": 6448,
+              "p99": 6448,
+              "sum": 8123
+            },
+            "urlUs": {
+              "max": 193,
+              "n": 4,
+              "p50": 111,
+              "p95": 193,
+              "p99": 193,
+              "sum": 556
+            },
+            "writeHoldUs": {
+              "max": 644,
+              "n": 4,
+              "p50": 184,
+              "p95": 644,
+              "p99": 644,
+              "sum": 1166
+            },
+            "writeWaitUs": {
+              "max": 4100,
+              "n": 4,
+              "p50": 131,
+              "p95": 4100,
+              "p99": 4100,
+              "sum": 4572
+            }
+          },
+          "mainAfterBytes": 667648,
+          "mainBeforeBytes": 4096,
+          "pages": 1200,
+          "peakWalBytes": 4173592,
+          "progressEvents": 1,
+          "worker": {
+            "batchBytes": {
+              "max": 3140,
+              "n": 150,
+              "p50": 3136,
+              "p95": 3138,
+              "p99": 3138,
+              "sum": 470538
+            },
+            "batchUs": {
+              "max": 7687,
+              "n": 150,
+              "p50": 342,
+              "p95": 760,
+              "p99": 5336,
+              "sum": 66806
+            },
+            "decodeUs": {
+              "max": 127,
+              "n": 1200,
+              "p50": 18,
+              "p95": 32,
+              "p99": 55,
+              "sum": 23060
+            },
+            "openUs": {
+              "max": 5401,
+              "n": 1,
+              "p50": 5401,
+              "p95": 5401,
+              "p99": 5401,
+              "sum": 5401
+            },
+            "segmentUs": {
+              "max": 45,
+              "n": 1200,
+              "p50": 3,
+              "p95": 6,
+              "p99": 7,
+              "sum": 3979
+            },
+            "writeHoldUs": {
+              "max": 7648,
+              "n": 154,
+              "p50": 337,
+              "p95": 737,
+              "p99": 5321,
+              "sum": 67031
+            },
+            "writeWaitUs": {
+              "max": 304,
+              "n": 154,
+              "p50": 0,
+              "p95": 0,
+              "p99": 18,
+              "sum": 322
+            }
+          }
+        },
+        {
+          "elapsedUs": 2323101,
+          "fileBytes": 44820170,
+          "fixtureSha256": "bd4fc7e1a0921e1087b0cd99ea8c2ac2323126a46dabb2ad9e34154980d5425b",
+          "foreground": {
+            "handleUs": {
+              "max": 1,
+              "n": 296,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0,
+              "sum": 2
+            },
+            "progressUs": {
+              "max": 1118,
+              "n": 74,
+              "p50": 94,
+              "p95": 263,
+              "p99": 1118,
+              "sum": 10253
+            },
+            "saveUs": {
+              "max": 16398,
+              "n": 74,
+              "p50": 314,
+              "p95": 9036,
+              "p99": 16398,
+              "sum": 123735
+            },
+            "searchUs": {
+              "max": 6474,
+              "n": 74,
+              "p50": 342,
+              "p95": 775,
+              "p99": 6474,
+              "sum": 33573
+            },
+            "urlUs": {
+              "max": 570,
+              "n": 74,
+              "p50": 165,
+              "p95": 353,
+              "p99": 570,
+              "sum": 14272
+            },
+            "writeHoldUs": {
+              "max": 1038,
+              "n": 74,
+              "p50": 124,
+              "p95": 706,
+              "p99": 1038,
+              "sum": 16773
+            },
+            "writeWaitUs": {
+              "max": 15355,
+              "n": 74,
+              "p50": 106,
+              "p95": 8522,
+              "p99": 15355,
+              "sum": 106711
+            }
+          },
+          "mainAfterBytes": 56909824,
+          "mainBeforeBytes": 4096,
+          "pages": 12000,
+          "peakWalBytes": 5413712,
+          "progressEvents": 10,
+          "worker": {
+            "batchBytes": {
+              "max": 39728,
+              "n": 1500,
+              "p50": 39312,
+              "p95": 39728,
+              "p99": 39728,
+              "sum": 59018916
+            },
+            "batchUs": {
+              "max": 23640,
+              "n": 1500,
+              "p50": 352,
+              "p95": 1352,
+              "p99": 9727,
+              "sum": 1118708
+            },
+            "decodeUs": {
+              "max": 566,
+              "n": 12000,
+              "p50": 50,
+              "p95": 86,
+              "p99": 132,
+              "sum": 676605
+            },
+            "openUs": {
+              "max": 75932,
+              "n": 1,
+              "p50": 75932,
+              "p95": 75932,
+              "p99": 75932,
+              "sum": 75932
+            },
+            "segmentUs": {
+              "max": 2009,
+              "n": 12000,
+              "p50": 24,
+              "p95": 44,
+              "p99": 56,
+              "sum": 333225
+            },
+            "writeHoldUs": {
+              "max": 23616,
+              "n": 1504,
+              "p50": 349,
+              "p95": 1334,
+              "p99": 9716,
+              "sum": 1111842
+            },
+            "writeWaitUs": {
+              "max": 316,
+              "n": 1504,
+              "p50": 0,
+              "p95": 0,
+              "p99": 0,
+              "sum": 561
+            }
+          }
+        }
+      ],
+      "pauseAtPage8": [
+        {
+          "action": "resume",
+          "pauseUs": 133,
+          "actionToExitUs": 2872
+        },
+        {
+          "action": "cancel",
+          "pauseUs": 121,
+          "actionToExitUs": 1485
+        },
+        {
+          "action": "close",
+          "pauseUs": 120,
+          "actionToExitUs": 654
+        }
+      ],
+      "process": {
+        "samples": 25,
+        "lastSampleMs": 2688,
+        "cpuMs": 2546.88,
+        "maxPrivateBytes": 143056896.0,
+        "maxWorkingSetBytes": 148099072.0,
+        "maxThreads": 6.0
+      }
+    }
+  ]
+}

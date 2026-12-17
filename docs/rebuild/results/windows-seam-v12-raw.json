@@ -1,0 +1,118 @@
+{
+  "sample": "extra/raw-35mp.pdf",
+  "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+  "mode": "continuous",
+  "indexing": false,
+  "version": "1.2.0",
+  "isolated": true,
+  "requests": [],
+  "longTasks": [
+    91,
+    109,
+    109
+  ],
+  "layoutMs": [],
+  "peakSlots": 1,
+  "transport": [],
+  "reader": 281.4,
+  "uncoveredPx": 0.025361518226564312,
+  "rectangles": [
+    [
+      0.666667,
+      32.666667,
+      1268,
+      850
+    ],
+    [
+      0.6666666865348816,
+      32.66666793823242,
+      682.7187907099724,
+      714.8958549499512
+    ],
+    [
+      682.71875,
+      32.66666793823242,
+      1364.7708740234375,
+      714.8958549499512
+    ],
+    [
+      0.6666666865348816,
+      714.8958740234375,
+      682.7187907099724,
+      1397.1250610351562
+    ],
+    [
+      682.71875,
+      714.8958740234375,
+      1364.7708740234375,
+      1397.1250610351562
+    ]
+  ],
+  "first": 990.8,
+  "firstPages": [],
+  "covered": 1101,
+  "exact": 1101,
+  "environment": {
+    "width": 1280,
+    "height": 860,
+    "dpr": 1.5,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+  },
+  "protocol": [
+    {
+      "id": -1,
+      "status": 200,
+      "bytes": 35000682
+    }
+  ],
+  "bytes": 35000682,
+  "scan": {
+    "dark": 88169,
+    "light": 155250,
+    "pngSha256": "eb0de84bd5bd0e40a81df3b414b566b7f530805f7609cb8dcda84c4331d6c992"
+  },
+  "seams": {
+    "x": 1,
+    "y": -251,
+    "sx": 1.5,
+    "sy": 1.5,
+    "sources": 4,
+    "uncovered": 0,
+    "pixels": 102400,
+    "differences": 23462,
+    "edgeDifferences": 481,
+    "firstMismatchY": 613,
+    "lastMismatchY": 932,
+    "dockTop": 1201,
+    "cropTop": 613,
+    "cropBottom": 933,
+    "sourceSha256": "4b09a69967320d2c3ccb9a9e501e039da74c527e2f80b39fa7945b219242e858",
+    "screenSha256": "c11f76bfd75b79ee006de5bc84df446e7aa396ddde73d55021d6474f27711c5c",
+    "initial": {
+      "x": 1,
+      "y": 49,
+      "sx": 1.5,
+      "sy": 1.5,
+      "sources": 4,
+      "uncovered": 0,
+      "pixels": 102400,
+      "differences": 32730,
+      "edgeDifferences": 670,
+      "firstMismatchY": 913,
+      "lastMismatchY": 1232,
+      "dockTop": 1201,
+      "cropTop": 913,
+      "cropBottom": 1233,
+      "sourceSha256": "4b09a69967320d2c3ccb9a9e501e039da74c527e2f80b39fa7945b219242e858",
+      "screenSha256": "a02dc83d4033b49920d4adb996fe8d57570cc477cb3e15c860a49159d7d8575e"
+    }
+  },
+  "shutdowns": [
+    {
+      "withinLimit": true,
+      "code": 0,
+      "differentWindow": false,
+      "afterCommandMs": 64
+    }
+  ]
+}

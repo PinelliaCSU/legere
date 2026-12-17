@@ -1,0 +1,179 @@
+{
+  "beforeCommit": "61a5c147f0ed29c496c5cc5bc9ddb8763965c2a9",
+  "control": {
+    "imports": [
+      {
+        "books_a": 201,
+        "books_b": 3,
+        "commonmark": 203,
+        "default_list_visible": 204,
+        "index_a_ms": 2769,
+        "last_token_matches": 1,
+        "listed_a": 201,
+        "queue_a": 200,
+        "scan_a_us": 19013,
+        "version": "1.2.0"
+      },
+      {
+        "books_a": 2001,
+        "books_b": 3,
+        "commonmark": 203,
+        "default_list_visible": 500,
+        "index_a_ms": 3491,
+        "last_token_matches": 1,
+        "listed_a": 1997,
+        "queue_a": 200,
+        "scan_a_us": 48708,
+        "version": "1.2.0"
+      }
+    ]
+  },
+  "current": {
+    "imports": [
+      {
+        "batches_a": 4,
+        "books_a": 201,
+        "books_b": 3,
+        "commonmark": 204,
+        "directory_all_pages_and_filter_us": 950,
+        "index_a_ms": 588,
+        "last": "LIBA0201",
+        "listed_a": 201,
+        "opened": true,
+        "queue_a": 201,
+        "remaining": 3,
+        "remove_a_ms": 4,
+        "repeat_scan_a_3_us": 23067,
+        "resume": true,
+        "scan_a_us": 29683,
+        "version": "1.3.0"
+      },
+      {
+        "batches_a": 32,
+        "books_a": 2001,
+        "books_b": 3,
+        "commonmark": 2004,
+        "directory_all_pages_and_filter_us": 16192,
+        "index_a_ms": 16394,
+        "last": "LIBA2001",
+        "listed_a": 2001,
+        "opened": true,
+        "queue_a": 2001,
+        "remaining": 3,
+        "remove_a_ms": 43,
+        "repeat_scan_a_3_us": 230704,
+        "resume": true,
+        "scan_a_us": 416881,
+        "version": "1.3.0"
+      }
+    ],
+    "largeCatalog": {
+      "books": 100000,
+      "filtered": [
+        47587,
+        47274,
+        52633,
+        57798,
+        53441,
+        53167,
+        50321,
+        44993,
+        55818,
+        50284,
+        45748
+      ],
+      "first": [
+        8706,
+        12213,
+        11641,
+        10564,
+        11932,
+        8674,
+        9983,
+        8812,
+        7938,
+        9918,
+        9477
+      ],
+      "folder": [
+        468,
+        217,
+        280,
+        186,
+        186,
+        158,
+        157,
+        176,
+        205,
+        228,
+        207
+      ],
+      "folders": [
+        14852,
+        13745,
+        13404,
+        14479,
+        11492,
+        12193,
+        11644,
+        12595,
+        12534,
+        15828,
+        12436
+      ],
+      "home": [
+        13140,
+        173,
+        185,
+        145,
+        246,
+        300,
+        141,
+        160,
+        123,
+        122,
+        123
+      ],
+      "last": [
+        14799,
+        13653,
+        12552,
+        12980,
+        13008,
+        13928,
+        12430,
+        12039,
+        11948,
+        11744,
+        14357
+      ],
+      "roots": [
+        12677,
+        12428,
+        12320,
+        11739,
+        11409,
+        10886,
+        14440,
+        12977,
+        11637,
+        14536,
+        12348
+      ],
+      "scoped": [
+        32927,
+        27937,
+        32880,
+        27033,
+        30725,
+        28394,
+        36571,
+        26138,
+        30626,
+        26646,
+        27883
+      ],
+      "unit": "us"
+    }
+  }
+}

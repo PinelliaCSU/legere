@@ -1,0 +1,1416 @@
+{
+  "platform": "win32",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+  "testSha256": "93ef0af35e77e9234d1437ee420cbb00956e40e08e5ef885ec0d9ec77a456583",
+  "releases": {
+    "A": "ec629773b1f370f03d5419cdbbfdefbe7ecc45867d4740bc29cd449be7175dd4",
+    "B": "c6bf61ab5c51dfd6cd25eab42bc619b8bf7803c69421e76746d56f7319afeb0f"
+  },
+  "cases": [
+    {
+      "name": "plates",
+      "path": "extra/plates-1200.pdf",
+      "sha256": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "runs": [
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:21.764Z",
+          "busyPercent": 51.7,
+          "case": "plates",
+          "chars": 237672,
+          "elapsedUs": 395812,
+          "fileBytes": 551608801,
+          "fileOpenUs": 80,
+          "lastPageUs": 344613,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 563822592,
+              "peakPagefileBytes": 1116504064,
+              "peakWorkingSetBytes": 1117216768,
+              "workingSetBytes": 565719040
+            },
+            "opened": {
+              "pagefileBytes": 563818496,
+              "peakPagefileBytes": 1116504064,
+              "peakWorkingSetBytes": 1117216768,
+              "workingSetBytes": 565645312
+            },
+            "returned": {
+              "pagefileBytes": 4345856,
+              "peakPagefileBytes": 1116504064,
+              "peakWorkingSetBytes": 1117216768,
+              "workingSetBytes": 7184384
+            },
+            "start": {
+              "pagefileBytes": 815104,
+              "peakPagefileBytes": 827392,
+              "peakWorkingSetBytes": 4644864,
+              "workingSetBytes": 4644864
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 325905,
+          "pages": 1200,
+          "textBytes": 237672,
+          "textSha256": "0fd6a47ff5ef4ae24ce166ad0f83654406da3991a19e5138dcce435033421e01"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:22.195Z",
+          "busyPercent": 39.3,
+          "case": "plates",
+          "chars": 237672,
+          "elapsedUs": 273610,
+          "fileBytes": 551608801,
+          "fileOpenUs": 97,
+          "lastPageUs": 270262,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 10625024,
+              "peakPagefileBytes": 563306496,
+              "peakWorkingSetBytes": 566304768,
+              "workingSetBytes": 14790656
+            },
+            "opened": {
+              "pagefileBytes": 10620928,
+              "peakPagefileBytes": 563306496,
+              "peakWorkingSetBytes": 566304768,
+              "workingSetBytes": 14721024
+            },
+            "returned": {
+              "pagefileBytes": 2633728,
+              "peakPagefileBytes": 563306496,
+              "peakWorkingSetBytes": 566304768,
+              "workingSetBytes": 6324224
+            },
+            "start": {
+              "pagefileBytes": 815104,
+              "peakPagefileBytes": 835584,
+              "peakWorkingSetBytes": 4644864,
+              "workingSetBytes": 4644864
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 254595,
+          "pages": 1200,
+          "textBytes": 237672,
+          "textSha256": "0fd6a47ff5ef4ae24ce166ad0f83654406da3991a19e5138dcce435033421e01"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:22.502Z",
+          "busyPercent": 36.9,
+          "case": "plates",
+          "chars": 237672,
+          "elapsedUs": 273790,
+          "fileBytes": 551608801,
+          "fileOpenUs": 65,
+          "lastPageUs": 268270,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 10629120,
+              "peakPagefileBytes": 563310592,
+              "peakWorkingSetBytes": 566308864,
+              "workingSetBytes": 14794752
+            },
+            "opened": {
+              "pagefileBytes": 10625024,
+              "peakPagefileBytes": 563310592,
+              "peakWorkingSetBytes": 566308864,
+              "workingSetBytes": 14725120
+            },
+            "returned": {
+              "pagefileBytes": 2637824,
+              "peakPagefileBytes": 563310592,
+              "peakWorkingSetBytes": 566308864,
+              "workingSetBytes": 6328320
+            },
+            "start": {
+              "pagefileBytes": 819200,
+              "peakPagefileBytes": 831488,
+              "peakWorkingSetBytes": 4644864,
+              "workingSetBytes": 4644864
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 245453,
+          "pages": 1200,
+          "textBytes": 237672,
+          "textSha256": "0fd6a47ff5ef4ae24ce166ad0f83654406da3991a19e5138dcce435033421e01"
+        },
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:22.802Z",
+          "busyPercent": 53.3,
+          "case": "plates",
+          "chars": 237672,
+          "elapsedUs": 381310,
+          "fileBytes": 551608801,
+          "fileOpenUs": 64,
+          "lastPageUs": 331915,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 563781632,
+              "peakPagefileBytes": 1116463104,
+              "peakWorkingSetBytes": 1117220864,
+              "workingSetBytes": 565727232
+            },
+            "opened": {
+              "pagefileBytes": 563777536,
+              "peakPagefileBytes": 1116463104,
+              "peakWorkingSetBytes": 1117220864,
+              "workingSetBytes": 565649408
+            },
+            "returned": {
+              "pagefileBytes": 4202496,
+              "peakPagefileBytes": 1116463104,
+              "peakWorkingSetBytes": 1117220864,
+              "workingSetBytes": 7147520
+            },
+            "start": {
+              "pagefileBytes": 806912,
+              "peakPagefileBytes": 819200,
+              "peakWorkingSetBytes": 4644864,
+              "workingSetBytes": 4644864
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 310778,
+          "pages": 1200,
+          "textBytes": 237672,
+          "textSha256": "0fd6a47ff5ef4ae24ce166ad0f83654406da3991a19e5138dcce435033421e01"
+        },
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:23.215Z",
+          "busyPercent": 43.4,
+          "case": "plates",
+          "chars": 237672,
+          "elapsedUs": 382425,
+          "fileBytes": 551608801,
+          "fileOpenUs": 64,
+          "lastPageUs": 340837,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 563785728,
+              "peakPagefileBytes": 1116475392,
+              "peakWorkingSetBytes": 1117229056,
+              "workingSetBytes": 565731328
+            },
+            "opened": {
+              "pagefileBytes": 563785728,
+              "peakPagefileBytes": 1116475392,
+              "peakWorkingSetBytes": 1117229056,
+              "workingSetBytes": 565657600
+            },
+            "returned": {
+              "pagefileBytes": 4182016,
+              "peakPagefileBytes": 1116475392,
+              "peakWorkingSetBytes": 1117229056,
+              "workingSetBytes": 7151616
+            },
+            "start": {
+              "pagefileBytes": 811008,
+              "peakPagefileBytes": 823296,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 323728,
+          "pages": 1200,
+          "textBytes": 237672,
+          "textSha256": "0fd6a47ff5ef4ae24ce166ad0f83654406da3991a19e5138dcce435033421e01"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:23.626Z",
+          "busyPercent": 36.3,
+          "case": "plates",
+          "chars": 237672,
+          "elapsedUs": 282115,
+          "fileBytes": 551608801,
+          "fileOpenUs": 65,
+          "lastPageUs": 278036,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 11051008,
+              "peakPagefileBytes": 563736576,
+              "peakWorkingSetBytes": 566722560,
+              "workingSetBytes": 15183872
+            },
+            "opened": {
+              "pagefileBytes": 11051008,
+              "peakPagefileBytes": 563736576,
+              "peakWorkingSetBytes": 566722560,
+              "workingSetBytes": 15122432
+            },
+            "returned": {
+              "pagefileBytes": 3072000,
+              "peakPagefileBytes": 563736576,
+              "peakWorkingSetBytes": 566722560,
+              "workingSetBytes": 6496256
+            },
+            "start": {
+              "pagefileBytes": 823296,
+              "peakPagefileBytes": 835584,
+              "peakWorkingSetBytes": 4653056,
+              "workingSetBytes": 4653056
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 261445,
+          "pages": 1200,
+          "textBytes": 237672,
+          "textSha256": "0fd6a47ff5ef4ae24ce166ad0f83654406da3991a19e5138dcce435033421e01"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:23.935Z",
+          "busyPercent": 37.9,
+          "case": "plates",
+          "chars": 237672,
+          "elapsedUs": 274596,
+          "fileBytes": 551608801,
+          "fileOpenUs": 77,
+          "lastPageUs": 270028,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 10637312,
+              "peakPagefileBytes": 563318784,
+              "peakWorkingSetBytes": 566308864,
+              "workingSetBytes": 14794752
+            },
+            "opened": {
+              "pagefileBytes": 10633216,
+              "peakPagefileBytes": 563318784,
+              "peakWorkingSetBytes": 566308864,
+              "workingSetBytes": 14725120
+            },
+            "returned": {
+              "pagefileBytes": 2646016,
+              "peakPagefileBytes": 563318784,
+              "peakWorkingSetBytes": 566308864,
+              "workingSetBytes": 6328320
+            },
+            "start": {
+              "pagefileBytes": 823296,
+              "peakPagefileBytes": 835584,
+              "peakWorkingSetBytes": 4644864,
+              "workingSetBytes": 4644864
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 254102,
+          "pages": 1200,
+          "textBytes": 237672,
+          "textSha256": "0fd6a47ff5ef4ae24ce166ad0f83654406da3991a19e5138dcce435033421e01"
+        },
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:24.242Z",
+          "busyPercent": 44.8,
+          "case": "plates",
+          "chars": 237672,
+          "elapsedUs": 393957,
+          "fileBytes": 551608801,
+          "fileOpenUs": 67,
+          "lastPageUs": 342269,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 563777536,
+              "peakPagefileBytes": 1116459008,
+              "peakWorkingSetBytes": 1117216768,
+              "workingSetBytes": 565723136
+            },
+            "opened": {
+              "pagefileBytes": 563773440,
+              "peakPagefileBytes": 1116459008,
+              "peakWorkingSetBytes": 1117216768,
+              "workingSetBytes": 565645312
+            },
+            "returned": {
+              "pagefileBytes": 4210688,
+              "peakPagefileBytes": 1116459008,
+              "peakWorkingSetBytes": 1117216768,
+              "workingSetBytes": 7143424
+            },
+            "start": {
+              "pagefileBytes": 806912,
+              "peakPagefileBytes": 819200,
+              "peakWorkingSetBytes": 4644864,
+              "workingSetBytes": 4644864
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 323324,
+          "pages": 1200,
+          "textBytes": 237672,
+          "textSha256": "0fd6a47ff5ef4ae24ce166ad0f83654406da3991a19e5138dcce435033421e01"
+        }
+      ]
+    },
+    {
+      "name": "long",
+      "path": "extra/background-12000.pdf",
+      "sha256": "bd4fc7e1a0921e1087b0cd99ea8c2ac2323126a46dabb2ad9e34154980d5425b",
+      "runs": [
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:25.364Z",
+          "busyPercent": 36.6,
+          "case": "long",
+          "chars": 30325458,
+          "elapsedUs": 785936,
+          "fileBytes": 44820170,
+          "fileOpenUs": 62,
+          "lastPageUs": 757866,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 96313344,
+              "peakPagefileBytes": 145416192,
+              "peakWorkingSetBytes": 146706432,
+              "workingSetBytes": 98889728
+            },
+            "opened": {
+              "pagefileBytes": 96309248,
+              "peakPagefileBytes": 145416192,
+              "peakWorkingSetBytes": 146706432,
+              "workingSetBytes": 98787328
+            },
+            "returned": {
+              "pagefileBytes": 4063232,
+              "peakPagefileBytes": 145416192,
+              "peakWorkingSetBytes": 146706432,
+              "workingSetBytes": 7049216
+            },
+            "start": {
+              "pagefileBytes": 811008,
+              "peakPagefileBytes": 823296,
+              "peakWorkingSetBytes": 4644864,
+              "workingSetBytes": 4644864
+            }
+          },
+          "metaSha256": "ac89b34206fce59c3e6d1458e25e85eca77ae9d38637cda16afdc6ea046253df",
+          "nonempty": 12000,
+          "openUs": 93804,
+          "pages": 12000,
+          "textBytes": 30325458,
+          "textSha256": "5819f6ecd834f165647720b341c4f7f0d6327da5ed931844f9a41f0369dd6285"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:26.179Z",
+          "busyPercent": 38.1,
+          "case": "long",
+          "chars": 30325458,
+          "elapsedUs": 932418,
+          "fileBytes": 44820170,
+          "fileOpenUs": 96,
+          "lastPageUs": 901309,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 96313344,
+              "peakPagefileBytes": 145428480,
+              "peakWorkingSetBytes": 146759680,
+              "workingSetBytes": 98914304
+            },
+            "opened": {
+              "pagefileBytes": 96309248,
+              "peakPagefileBytes": 145428480,
+              "peakWorkingSetBytes": 146759680,
+              "workingSetBytes": 98816000
+            },
+            "returned": {
+              "pagefileBytes": 4083712,
+              "peakPagefileBytes": 145428480,
+              "peakWorkingSetBytes": 146759680,
+              "workingSetBytes": 7077888
+            },
+            "start": {
+              "pagefileBytes": 823296,
+              "peakPagefileBytes": 843776,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "ac89b34206fce59c3e6d1458e25e85eca77ae9d38637cda16afdc6ea046253df",
+          "nonempty": 12000,
+          "openUs": 110681,
+          "pages": 12000,
+          "textBytes": 30325458,
+          "textSha256": "5819f6ecd834f165647720b341c4f7f0d6327da5ed931844f9a41f0369dd6285"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:27.142Z",
+          "busyPercent": 86.3,
+          "case": "long",
+          "chars": 30325458,
+          "elapsedUs": 1887798,
+          "fileBytes": 44820170,
+          "fileOpenUs": 92,
+          "lastPageUs": 1792931,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 96317440,
+              "peakPagefileBytes": 145420288,
+              "peakWorkingSetBytes": 146759680,
+              "workingSetBytes": 98918400
+            },
+            "opened": {
+              "pagefileBytes": 96313344,
+              "peakPagefileBytes": 145420288,
+              "peakWorkingSetBytes": 146759680,
+              "workingSetBytes": 98816000
+            },
+            "returned": {
+              "pagefileBytes": 4079616,
+              "peakPagefileBytes": 145420288,
+              "peakWorkingSetBytes": 146759680,
+              "workingSetBytes": 7086080
+            },
+            "start": {
+              "pagefileBytes": 819200,
+              "peakPagefileBytes": 831488,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "ac89b34206fce59c3e6d1458e25e85eca77ae9d38637cda16afdc6ea046253df",
+          "nonempty": 12000,
+          "openUs": 94048,
+          "pages": 12000,
+          "textBytes": 30325458,
+          "textSha256": "5819f6ecd834f165647720b341c4f7f0d6327da5ed931844f9a41f0369dd6285"
+        },
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:29.067Z",
+          "busyPercent": 100,
+          "case": "long",
+          "chars": 30325458,
+          "elapsedUs": 2549638,
+          "fileBytes": 44820170,
+          "fileOpenUs": 126,
+          "lastPageUs": 2478331,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 96301056,
+              "peakPagefileBytes": 145412096,
+              "peakWorkingSetBytes": 146784256,
+              "workingSetBytes": 98885632
+            },
+            "opened": {
+              "pagefileBytes": 96296960,
+              "peakPagefileBytes": 145412096,
+              "peakWorkingSetBytes": 146784256,
+              "workingSetBytes": 98803712
+            },
+            "returned": {
+              "pagefileBytes": 4259840,
+              "peakPagefileBytes": 145412096,
+              "peakWorkingSetBytes": 146784256,
+              "workingSetBytes": 7065600
+            },
+            "start": {
+              "pagefileBytes": 815104,
+              "peakPagefileBytes": 827392,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "ac89b34206fce59c3e6d1458e25e85eca77ae9d38637cda16afdc6ea046253df",
+          "nonempty": 12000,
+          "openUs": 275715,
+          "pages": 12000,
+          "textBytes": 30325458,
+          "textSha256": "5819f6ecd834f165647720b341c4f7f0d6327da5ed931844f9a41f0369dd6285"
+        },
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:31.694Z",
+          "busyPercent": 89.4,
+          "case": "long",
+          "chars": 30325458,
+          "elapsedUs": 1641075,
+          "fileBytes": 44820170,
+          "fileOpenUs": 209,
+          "lastPageUs": 1591631,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 96555008,
+              "peakPagefileBytes": 145661952,
+              "peakWorkingSetBytes": 146997248,
+              "workingSetBytes": 99115008
+            },
+            "opened": {
+              "pagefileBytes": 96555008,
+              "peakPagefileBytes": 145661952,
+              "peakWorkingSetBytes": 146997248,
+              "workingSetBytes": 99020800
+            },
+            "returned": {
+              "pagefileBytes": 2600960,
+              "peakPagefileBytes": 145661952,
+              "peakWorkingSetBytes": 146997248,
+              "workingSetBytes": 6672384
+            },
+            "start": {
+              "pagefileBytes": 823296,
+              "peakPagefileBytes": 835584,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "ac89b34206fce59c3e6d1458e25e85eca77ae9d38637cda16afdc6ea046253df",
+          "nonempty": 12000,
+          "openUs": 272776,
+          "pages": 12000,
+          "textBytes": 30325458,
+          "textSha256": "5819f6ecd834f165647720b341c4f7f0d6327da5ed931844f9a41f0369dd6285"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:33.401Z",
+          "busyPercent": 72.6,
+          "case": "long",
+          "chars": 30325458,
+          "elapsedUs": 1263447,
+          "fileBytes": 44820170,
+          "fileOpenUs": 46,
+          "lastPageUs": 1213372,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 96378880,
+              "peakPagefileBytes": 145412096,
+              "peakWorkingSetBytes": 146759680,
+              "workingSetBytes": 98942976
+            },
+            "opened": {
+              "pagefileBytes": 96305152,
+              "peakPagefileBytes": 145412096,
+              "peakWorkingSetBytes": 146759680,
+              "workingSetBytes": 98803712
+            },
+            "returned": {
+              "pagefileBytes": 2666496,
+              "peakPagefileBytes": 145412096,
+              "peakWorkingSetBytes": 146759680,
+              "workingSetBytes": 6217728
+            },
+            "start": {
+              "pagefileBytes": 811008,
+              "peakPagefileBytes": 823296,
+              "peakWorkingSetBytes": 4640768,
+              "workingSetBytes": 4640768
+            }
+          },
+          "metaSha256": "ac89b34206fce59c3e6d1458e25e85eca77ae9d38637cda16afdc6ea046253df",
+          "nonempty": 12000,
+          "openUs": 138738,
+          "pages": 12000,
+          "textBytes": 30325458,
+          "textSha256": "5819f6ecd834f165647720b341c4f7f0d6327da5ed931844f9a41f0369dd6285"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:34.710Z",
+          "busyPercent": 77.3,
+          "case": "long",
+          "chars": 30325458,
+          "elapsedUs": 1150669,
+          "fileBytes": 44820170,
+          "fileOpenUs": 60,
+          "lastPageUs": 1105340,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 96321536,
+              "peakPagefileBytes": 145424384,
+              "peakWorkingSetBytes": 146751488,
+              "workingSetBytes": 98918400
+            },
+            "opened": {
+              "pagefileBytes": 96317440,
+              "peakPagefileBytes": 145424384,
+              "peakWorkingSetBytes": 146751488,
+              "workingSetBytes": 98816000
+            },
+            "returned": {
+              "pagefileBytes": 4087808,
+              "peakPagefileBytes": 145424384,
+              "peakWorkingSetBytes": 146751488,
+              "workingSetBytes": 7086080
+            },
+            "start": {
+              "pagefileBytes": 823296,
+              "peakPagefileBytes": 835584,
+              "peakWorkingSetBytes": 4653056,
+              "workingSetBytes": 4653056
+            }
+          },
+          "metaSha256": "ac89b34206fce59c3e6d1458e25e85eca77ae9d38637cda16afdc6ea046253df",
+          "nonempty": 12000,
+          "openUs": 119059,
+          "pages": 12000,
+          "textBytes": 30325458,
+          "textSha256": "5819f6ecd834f165647720b341c4f7f0d6327da5ed931844f9a41f0369dd6285"
+        },
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:35.886Z",
+          "busyPercent": 69.9,
+          "case": "long",
+          "chars": 30325458,
+          "elapsedUs": 1197082,
+          "fileBytes": 44820170,
+          "fileOpenUs": 71,
+          "lastPageUs": 1146511,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 96313344,
+              "peakPagefileBytes": 145416192,
+              "peakWorkingSetBytes": 146743296,
+              "workingSetBytes": 98893824
+            },
+            "opened": {
+              "pagefileBytes": 96309248,
+              "peakPagefileBytes": 145416192,
+              "peakWorkingSetBytes": 146743296,
+              "workingSetBytes": 98795520
+            },
+            "returned": {
+              "pagefileBytes": 4075520,
+              "peakPagefileBytes": 145416192,
+              "peakWorkingSetBytes": 146743296,
+              "workingSetBytes": 7061504
+            },
+            "start": {
+              "pagefileBytes": 815104,
+              "peakPagefileBytes": 827392,
+              "peakWorkingSetBytes": 4653056,
+              "workingSetBytes": 4653056
+            }
+          },
+          "metaSha256": "ac89b34206fce59c3e6d1458e25e85eca77ae9d38637cda16afdc6ea046253df",
+          "nonempty": 12000,
+          "openUs": 134510,
+          "pages": 12000,
+          "textBytes": 30325458,
+          "textSha256": "5819f6ecd834f165647720b341c4f7f0d6327da5ed931844f9a41f0369dd6285"
+        }
+      ]
+    },
+    {
+      "name": "raw",
+      "path": "extra/raw-35mp.pdf",
+      "sha256": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+      "runs": [
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:37.197Z",
+          "busyPercent": 71.7,
+          "case": "raw",
+          "chars": 0,
+          "elapsedUs": 13754,
+          "fileBytes": 35000682,
+          "fileOpenUs": 66,
+          "lastPageUs": 12620,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 35917824,
+              "peakPagefileBytes": 71012352,
+              "peakWorkingSetBytes": 75042816,
+              "workingSetBytes": 40083456
+            },
+            "opened": {
+              "pagefileBytes": 35917824,
+              "peakPagefileBytes": 71012352,
+              "peakWorkingSetBytes": 75042816,
+              "workingSetBytes": 40058880
+            },
+            "returned": {
+              "pagefileBytes": 847872,
+              "peakPagefileBytes": 71012352,
+              "peakWorkingSetBytes": 75042816,
+              "workingSetBytes": 5083136
+            },
+            "start": {
+              "pagefileBytes": 823296,
+              "peakPagefileBytes": 835584,
+              "peakWorkingSetBytes": 4657152,
+              "workingSetBytes": 4657152
+            }
+          },
+          "metaSha256": "1dea4bc37d1e2c5a430c5dc86cd7e576a94faed228e15898dd35b1635db95cec",
+          "nonempty": 0,
+          "openUs": 12592,
+          "pages": 1,
+          "textBytes": 0,
+          "textSha256": "4cbbd8ca5215b8d161aec181a74b694f4e24b001d5b081dc0030ed797a8973e0"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:37.236Z",
+          "busyPercent": 91.5,
+          "case": "raw",
+          "chars": 0,
+          "elapsedUs": 15368,
+          "fileBytes": 35000682,
+          "fileOpenUs": 98,
+          "lastPageUs": 15361,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 839680,
+              "peakPagefileBytes": 71036928,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 5107712
+            },
+            "opened": {
+              "pagefileBytes": 839680,
+              "peakPagefileBytes": 71036928,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 5083136
+            },
+            "returned": {
+              "pagefileBytes": 839680,
+              "peakPagefileBytes": 71036928,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 5107712
+            },
+            "start": {
+              "pagefileBytes": 815104,
+              "peakPagefileBytes": 827392,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "1dea4bc37d1e2c5a430c5dc86cd7e576a94faed228e15898dd35b1635db95cec",
+          "nonempty": 0,
+          "openUs": 15335,
+          "pages": 1,
+          "textBytes": 0,
+          "textSha256": "4cbbd8ca5215b8d161aec181a74b694f4e24b001d5b081dc0030ed797a8973e0"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:37.284Z",
+          "busyPercent": 79.8,
+          "case": "raw",
+          "chars": 0,
+          "elapsedUs": 13644,
+          "fileBytes": 35000682,
+          "fileOpenUs": 55,
+          "lastPageUs": 13635,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 847872,
+              "peakPagefileBytes": 71045120,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 5107712
+            },
+            "opened": {
+              "pagefileBytes": 847872,
+              "peakPagefileBytes": 71045120,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 5083136
+            },
+            "returned": {
+              "pagefileBytes": 847872,
+              "peakPagefileBytes": 71045120,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 5107712
+            },
+            "start": {
+              "pagefileBytes": 823296,
+              "peakPagefileBytes": 835584,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "1dea4bc37d1e2c5a430c5dc86cd7e576a94faed228e15898dd35b1635db95cec",
+          "nonempty": 0,
+          "openUs": 13608,
+          "pages": 1,
+          "textBytes": 0,
+          "textSha256": "4cbbd8ca5215b8d161aec181a74b694f4e24b001d5b081dc0030ed797a8973e0"
+        },
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:37.341Z",
+          "busyPercent": 81.2,
+          "case": "raw",
+          "chars": 0,
+          "elapsedUs": 13703,
+          "fileBytes": 35000682,
+          "fileOpenUs": 78,
+          "lastPageUs": 12514,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 35913728,
+              "peakPagefileBytes": 70983680,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 40079360
+            },
+            "opened": {
+              "pagefileBytes": 35913728,
+              "peakPagefileBytes": 70983680,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 40054784
+            },
+            "returned": {
+              "pagefileBytes": 839680,
+              "peakPagefileBytes": 70983680,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 5079040
+            },
+            "start": {
+              "pagefileBytes": 811008,
+              "peakPagefileBytes": 823296,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "1dea4bc37d1e2c5a430c5dc86cd7e576a94faed228e15898dd35b1635db95cec",
+          "nonempty": 0,
+          "openUs": 12484,
+          "pages": 1,
+          "textBytes": 0,
+          "textSha256": "4cbbd8ca5215b8d161aec181a74b694f4e24b001d5b081dc0030ed797a8973e0"
+        },
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:37.381Z",
+          "busyPercent": 84.3,
+          "case": "raw",
+          "chars": 0,
+          "elapsedUs": 27502,
+          "fileBytes": 35000682,
+          "fileOpenUs": 247,
+          "lastPageUs": 26167,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 35909632,
+              "peakPagefileBytes": 71008256,
+              "peakWorkingSetBytes": 75034624,
+              "workingSetBytes": 40075264
+            },
+            "opened": {
+              "pagefileBytes": 35909632,
+              "peakPagefileBytes": 71008256,
+              "peakWorkingSetBytes": 75034624,
+              "workingSetBytes": 40050688
+            },
+            "returned": {
+              "pagefileBytes": 835584,
+              "peakPagefileBytes": 71008256,
+              "peakWorkingSetBytes": 75034624,
+              "workingSetBytes": 5074944
+            },
+            "start": {
+              "pagefileBytes": 806912,
+              "peakPagefileBytes": 819200,
+              "peakWorkingSetBytes": 4644864,
+              "workingSetBytes": 4644864
+            }
+          },
+          "metaSha256": "1dea4bc37d1e2c5a430c5dc86cd7e576a94faed228e15898dd35b1635db95cec",
+          "nonempty": 0,
+          "openUs": 26099,
+          "pages": 1,
+          "textBytes": 0,
+          "textSha256": "4cbbd8ca5215b8d161aec181a74b694f4e24b001d5b081dc0030ed797a8973e0"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:37.438Z",
+          "busyPercent": 76.2,
+          "case": "raw",
+          "chars": 0,
+          "elapsedUs": 12826,
+          "fileBytes": 35000682,
+          "fileOpenUs": 59,
+          "lastPageUs": 12819,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 831488,
+              "peakPagefileBytes": 71016448,
+              "peakWorkingSetBytes": 75034624,
+              "workingSetBytes": 5103616
+            },
+            "opened": {
+              "pagefileBytes": 831488,
+              "peakPagefileBytes": 71016448,
+              "peakWorkingSetBytes": 75034624,
+              "workingSetBytes": 5079040
+            },
+            "returned": {
+              "pagefileBytes": 831488,
+              "peakPagefileBytes": 71016448,
+              "peakWorkingSetBytes": 75034624,
+              "workingSetBytes": 5103616
+            },
+            "start": {
+              "pagefileBytes": 806912,
+              "peakPagefileBytes": 819200,
+              "peakWorkingSetBytes": 4644864,
+              "workingSetBytes": 4644864
+            }
+          },
+          "metaSha256": "1dea4bc37d1e2c5a430c5dc86cd7e576a94faed228e15898dd35b1635db95cec",
+          "nonempty": 0,
+          "openUs": 12791,
+          "pages": 1,
+          "textBytes": 0,
+          "textSha256": "4cbbd8ca5215b8d161aec181a74b694f4e24b001d5b081dc0030ed797a8973e0"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:37.476Z",
+          "busyPercent": 69.6,
+          "case": "raw",
+          "chars": 0,
+          "elapsedUs": 15010,
+          "fileBytes": 35000682,
+          "fileOpenUs": 50,
+          "lastPageUs": 14998,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 847872,
+              "peakPagefileBytes": 71045120,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 5107712
+            },
+            "opened": {
+              "pagefileBytes": 847872,
+              "peakPagefileBytes": 71045120,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 5083136
+            },
+            "returned": {
+              "pagefileBytes": 847872,
+              "peakPagefileBytes": 71045120,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 5107712
+            },
+            "start": {
+              "pagefileBytes": 823296,
+              "peakPagefileBytes": 835584,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "1dea4bc37d1e2c5a430c5dc86cd7e576a94faed228e15898dd35b1635db95cec",
+          "nonempty": 0,
+          "openUs": 14941,
+          "pages": 1,
+          "textBytes": 0,
+          "textSha256": "4cbbd8ca5215b8d161aec181a74b694f4e24b001d5b081dc0030ed797a8973e0"
+        },
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:37.519Z",
+          "busyPercent": 62.6,
+          "case": "raw",
+          "chars": 0,
+          "elapsedUs": 13216,
+          "fileBytes": 35000682,
+          "fileOpenUs": 61,
+          "lastPageUs": 12130,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 35921920,
+              "peakPagefileBytes": 71016448,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 40079360
+            },
+            "opened": {
+              "pagefileBytes": 35921920,
+              "peakPagefileBytes": 71016448,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 40054784
+            },
+            "returned": {
+              "pagefileBytes": 847872,
+              "peakPagefileBytes": 71016448,
+              "peakWorkingSetBytes": 75038720,
+              "workingSetBytes": 5079040
+            },
+            "start": {
+              "pagefileBytes": 819200,
+              "peakPagefileBytes": 831488,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "1dea4bc37d1e2c5a430c5dc86cd7e576a94faed228e15898dd35b1635db95cec",
+          "nonempty": 0,
+          "openUs": 12097,
+          "pages": 1,
+          "textBytes": 0,
+          "textSha256": "4cbbd8ca5215b8d161aec181a74b694f4e24b001d5b081dc0030ed797a8973e0"
+        }
+      ]
+    },
+    {
+      "name": "mixed",
+      "path": "reader/mixed-1200.pdf",
+      "sha256": "9746267e4be817bce8ab6bbd5634c39c94ce78d2a08d62790ab7845cc6dcb7b9",
+      "runs": [
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:37.590Z",
+          "busyPercent": 66.8,
+          "case": "mixed",
+          "chars": 244869,
+          "elapsedUs": 27778,
+          "fileBytes": 824227,
+          "fileOpenUs": 61,
+          "lastPageUs": 25074,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 7135232,
+              "peakPagefileBytes": 8523776,
+              "peakWorkingSetBytes": 12447744,
+              "workingSetBytes": 11366400
+            },
+            "opened": {
+              "pagefileBytes": 7131136,
+              "peakPagefileBytes": 8523776,
+              "peakWorkingSetBytes": 12447744,
+              "workingSetBytes": 11280384
+            },
+            "returned": {
+              "pagefileBytes": 2789376,
+              "peakPagefileBytes": 8523776,
+              "peakWorkingSetBytes": 12447744,
+              "workingSetBytes": 6549504
+            },
+            "start": {
+              "pagefileBytes": 819200,
+              "peakPagefileBytes": 831488,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 9299,
+          "pages": 1200,
+          "textBytes": 244869,
+          "textSha256": "5fcb6de5d6d0b76e672a80ca4fdbf32b6ace128ba56c917dc4c42aceaa1363cb"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:37.663Z",
+          "busyPercent": 68.6,
+          "case": "mixed",
+          "chars": 244869,
+          "elapsedUs": 39708,
+          "fileBytes": 824227,
+          "fileOpenUs": 94,
+          "lastPageUs": 38029,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 7180288,
+              "peakPagefileBytes": 8519680,
+              "peakWorkingSetBytes": 12505088,
+              "workingSetBytes": 11423744
+            },
+            "opened": {
+              "pagefileBytes": 7176192,
+              "peakPagefileBytes": 8519680,
+              "peakWorkingSetBytes": 12505088,
+              "workingSetBytes": 11313152
+            },
+            "returned": {
+              "pagefileBytes": 2580480,
+              "peakPagefileBytes": 8519680,
+              "peakWorkingSetBytes": 12505088,
+              "workingSetBytes": 6545408
+            },
+            "start": {
+              "pagefileBytes": 806912,
+              "peakPagefileBytes": 819200,
+              "peakWorkingSetBytes": 4644864,
+              "workingSetBytes": 4644864
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 17547,
+          "pages": 1200,
+          "textBytes": 244869,
+          "textSha256": "5fcb6de5d6d0b76e672a80ca4fdbf32b6ace128ba56c917dc4c42aceaa1363cb"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:37.728Z",
+          "busyPercent": 66.8,
+          "case": "mixed",
+          "chars": 244869,
+          "elapsedUs": 23306,
+          "fileBytes": 824227,
+          "fileOpenUs": 60,
+          "lastPageUs": 20251,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 7188480,
+              "peakPagefileBytes": 8527872,
+              "peakWorkingSetBytes": 12509184,
+              "workingSetBytes": 11427840
+            },
+            "opened": {
+              "pagefileBytes": 7184384,
+              "peakPagefileBytes": 8527872,
+              "peakWorkingSetBytes": 12509184,
+              "workingSetBytes": 11317248
+            },
+            "returned": {
+              "pagefileBytes": 2588672,
+              "peakPagefileBytes": 8527872,
+              "peakWorkingSetBytes": 12509184,
+              "workingSetBytes": 6549504
+            },
+            "start": {
+              "pagefileBytes": 819200,
+              "peakPagefileBytes": 831488,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 6701,
+          "pages": 1200,
+          "textBytes": 244869,
+          "textSha256": "5fcb6de5d6d0b76e672a80ca4fdbf32b6ace128ba56c917dc4c42aceaa1363cb"
+        },
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:37.778Z",
+          "busyPercent": 62.5,
+          "case": "mixed",
+          "chars": 244869,
+          "elapsedUs": 24865,
+          "fileBytes": 824227,
+          "fileOpenUs": 52,
+          "lastPageUs": 22520,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 7188480,
+              "peakPagefileBytes": 8527872,
+              "peakWorkingSetBytes": 12513280,
+              "workingSetBytes": 11419648
+            },
+            "opened": {
+              "pagefileBytes": 7184384,
+              "peakPagefileBytes": 8527872,
+              "peakWorkingSetBytes": 12513280,
+              "workingSetBytes": 11313152
+            },
+            "returned": {
+              "pagefileBytes": 2588672,
+              "peakPagefileBytes": 8527872,
+              "peakWorkingSetBytes": 12513280,
+              "workingSetBytes": 6541312
+            },
+            "start": {
+              "pagefileBytes": 811008,
+              "peakPagefileBytes": 823296,
+              "peakWorkingSetBytes": 4644864,
+              "workingSetBytes": 4644864
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 6907,
+          "pages": 1200,
+          "textBytes": 244869,
+          "textSha256": "5fcb6de5d6d0b76e672a80ca4fdbf32b6ace128ba56c917dc4c42aceaa1363cb"
+        },
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:37.839Z",
+          "busyPercent": 64.1,
+          "case": "mixed",
+          "chars": 244869,
+          "elapsedUs": 39226,
+          "fileBytes": 824227,
+          "fileOpenUs": 45,
+          "lastPageUs": 37025,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 7708672,
+              "peakPagefileBytes": 8527872,
+              "peakWorkingSetBytes": 12517376,
+              "workingSetBytes": 11431936
+            },
+            "opened": {
+              "pagefileBytes": 7184384,
+              "peakPagefileBytes": 8527872,
+              "peakWorkingSetBytes": 12517376,
+              "workingSetBytes": 11317248
+            },
+            "returned": {
+              "pagefileBytes": 2588672,
+              "peakPagefileBytes": 8527872,
+              "peakWorkingSetBytes": 12517376,
+              "workingSetBytes": 6545408
+            },
+            "start": {
+              "pagefileBytes": 811008,
+              "peakPagefileBytes": 823296,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 13983,
+          "pages": 1200,
+          "textBytes": 244869,
+          "textSha256": "5fcb6de5d6d0b76e672a80ca4fdbf32b6ace128ba56c917dc4c42aceaa1363cb"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:37.904Z",
+          "busyPercent": 68.8,
+          "case": "mixed",
+          "chars": 244869,
+          "elapsedUs": 38675,
+          "fileBytes": 824227,
+          "fileOpenUs": 60,
+          "lastPageUs": 31851,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 7188480,
+              "peakPagefileBytes": 8527872,
+              "peakWorkingSetBytes": 12505088,
+              "workingSetBytes": 11423744
+            },
+            "opened": {
+              "pagefileBytes": 7184384,
+              "peakPagefileBytes": 8527872,
+              "peakWorkingSetBytes": 12505088,
+              "workingSetBytes": 11313152
+            },
+            "returned": {
+              "pagefileBytes": 2588672,
+              "peakPagefileBytes": 8527872,
+              "peakWorkingSetBytes": 12505088,
+              "workingSetBytes": 6545408
+            },
+            "start": {
+              "pagefileBytes": 819200,
+              "peakPagefileBytes": 831488,
+              "peakWorkingSetBytes": 4644864,
+              "workingSetBytes": 4644864
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 9344,
+          "pages": 1200,
+          "textBytes": 244869,
+          "textSha256": "5fcb6de5d6d0b76e672a80ca4fdbf32b6ace128ba56c917dc4c42aceaa1363cb"
+        },
+        {
+          "variant": "B",
+          "startUtc": "2026-12-17T02:15:37.971Z",
+          "busyPercent": 69.9,
+          "case": "mixed",
+          "chars": 244869,
+          "elapsedUs": 41291,
+          "fileBytes": 824227,
+          "fileOpenUs": 92,
+          "lastPageUs": 34386,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 7720960,
+              "peakPagefileBytes": 8540160,
+              "peakWorkingSetBytes": 12517376,
+              "workingSetBytes": 11444224
+            },
+            "opened": {
+              "pagefileBytes": 7196672,
+              "peakPagefileBytes": 8540160,
+              "peakWorkingSetBytes": 12517376,
+              "workingSetBytes": 11325440
+            },
+            "returned": {
+              "pagefileBytes": 2600960,
+              "peakPagefileBytes": 8540160,
+              "peakWorkingSetBytes": 12517376,
+              "workingSetBytes": 6557696
+            },
+            "start": {
+              "pagefileBytes": 823296,
+              "peakPagefileBytes": 835584,
+              "peakWorkingSetBytes": 4653056,
+              "workingSetBytes": 4653056
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 7796,
+          "pages": 1200,
+          "textBytes": 244869,
+          "textSha256": "5fcb6de5d6d0b76e672a80ca4fdbf32b6ace128ba56c917dc4c42aceaa1363cb"
+        },
+        {
+          "variant": "A",
+          "startUtc": "2026-12-17T02:15:38.045Z",
+          "busyPercent": 63.2,
+          "case": "mixed",
+          "chars": 244869,
+          "elapsedUs": 29372,
+          "fileBytes": 824227,
+          "fileOpenUs": 58,
+          "lastPageUs": 23891,
+          "memory": {
+            "lastPage": {
+              "pagefileBytes": 7192576,
+              "peakPagefileBytes": 8531968,
+              "peakWorkingSetBytes": 12517376,
+              "workingSetBytes": 11423744
+            },
+            "opened": {
+              "pagefileBytes": 7188480,
+              "peakPagefileBytes": 8531968,
+              "peakWorkingSetBytes": 12517376,
+              "workingSetBytes": 11317248
+            },
+            "returned": {
+              "pagefileBytes": 2592768,
+              "peakPagefileBytes": 8531968,
+              "peakWorkingSetBytes": 12517376,
+              "workingSetBytes": 6545408
+            },
+            "start": {
+              "pagefileBytes": 819200,
+              "peakPagefileBytes": 831488,
+              "peakWorkingSetBytes": 4648960,
+              "workingSetBytes": 4648960
+            }
+          },
+          "metaSha256": "0e9dad3fb173ffeca666336a3247e7c278c640cb751292841420bdf08b29be5b",
+          "nonempty": 1200,
+          "openUs": 6812,
+          "pages": 1200,
+          "textBytes": 244869,
+          "textSha256": "5fcb6de5d6d0b76e672a80ca4fdbf32b6ace128ba56c917dc4c42aceaa1363cb"
+        }
+      ]
+    }
+  ]
+}

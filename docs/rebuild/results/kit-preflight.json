@@ -1,0 +1,70 @@
+{
+  "kind": "Legere research preflight only",
+  "reference": "61a5c147f0ed29c496c5cc5bc9ddb8763965c2a9",
+  "version": "1.2.0",
+  "revision": "61a5c147f0ed29c496c5cc5bc9ddb8763965c2a9",
+  "changedEntries": 3,
+  "runtime": {
+    "platform": "win32",
+    "node": "v24.24.0",
+    "git": "git version 2.47.0.windows.2",
+    "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+    "pnpmRequested": "pnpm@10.26.1",
+    "pnpmOnPath": true,
+    "python": "3.13.0 sqlite 3.45.3"
+  },
+  "missing": [],
+  "patches": {
+    "01-reader.patch": "applies",
+    "02-protocol.patch": "applies"
+  },
+  "tasks": {
+    "kitSelftest": {
+      "state": "passed",
+      "message": "Test helper only: 3 PDF digests, 2 positive and 6 negative controls passed. No application exercised."
+    },
+    "referenceReplay": {
+      "state": "passed",
+      "referenceOnly": true,
+      "sourcesReadFromGit": [],
+      "comparisons": 19200,
+      "zoomCases": 6,
+      "secondQueryReads": [
+        1500,
+        132
+      ],
+      "rustCompiled": false
+    },
+    "samplePdfs": {
+      "state": "passed",
+      "dir": "fixtures"
+    },
+    "fts-default": {
+      "state": "passed",
+      "documents": [
+        50,
+        200
+      ],
+      "rawRows": [
+        5000,
+        60
+      ]
+    },
+    "fts-dense": {
+      "state": "passed",
+      "documents": [
+        13,
+        200
+      ],
+      "rawRows": [
+        5000,
+        60
+      ]
+    }
+  },
+  "next": "Continue with START_HERE.md and WORK.md. These checks do not certify the application.",
+  "summary": {
+    "errors": 0,
+    "skipped": 0
+  }
+}

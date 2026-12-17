@@ -1,0 +1,11 @@
+{
+  "source": "a7184e2040946b926fac2e320d72b61fd148ab97",
+  "command": "cargo test --locked --offline --manifest-path src-tauri/Cargo.toml",
+  "summaries": [
+    "test result: ok. 188 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 3.61s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+    "test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s"
+  ]
+}

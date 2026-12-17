@@ -1,0 +1,4418 @@
+{
+  "sample": "transport/range-1200.pdf",
+  "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+  "mode": "single",
+  "indexing": false,
+  "version": "1.3.0",
+  "isolated": true,
+  "soak": {
+    "base": {
+      "usedSize": 4027396,
+      "embedderHeapUsedSize": 5762280,
+      "backingStorageSize": 826624,
+      "dom": {
+        "documents": 3,
+        "nodes": 2909,
+        "jsEventListeners": 184
+      },
+      "page": {
+        "timeOrigin": 1797429502132.6,
+        "opens": 0,
+        "closes": 0,
+        "slots": 0,
+        "mounted": 0,
+        "sampled": 0,
+        "retained": 0,
+        "pixels": 0
+      },
+      "working": {
+        "ms": 63,
+        "hostBytes": 35840000,
+        "webViewBytes": 353890304,
+        "children": 6
+      }
+    },
+    "runs": [
+      {
+        "readyMs": 459.79,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 79,
+          "currentBlank": 79,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 21,
+          "peakCacheBytes": 17458932,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 834.7,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 9.3
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 1.2,
+            "p95": 1.9,
+            "max": 2.8
+          },
+          "settleMs": 33,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 1.1,
+            "p95": 1.8,
+            "max": 2.6
+          },
+          "longTasks": null,
+          "pagesCommitted": 22,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 7125204,
+          "embedderHeapUsedSize": 12398232,
+          "backingStorageSize": 844193,
+          "dom": {
+            "documents": 1,
+            "nodes": 3214,
+            "jsEventListeners": 332
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 1,
+            "closes": 1,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 8,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 3037,
+            "hostBytes": 38293504,
+            "webViewBytes": 440995840,
+            "children": 6
+          }
+        },
+        "samples": 16,
+        "peakHost": 38293504,
+        "peakWebview": 447311872
+      },
+      {
+        "readyMs": 446.79,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 5,
+          "currentBlank": 5,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2873344,
+          "gap": 0,
+          "settleMs": 8.8,
+          "elapsedMs": 3359.9,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.7,
+            "max": 25
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.5,
+            "p95": 1.4,
+            "max": 3.4
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 206,
+            "p50": 0.3,
+            "p95": 1,
+            "max": 3
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 7653860,
+          "embedderHeapUsedSize": 34344560,
+          "backingStorageSize": 843419,
+          "dom": {
+            "documents": 1,
+            "nodes": 3299,
+            "jsEventListeners": 299
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 2,
+            "closes": 2,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 16,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 8516,
+            "hostBytes": 38227968,
+            "webViewBytes": 518176768,
+            "children": 6
+          }
+        },
+        "samples": 24,
+        "peakHost": 38281216,
+        "peakWebview": 530993152
+      },
+      {
+        "readyMs": 421.82,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 84,
+          "currentBlank": 84,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 16,
+          "peakCacheBytes": 17458932,
+          "peakInFlightPixels": 1166269,
+          "gap": 0,
+          "elapsedMs": 846.8,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.7,
+            "max": 16.8
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 1,
+            "p95": 2.1,
+            "max": 2.7
+          },
+          "settleMs": 34.4,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.9,
+            "p95": 1.8,
+            "max": 2.5
+          },
+          "longTasks": null,
+          "pagesCommitted": 17,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 12073000,
+          "embedderHeapUsedSize": 62408104,
+          "backingStorageSize": 851468,
+          "dom": {
+            "documents": 1,
+            "nodes": 7885,
+            "jsEventListeners": 1127
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 3,
+            "closes": 3,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 24,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 11576,
+            "hostBytes": 38174720,
+            "webViewBytes": 531021824,
+            "children": 6
+          }
+        },
+        "samples": 14,
+        "peakHost": 40251392,
+        "peakWebview": 538173440
+      },
+      {
+        "readyMs": 510.46,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 10,
+          "currentBlank": 10,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268227132,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 9.5,
+          "elapsedMs": 3327.8,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 9.5
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.5,
+            "p95": 1.3,
+            "max": 2.3
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 205,
+            "p50": 0.3,
+            "p95": 0.9,
+            "max": 2.2
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 9314512,
+          "embedderHeapUsedSize": 107176088,
+          "backingStorageSize": 844984,
+          "dom": {
+            "documents": 1,
+            "nodes": 5454,
+            "jsEventListeners": 794
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 4,
+            "closes": 4,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 32,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 17020,
+            "hostBytes": 38227968,
+            "webViewBytes": 543723520,
+            "children": 6
+          }
+        },
+        "samples": 27,
+        "peakHost": 38363136,
+        "peakWebview": 550350848
+      },
+      {
+        "readyMs": 420.27,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 90,
+          "currentBlank": 90,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 10,
+          "peakCacheBytes": 17458932,
+          "peakInFlightPixels": 1166269,
+          "gap": 0,
+          "elapsedMs": 830.5,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.9,
+            "max": 10.4
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.9,
+            "p95": 1.5,
+            "max": 2.3
+          },
+          "settleMs": 37,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.7,
+            "p95": 1.4,
+            "max": 2
+          },
+          "longTasks": null,
+          "pagesCommitted": 11,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 10334980,
+          "embedderHeapUsedSize": 16285896,
+          "backingStorageSize": 845010,
+          "dom": {
+            "documents": 1,
+            "nodes": 3622,
+            "jsEventListeners": 625
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 5,
+            "closes": 5,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 40,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 20008,
+            "hostBytes": 38232064,
+            "webViewBytes": 558698496,
+            "children": 6
+          }
+        },
+        "samples": 13,
+        "peakHost": 39555072,
+        "peakWebview": 568360960
+      },
+      {
+        "readyMs": 429.64,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268227132,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 8.4,
+          "elapsedMs": 3329.7,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 9.9
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.5,
+            "p95": 1.2,
+            "max": 2
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 205,
+            "p50": 0.3,
+            "p95": 0.9,
+            "max": 1.9
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 5839208,
+          "embedderHeapUsedSize": 4963216,
+          "backingStorageSize": 840659,
+          "dom": {
+            "documents": 1,
+            "nodes": 2886,
+            "jsEventListeners": 179
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 6,
+            "closes": 6,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 48,
+            "retained": 0,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 25639,
+            "hostBytes": 38223872,
+            "webViewBytes": 561745920,
+            "children": 6
+          }
+        },
+        "samples": 25,
+        "peakHost": 38424576,
+        "peakWebview": 579506176
+      },
+      {
+        "readyMs": 421.98,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 97,
+          "currentBlank": 97,
+          "lag": 0,
+          "peakCanvasBytes": 1668096,
+          "peakMounted": 1,
+          "seenPages": 3,
+          "peakCacheBytes": 22124008,
+          "peakInFlightPixels": 456192,
+          "gap": 0,
+          "elapsedMs": 834.2,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 9.2
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.8,
+            "p95": 1.6,
+            "max": 2.2
+          },
+          "settleMs": 34.5,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.7,
+            "p95": 1.4,
+            "max": 2
+          },
+          "longTasks": null,
+          "pagesCommitted": 4,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 6973640,
+          "embedderHeapUsedSize": 8872304,
+          "backingStorageSize": 843275,
+          "dom": {
+            "documents": 1,
+            "nodes": 2966,
+            "jsEventListeners": 236
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 7,
+            "closes": 7,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 56,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 28702,
+            "hostBytes": 38236160,
+            "webViewBytes": 576364544,
+            "children": 6
+          }
+        },
+        "samples": 14,
+        "peakHost": 38400000,
+        "peakWebview": 576720896
+      },
+      {
+        "readyMs": 401.22,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268227132,
+          "peakInFlightPixels": 2873344,
+          "gap": 0,
+          "settleMs": 11.8,
+          "elapsedMs": 3383.8,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.7,
+            "max": 25
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.9,
+            "max": 1.7
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 205,
+            "p50": 0.3,
+            "p95": 0.7,
+            "max": 1.5
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 19378432,
+          "embedderHeapUsedSize": 107561928,
+          "backingStorageSize": 844954,
+          "dom": {
+            "documents": 1,
+            "nodes": 5468,
+            "jsEventListeners": 801
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 8,
+            "closes": 8,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 64,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 34053,
+            "hostBytes": 38166528,
+            "webViewBytes": 579551232,
+            "children": 6
+          }
+        },
+        "samples": 24,
+        "peakHost": 38248448,
+        "peakWebview": 592261120
+      },
+      {
+        "readyMs": 434.17,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 92,
+          "currentBlank": 92,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 8,
+          "peakCacheBytes": 17836788,
+          "peakInFlightPixels": 1596160,
+          "gap": 0.0408782958984375,
+          "elapsedMs": 834.3,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 9.1
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.9,
+            "p95": 1.5,
+            "max": 2.5
+          },
+          "settleMs": 50.2,
+          "final": 1000,
+          "layoutMs": {
+            "n": 102,
+            "p50": 0.8,
+            "p95": 1.5,
+            "max": 2.4
+          },
+          "longTasks": null,
+          "pagesCommitted": 9,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 11275020,
+          "embedderHeapUsedSize": 16945272,
+          "backingStorageSize": 844607,
+          "dom": {
+            "documents": 1,
+            "nodes": 3689,
+            "jsEventListeners": 645
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 9,
+            "closes": 9,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 72,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 37196,
+            "hostBytes": 38211584,
+            "webViewBytes": 577466368,
+            "children": 6
+          }
+        },
+        "samples": 15,
+        "peakHost": 38211584,
+        "peakWebview": 587399168
+      },
+      {
+        "readyMs": 338.74,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 9.4,
+          "elapsedMs": 3334.2,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.7,
+            "max": 17.4
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.8,
+            "max": 1.4
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 205,
+            "p50": 0.3,
+            "p95": 0.7,
+            "max": 1.3
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 19544936,
+          "embedderHeapUsedSize": 106756896,
+          "backingStorageSize": 845050,
+          "dom": {
+            "documents": 1,
+            "nodes": 5434,
+            "jsEventListeners": 794
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 10,
+            "closes": 10,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 80,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 42600,
+            "hostBytes": 38199296,
+            "webViewBytes": 583995392,
+            "children": 6
+          }
+        },
+        "samples": 25,
+        "peakHost": 38334464,
+        "peakWebview": 592936960
+      },
+      {
+        "readyMs": 460.63,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 94,
+          "currentBlank": 94,
+          "lag": 0,
+          "peakCanvasBytes": 1668096,
+          "peakMounted": 1,
+          "seenPages": 6,
+          "peakCacheBytes": 22124008,
+          "peakInFlightPixels": 456192,
+          "gap": 0,
+          "elapsedMs": 834.3,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 9.9
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.9,
+            "p95": 1.9,
+            "max": 2.8
+          },
+          "settleMs": 33.6,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.8,
+            "p95": 1.7,
+            "max": 2.6
+          },
+          "longTasks": null,
+          "pagesCommitted": 7,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 12051264,
+          "embedderHeapUsedSize": 18171240,
+          "backingStorageSize": 844849,
+          "dom": {
+            "documents": 1,
+            "nodes": 3826,
+            "jsEventListeners": 717
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 11,
+            "closes": 11,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 88,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 45440,
+            "hostBytes": 38236160,
+            "webViewBytes": 580603904,
+            "children": 6
+          }
+        },
+        "samples": 12,
+        "peakHost": 38367232,
+        "peakWebview": 590172160
+      },
+      {
+        "readyMs": 346.88,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2873344,
+          "gap": 0,
+          "settleMs": 11.4,
+          "elapsedMs": 3341.9,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.8,
+            "max": 16.8
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.5,
+            "p95": 1.1,
+            "max": 2.8
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 204,
+            "p50": 0.3,
+            "p95": 0.8,
+            "max": 2.6
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 6103424,
+          "embedderHeapUsedSize": 4263304,
+          "backingStorageSize": 839715,
+          "dom": {
+            "documents": 1,
+            "nodes": 2886,
+            "jsEventListeners": 161
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 12,
+            "closes": 12,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 96,
+            "retained": 0,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 50936,
+            "hostBytes": 38232064,
+            "webViewBytes": 579973120,
+            "children": 6
+          }
+        },
+        "samples": 25,
+        "peakHost": 38236160,
+        "peakWebview": 597299200
+      },
+      {
+        "readyMs": 409.79,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 87,
+          "currentBlank": 87,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 13,
+          "peakCacheBytes": 14343924,
+          "peakInFlightPixels": 1195776,
+          "gap": 0.0408782958984375,
+          "elapsedMs": 832.9,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 9.2
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.8,
+            "p95": 2,
+            "max": 2.4
+          },
+          "settleMs": 69.3,
+          "final": 1000,
+          "layoutMs": {
+            "n": 102,
+            "p50": 0.7,
+            "p95": 1.8,
+            "max": 2.1
+          },
+          "longTasks": null,
+          "pagesCommitted": 14,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 7133256,
+          "embedderHeapUsedSize": 8602040,
+          "backingStorageSize": 843274,
+          "dom": {
+            "documents": 1,
+            "nodes": 2964,
+            "jsEventListeners": 236
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 13,
+            "closes": 13,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 104,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 54046,
+            "hostBytes": 38322176,
+            "webViewBytes": 583024640,
+            "children": 6
+          }
+        },
+        "samples": 14,
+        "peakHost": 38322176,
+        "peakWebview": 593395712
+      },
+      {
+        "readyMs": 306.3,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 5,
+          "currentBlank": 5,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268227132,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 9.6,
+          "elapsedMs": 3330.6,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 10
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.5,
+            "p95": 1.1,
+            "max": 1.4
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 203,
+            "p50": 0.3,
+            "p95": 0.9,
+            "max": 1.6
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 19842180,
+          "embedderHeapUsedSize": 106400624,
+          "backingStorageSize": 845016,
+          "dom": {
+            "documents": 1,
+            "nodes": 5402,
+            "jsEventListeners": 787
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 14,
+            "closes": 14,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 112,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 59320,
+            "hostBytes": 38301696,
+            "webViewBytes": 586452992,
+            "children": 6
+          }
+        },
+        "samples": 30,
+        "peakHost": 38301696,
+        "peakWebview": 598265856
+      },
+      {
+        "readyMs": 261.56,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 65,
+          "currentBlank": 65,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 35,
+          "peakCacheBytes": 22124008,
+          "peakInFlightPixels": 456192,
+          "gap": 0,
+          "elapsedMs": 832.9,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 9.3
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.9,
+            "p95": 1.8,
+            "max": 2
+          },
+          "settleMs": 29.3,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.8,
+            "p95": 1.5,
+            "max": 1.9
+          },
+          "longTasks": null,
+          "pagesCommitted": 35,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 13694524,
+          "embedderHeapUsedSize": 31744432,
+          "backingStorageSize": 845290,
+          "dom": {
+            "documents": 1,
+            "nodes": 4670,
+            "jsEventListeners": 857
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 15,
+            "closes": 15,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 120,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 62126,
+            "hostBytes": 38305792,
+            "webViewBytes": 581394432,
+            "children": 6
+          }
+        },
+        "samples": 16,
+        "peakHost": 38432768,
+        "peakWebview": 594853888
+      },
+      {
+        "readyMs": 241.66,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268227132,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 9,
+          "elapsedMs": 3326,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 9.2
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 1,
+            "max": 1.8
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 204,
+            "p50": 0.3,
+            "p95": 0.8,
+            "max": 1.8
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 19228004,
+          "embedderHeapUsedSize": 107130536,
+          "backingStorageSize": 845009,
+          "dom": {
+            "documents": 1,
+            "nodes": 5436,
+            "jsEventListeners": 801
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 16,
+            "closes": 16,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 128,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 67307,
+            "hostBytes": 38301696,
+            "webViewBytes": 586842112,
+            "children": 6
+          }
+        },
+        "samples": 25,
+        "peakHost": 38301696,
+        "peakWebview": 599719936
+      },
+      {
+        "readyMs": 459.03,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 91,
+          "currentBlank": 91,
+          "lag": 0,
+          "peakCanvasBytes": 1668096,
+          "peakMounted": 1,
+          "seenPages": 9,
+          "peakCacheBytes": 17458932,
+          "peakInFlightPixels": 1166269,
+          "gap": 0.0408782958984375,
+          "elapsedMs": 827.8,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 9
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.9,
+            "p95": 1.6,
+            "max": 3.1
+          },
+          "settleMs": 42.2,
+          "final": 1000,
+          "layoutMs": {
+            "n": 102,
+            "p50": 0.8,
+            "p95": 1.5,
+            "max": 3
+          },
+          "longTasks": null,
+          "pagesCommitted": 10,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 28715588,
+          "embedderHeapUsedSize": 131382216,
+          "backingStorageSize": 851799,
+          "dom": {
+            "documents": 1,
+            "nodes": 9812,
+            "jsEventListeners": 1627
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 17,
+            "closes": 17,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 136,
+            "retained": 16,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 70339,
+            "hostBytes": 38260736,
+            "webViewBytes": 612265984,
+            "children": 6
+          }
+        },
+        "samples": 13,
+        "peakHost": 38334464,
+        "peakWebview": 625864704
+      },
+      {
+        "readyMs": 347.02,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 5,
+          "currentBlank": 5,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 7.9,
+          "elapsedMs": 3348,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.8,
+            "max": 16.8
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 1,
+            "max": 1.8
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 204,
+            "p50": 0.2,
+            "p95": 0.8,
+            "max": 1.8
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 18943132,
+          "embedderHeapUsedSize": 103796248,
+          "backingStorageSize": 845532,
+          "dom": {
+            "documents": 1,
+            "nodes": 8033,
+            "jsEventListeners": 740
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 18,
+            "closes": 18,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 144,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 75617,
+            "hostBytes": 38350848,
+            "webViewBytes": 644980736,
+            "children": 6
+          }
+        },
+        "samples": 24,
+        "peakHost": 38350848,
+        "peakWebview": 667086848
+      },
+      {
+        "readyMs": 437.25,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 81,
+          "currentBlank": 81,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 19,
+          "peakCacheBytes": 11974388,
+          "peakInFlightPixels": 1921792,
+          "gap": 0,
+          "elapsedMs": 836.1,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 17
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.9,
+            "p95": 1.8,
+            "max": 4.2
+          },
+          "settleMs": 42.4,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.8,
+            "p95": 1.7,
+            "max": 3.9
+          },
+          "longTasks": null,
+          "pagesCommitted": 20,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 28616504,
+          "embedderHeapUsedSize": 134767456,
+          "backingStorageSize": 852535,
+          "dom": {
+            "documents": 1,
+            "nodes": 12865,
+            "jsEventListeners": 1568
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 19,
+            "closes": 19,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 152,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 78621,
+            "hostBytes": 38268928,
+            "webViewBytes": 648867840,
+            "children": 6
+          }
+        },
+        "samples": 14,
+        "peakHost": 38912000,
+        "peakWebview": 660430848
+      },
+      {
+        "readyMs": 292.03,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 6,
+          "currentBlank": 6,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 99,
+          "peakCacheBytes": 268185092,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 11.9,
+          "elapsedMs": 3327.3,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 10.4
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 1,
+            "max": 1.6
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 204,
+            "p50": 0.2,
+            "p95": 0.7,
+            "max": 1.6
+          },
+          "longTasks": null,
+          "pagesCommitted": 99,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 10505684,
+          "embedderHeapUsedSize": 48258968,
+          "backingStorageSize": 843741,
+          "dom": {
+            "documents": 1,
+            "nodes": 3692,
+            "jsEventListeners": 390
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 20,
+            "closes": 20,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 160,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 84000,
+            "hostBytes": 38309888,
+            "webViewBytes": 640249856,
+            "children": 6
+          }
+        },
+        "samples": 25,
+        "peakHost": 39317504,
+        "peakWebview": 662171648
+      },
+      {
+        "readyMs": 359.07,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 67,
+          "currentBlank": 67,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 33,
+          "peakCacheBytes": 22124008,
+          "peakInFlightPixels": 456192,
+          "gap": 0,
+          "elapsedMs": 838.2,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 16.6
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.8,
+            "p95": 1.9,
+            "max": 3.4
+          },
+          "settleMs": 34,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.7,
+            "p95": 1.8,
+            "max": 3.3
+          },
+          "longTasks": null,
+          "pagesCommitted": 34,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 20381040,
+          "embedderHeapUsedSize": 83448944,
+          "backingStorageSize": 851766,
+          "dom": {
+            "documents": 1,
+            "nodes": 8645,
+            "jsEventListeners": 1218
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 21,
+            "closes": 21,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 168,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 86920,
+            "hostBytes": 38264832,
+            "webViewBytes": 645464064,
+            "children": 6
+          }
+        },
+        "samples": 14,
+        "peakHost": 42180608,
+        "peakWebview": 658477056
+      },
+      {
+        "readyMs": 346.66,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 8,
+          "currentBlank": 8,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 10.8,
+          "elapsedMs": 3333.7,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.7,
+            "max": 10.2
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.5,
+            "p95": 1.2,
+            "max": 1.8
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 206,
+            "p50": 0.2,
+            "p95": 0.8,
+            "max": 1.7
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 18712408,
+          "embedderHeapUsedSize": 101342760,
+          "backingStorageSize": 845736,
+          "dom": {
+            "documents": 1,
+            "nodes": 5204,
+            "jsEventListeners": 745
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 22,
+            "closes": 22,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 176,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 92411,
+            "hostBytes": 38305792,
+            "webViewBytes": 646991872,
+            "children": 6
+          }
+        },
+        "samples": 26,
+        "peakHost": 38338560,
+        "peakWebview": 659976192
+      },
+      {
+        "readyMs": 362.56,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 78,
+          "currentBlank": 78,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 22,
+          "peakCacheBytes": 17458932,
+          "peakInFlightPixels": 1166269,
+          "gap": 0,
+          "elapsedMs": 875.7,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 9.3,
+            "max": 16.7
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.9,
+            "p95": 2,
+            "max": 3
+          },
+          "settleMs": 34.6,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.8,
+            "p95": 2,
+            "max": 2.7
+          },
+          "longTasks": null,
+          "pagesCommitted": 23,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 27674188,
+          "embedderHeapUsedSize": 130217584,
+          "backingStorageSize": 852670,
+          "dom": {
+            "documents": 1,
+            "nodes": 9756,
+            "jsEventListeners": 1566
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 23,
+            "closes": 23,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 184,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 95305,
+            "hostBytes": 38281216,
+            "webViewBytes": 658198528,
+            "children": 6
+          }
+        },
+        "samples": 13,
+        "peakHost": 38404096,
+        "peakWebview": 671215616
+      },
+      {
+        "readyMs": 351.25,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 12,
+          "currentBlank": 12,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268227132,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 9.4,
+          "elapsedMs": 3339.7,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 16.8
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 1.3,
+            "max": 2.2
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 203,
+            "p50": 0.3,
+            "p95": 0.9,
+            "max": 2
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 10468668,
+          "embedderHeapUsedSize": 47962712,
+          "backingStorageSize": 843666,
+          "dom": {
+            "documents": 1,
+            "nodes": 3695,
+            "jsEventListeners": 390
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 24,
+            "closes": 24,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 192,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 100707,
+            "hostBytes": 38313984,
+            "webViewBytes": 658317312,
+            "children": 6
+          }
+        },
+        "samples": 25,
+        "peakHost": 38514688,
+        "peakWebview": 681115648
+      },
+      {
+        "readyMs": 326.06,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 92,
+          "currentBlank": 92,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 8,
+          "peakCacheBytes": 17458932,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 831.3,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.7,
+            "max": 9.8
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.8,
+            "p95": 1.6,
+            "max": 2.8
+          },
+          "settleMs": 33.8,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.7,
+            "p95": 1.5,
+            "max": 2.8
+          },
+          "longTasks": null,
+          "pagesCommitted": 9,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 19116088,
+          "embedderHeapUsedSize": 70783576,
+          "backingStorageSize": 851636,
+          "dom": {
+            "documents": 1,
+            "nodes": 7947,
+            "jsEventListeners": 1211
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 25,
+            "closes": 25,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 200,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 103654,
+            "hostBytes": 38297600,
+            "webViewBytes": 661975040,
+            "children": 6
+          }
+        },
+        "samples": 13,
+        "peakHost": 38371328,
+        "peakWebview": 672690176
+      },
+      {
+        "readyMs": 325.34,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268227132,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 10,
+          "elapsedMs": 3325,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 9.3
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 1,
+            "max": 1.6
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 202,
+            "p50": 0.3,
+            "p95": 0.7,
+            "max": 1.4
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 16717788,
+          "embedderHeapUsedSize": 96222720,
+          "backingStorageSize": 845441,
+          "dom": {
+            "documents": 1,
+            "nodes": 5049,
+            "jsEventListeners": 698
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 26,
+            "closes": 26,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 208,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 108862,
+            "hostBytes": 38313984,
+            "webViewBytes": 663777280,
+            "children": 6
+          }
+        },
+        "samples": 24,
+        "peakHost": 38596608,
+        "peakWebview": 677613568
+      },
+      {
+        "readyMs": 479.36,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 90,
+          "currentBlank": 90,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 10,
+          "peakCacheBytes": 22124008,
+          "peakInFlightPixels": 456192,
+          "gap": 0,
+          "elapsedMs": 832.8,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 9.3
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.9,
+            "p95": 1.6,
+            "max": 4.1
+          },
+          "settleMs": 32.9,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.8,
+            "p95": 1.5,
+            "max": 3.8
+          },
+          "longTasks": null,
+          "pagesCommitted": 11,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 26648500,
+          "embedderHeapUsedSize": 125772640,
+          "backingStorageSize": 852502,
+          "dom": {
+            "documents": 1,
+            "nodes": 9883,
+            "jsEventListeners": 1519
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 27,
+            "closes": 27,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 216,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 111897,
+            "hostBytes": 38297600,
+            "webViewBytes": 668524544,
+            "children": 6
+          }
+        },
+        "samples": 14,
+        "peakHost": 38371328,
+        "peakWebview": 676470784
+      },
+      {
+        "readyMs": 440.04,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 6,
+          "currentBlank": 6,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268227132,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 9.4,
+          "elapsedMs": 3342.3,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.7,
+            "max": 16.6
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.5,
+            "p95": 1,
+            "max": 1.2
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 204,
+            "p50": 0.3,
+            "p95": 0.8,
+            "max": 1.4
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 11984520,
+          "embedderHeapUsedSize": 58814296,
+          "backingStorageSize": 843929,
+          "dom": {
+            "documents": 1,
+            "nodes": 3999,
+            "jsEventListeners": 460
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 28,
+            "closes": 28,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 224,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 117360,
+            "hostBytes": 38428672,
+            "webViewBytes": 661000192,
+            "children": 6
+          }
+        },
+        "samples": 24,
+        "peakHost": 38428672,
+        "peakWebview": 680804352
+      },
+      {
+        "readyMs": 345.35,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 81,
+          "currentBlank": 81,
+          "lag": 0,
+          "peakCanvasBytes": 1668096,
+          "peakMounted": 1,
+          "seenPages": 19,
+          "peakCacheBytes": 16168692,
+          "peakInFlightPixels": 1121280,
+          "gap": 0.0408782958984375,
+          "elapsedMs": 833.5,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 9.3
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.9,
+            "p95": 1.9,
+            "max": 2.6
+          },
+          "settleMs": 58.9,
+          "final": 1000,
+          "layoutMs": {
+            "n": 102,
+            "p50": 0.8,
+            "p95": 1.7,
+            "max": 2.3
+          },
+          "longTasks": null,
+          "pagesCommitted": 20,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 21637704,
+          "embedderHeapUsedSize": 88234400,
+          "backingStorageSize": 851673,
+          "dom": {
+            "documents": 1,
+            "nodes": 8664,
+            "jsEventListeners": 1293
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 29,
+            "closes": 29,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 232,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 120329,
+            "hostBytes": 38273024,
+            "webViewBytes": 665309184,
+            "children": 6
+          }
+        },
+        "samples": 13,
+        "peakHost": 38371328,
+        "peakWebview": 675803136
+      },
+      {
+        "readyMs": 384.75,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 7,
+          "currentBlank": 7,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2873344,
+          "gap": 0,
+          "settleMs": 9.3,
+          "elapsedMs": 3334.2,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.8,
+            "max": 10
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.5,
+            "p95": 1.3,
+            "max": 3.1
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 206,
+            "p50": 0.3,
+            "p95": 0.9,
+            "max": 3
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 17511932,
+          "embedderHeapUsedSize": 102710336,
+          "backingStorageSize": 845543,
+          "dom": {
+            "documents": 1,
+            "nodes": 5239,
+            "jsEventListeners": 739
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 30,
+            "closes": 30,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 240,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 125873,
+            "hostBytes": 38453248,
+            "webViewBytes": 664911872,
+            "children": 6
+          }
+        },
+        "samples": 25,
+        "peakHost": 38453248,
+        "peakWebview": 681078784
+      },
+      {
+        "readyMs": 469.11,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 88,
+          "currentBlank": 88,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 12,
+          "peakCacheBytes": 11974388,
+          "peakInFlightPixels": 456192,
+          "gap": 0,
+          "elapsedMs": 833.7,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 9.1
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.9,
+            "p95": 1.8,
+            "max": 2.9
+          },
+          "settleMs": 35.7,
+          "final": 1000,
+          "layoutMs": {
+            "n": 100,
+            "p50": 0.8,
+            "p95": 1.5,
+            "max": 2.7
+          },
+          "longTasks": null,
+          "pagesCommitted": 13,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 26936584,
+          "embedderHeapUsedSize": 128612480,
+          "backingStorageSize": 852472,
+          "dom": {
+            "documents": 1,
+            "nodes": 9733,
+            "jsEventListeners": 1567
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 31,
+            "closes": 31,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 248,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 128716,
+            "hostBytes": 38490112,
+            "webViewBytes": 672747520,
+            "children": 6
+          }
+        },
+        "samples": 13,
+        "peakHost": 38629376,
+        "peakWebview": 683040768
+      },
+      {
+        "readyMs": 482.92,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 6,
+          "currentBlank": 6,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 17.7,
+          "elapsedMs": 3343.5,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.7,
+            "max": 17
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.5,
+            "p95": 0.9,
+            "max": 2.2
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 205,
+            "p50": 0.3,
+            "p95": 0.8,
+            "max": 2.1
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 10935464,
+          "embedderHeapUsedSize": 51306104,
+          "backingStorageSize": 843730,
+          "dom": {
+            "documents": 1,
+            "nodes": 3787,
+            "jsEventListeners": 404
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 32,
+            "closes": 32,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 256,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 134414,
+            "hostBytes": 38465536,
+            "webViewBytes": 660008960,
+            "children": 6
+          }
+        },
+        "samples": 26,
+        "peakHost": 38490112,
+        "peakWebview": 682225664
+      },
+      {
+        "readyMs": 471.52,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 88,
+          "currentBlank": 88,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 12,
+          "peakCacheBytes": 17458932,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 829.2,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 10
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.8,
+            "p95": 1.5,
+            "max": 2.2
+          },
+          "settleMs": 33.2,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.7,
+            "p95": 1.4,
+            "max": 2.1
+          },
+          "longTasks": null,
+          "pagesCommitted": 13,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 20010580,
+          "embedderHeapUsedSize": 75442336,
+          "backingStorageSize": 851677,
+          "dom": {
+            "documents": 1,
+            "nodes": 8063,
+            "jsEventListeners": 1232
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 33,
+            "closes": 33,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 264,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 137385,
+            "hostBytes": 38445056,
+            "webViewBytes": 666988544,
+            "children": 6
+          }
+        },
+        "samples": 14,
+        "peakHost": 38465536,
+        "peakWebview": 679469056
+      },
+      {
+        "readyMs": 449.94,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 12,
+          "currentBlank": 12,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 98,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 9.6,
+          "elapsedMs": 3331.6,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.8,
+            "max": 9.7
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.5,
+            "p95": 1.1,
+            "max": 2.3
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 203,
+            "p50": 0.3,
+            "p95": 0.8,
+            "max": 2.1
+          },
+          "longTasks": null,
+          "pagesCommitted": 98,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 18165432,
+          "embedderHeapUsedSize": 96375104,
+          "backingStorageSize": 845490,
+          "dom": {
+            "documents": 1,
+            "nodes": 5057,
+            "jsEventListeners": 705
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 34,
+            "closes": 34,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 272,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 143008,
+            "hostBytes": 38465536,
+            "webViewBytes": 662650880,
+            "children": 6
+          }
+        },
+        "samples": 25,
+        "peakHost": 38522880,
+        "peakWebview": 679755776
+      },
+      {
+        "readyMs": 238.78,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 10,
+          "currentBlank": 10,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 90,
+          "peakCacheBytes": 22694644,
+          "peakInFlightPixels": 456192,
+          "gap": 0,
+          "elapsedMs": 834.7,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.4,
+            "max": 8.5
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.8,
+            "max": 1
+          },
+          "settleMs": 33.1,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.3,
+            "p95": 0.7,
+            "max": 0.9
+          },
+          "longTasks": null,
+          "pagesCommitted": 90,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 29613544,
+          "embedderHeapUsedSize": 148140128,
+          "backingStorageSize": 852522,
+          "dom": {
+            "documents": 1,
+            "nodes": 10582,
+            "jsEventListeners": 1526
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 35,
+            "closes": 35,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 280,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 145755,
+            "hostBytes": 38694912,
+            "webViewBytes": 672702464,
+            "children": 6
+          }
+        },
+        "samples": 16,
+        "peakHost": 38694912,
+        "peakWebview": 681615360
+      },
+      {
+        "readyMs": 298.75,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 9.2,
+          "elapsedMs": 3334.3,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.8,
+            "max": 9.7
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 1.2,
+            "max": 1.3
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 205,
+            "p50": 0.3,
+            "p95": 0.9,
+            "max": 1.4
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 10533400,
+          "embedderHeapUsedSize": 47829416,
+          "backingStorageSize": 843676,
+          "dom": {
+            "documents": 1,
+            "nodes": 3691,
+            "jsEventListeners": 390
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 36,
+            "closes": 36,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 288,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 151053,
+            "hostBytes": 38723584,
+            "webViewBytes": 671608832,
+            "children": 6
+          }
+        },
+        "samples": 28,
+        "peakHost": 38977536,
+        "peakWebview": 689262592
+      },
+      {
+        "readyMs": 213.8,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 10,
+          "currentBlank": 10,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 90,
+          "peakCacheBytes": 19127028,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 834.2,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.4,
+            "max": 8.5
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 1,
+            "max": 2
+          },
+          "settleMs": 33,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.3,
+            "p95": 0.8,
+            "max": 2
+          },
+          "longTasks": null,
+          "pagesCommitted": 90,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 21746488,
+          "embedderHeapUsedSize": 99424320,
+          "backingStorageSize": 851634,
+          "dom": {
+            "documents": 1,
+            "nodes": 9216,
+            "jsEventListeners": 1218
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 37,
+            "closes": 37,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 296,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 153733,
+            "hostBytes": 38690816,
+            "webViewBytes": 676556800,
+            "children": 6
+          }
+        },
+        "samples": 17,
+        "peakHost": 38690816,
+        "peakWebview": 686555136
+      },
+      {
+        "readyMs": 216.38,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268227132,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 8.7,
+          "elapsedMs": 3332.7,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 10.7
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.8,
+            "max": 1.6
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 205,
+            "p50": 0.2,
+            "p95": 0.7,
+            "max": 1.9
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 19929256,
+          "embedderHeapUsedSize": 106879480,
+          "backingStorageSize": 845770,
+          "dom": {
+            "documents": 1,
+            "nodes": 5404,
+            "jsEventListeners": 787
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 38,
+            "closes": 38,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 304,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 158931,
+            "hostBytes": 38469632,
+            "webViewBytes": 674631680,
+            "children": 6
+          }
+        },
+        "samples": 33,
+        "peakHost": 38776832,
+        "peakWebview": 685903872
+      },
+      {
+        "readyMs": 216.77,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 9,
+          "currentBlank": 9,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 91,
+          "peakCacheBytes": 19127028,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 833.8,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.4,
+            "max": 9.2
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.3,
+            "p95": 0.7,
+            "max": 1
+          },
+          "settleMs": 33.1,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.3,
+            "p95": 0.7,
+            "max": 1
+          },
+          "longTasks": null,
+          "pagesCommitted": 91,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 31377592,
+          "embedderHeapUsedSize": 158594264,
+          "backingStorageSize": 852539,
+          "dom": {
+            "documents": 1,
+            "nodes": 10928,
+            "jsEventListeners": 1608
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 39,
+            "closes": 39,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 312,
+            "retained": 16,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 161671,
+            "hostBytes": 38395904,
+            "webViewBytes": 681967616,
+            "children": 6
+          }
+        },
+        "samples": 17,
+        "peakHost": 38477824,
+        "peakWebview": 692871168
+      },
+      {
+        "readyMs": 214.44,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 10.2,
+          "elapsedMs": 3333.7,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.7,
+            "max": 9.5
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 1,
+            "max": 2.8
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 202,
+            "p50": 0.2,
+            "p95": 0.7,
+            "max": 2.1
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 19739472,
+          "embedderHeapUsedSize": 107003664,
+          "backingStorageSize": 845095,
+          "dom": {
+            "documents": 1,
+            "nodes": 5454,
+            "jsEventListeners": 808
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 40,
+            "closes": 40,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 320,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 166920,
+            "hostBytes": 38481920,
+            "webViewBytes": 681635840,
+            "children": 6
+          }
+        },
+        "samples": 33,
+        "peakHost": 38481920,
+        "peakWebview": 697487360
+      },
+      {
+        "readyMs": 192.76,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 5,
+          "currentBlank": 5,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 95,
+          "peakCacheBytes": 19127028,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 833.4,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 8.8
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.3,
+            "p95": 0.5,
+            "max": 1.1
+          },
+          "settleMs": 32.8,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.3,
+            "p95": 0.5,
+            "max": 1
+          },
+          "longTasks": null,
+          "pagesCommitted": 95,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 30951356,
+          "embedderHeapUsedSize": 159184216,
+          "backingStorageSize": 851900,
+          "dom": {
+            "documents": 1,
+            "nodes": 10951,
+            "jsEventListeners": 1629
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 41,
+            "closes": 41,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 328,
+            "retained": 16,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 169634,
+            "hostBytes": 38440960,
+            "webViewBytes": 684290048,
+            "children": 6
+          }
+        },
+        "samples": 17,
+        "peakHost": 38457344,
+        "peakWebview": 697982976
+      },
+      {
+        "readyMs": 229.52,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 9.9,
+          "elapsedMs": 3331,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 10.8
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.9,
+            "max": 1
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 204,
+            "p50": 0.2,
+            "p95": 0.7,
+            "max": 0.9
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 19507216,
+          "embedderHeapUsedSize": 106278320,
+          "backingStorageSize": 845004,
+          "dom": {
+            "documents": 1,
+            "nodes": 5402,
+            "jsEventListeners": 787
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 42,
+            "closes": 42,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 336,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 174940,
+            "hostBytes": 38486016,
+            "webViewBytes": 682774528,
+            "children": 6
+          }
+        },
+        "samples": 34,
+        "peakHost": 38486016,
+        "peakWebview": 696209408
+      },
+      {
+        "readyMs": 212.96,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 6,
+          "currentBlank": 6,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 94,
+          "peakCacheBytes": 19127028,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 829.1,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 8.9
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.9,
+            "max": 1.6
+          },
+          "settleMs": 32.7,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.3,
+            "p95": 0.8,
+            "max": 1.5
+          },
+          "longTasks": null,
+          "pagesCommitted": 94,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 30880488,
+          "embedderHeapUsedSize": 158343048,
+          "backingStorageSize": 851869,
+          "dom": {
+            "documents": 1,
+            "nodes": 10900,
+            "jsEventListeners": 1608
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 43,
+            "closes": 43,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 344,
+            "retained": 16,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 177566,
+            "hostBytes": 38436864,
+            "webViewBytes": 689549312,
+            "children": 6
+          }
+        },
+        "samples": 16,
+        "peakHost": 38477824,
+        "peakWebview": 699015168
+      },
+      {
+        "readyMs": 198.16,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 10.2,
+          "elapsedMs": 3341.7,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.9,
+            "max": 17
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 1,
+            "max": 2.3
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 205,
+            "p50": 0.2,
+            "p95": 0.8,
+            "max": 2.2
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 19529404,
+          "embedderHeapUsedSize": 106085968,
+          "backingStorageSize": 845017,
+          "dom": {
+            "documents": 1,
+            "nodes": 5376,
+            "jsEventListeners": 780
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 44,
+            "closes": 44,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 352,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 182787,
+            "hostBytes": 38490112,
+            "webViewBytes": 686383104,
+            "children": 6
+          }
+        },
+        "samples": 33,
+        "peakHost": 40267776,
+        "peakWebview": 701288448
+      },
+      {
+        "readyMs": 208.86,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 11,
+          "currentBlank": 11,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 89,
+          "peakCacheBytes": 17458932,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 828.1,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.4,
+            "max": 8.9
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.9,
+            "max": 1.5
+          },
+          "settleMs": 33.1,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.3,
+            "p95": 0.9,
+            "max": 1.4
+          },
+          "longTasks": null,
+          "pagesCommitted": 90,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 30588372,
+          "embedderHeapUsedSize": 156868192,
+          "backingStorageSize": 851907,
+          "dom": {
+            "documents": 1,
+            "nodes": 10856,
+            "jsEventListeners": 1601
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 45,
+            "closes": 45,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 360,
+            "retained": 16,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 185593,
+            "hostBytes": 38440960,
+            "webViewBytes": 690130944,
+            "children": 6
+          }
+        },
+        "samples": 18,
+        "peakHost": 38490112,
+        "peakWebview": 704065536
+      },
+      {
+        "readyMs": 194.68,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 9.2,
+          "elapsedMs": 3333.6,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 9.5
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.8,
+            "max": 1.1
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 202,
+            "p50": 0.2,
+            "p95": 0.6,
+            "max": 1
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 11963596,
+          "embedderHeapUsedSize": 58624184,
+          "backingStorageSize": 843964,
+          "dom": {
+            "documents": 1,
+            "nodes": 3993,
+            "jsEventListeners": 453
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 46,
+            "closes": 46,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 368,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 190787,
+            "hostBytes": 38514688,
+            "webViewBytes": 683429888,
+            "children": 6
+          }
+        },
+        "samples": 33,
+        "peakHost": 38670336,
+        "peakWebview": 702816256
+      },
+      {
+        "readyMs": 215.71,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 6,
+          "currentBlank": 6,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 94,
+          "peakCacheBytes": 19127028,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 833.2,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 9.2
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.3,
+            "p95": 0.7,
+            "max": 1.3
+          },
+          "settleMs": 33.3,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.3,
+            "p95": 0.6,
+            "max": 1.2
+          },
+          "longTasks": null,
+          "pagesCommitted": 94,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 23429908,
+          "embedderHeapUsedSize": 111003448,
+          "backingStorageSize": 851692,
+          "dom": {
+            "documents": 1,
+            "nodes": 9514,
+            "jsEventListeners": 1281
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 47,
+            "closes": 47,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 376,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 193477,
+            "hostBytes": 38457344,
+            "webViewBytes": 689897472,
+            "children": 6
+          }
+        },
+        "samples": 17,
+        "peakHost": 38674432,
+        "peakWebview": 698359808
+      },
+      {
+        "readyMs": 198.48,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268227132,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 8.8,
+          "elapsedMs": 3333.7,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 9.8
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.9,
+            "max": 2.4
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 202,
+            "p50": 0.2,
+            "p95": 0.7,
+            "max": 2.3
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 18395120,
+          "embedderHeapUsedSize": 106642544,
+          "backingStorageSize": 845620,
+          "dom": {
+            "documents": 1,
+            "nodes": 5376,
+            "jsEventListeners": 780
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 48,
+            "closes": 48,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 384,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 198793,
+            "hostBytes": 38567936,
+            "webViewBytes": 689483776,
+            "children": 6
+          }
+        },
+        "samples": 34,
+        "peakHost": 38567936,
+        "peakWebview": 703479808
+      },
+      {
+        "readyMs": 251.1,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 31,
+          "currentBlank": 31,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 69,
+          "peakCacheBytes": 19127028,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 828.1,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 9.3
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.5,
+            "p95": 1.4,
+            "max": 1.5
+          },
+          "settleMs": 33,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.4,
+            "p95": 1.3,
+            "max": 1.5
+          },
+          "longTasks": null,
+          "pagesCommitted": 69,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 29304940,
+          "embedderHeapUsedSize": 154273592,
+          "backingStorageSize": 852484,
+          "dom": {
+            "documents": 1,
+            "nodes": 10899,
+            "jsEventListeners": 1601
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 49,
+            "closes": 49,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 392,
+            "retained": 16,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 201583,
+            "hostBytes": 38539264,
+            "webViewBytes": 696492032,
+            "children": 6
+          }
+        },
+        "samples": 18,
+        "peakHost": 38539264,
+        "peakWebview": 706539520
+      },
+      {
+        "readyMs": 238.83,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 9,
+          "elapsedMs": 3330.2,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 9.4
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.9,
+            "max": 1.8
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 202,
+            "p50": 0.2,
+            "p95": 0.7,
+            "max": 1.6
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 15956540,
+          "embedderHeapUsedSize": 78754432,
+          "backingStorageSize": 844308,
+          "dom": {
+            "documents": 1,
+            "nodes": 4567,
+            "jsEventListeners": 593
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 50,
+            "closes": 50,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 400,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 206673,
+            "hostBytes": 38572032,
+            "webViewBytes": 690487296,
+            "children": 6
+          }
+        },
+        "samples": 32,
+        "peakHost": 38572032,
+        "peakWebview": 707674112
+      },
+      {
+        "readyMs": 248.74,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 21,
+          "currentBlank": 21,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 79,
+          "peakCacheBytes": 19127028,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 832.6,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.8,
+            "max": 9.3
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 1,
+            "max": 3.1
+          },
+          "settleMs": 33.5,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.3,
+            "p95": 0.9,
+            "max": 3.1
+          },
+          "longTasks": null,
+          "pagesCommitted": 79,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 27356040,
+          "embedderHeapUsedSize": 128168072,
+          "backingStorageSize": 851688,
+          "dom": {
+            "documents": 1,
+            "nodes": 10080,
+            "jsEventListeners": 1416
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 51,
+            "closes": 51,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 408,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 209554,
+            "hostBytes": 38502400,
+            "webViewBytes": 695504896,
+            "children": 6
+          }
+        },
+        "samples": 18,
+        "peakHost": 38572032,
+        "peakWebview": 705449984
+      },
+      {
+        "readyMs": 239.21,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 8.7,
+          "elapsedMs": 3334,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 18.1
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.3,
+            "p95": 0.7,
+            "max": 1.1
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 202,
+            "p50": 0.2,
+            "p95": 0.6,
+            "max": 1
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 18450464,
+          "embedderHeapUsedSize": 106904344,
+          "backingStorageSize": 845605,
+          "dom": {
+            "documents": 1,
+            "nodes": 5404,
+            "jsEventListeners": 787
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 52,
+            "closes": 52,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 416,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 214769,
+            "hostBytes": 38563840,
+            "webViewBytes": 692613120,
+            "children": 6
+          }
+        },
+        "samples": 33,
+        "peakHost": 38580224,
+        "peakWebview": 707653632
+      },
+      {
+        "readyMs": 213.89,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 7,
+          "currentBlank": 7,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 93,
+          "peakCacheBytes": 17458932,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 834.1,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.4,
+            "max": 9
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.5,
+            "max": 0.8
+          },
+          "settleMs": 33,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.3,
+            "p95": 0.5,
+            "max": 0.8
+          },
+          "longTasks": null,
+          "pagesCommitted": 94,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 29602252,
+          "embedderHeapUsedSize": 158818712,
+          "backingStorageSize": 852431,
+          "dom": {
+            "documents": 1,
+            "nodes": 10903,
+            "jsEventListeners": 1608
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 53,
+            "closes": 53,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 424,
+            "retained": 16,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 217505,
+            "hostBytes": 38510592,
+            "webViewBytes": 693915648,
+            "children": 6
+          }
+        },
+        "samples": 17,
+        "peakHost": 38510592,
+        "peakWebview": 707805184
+      },
+      {
+        "readyMs": 237.91,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 11.7,
+          "elapsedMs": 3326.7,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 9.4
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.8,
+            "max": 2.7
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 203,
+            "p50": 0.2,
+            "p95": 0.6,
+            "max": 2.7
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 19185756,
+          "embedderHeapUsedSize": 102593848,
+          "backingStorageSize": 844767,
+          "dom": {
+            "documents": 1,
+            "nodes": 5229,
+            "jsEventListeners": 747
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 54,
+            "closes": 54,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 432,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 222679,
+            "hostBytes": 38572032,
+            "webViewBytes": 692363264,
+            "children": 6
+          }
+        },
+        "samples": 33,
+        "peakHost": 38948864,
+        "peakWebview": 705871872
+      },
+      {
+        "readyMs": 190.57,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 10,
+          "currentBlank": 10,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 90,
+          "peakCacheBytes": 19127028,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 834,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 8.6
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.3,
+            "p95": 0.6,
+            "max": 1
+          },
+          "settleMs": 33.2,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.3,
+            "p95": 0.6,
+            "max": 0.9
+          },
+          "longTasks": null,
+          "pagesCommitted": 90,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 30466408,
+          "embedderHeapUsedSize": 153802320,
+          "backingStorageSize": 851814,
+          "dom": {
+            "documents": 1,
+            "nodes": 10708,
+            "jsEventListeners": 1575
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 55,
+            "closes": 55,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 440,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 225471,
+            "hostBytes": 38531072,
+            "webViewBytes": 698155008,
+            "children": 6
+          }
+        },
+        "samples": 18,
+        "peakHost": 38551552,
+        "peakWebview": 709263360
+      },
+      {
+        "readyMs": 235.74,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 6,
+          "currentBlank": 6,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 8.8,
+          "elapsedMs": 3331.5,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.7,
+            "max": 10.3
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.8,
+            "max": 1.3
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 200,
+            "p50": 0.2,
+            "p95": 0.6,
+            "max": 1.3
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 9749020,
+          "embedderHeapUsedSize": 40876280,
+          "backingStorageSize": 843501,
+          "dom": {
+            "documents": 1,
+            "nodes": 3481,
+            "jsEventListeners": 341
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 56,
+            "closes": 56,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 448,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 230621,
+            "hostBytes": 38572032,
+            "webViewBytes": 705912832,
+            "children": 6
+          }
+        },
+        "samples": 32,
+        "peakHost": 38572032,
+        "peakWebview": 730624000
+      },
+      {
+        "readyMs": 200,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 9,
+          "currentBlank": 9,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 91,
+          "peakCacheBytes": 19127028,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 833.9,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 9.4
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.3,
+            "p95": 0.8,
+            "max": 1.4
+          },
+          "settleMs": 33.1,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.3,
+            "p95": 0.7,
+            "max": 1.2
+          },
+          "longTasks": null,
+          "pagesCommitted": 91,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 21030360,
+          "embedderHeapUsedSize": 92731736,
+          "backingStorageSize": 851648,
+          "dom": {
+            "documents": 1,
+            "nodes": 9005,
+            "jsEventListeners": 1162
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 57,
+            "closes": 57,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 456,
+            "retained": 12,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 233419,
+            "hostBytes": 38543360,
+            "webViewBytes": 707502080,
+            "children": 6
+          }
+        },
+        "samples": 17,
+        "peakHost": 38551552,
+        "peakWebview": 717139968
+      },
+      {
+        "readyMs": 242.35,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 9.7,
+          "elapsedMs": 3328.2,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 9.3
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 1,
+            "max": 1.5
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 202,
+            "p50": 0.2,
+            "p95": 0.7,
+            "max": 1.5
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 18422304,
+          "embedderHeapUsedSize": 106505168,
+          "backingStorageSize": 845605,
+          "dom": {
+            "documents": 1,
+            "nodes": 5376,
+            "jsEventListeners": 780
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 58,
+            "closes": 58,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 464,
+            "retained": 8,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 238689,
+            "hostBytes": 39276544,
+            "webViewBytes": 706641920,
+            "children": 6
+          }
+        },
+        "samples": 33,
+        "peakHost": 39276544,
+        "peakWebview": 718979072
+      },
+      {
+        "readyMs": 192.65,
+        "trip": {
+          "mode": "rapid",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 1,
+          "blank": 7,
+          "currentBlank": 7,
+          "lag": 0,
+          "peakCanvasBytes": 1824768,
+          "peakMounted": 1,
+          "seenPages": 93,
+          "peakCacheBytes": 19127028,
+          "peakInFlightPixels": 1583293,
+          "gap": 0,
+          "elapsedMs": 834,
+          "framesMs": {
+            "n": 100,
+            "p50": 8.3,
+            "p95": 8.5,
+            "max": 9.2
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.3,
+            "p95": 0.8,
+            "max": 2
+          },
+          "settleMs": 33.1,
+          "final": 1000,
+          "layoutMs": {
+            "n": 101,
+            "p50": 0.3,
+            "p95": 0.7,
+            "max": 1.9
+          },
+          "longTasks": null,
+          "pagesCommitted": 93,
+          "maxCommitsPerPage": 3
+        },
+        "home": {
+          "usedSize": 29802460,
+          "embedderHeapUsedSize": 158709120,
+          "backingStorageSize": 852438,
+          "dom": {
+            "documents": 1,
+            "nodes": 10898,
+            "jsEventListeners": 1601
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 59,
+            "closes": 59,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 472,
+            "retained": 16,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 241319,
+            "hostBytes": 39526400,
+            "webViewBytes": 712708096,
+            "children": 6
+          }
+        },
+        "samples": 16,
+        "peakHost": 39526400,
+        "peakWebview": 724426752
+      },
+      {
+        "readyMs": 236.76,
+        "trip": {
+          "mode": "repeat",
+          "steps": 100,
+          "start": 900,
+          "peakSlots": 1,
+          "stride": 4,
+          "blank": 4,
+          "currentBlank": 4,
+          "lag": 0,
+          "peakCanvasBytes": 14598144,
+          "peakMounted": 4,
+          "seenPages": 100,
+          "peakCacheBytes": 268173616,
+          "peakInFlightPixels": 2707456,
+          "gap": 0,
+          "settleMs": 9,
+          "elapsedMs": 3331.1,
+          "framesMs": {
+            "n": 400,
+            "p50": 8.3,
+            "p95": 8.6,
+            "max": 9.2
+          },
+          "handlerMs": {
+            "n": 100,
+            "p50": 0.4,
+            "p95": 0.8,
+            "max": 2.9
+          },
+          "final": 1000,
+          "layoutMs": {
+            "n": 202,
+            "p50": 0.2,
+            "p95": 0.7,
+            "max": 2.8
+          },
+          "longTasks": null,
+          "pagesCommitted": 100,
+          "maxCommitsPerPage": 2
+        },
+        "home": {
+          "usedSize": 15022956,
+          "embedderHeapUsedSize": 77893576,
+          "backingStorageSize": 844254,
+          "dom": {
+            "documents": 1,
+            "nodes": 4537,
+            "jsEventListeners": 579
+          },
+          "page": {
+            "timeOrigin": 1797429502132.6,
+            "opens": 60,
+            "closes": 60,
+            "slots": 0,
+            "mounted": 0,
+            "sampled": 480,
+            "retained": 4,
+            "pixels": 0
+          },
+          "working": {
+            "ms": 246573,
+            "hostBytes": 39309312,
+            "webViewBytes": 704753664,
+            "children": 6
+          }
+        },
+        "samples": 34,
+        "peakHost": 39309312,
+        "peakWebview": 722624512
+      }
+    ],
+    "rest": {
+      "usedSize": 15028036,
+      "embedderHeapUsedSize": 77893576,
+      "backingStorageSize": 844254,
+      "dom": {
+        "documents": 1,
+        "nodes": 4537,
+        "jsEventListeners": 579
+      },
+      "page": {
+        "timeOrigin": 1797429502132.6,
+        "opens": 60,
+        "closes": 60,
+        "slots": 0,
+        "mounted": 0,
+        "sampled": 480,
+        "retained": 4,
+        "pixels": 0
+      },
+      "working": {
+        "ms": 249552,
+        "hostBytes": 39309312,
+        "webViewBytes": 701022208,
+        "children": 6
+      }
+    },
+    "collected": {
+      "usedSize": 5512000,
+      "embedderHeapUsedSize": 4230856,
+      "backingStorageSize": 838795,
+      "dom": {
+        "documents": 1,
+        "nodes": 2886,
+        "jsEventListeners": 161
+      },
+      "page": {
+        "timeOrigin": 1797429502132.6,
+        "opens": 60,
+        "closes": 60,
+        "slots": 0,
+        "mounted": 0,
+        "sampled": 480,
+        "retained": 0,
+        "pixels": 0
+      },
+      "working": {
+        "ms": 250590,
+        "hostBytes": 39309312,
+        "webViewBytes": 497991680,
+        "children": 6
+      }
+    }
+  },
+  "shutdowns": [
+    {
+      "withinLimit": true,
+      "code": 0,
+      "differentWindow": true,
+      "afterCommandMs": 62
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "partial": "windows-contended.json",
+  "position": 9,
+  "scenario": "indexing",
+  "variant": "A",
+  "version": "1.2.0",
+  "pass": false,
+  "error": "Timeout during page and exact tiles",
+  "probeLimitMs": 12000,
+  "visibility": "visible",
+  "probe": {
+    "requests": [],
+    "longTasks": [
+      51
+    ],
+    "layoutMs": [],
+    "peakSlots": 0,
+    "transport": []
+  }
+}

@@ -1,0 +1,325 @@
+{
+  "suite": "audit",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "dpr": 1,
+  "results": [
+    {
+      "name": "long-middle-pan",
+      "canvasMs": {
+        "11750": 359.4
+      },
+      "exactMs": {
+        "11750": 587.6
+      },
+      "progress": [
+        11750
+      ],
+      "documentMs": 9.3,
+      "geometryMs": 9.5,
+      "renders": 4,
+      "distinctAtFirst": 5,
+      "firstRequests": [
+        11750,
+        11748,
+        11749,
+        11751,
+        11752
+      ],
+      "slotsAtFirst": 5,
+      "coverageMs": {
+        "11750": 359.7
+      },
+      "distances": [
+        20,
+        40,
+        60,
+        80,
+        100,
+        120,
+        140,
+        160,
+        180,
+        200
+      ],
+      "shift": 200,
+      "ms": 587.8
+    },
+    {
+      "name": "read-progress-exit",
+      "canvasMs": {
+        "1": 97.2
+      },
+      "exactMs": {},
+      "progress": [],
+      "warning": true,
+      "writesBeforeClose": [],
+      "reads": 1,
+      "ms": 1204.7
+    },
+    {
+      "name": "read-progress-retry",
+      "canvasMs": {
+        "1": 100.3,
+        "4": 192.2
+      },
+      "exactMs": {},
+      "progress": [
+        4
+      ],
+      "warning": true,
+      "reads": 2,
+      "ms": 200.6
+    },
+    {
+      "name": "read-progress-jump",
+      "canvasMs": {
+        "1": 117,
+        "6": 200.6
+      },
+      "exactMs": {},
+      "progress": [
+        6
+      ],
+      "warning": true,
+      "reads": 1,
+      "ms": 208.9
+    },
+    {
+      "name": "write-progress-tick",
+      "canvasMs": {
+        "4": 108.3
+      },
+      "exactMs": {},
+      "progress": [
+        4,
+        4
+      ],
+      "writes": [
+        {
+          "pageNo": 4,
+          "scrollRatio": 0,
+          "zoom": 1.5,
+          "mode": "single"
+        },
+        {
+          "pageNo": 4,
+          "scrollRatio": 0,
+          "zoom": 1.5,
+          "mode": "single"
+        }
+      ],
+      "warning": true,
+      "ms": 1294.1
+    },
+    {
+      "name": "write-progress-retry",
+      "canvasMs": {
+        "4": 99.8
+      },
+      "exactMs": {},
+      "progress": [
+        4,
+        4
+      ],
+      "writes": [
+        {
+          "pageNo": 4,
+          "scrollRatio": 0,
+          "zoom": 1.5,
+          "mode": "single"
+        },
+        {
+          "pageNo": 4,
+          "scrollRatio": 0,
+          "zoom": 1.5,
+          "mode": "single"
+        }
+      ],
+      "warning": true,
+      "ms": 141.6
+    },
+    {
+      "name": "write-progress-exit",
+      "canvasMs": {
+        "4": 91.8
+      },
+      "exactMs": {},
+      "progress": [
+        4,
+        4
+      ],
+      "writes": [
+        {
+          "pageNo": 4,
+          "scrollRatio": 0,
+          "zoom": 1.5,
+          "mode": "single"
+        },
+        {
+          "pageNo": 4,
+          "scrollRatio": 0,
+          "zoom": 1.5,
+          "mode": "single"
+        }
+      ],
+      "warning": true,
+      "ms": 133.8
+    },
+    {
+      "name": "highlight-alpha-light",
+      "canvasMs": {
+        "4": 99.5
+      },
+      "exactMs": {
+        "4": 99.7
+      },
+      "progress": [
+        4
+      ],
+      "documentMs": 63.8,
+      "geometryMs": 64.2,
+      "renders": 2,
+      "distinctAtFirst": 1,
+      "firstRequests": [
+        4
+      ],
+      "slotsAtFirst": 1,
+      "coverageMs": {
+        "4": 99.6
+      },
+      "alpha": [
+        0.38,
+        0.259
+      ],
+      "inkPixels": [
+        832,
+        1346
+      ],
+      "ms": 147.5
+    },
+    {
+      "name": "highlight-alpha-dark",
+      "canvasMs": {
+        "4": 100
+      },
+      "exactMs": {
+        "4": 100.2
+      },
+      "progress": [
+        4
+      ],
+      "documentMs": 65.3,
+      "geometryMs": 66,
+      "renders": 2,
+      "distinctAtFirst": 1,
+      "firstRequests": [
+        4
+      ],
+      "slotsAtFirst": 1,
+      "coverageMs": {
+        "4": 100.2
+      },
+      "alpha": [
+        0.38,
+        0.259
+      ],
+      "inkPixels": [
+        832,
+        1346
+      ],
+      "ms": 142.5
+    },
+    {
+      "name": "highlight-alpha-paper",
+      "canvasMs": {
+        "4": 97.6
+      },
+      "exactMs": {
+        "4": 97.7
+      },
+      "progress": [
+        4
+      ],
+      "documentMs": 64.8,
+      "geometryMs": 65.2,
+      "renders": 2,
+      "distinctAtFirst": 1,
+      "firstRequests": [
+        4
+      ],
+      "slotsAtFirst": 1,
+      "coverageMs": {
+        "4": 97.7
+      },
+      "alpha": [
+        0.38,
+        0.259
+      ],
+      "inkPixels": [
+        832,
+        1346
+      ],
+      "ms": 130.2
+    },
+    {
+      "name": "reuse-dense-highlights",
+      "canvasMs": {
+        "1": 115.6
+      },
+      "exactMs": {},
+      "progress": [
+        1
+      ],
+      "documentMs": 69.5,
+      "geometryMs": 70,
+      "renders": 16,
+      "distinctAtFirst": 1,
+      "firstRequests": [
+        1
+      ],
+      "slotsAtFirst": 1,
+      "retained": [
+        289,
+        289,
+        289,
+        289,
+        289
+      ],
+      "count": 289,
+      "ms": 235.5
+    },
+    {
+      "name": "evicted-canvas-release",
+      "canvasMs": {
+        "6": 14
+      },
+      "exactMs": {
+        "6": 23.1
+      },
+      "progress": [
+        6
+      ],
+      "documentMs": 1.6,
+      "geometryMs": 1.7,
+      "renders": 2,
+      "distinctAtFirst": 1,
+      "firstRequests": [
+        6
+      ],
+      "slotsAtFirst": 1,
+      "coverageMs": {
+        "6": 14.2
+      },
+      "memory": {
+        "before": 2003960,
+        "limit": 3005940,
+        "live": 2428740,
+        "retired": 0,
+        "cache": 2428740,
+        "closed": 0
+      },
+      "ms": 64.6
+    }
+  ],
+  "failures": []
+}

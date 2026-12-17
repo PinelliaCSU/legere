@@ -1,0 +1,140 @@
+{
+  "suite": "dense",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "dpr": 1.25,
+  "results": [
+    {
+      "name": "dense-40000-pdf",
+      "canvasMs": {
+        "1": 568.5
+      },
+      "exactMs": {
+        "1": 1202.3
+      },
+      "progress": [
+        1,
+        1
+      ],
+      "documentMs": 75,
+      "geometryMs": 76.1,
+      "renders": 23,
+      "distinctAtFirst": 1,
+      "firstRequests": [
+        1
+      ],
+      "slotsAtFirst": 1,
+      "coverageMs": {
+        "1": 569.2
+      },
+      "firstMs": 137,
+      "matches": 40000,
+      "nodes": 627,
+      "passivePaths": 313,
+      "navigation": [
+        {
+          "index": 1,
+          "ms": 34.1,
+          "removed": 3
+        },
+        {
+          "index": 0,
+          "ms": 6.3,
+          "removed": 5
+        },
+        {
+          "index": 39999,
+          "ms": 106.2,
+          "removed": 5
+        },
+        {
+          "index": 0,
+          "ms": 5.6,
+          "removed": 5
+        }
+      ],
+      "ms": 1289.2
+    },
+    {
+      "name": "dense-mixed-light",
+      "canvasMs": {
+        "1": 14.1
+      },
+      "exactMs": {},
+      "progress": [
+        1
+      ],
+      "colors": {
+        "normal": [
+          255,
+          236,
+          170,
+          66
+        ],
+        "selected": [
+          255,
+          213,
+          103,
+          97
+        ],
+        "outline": "0.8px solid rgb(201, 154, 46)"
+      },
+      "passivePaths": 12,
+      "ms": 107.7
+    },
+    {
+      "name": "dense-mixed-dark",
+      "canvasMs": {
+        "1": 17
+      },
+      "exactMs": {},
+      "progress": [
+        1
+      ],
+      "colors": {
+        "normal": [
+          89,
+          73,
+          27,
+          66
+        ],
+        "selected": [
+          124,
+          100,
+          37,
+          97
+        ],
+        "outline": "0.8px solid rgb(201, 168, 60)"
+      },
+      "passivePaths": 12,
+      "ms": 143.4
+    },
+    {
+      "name": "dense-mixed-paper",
+      "canvasMs": {
+        "1": 16.7
+      },
+      "exactMs": {},
+      "progress": [
+        1
+      ],
+      "colors": {
+        "normal": [
+          247,
+          216,
+          139,
+          66
+        ],
+        "selected": [
+          231,
+          195,
+          105,
+          97
+        ],
+        "outline": "0.8px solid rgb(168, 129, 58)"
+      },
+      "passivePaths": 12,
+      "ms": 93.1
+    }
+  ],
+  "failures": []
+}

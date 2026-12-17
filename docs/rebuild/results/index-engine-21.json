@@ -1,0 +1,550 @@
+{
+  "reference": "f094f0ef190482f77973cf6935f91f5d4b14e57b",
+  "legacySha256": "50640ca9a4e18d3ffc46faa9a20d2b99647536ee439aeab5dbc070e3c6ae9436",
+  "extractorSha256": "d4ca1e20c5ffde4f584b9800f68c1602161b8b28ea1170c7792bac20b7cc8354",
+  "inputSha256": "c8466558bc562d29cc1633bf792f5935949dab5ec093b1373295d6bd90b69abd",
+  "before": "lopdf 0.36.0, no rayon",
+  "after": "lopdf 0.48.0, no rayon",
+  "build": "release",
+  "algorithm": "SHA-256 of metadata and of ordered, length-prefixed raw and segmented pages",
+  "records": [
+    {
+      "after": {
+        "openUs": 225,
+        "totalUs": 407
+      },
+      "before": {
+        "openUs": 348,
+        "totalUs": 396
+      },
+      "equal": true,
+      "fixture": "cjk-ja-ucs2.pdf",
+      "result": {
+        "indexed": 1,
+        "metadata": "fdc50d3934a9fb3c80dca32d99d52a9ff3af5625d24d0b314b0dbb5d78d86eb5",
+        "pages": 1,
+        "segmented": "53bb8555e3b587497b4849623c149335d8e6cd71d746d0a79fe44f18e270332f",
+        "text": "da3eb98e1f95f9b38881fc846de87dc2215141ff4cd2f6b8cf1be229d4a99a4e"
+      },
+      "sha256": "0ed9b1bcaf8bdffc70ad3c9c0ccb660d1fd2c85690f322da03d10f171e68efec"
+    },
+    {
+      "after": {
+        "openUs": 61,
+        "totalUs": 124
+      },
+      "before": {
+        "openUs": 124,
+        "totalUs": 185
+      },
+      "equal": true,
+      "fixture": "cjk-ko-ucs2.pdf",
+      "result": {
+        "indexed": 1,
+        "metadata": "f38ff93508a5814e2049aa8046a2a2995f4a4349947043fac3f356b3e7932105",
+        "pages": 1,
+        "segmented": "16b65647e78edadbcd361153781c566f6aa4fc4a009ea04619c644f4c6939e3b",
+        "text": "547760ad327740087091794da9db79ce0f080fe3fbd3a93bdf30c0307c612b5b"
+      },
+      "sha256": "279edfe6c9dffe96a3e8ab709ac947f0b7fd675a2c2528fe6a749f9cd5e7b61e"
+    },
+    {
+      "after": {
+        "openUs": 41,
+        "totalUs": 83
+      },
+      "before": {
+        "openUs": 125,
+        "totalUs": 139
+      },
+      "equal": true,
+      "fixture": "cjk-zh-ucs2.pdf",
+      "result": {
+        "indexed": 1,
+        "metadata": "b91d535eda97463c8b9c864b008f6ce867aa14a799847436bfe24ed2bd016e0c",
+        "pages": 1,
+        "segmented": "7e8adc04318189cedbb0bed53184366360f565dd40174f265c242f7edbe06410",
+        "text": "8403aef4f00755e5f0ad085acaadc879aaa7844decb0532e7e361edc520ff3de"
+      },
+      "sha256": "14065d445f7ac0116ea0527e558411db5047487b6a276be8d7c11d4f5720ac40"
+    },
+    {
+      "after": {
+        "openUs": 40,
+        "totalUs": 57
+      },
+      "before": {
+        "openUs": 104,
+        "totalUs": 142
+      },
+      "equal": true,
+      "fixture": "embedded-subset-truetype.pdf",
+      "result": {
+        "indexed": 1,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1,
+        "segmented": "cc14fadf48b7c1633db72bc17cb5ce742098458f10e06043ae07a25e34957049",
+        "text": "0fac33b278cb861113a73780b4974574a8947416707f6aca1c4dfd883fd0d1e6"
+      },
+      "sha256": "29285a8c20344eb4db6791939d0bef0a2917a0c15c24608900709a9bac030ca0"
+    },
+    {
+      "after": {
+        "openUs": 146,
+        "totalUs": 157
+      },
+      "before": {
+        "openUs": 179,
+        "totalUs": 196
+      },
+      "equal": true,
+      "fixture": "encrypted-rc4-empty-user-password.pdf",
+      "result": {
+        "indexed": 1,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1,
+        "segmented": "b5f9a04d2e74b48651233a4beec56e2dc2245e39e926de0df0cc905f5f671b06",
+        "text": "a581c9e59b063605825f5a275c5e799164ea5218a908864cfbfad5b1348c91d5"
+      },
+      "sha256": "0ce8c82d9a3b377fc2cb65382711265cf1e3441ea39d4d35ae20a7e7c7bce8e6"
+    },
+    {
+      "after": {
+        "openUs": null,
+        "totalUs": 34
+      },
+      "before": {
+        "openUs": null,
+        "totalUs": 99
+      },
+      "equal": true,
+      "fixture": "encrypted-rc4-user-password.pdf",
+      "result": {
+        "error": "E_PDF_ENCRYPTED",
+        "pages": 0
+      },
+      "sha256": "b53cec37f7bccdfa277c1882f519d4cb991bf7f0891afd585a5108df60bd3130"
+    },
+    {
+      "after": {
+        "openUs": 93,
+        "totalUs": 110
+      },
+      "before": {
+        "openUs": null,
+        "totalUs": 75
+      },
+      "equal": false,
+      "fixture": "linearized.pdf",
+      "legacyResult": {
+        "error": "E_PDF_CORRUPT",
+        "pages": 0
+      },
+      "result": {
+        "indexed": 1,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1,
+        "segmented": "87c2ad72084d9d293babe17bc682f5bf63c1f09fffcba700b970ab670d6d3992",
+        "text": "45edcdf6bc910df237ced455be25be76e2ef3997c604905f87386dd844248861"
+      },
+      "sha256": "da43ebb559000da84e1f2d60821a525720726bd1b1a2ac9653cd675b770e154c"
+    },
+    {
+      "after": {
+        "openUs": 74,
+        "totalUs": 102
+      },
+      "before": {
+        "openUs": 136,
+        "totalUs": 178
+      },
+      "equal": true,
+      "fixture": "no-outline.pdf",
+      "result": {
+        "indexed": 3,
+        "metadata": "5717730384c11cb7e1af81fe927e50ffd40529923db46669c9760edd8ae99e33",
+        "pages": 3,
+        "segmented": "e51d05f73d2bbaa5d5568384f68eced6c0f806366746f406999d787ab8603da1",
+        "text": "1203676b9ad1bdcd4ae8e67ef87f2c449e157dd9d96cd716ee383a947b98fc35"
+      },
+      "sha256": "20c15092a3ef6fa60754cf2860f0b9a7de4dd54f6f7a87a9067ba7a8c4bcf40c"
+    },
+    {
+      "after": {
+        "openUs": 136,
+        "totalUs": 164
+      },
+      "before": {
+        "openUs": 180,
+        "totalUs": 265
+      },
+      "equal": true,
+      "fixture": "object-stream-xref-stream.pdf",
+      "result": {
+        "indexed": 1,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1,
+        "segmented": "9aec6b10ed0a8915a41030604934a4fbaa6dddaf96ae693c606cd4869ef002e1",
+        "text": "c8c100d2d2663efe4cf2ad976b841b8627a665213383c836d94d673349172e82"
+      },
+      "sha256": "df47c70000c2fa90183822f2e37191dda518bdc1a3f5caf00104abbdd1349906"
+    },
+    {
+      "after": {
+        "openUs": 4329,
+        "totalUs": 10184
+      },
+      "before": {
+        "openUs": 24623,
+        "totalUs": 38489
+      },
+      "equal": true,
+      "fixture": "pages-1200.pdf",
+      "result": {
+        "indexed": 1200,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1200,
+        "segmented": "3d482527e1c6935ad0692e84ee223bfe841f8f8cc143f99e5aa2d90f0571f493",
+        "text": "aa2d2d1f764cf211f8998f7d026cfbac01fb019b56046655ad7863f0ce4f57ca"
+      },
+      "sha256": "13791c708138b654e070a4bb900a9c2cef2b6263d7611900a3f48f09ce0f6776"
+    },
+    {
+      "after": {
+        "openUs": 1603,
+        "totalUs": 3133
+      },
+      "before": {
+        "openUs": 5508,
+        "totalUs": 7740
+      },
+      "equal": true,
+      "fixture": "pages-300.pdf",
+      "result": {
+        "indexed": 300,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 300,
+        "segmented": "a33eacd556e27536097bc7c247d08477c8ed602b8f307d8c16178c54b379fec9",
+        "text": "11001328b650c25d11b9b6f1cc3b4a88e550730493a5c546597136acc5763710"
+      },
+      "sha256": "e4fa9a02dcb179a9eff69ac6408288ffb5d5bc3d509aed0b6a16f3225bbe4a8f"
+    },
+    {
+      "after": {
+        "openUs": 62,
+        "totalUs": 77
+      },
+      "before": {
+        "openUs": 154,
+        "totalUs": 185
+      },
+      "equal": true,
+      "fixture": "pdf-1.4-basic.pdf",
+      "result": {
+        "indexed": 2,
+        "metadata": "5717730384c11cb7e1af81fe927e50ffd40529923db46669c9760edd8ae99e33",
+        "pages": 2,
+        "segmented": "7d78ef93c21d66a60cd6d6f252c580f9afefe4f77969ca05089805c4c6b246b3",
+        "text": "56d7152880c6fc996920f2ed1f2659012135cca841c3de98e73e30090d5b887a"
+      },
+      "sha256": "3e1779f27bf589c6fb38e865e6aac23991b8b1f432799d60174462365336eaac"
+    },
+    {
+      "after": {
+        "openUs": 48,
+        "totalUs": 62
+      },
+      "before": {
+        "openUs": 108,
+        "totalUs": 138
+      },
+      "equal": true,
+      "fixture": "pdf-1.7-basic.pdf",
+      "result": {
+        "indexed": 2,
+        "metadata": "5717730384c11cb7e1af81fe927e50ffd40529923db46669c9760edd8ae99e33",
+        "pages": 2,
+        "segmented": "67768a0c51a544f93e61501e64c8da8dec9707823cf60e1a98f57fea133682ad",
+        "text": "ec1e35405d4da7adbfbbe18209c45c072d0a915acc07f3ce181e060cf790be87"
+      },
+      "sha256": "66721d90805646b6671bb2d89daef537920f9e9925e1aae8d57a093009220f3d"
+    },
+    {
+      "after": {
+        "openUs": 53,
+        "totalUs": 63
+      },
+      "before": {
+        "openUs": 80,
+        "totalUs": 93
+      },
+      "equal": true,
+      "fixture": "pdf-2.0-basic.pdf",
+      "result": {
+        "indexed": 1,
+        "metadata": "5717730384c11cb7e1af81fe927e50ffd40529923db46669c9760edd8ae99e33",
+        "pages": 1,
+        "segmented": "a63e4af2f4106e5d094c69ba42810ee226d3e6520c27c1216213c1df164fe603",
+        "text": "9de2d33b6de5c5db20988518cb5d99565112d471d8b95a62f07332009d329f89"
+      },
+      "sha256": "7d717bd97224d898d9ab318705a99e8773ded1ee4c6e4bf9039ec2c7861a2e7b"
+    },
+    {
+      "after": {
+        "openUs": 44,
+        "totalUs": 51
+      },
+      "before": {
+        "openUs": 87,
+        "totalUs": 97
+      },
+      "equal": true,
+      "fixture": "scanned-jpeg.pdf",
+      "result": {
+        "indexed": 0,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1,
+        "segmented": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "text": "783825822a6f9e62da2190e828e4c9d2576e5977e3a0b3620b092dfb9e9996fa"
+      },
+      "sha256": "9a0094ce30ab3e77dc2739a50688c322818de757b96baf577fc12385401e745d"
+    },
+    {
+      "after": {
+        "openUs": 39,
+        "totalUs": 50
+      },
+      "before": {
+        "openUs": 94,
+        "totalUs": 114
+      },
+      "equal": true,
+      "fixture": "single-page.pdf",
+      "result": {
+        "indexed": 1,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1,
+        "segmented": "8a7bc9a9a5e718c6f66984cf2a80ee5ea63c838b7ece076e1b7736f23b6ce88d",
+        "text": "cb4742de4c8c553e583af88f1b28c72718a7652eeab8d5597f3c8dca76ead5ae"
+      },
+      "sha256": "86145f9db635d0c5e36d0ceb8b63624d30454728600d2e7032b72d5a2f165138"
+    },
+    {
+      "after": {
+        "openUs": 37,
+        "totalUs": 48
+      },
+      "before": {
+        "openUs": 76,
+        "totalUs": 89
+      },
+      "equal": true,
+      "fixture": "standard-helvetica.pdf",
+      "result": {
+        "indexed": 1,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1,
+        "segmented": "4b1c629d25ce50c36284c422b913ffc68b219ba66b67cdb6c9e353be9c78add1",
+        "text": "95ab4ec5696a5504ded965f224d6948bb3a5b3ed84e8d28e5601749803b7289e"
+      },
+      "sha256": "111166577231ef046147a9413e5235539863074f25a1e64e35731a4c00737973"
+    },
+    {
+      "after": {
+        "openUs": 37,
+        "totalUs": 45
+      },
+      "before": {
+        "openUs": 74,
+        "totalUs": 84
+      },
+      "equal": true,
+      "fixture": "sample.pdf",
+      "result": {
+        "indexed": 1,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1,
+        "segmented": "01751c7f29e5ad289a97e96b0ea1d2b412e1a6587d56c276fd0817334be9790a",
+        "text": "0bd6201b4ab04b7b03ec81e0a871f5aefc04b12d5d8b872e994d984a630d61f7"
+      },
+      "sha256": "4d80e2d60e99c6090668f1e2086e0b162a1a14949f18863a141366e0f55ebda2"
+    },
+    {
+      "after": {
+        "openUs": 189,
+        "totalUs": 457
+      },
+      "before": {
+        "openUs": 587,
+        "totalUs": 1095
+      },
+      "equal": true,
+      "fixture": "short-12.pdf",
+      "result": {
+        "indexed": 12,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 12,
+        "segmented": "78ba977f8419e4a299b5412e3aac4cd65da79adf204f038030ca17b9dfbdac20",
+        "text": "d9761c7589f6da7f39e9ccbc9e7864a52441c8d4ddbed6f0d6c6500ef23e2f6d"
+      },
+      "sha256": "b801120cf1e3c035a4be5611930f886a95b284dbe7a38facc19a689064234019"
+    },
+    {
+      "after": {
+        "openUs": 6921,
+        "totalUs": 28892
+      },
+      "before": {
+        "openUs": 51849,
+        "totalUs": 90735
+      },
+      "equal": true,
+      "fixture": "mixed-1200.pdf",
+      "result": {
+        "indexed": 1200,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1200,
+        "segmented": "33024f881339415f1a7cddfa901933a62e9bf426ac2af3cbdf9d08a219a4029d",
+        "text": "ce05efdea47a2b124ad9c85bf40c6d78254bcdf9553edc8e409d6d02ac57d08f"
+      },
+      "sha256": "9746267e4be817bce8ab6bbd5634c39c94ce78d2a08d62790ab7845cc6dcb7b9"
+    },
+    {
+      "after": {
+        "openUs": 133,
+        "totalUs": 5138
+      },
+      "before": {
+        "openUs": 168,
+        "totalUs": 2227
+      },
+      "equal": true,
+      "fixture": "poster.pdf",
+      "result": {
+        "indexed": 1,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1,
+        "segmented": "525ed158f677310868aef061ea9278ba757f67aa2318938f5fbec3351d128761",
+        "text": "ba4c852b0e79c67f68783ae72e47f47ba66059b4fcc2124f32b063957f5b1c45"
+      },
+      "sha256": "2523105c9a0d865b75ef895adfa4c85e1d6949625b7fa19b344a68176ca9e36e"
+    },
+    {
+      "after": {
+        "openUs": 18454,
+        "totalUs": 56746
+      },
+      "before": {
+        "openUs": 372603,
+        "totalUs": 436759
+      },
+      "equal": true,
+      "fixture": "range-1200.pdf",
+      "result": {
+        "indexed": 1200,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1200,
+        "segmented": "b1b7c19ea77909fe84afba5b96f350fe1cce8cdc6477baef84faf07381836033",
+        "text": "7f9b49bf1caa4609db8faa6b33912d78dffa53fc85a83696742a804799ee5455"
+      },
+      "sha256": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784"
+    },
+    {
+      "after": {
+        "openUs": 22167,
+        "totalUs": 54045
+      },
+      "before": {
+        "openUs": 211882,
+        "totalUs": 283417
+      },
+      "equal": true,
+      "fixture": "compact-1200.pdf",
+      "result": {
+        "indexed": 1200,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1200,
+        "segmented": "b1b7c19ea77909fe84afba5b96f350fe1cce8cdc6477baef84faf07381836033",
+        "text": "7f9b49bf1caa4609db8faa6b33912d78dffa53fc85a83696742a804799ee5455"
+      },
+      "sha256": "3031b107b164fb7de1a6b6dfdaae5926ea4fb299d55018d2c0bbe079a4ed831b"
+    },
+    {
+      "after": {
+        "openUs": null,
+        "totalUs": 28
+      },
+      "before": {
+        "openUs": null,
+        "totalUs": 41
+      },
+      "equal": true,
+      "fixture": "broken.pdf",
+      "result": {
+        "error": "E_PDF_CORRUPT",
+        "pages": 0
+      },
+      "sha256": "4b530cf7ac9787767adb35a636b29270d170b4373c2f840eaf54917252bd9f25"
+    },
+    {
+      "after": {
+        "openUs": 200,
+        "totalUs": 291
+      },
+      "before": {
+        "openUs": 1247,
+        "totalUs": 1336
+      },
+      "equal": true,
+      "fixture": "columns.pdf",
+      "result": {
+        "indexed": 2,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 2,
+        "segmented": "0e2ff66cee2af719b2423663a8a9520be0fdc3c86e9afbe64393121557a0feac",
+        "text": "379422d0d24132162b5737d6a5801529f4a79ede35258e86b611ff63c12b6074"
+      },
+      "sha256": "7025c05e4768ab611b000b5250905a501cca71cf21d3fb8f0e9668ab8ac77c89"
+    },
+    {
+      "after": {
+        "openUs": 77,
+        "totalUs": 107
+      },
+      "before": {
+        "openUs": 156,
+        "totalUs": 215
+      },
+      "equal": true,
+      "fixture": "scan-35mp.pdf",
+      "result": {
+        "indexed": 0,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 1,
+        "segmented": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "text": "783825822a6f9e62da2190e828e4c9d2576e5977e3a0b3620b092dfb9e9996fa"
+      },
+      "sha256": "b376d96538a9894ecf3cbcfadedd5b659c5704f5dc2e58e94622dfba7b486749"
+    },
+    {
+      "after": {
+        "openUs": 108704,
+        "totalUs": 1128801
+      },
+      "before": {
+        "openUs": 14046564,
+        "totalUs": 16275717
+      },
+      "equal": true,
+      "fixture": "background-12000.pdf",
+      "result": {
+        "indexed": 12000,
+        "metadata": "37a06e5154de9ef5fdb08ede626ffb29630db236bda6cc9bd2f7868b61a9c25b",
+        "pages": 12000,
+        "segmented": "0bbb717f06e3e36e4f1d5ac9fd4fc5ec016a32fda10476df595882d6356bf18a",
+        "text": "e894f9971be888809f0d8d35eb18b3292bbdd15a3df8b55b7de24a666d58350f"
+      },
+      "sha256": "bd4fc7e1a0921e1087b0cd99ea8c2ac2323126a46dabb2ad9e34154980d5425b"
+    }
+  ]
+}

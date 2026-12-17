@@ -1,0 +1,39 @@
+{
+  "suite": "zoom-target",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "dpr": 1,
+  "results": [],
+  "failures": [
+    {
+      "name": "zoom-target",
+      "canvasMs": {},
+      "exactMs": {
+        "900": 813.1,
+        "1200": 638.9
+      },
+      "progress": [
+        900
+      ],
+      "documentMs": 13.9,
+      "geometryMs": 14.2,
+      "renders": 40,
+      "coverageMs": {
+        "900": 813.1,
+        "1200": 638.9
+      },
+      "zoomTarget": {
+        "page": 900,
+        "scale": 1.457
+      },
+      "ms": 1000.7,
+      "error": "Offscreen jump target stayed active after zoom",
+      "slots": [
+        900,
+        901,
+        902,
+        903,
+        904
+      ]
+    }
+  ]
+}

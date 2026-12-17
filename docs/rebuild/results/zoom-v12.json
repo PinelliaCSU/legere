@@ -1,0 +1,354 @@
+{
+  "node": "v24.24.0",
+  "fixture": {
+    "mode": "single",
+    "currentPage": 1,
+    "scale": 1,
+    "pixelRatio": 2,
+    "scrollTop": 4000,
+    "scrollLeft": 3000,
+    "viewportWidth": 1300,
+    "viewportHeight": 900,
+    "pageGeometries": [
+      {
+        "widthPt": 8000,
+        "heightPt": 9000,
+        "rotation": 0
+      }
+    ]
+  },
+  "budgetMiB": 256,
+  "measurement": "Synthetic render completion. Scheduler LRU byte accounting, not process memory. Peaks sampled after each zoom step. Coverage checks page rectangles, not pixel colors.",
+  "cases": [
+    {
+      "step": 0.002,
+      "steps": 60,
+      "completionsPerStep": 1,
+      "initial": {
+        "scale": 1,
+        "state": "ready",
+        "attachedTiles": 30,
+        "rasterLevels": 1,
+        "accountedMiB": 120,
+        "started": 30,
+        "canceled": 0,
+        "completed": 30,
+        "pending": 0,
+        "notifications": 32,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 0
+      },
+      "peak": {
+        "rasterLevels": 61,
+        "attachedTiles": 75,
+        "accountedMiB": 300,
+        "missingVisiblePixels": 0
+      },
+      "beforeSettle": {
+        "scale": 1.12,
+        "state": "rendering",
+        "attachedTiles": 75,
+        "rasterLevels": 61,
+        "accountedMiB": 300,
+        "started": 270,
+        "canceled": 177,
+        "completed": 90,
+        "pending": 3,
+        "notifications": 152,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 3631424
+      },
+      "settled": {
+        "scale": 1.12,
+        "state": "ready",
+        "attachedTiles": 30,
+        "rasterLevels": 1,
+        "accountedMiB": 256,
+        "started": 296,
+        "canceled": 177,
+        "completed": 119,
+        "pending": 0,
+        "notifications": 181,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 0
+      },
+      "integrity": true,
+      "bounded": false
+    },
+    {
+      "step": 0.001,
+      "steps": 60,
+      "completionsPerStep": 1,
+      "initial": {
+        "scale": 1,
+        "state": "ready",
+        "attachedTiles": 30,
+        "rasterLevels": 1,
+        "accountedMiB": 120,
+        "started": 30,
+        "canceled": 0,
+        "completed": 30,
+        "pending": 0,
+        "notifications": 32,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 0
+      },
+      "peak": {
+        "rasterLevels": 61,
+        "attachedTiles": 80,
+        "accountedMiB": 320,
+        "missingVisiblePixels": 0
+      },
+      "beforeSettle": {
+        "scale": 1.06,
+        "state": "rendering",
+        "attachedTiles": 80,
+        "rasterLevels": 61,
+        "accountedMiB": 320,
+        "started": 270,
+        "canceled": 177,
+        "completed": 90,
+        "pending": 3,
+        "notifications": 152,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 3631424
+      },
+      "settled": {
+        "scale": 1.06,
+        "state": "ready",
+        "attachedTiles": 30,
+        "rasterLevels": 1,
+        "accountedMiB": 256,
+        "started": 296,
+        "canceled": 177,
+        "completed": 119,
+        "pending": 0,
+        "notifications": 181,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 0
+      },
+      "integrity": true,
+      "bounded": false
+    },
+    {
+      "step": -0.002,
+      "steps": 60,
+      "completionsPerStep": 1,
+      "initial": {
+        "scale": 1,
+        "state": "ready",
+        "attachedTiles": 30,
+        "rasterLevels": 1,
+        "accountedMiB": 120,
+        "started": 30,
+        "canceled": 0,
+        "completed": 30,
+        "pending": 0,
+        "notifications": 32,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 0
+      },
+      "peak": {
+        "rasterLevels": 61,
+        "attachedTiles": 80,
+        "accountedMiB": 320,
+        "missingVisiblePixels": 0
+      },
+      "beforeSettle": {
+        "scale": 0.88,
+        "state": "rendering",
+        "attachedTiles": 80,
+        "rasterLevels": 61,
+        "accountedMiB": 320,
+        "started": 270,
+        "canceled": 177,
+        "completed": 90,
+        "pending": 3,
+        "notifications": 152,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 3631424
+      },
+      "settled": {
+        "scale": 0.88,
+        "state": "ready",
+        "attachedTiles": 30,
+        "rasterLevels": 1,
+        "accountedMiB": 256,
+        "started": 296,
+        "canceled": 177,
+        "completed": 119,
+        "pending": 0,
+        "notifications": 181,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 0
+      },
+      "integrity": true,
+      "bounded": false
+    },
+    {
+      "step": 0.01,
+      "steps": 60,
+      "completionsPerStep": 1,
+      "initial": {
+        "scale": 1,
+        "state": "ready",
+        "attachedTiles": 30,
+        "rasterLevels": 1,
+        "accountedMiB": 120,
+        "started": 30,
+        "canceled": 0,
+        "completed": 30,
+        "pending": 0,
+        "notifications": 32,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 0
+      },
+      "peak": {
+        "rasterLevels": 33,
+        "attachedTiles": 36,
+        "accountedMiB": 256,
+        "missingVisiblePixels": 2681719
+      },
+      "beforeSettle": {
+        "scale": 1.6,
+        "state": "rendering",
+        "attachedTiles": 34,
+        "rasterLevels": 33,
+        "accountedMiB": 256,
+        "started": 270,
+        "canceled": 177,
+        "completed": 90,
+        "pending": 3,
+        "notifications": 152,
+        "missingVisiblePixels": 2681430,
+        "missingFinalResolutionPixels": 3631424
+      },
+      "settled": {
+        "scale": 1.6,
+        "state": "ready",
+        "attachedTiles": 30,
+        "rasterLevels": 1,
+        "accountedMiB": 256,
+        "started": 296,
+        "canceled": 177,
+        "completed": 119,
+        "pending": 0,
+        "notifications": 181,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 0
+      },
+      "integrity": true,
+      "bounded": false
+    },
+    {
+      "step": 0.002,
+      "steps": 60,
+      "completionsPerStep": 0,
+      "initial": {
+        "scale": 1,
+        "state": "ready",
+        "attachedTiles": 30,
+        "rasterLevels": 1,
+        "accountedMiB": 120,
+        "started": 30,
+        "canceled": 0,
+        "completed": 30,
+        "pending": 0,
+        "notifications": 32,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 0
+      },
+      "peak": {
+        "rasterLevels": 1,
+        "attachedTiles": 20,
+        "accountedMiB": 120,
+        "missingVisiblePixels": 0
+      },
+      "beforeSettle": {
+        "scale": 1.12,
+        "state": "rendering",
+        "attachedTiles": 15,
+        "rasterLevels": 1,
+        "accountedMiB": 120,
+        "started": 210,
+        "canceled": 177,
+        "completed": 30,
+        "pending": 3,
+        "notifications": 92,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 4680000
+      },
+      "settled": {
+        "scale": 1.12,
+        "state": "ready",
+        "attachedTiles": 30,
+        "rasterLevels": 1,
+        "accountedMiB": 240,
+        "started": 237,
+        "canceled": 177,
+        "completed": 60,
+        "pending": 0,
+        "notifications": 122,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 0
+      },
+      "integrity": true,
+      "bounded": true
+    },
+    {
+      "step": 0.002,
+      "steps": 60,
+      "completionsPerStep": 3,
+      "initial": {
+        "scale": 1,
+        "state": "ready",
+        "attachedTiles": 30,
+        "rasterLevels": 1,
+        "accountedMiB": 120,
+        "started": 30,
+        "canceled": 0,
+        "completed": 30,
+        "pending": 0,
+        "notifications": 32,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 0
+      },
+      "peak": {
+        "rasterLevels": 61,
+        "attachedTiles": 191,
+        "accountedMiB": 764,
+        "missingVisiblePixels": 0
+      },
+      "beforeSettle": {
+        "scale": 1.12,
+        "state": "rendering",
+        "attachedTiles": 191,
+        "rasterLevels": 61,
+        "accountedMiB": 764,
+        "started": 390,
+        "canceled": 177,
+        "completed": 210,
+        "pending": 3,
+        "notifications": 272,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 2050368
+      },
+      "settled": {
+        "scale": 1.12,
+        "state": "ready",
+        "attachedTiles": 30,
+        "rasterLevels": 1,
+        "accountedMiB": 256,
+        "started": 414,
+        "canceled": 177,
+        "completed": 237,
+        "pending": 0,
+        "notifications": 299,
+        "missingVisiblePixels": 0,
+        "missingFinalResolutionPixels": 0
+      },
+      "integrity": true,
+      "bounded": false
+    }
+  ]
+}

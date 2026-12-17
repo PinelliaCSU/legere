@@ -1,0 +1,4405 @@
+{
+  "format": 2,
+  "suite": "reader",
+  "sourceHashes": {
+    "A": "8c769875c9acd9ea0057718d533344d555af8e5c30b2f5ec9bbf1e92bb938ed3",
+    "B": "14034a1a3aa7bad031319435cb9c4b87cf7621cef6009edd51cc5cea5607e81a"
+  },
+  "fixtures": {
+    "reader/short-12.pdf": "b801120cf1e3c035a4be5611930f886a95b284dbe7a38facc19a689064234019",
+    "reader/mixed-1200.pdf": "9746267e4be817bce8ab6bbd5634c39c94ce78d2a08d62790ab7845cc6dcb7b9",
+    "reader/poster.pdf": "2523105c9a0d865b75ef895adfa4c85e1d6949625b7fa19b344a68176ca9e36e"
+  },
+  "node": "v22.22.0",
+  "tools": {
+    "vite": "6.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "pdfjs-dist": "6.5.438"
+  },
+  "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+  "platform": "win32",
+  "arch": "x64",
+  "viewport": [
+    1000,
+    640
+  ],
+  "sequence": "ABBAABBA",
+  "observations": [
+    {
+      "variant": "A",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "dpr": 1.5,
+      "host": {
+        "startUtc": "2026-12-17T01:31:38.369Z",
+        "endUtc": "2026-12-17T01:32:20.552Z",
+        "busyPercent": 29.3
+      },
+      "records": [
+        {
+          "name": "offscreen-deep-find",
+          "firstHitMs": 570.2,
+          "completeMs": 845.2,
+          "canvasMs": {
+            "1": 107.9,
+            "900": 702.6
+          },
+          "exactMs": {
+            "900": 702.8
+          },
+          "progress": [],
+          "documentMs": 84.6,
+          "geometryMs": 85,
+          "renders": 12,
+          "distinctAtFirst": 22,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 20,
+          "coverageMs": {
+            "900": 702.8
+          },
+          "selectionMs": 702.9,
+          "ms": 966.9
+        },
+        {
+          "name": "find-ime-cycle",
+          "canvasMs": {
+            "4": 100.6
+          },
+          "exactMs": {},
+          "progress": [],
+          "ms": 175.2
+        },
+        {
+          "name": "first-hit-before-tail-and-cancel",
+          "canvasMs": {
+            "1": 66.9
+          },
+          "exactMs": {},
+          "progress": [],
+          "ms": 175.8
+        },
+        {
+          "name": "outline-and-bookmarks",
+          "canvasMs": {
+            "900": 308.8,
+            "901": 284.2
+          },
+          "exactMs": {},
+          "progress": [],
+          "ms": 309
+        },
+        {
+          "name": "resize-and-dpi",
+          "canvasMs": {
+            "1": 100.3
+          },
+          "exactMs": {
+            "1": 140.6
+          },
+          "progress": [],
+          "documentMs": 58.9,
+          "geometryMs": 59.3,
+          "renders": 10,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 100.4
+          },
+          "ms": 140.9
+        },
+        {
+          "name": "mixed-continuous",
+          "canvasMs": {
+            "900": 498.8,
+            "901": 650.5
+          },
+          "exactMs": {
+            "900": 502.2,
+            "901": 650.6
+          },
+          "progress": [],
+          "documentMs": 105.9,
+          "renders": 13,
+          "geometryMs": 386.2,
+          "distinctAtFirst": 1002,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1000,
+          "coverageMs": {
+            "900": 502.2,
+            "901": 650.6
+          },
+          "selectionMs": 502.5,
+          "ms": 650.9,
+          "error": "Excessive initial page requests",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "name": "mixed-single",
+          "canvasMs": {
+            "900": 238.1,
+            "901": 254.6
+          },
+          "exactMs": {
+            "900": 238.3,
+            "901": 254.7
+          },
+          "progress": [],
+          "documentMs": 95.5,
+          "renders": 14,
+          "geometryMs": 223.7,
+          "distinctAtFirst": 931,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "900": 238.3,
+            "901": 254.7
+          },
+          "selectionMs": 238.5,
+          "ms": 254.8,
+          "error": "Excessive initial page requests",
+          "slots": [
+            901
+          ]
+        },
+        {
+          "name": "rotation-899",
+          "canvasMs": {
+            "899": 200.2
+          },
+          "exactMs": {},
+          "progress": [
+            899,
+            899,
+            899,
+            899,
+            899,
+            899,
+            899,
+            899
+          ],
+          "documentMs": 79.7,
+          "renders": 5,
+          "geometryMs": 187,
+          "distinctAtFirst": 905,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1,
+          "ms": 8212.5,
+          "error": "Active hit on 899 timed out (page 899, slots 899)",
+          "slots": [
+            899
+          ]
+        },
+        {
+          "name": "rotation-902",
+          "canvasMs": {
+            "902": 261.2
+          },
+          "exactMs": {},
+          "progress": [
+            902,
+            902,
+            902,
+            902,
+            902,
+            902,
+            902,
+            902
+          ],
+          "documentMs": 116.8,
+          "renders": 4,
+          "geometryMs": 238.7,
+          "distinctAtFirst": 987,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1,
+          "ms": 8274.6,
+          "error": "Active hit on 902 timed out (page 902, slots 902)",
+          "slots": [
+            902
+          ]
+        },
+        {
+          "name": "zoom-poster",
+          "canvasMs": {
+            "1": 117.6
+          },
+          "exactMs": {
+            "1": 2008.5
+          },
+          "progress": [],
+          "documentMs": 65.6,
+          "geometryMs": 66.2,
+          "renders": 562,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 117.7
+          },
+          "gesture": {
+            "frames": {
+              "n": 60,
+              "p50": 16.8,
+              "p95": 25.4,
+              "max": 33.4
+            },
+            "longTasks": null,
+            "over25ms": 13,
+            "layoutMs": null,
+            "domCanvasBytesPeak": 272629760,
+            "domTilesPeak": 65,
+            "layersPeak": 60,
+            "gaps": 0,
+            "firstDisplayMs": 12.9,
+            "scale": 1.12,
+            "timeToExactMs": 57.6,
+            "anchorShiftPx": 294.72,
+            "gestureMs": 1265,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 20,
+              "p95": 28.3,
+              "max": 35.4
+            },
+            "renders": 363
+          },
+          "keyboardMs": 30.3,
+          "ms": 2009.4,
+          "error": "Zoom anchor drifted by 294.72",
+          "slots": [
+            1
+          ]
+        },
+        {
+          "name": "scroll-120-frames",
+          "canvasMs": {
+            "900": 451.5
+          },
+          "exactMs": {
+            "900": 452.8
+          },
+          "progress": [
+            910,
+            910,
+            910,
+            910,
+            910,
+            910,
+            910,
+            910
+          ],
+          "documentMs": 64,
+          "renders": 50,
+          "geometryMs": 416.3,
+          "distinctAtFirst": 904,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 900,
+          "coverageMs": {
+            "900": 452.8
+          },
+          "scroll": {
+            "frames": {
+              "n": 120,
+              "p50": 8.4,
+              "p95": 16.6,
+              "max": 16.8
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": null,
+            "domSlotsPeak": 1200,
+            "endPage": 910
+          },
+          "missing": {
+            "page": 910,
+            "scale": 1.5,
+            "displayScale": 1.5,
+            "dpr": 1.5,
+            "geometry": {
+              "x": 35,
+              "y": 257,
+              "width": 918,
+              "height": 1188,
+              "top": 257,
+              "right": 953,
+              "bottom": 1445,
+              "left": 35
+            },
+            "view": {
+              "x": 0,
+              "y": 0,
+              "width": 1000,
+              "height": 640,
+              "top": 0,
+              "right": 1000,
+              "bottom": 640,
+              "left": 0
+            },
+            "tiles": [
+              {
+                "request": {
+                  "scale": 1.5,
+                  "pixelRatio": 1.5,
+                  "clipBox": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1024,
+                    "h": 1024
+                  },
+                  "pageNo": 910
+                },
+                "box": {
+                  "x": 35.66666793823242,
+                  "y": 257.66668701171875,
+                  "width": 681.6666870117188,
+                  "height": 681.8958740234375,
+                  "top": 257.66668701171875,
+                  "right": 717.3333549499512,
+                  "bottom": 939.5625610351562,
+                  "left": 35.66666793823242
+                }
+              },
+              {
+                "request": {
+                  "scale": 1.5,
+                  "pixelRatio": 1.5,
+                  "clipBox": {
+                    "x": 1024,
+                    "y": 0,
+                    "w": 353,
+                    "h": 1024
+                  },
+                  "pageNo": 910
+                },
+                "box": {
+                  "x": 717.3333740234375,
+                  "y": 257.66668701171875,
+                  "width": 234.98959350585938,
+                  "height": 681.8958740234375,
+                  "top": 257.66668701171875,
+                  "right": 952.3229675292969,
+                  "bottom": 939.5625610351562,
+                  "left": 717.3333740234375
+                }
+              }
+            ]
+          },
+          "ms": 9869.3,
+          "error": "Exact coverage page 910 at 1.5 timed out (page 910, slots 1,2,3,4,5,6,7,8,9,10)",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "name": "zoom-slow",
+          "canvasMs": {
+            "1": 130.9
+          },
+          "exactMs": {
+            "1": 4250.1
+          },
+          "progress": [],
+          "documentMs": 87.1,
+          "geometryMs": 87.5,
+          "renders": 975,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 131
+          },
+          "gesture": {
+            "frames": {
+              "n": 440,
+              "p50": 8.4,
+              "p95": 16.7,
+              "max": 25
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": null,
+            "domCanvasBytesPeak": 67108864,
+            "domTilesPeak": 16,
+            "layersPeak": 2,
+            "gaps": 0,
+            "firstDisplayMs": 11.8,
+            "scale": 1.12,
+            "timeToExactMs": 25.3,
+            "anchorShiftPx": 294.72,
+            "gestureMs": 4016.9,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 66.9,
+              "p95": 71.4,
+              "max": 71.8
+            },
+            "renders": 953
+          },
+          "ms": 4250.6,
+          "error": "Zoom anchor drifted by 294.72",
+          "slots": [
+            1
+          ]
+        },
+        {
+          "name": "zoom-continuous-900",
+          "canvasMs": {
+            "900": 350
+          },
+          "exactMs": {
+            "900": 3771.1
+          },
+          "progress": [],
+          "documentMs": 75.8,
+          "renders": 519,
+          "geometryMs": 319.4,
+          "distinctAtFirst": 904,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 900,
+          "coverageMs": {
+            "900": 355.1
+          },
+          "gesture": {
+            "x": 548,
+            "y": 466,
+            "start": {
+              "page": 900,
+              "scrollTop": 1119244,
+              "top": 0,
+              "left": 0,
+              "width": 1263,
+              "height": 893,
+              "dx": 0,
+              "dy": 0
+            },
+            "blank": 60,
+            "gaps": 60,
+            "wrongPage": 60,
+            "anchorPeakPx": 76.798,
+            "firstDisplayMs": 30.9,
+            "firstGap": {
+              "step": 1,
+              "page": 898,
+              "scrollTop": 1121695.375,
+              "top": -0.333,
+              "left": 0,
+              "width": 1266,
+              "height": 894,
+              "dx": 1.302,
+              "dy": 0.189
+            },
+            "frames": {
+              "n": 60,
+              "p50": 50.1,
+              "p95": 66.7,
+              "max": 66.8
+            },
+            "longTasks": null,
+            "over25ms": 58,
+            "layoutMs": null,
+            "frameBudgetMs": 8.3,
+            "missedFrames": 307,
+            "lastInput": {
+              "page": 897,
+              "scrollTop": 1274454,
+              "top": 0,
+              "left": 0,
+              "width": 1440,
+              "height": 1017,
+              "dx": 76.798,
+              "dy": 64.708
+            },
+            "timeToExactMs": 93.1,
+            "scale": 1.71,
+            "end": {
+              "page": 900,
+              "scrollTop": 1274454,
+              "top": 0,
+              "left": 0,
+              "width": 1440,
+              "height": 1017,
+              "dx": 76.798,
+              "dy": 64.708
+            },
+            "renders": 511
+          },
+          "ms": 3771.5,
+          "error": "Moved away from page 900",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "variant": "B",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "dpr": 1.5,
+      "host": {
+        "startUtc": "2026-12-17T01:32:20.591Z",
+        "endUtc": "2026-12-17T01:32:34.047Z",
+        "busyPercent": 43.3
+      },
+      "records": [
+        {
+          "name": "mixed-continuous",
+          "titlePixels": 15469,
+          "slotsAfterNext": 5,
+          "canvasMs": {
+            "900": 461.9,
+            "901": 614.8
+          },
+          "exactMs": {
+            "900": 462.5,
+            "901": 614.8
+          },
+          "progress": [
+            901
+          ],
+          "documentMs": 138.2,
+          "geometryMs": 139.5,
+          "renders": 10,
+          "distinctAtFirst": 5,
+          "firstRequests": [
+            900,
+            898,
+            899,
+            901,
+            902
+          ],
+          "slotsAtFirst": 5,
+          "coverageMs": {
+            "900": 462.4,
+            "901": 614.8
+          },
+          "selectionMs": 463,
+          "ms": 615
+        },
+        {
+          "name": "mixed-single",
+          "titlePixels": 15469,
+          "slotsAfterNext": 1,
+          "canvasMs": {
+            "900": 137.1,
+            "901": 170
+          },
+          "exactMs": {
+            "900": 137.2,
+            "901": 170.1
+          },
+          "progress": [
+            901
+          ],
+          "documentMs": 85.3,
+          "geometryMs": 85.8,
+          "renders": 12,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            900
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "900": 137.2,
+            "901": 170
+          },
+          "selectionMs": 137.4,
+          "ms": 170.1
+        },
+        {
+          "name": "offscreen-deep-find",
+          "firstHitMs": 326,
+          "completeMs": 442.8,
+          "canvasMs": {
+            "1": 141.4,
+            "900": 484
+          },
+          "exactMs": {
+            "900": 484.1
+          },
+          "progress": [
+            900
+          ],
+          "documentMs": 106.2,
+          "geometryMs": 106.5,
+          "renders": 10,
+          "distinctAtFirst": 3,
+          "firstRequests": [
+            1,
+            2,
+            3
+          ],
+          "slotsAtFirst": 3,
+          "coverageMs": {
+            "900": 484.1
+          },
+          "selectionMs": 484.3,
+          "ms": 593.5
+        },
+        {
+          "name": "rotation-899",
+          "titlePixels": 524,
+          "highlightPixels": 524,
+          "canvasMs": {
+            "899": 108.4
+          },
+          "exactMs": {
+            "899": 125.1
+          },
+          "progress": [
+            899
+          ],
+          "documentMs": 74.3,
+          "geometryMs": 74.7,
+          "renders": 1,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            899
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "899": 125.1
+          },
+          "ms": 138.6
+        },
+        {
+          "name": "rotation-902",
+          "titlePixels": 490,
+          "highlightPixels": 490,
+          "canvasMs": {
+            "902": 117.9
+          },
+          "exactMs": {
+            "902": 134.8
+          },
+          "progress": [
+            902
+          ],
+          "documentMs": 85,
+          "geometryMs": 85.5,
+          "renders": 1,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            902
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "902": 134.8
+          },
+          "ms": 141.7
+        },
+        {
+          "name": "find-ime-cycle",
+          "canvasMs": {
+            "4": 91.2
+          },
+          "exactMs": {},
+          "progress": [
+            3
+          ],
+          "ms": 200.9
+        },
+        {
+          "name": "first-hit-before-tail-and-cancel",
+          "canvasMs": {
+            "1": 15.9
+          },
+          "exactMs": {},
+          "progress": [
+            97
+          ],
+          "ms": 66.4
+        },
+        {
+          "name": "outline-and-bookmarks",
+          "canvasMs": {
+            "900": 250.4,
+            "901": 225.4
+          },
+          "exactMs": {},
+          "progress": [
+            900
+          ],
+          "ms": 250.5
+        },
+        {
+          "name": "zoom-poster",
+          "canvasMs": {
+            "1": 118.9
+          },
+          "exactMs": {
+            "1": 1101.6
+          },
+          "progress": [
+            1,
+            1
+          ],
+          "documentMs": 63,
+          "geometryMs": 63.6,
+          "renders": 77,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 119.1
+          },
+          "gesture": {
+            "frames": {
+              "n": 60,
+              "p50": 8.3,
+              "p95": 8.4,
+              "max": 8.9
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 62,
+              "p50": 0.5,
+              "p95": 0.7,
+              "max": 0.9
+            },
+            "slotExcess": 0,
+            "slotsPeak": 1,
+            "bitmapBytes": 92274688,
+            "protectedBytes": 25165824,
+            "inFlightPixels": 2097152,
+            "cancellations": 0,
+            "domCanvasBytesPeak": 25165824,
+            "domTilesPeak": 6,
+            "layersPeak": 1,
+            "gaps": 0,
+            "firstDisplayMs": 10.4,
+            "scale": 1.12,
+            "timeToExactMs": 74.8,
+            "anchorShiftPx": 0.32,
+            "gestureMs": 568.8,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 8.4,
+              "p95": 10.4,
+              "max": 11.8
+            },
+            "renders": 8
+          },
+          "keyboardMs": 37.5,
+          "ms": 1101.9
+        },
+        {
+          "name": "scroll-120-frames",
+          "canvasMs": {
+            "900": 116.3
+          },
+          "exactMs": {
+            "900": 116.5,
+            "910": 1210.8
+          },
+          "progress": [
+            908,
+            910
+          ],
+          "documentMs": 81.6,
+          "geometryMs": 82.1,
+          "renders": 46,
+          "distinctAtFirst": 5,
+          "firstRequests": [
+            900,
+            898,
+            899,
+            901,
+            902
+          ],
+          "slotsAtFirst": 5,
+          "coverageMs": {
+            "900": 116.5,
+            "910": 1210.8
+          },
+          "scroll": {
+            "frames": {
+              "n": 120,
+              "p50": 8.3,
+              "p95": 8.5,
+              "max": 9
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 120,
+              "p50": 0.3,
+              "p95": 0.7,
+              "max": 0.8
+            },
+            "slotExcess": 4,
+            "slotsPeak": 6,
+            "bitmapBytes": 120399668,
+            "protectedBytes": 18538228,
+            "inFlightPixels": 2097152,
+            "cancellations": 0,
+            "domSlotsPeak": 6,
+            "endPage": 910
+          },
+          "ms": 1211.1
+        },
+        {
+          "name": "resize-and-dpi",
+          "canvasMs": {
+            "1": 99.9
+          },
+          "exactMs": {
+            "1": 142.3
+          },
+          "progress": [
+            1
+          ],
+          "documentMs": 55.9,
+          "geometryMs": 56.2,
+          "renders": 10,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 99.9
+          },
+          "ms": 142.4
+        },
+        {
+          "name": "zoom-slow",
+          "canvasMs": {
+            "1": 110.6
+          },
+          "exactMs": {
+            "1": 4301.4
+          },
+          "progress": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "documentMs": 63.1,
+          "geometryMs": 63.5,
+          "renders": 30,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 110.8
+          },
+          "gesture": {
+            "frames": {
+              "n": 473,
+              "p50": 8.3,
+              "p95": 8.5,
+              "max": 16.6
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 121,
+              "p50": 0.3,
+              "p95": 0.9,
+              "max": 1.6
+            },
+            "slotExcess": 0,
+            "slotsPeak": 1,
+            "bitmapBytes": 92274688,
+            "protectedBytes": 25165824,
+            "inFlightPixels": 2097152,
+            "cancellations": 0,
+            "domCanvasBytesPeak": 25165824,
+            "domTilesPeak": 6,
+            "layersPeak": 1,
+            "gaps": 0,
+            "firstDisplayMs": 9.9,
+            "scale": 1.12,
+            "timeToExactMs": 127,
+            "anchorShiftPx": 0.32,
+            "gestureMs": 4084.9,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 66.8,
+              "p95": 68.1,
+              "max": 75.6
+            },
+            "renders": 8
+          },
+          "ms": 4301.9
+        },
+        {
+          "name": "zoom-continuous-900",
+          "canvasMs": {
+            "900": 98.6
+          },
+          "exactMs": {
+            "900": 808.3
+          },
+          "progress": [
+            900
+          ],
+          "documentMs": 60.5,
+          "geometryMs": 61.1,
+          "renders": 10,
+          "distinctAtFirst": 5,
+          "firstRequests": [
+            900,
+            898,
+            899,
+            901,
+            902
+          ],
+          "slotsAtFirst": 5,
+          "coverageMs": {
+            "900": 98.7
+          },
+          "gesture": {
+            "x": 548,
+            "y": 466,
+            "start": {
+              "page": 900,
+              "scrollTop": 813997.313,
+              "top": -0.333,
+              "left": 0,
+              "width": 1263,
+              "height": 893,
+              "dx": 0,
+              "dy": 0
+            },
+            "blank": 0,
+            "gaps": 0,
+            "wrongPage": 0,
+            "anchorPeakPx": 0.671,
+            "firstDisplayMs": 9.8,
+            "frames": {
+              "n": 60,
+              "p50": 8.3,
+              "p95": 8.8,
+              "max": 9
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 60,
+              "p50": 0.5,
+              "p95": 0.9,
+              "max": 2.7
+            },
+            "frameBudgetMs": 8.3,
+            "missedFrames": 0,
+            "slotExcess": 4,
+            "slotsPeak": 5,
+            "bitmapBytes": 10149620,
+            "protectedBytes": 10149620,
+            "inFlightPixels": 0,
+            "cancellations": 0,
+            "lastInput": {
+              "page": 900,
+              "scrollTop": 925589.313,
+              "top": -64.5,
+              "left": -76.667,
+              "width": 1440,
+              "height": 1017,
+              "dx": 0.131,
+              "dy": 0.587
+            },
+            "timeToExactMs": 73.9,
+            "scale": 1.71,
+            "end": {
+              "page": 900,
+              "scrollTop": 925590.688,
+              "top": -64.667,
+              "left": -76.667,
+              "width": 1440,
+              "height": 1017,
+              "dx": 0.131,
+              "dy": 0.421
+            },
+            "renders": 6
+          },
+          "ms": 808.7
+        }
+      ]
+    },
+    {
+      "variant": "B",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "dpr": 1.5,
+      "host": {
+        "startUtc": "2026-12-17T01:32:34.075Z",
+        "endUtc": "2026-12-17T01:32:47.742Z",
+        "busyPercent": 32.8
+      },
+      "records": [
+        {
+          "name": "mixed-continuous",
+          "titlePixels": 15469,
+          "slotsAfterNext": 5,
+          "canvasMs": {
+            "900": 476.7,
+            "901": 603.5
+          },
+          "exactMs": {
+            "900": 477.1,
+            "901": 603.5
+          },
+          "progress": [
+            901
+          ],
+          "documentMs": 147.9,
+          "geometryMs": 149.4,
+          "renders": 10,
+          "distinctAtFirst": 5,
+          "firstRequests": [
+            900,
+            898,
+            899,
+            901,
+            902
+          ],
+          "slotsAtFirst": 5,
+          "coverageMs": {
+            "900": 477.1,
+            "901": 603.5
+          },
+          "selectionMs": 477.4,
+          "ms": 603.7
+        },
+        {
+          "name": "mixed-single",
+          "titlePixels": 15469,
+          "slotsAfterNext": 1,
+          "canvasMs": {
+            "900": 146.4,
+            "901": 175.5
+          },
+          "exactMs": {
+            "900": 146.6,
+            "901": 175.6
+          },
+          "progress": [
+            901
+          ],
+          "documentMs": 97.3,
+          "geometryMs": 97.9,
+          "renders": 12,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            900
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "900": 146.6,
+            "901": 175.6
+          },
+          "selectionMs": 146.8,
+          "ms": 175.6
+        },
+        {
+          "name": "offscreen-deep-find",
+          "firstHitMs": 409.4,
+          "completeMs": 567.7,
+          "canvasMs": {
+            "1": 116.5,
+            "900": 542.5
+          },
+          "exactMs": {
+            "900": 542.7
+          },
+          "progress": [
+            900
+          ],
+          "documentMs": 82.9,
+          "geometryMs": 83.4,
+          "renders": 10,
+          "distinctAtFirst": 3,
+          "firstRequests": [
+            1,
+            2,
+            3
+          ],
+          "slotsAtFirst": 3,
+          "coverageMs": {
+            "900": 542.7
+          },
+          "selectionMs": 542.9,
+          "ms": 694.4
+        },
+        {
+          "name": "rotation-899",
+          "titlePixels": 524,
+          "highlightPixels": 524,
+          "canvasMs": {
+            "899": 117.2
+          },
+          "exactMs": {
+            "899": 133.5
+          },
+          "progress": [
+            899
+          ],
+          "documentMs": 83.5,
+          "geometryMs": 83.9,
+          "renders": 1,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            899
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "899": 133.5
+          },
+          "ms": 146.8
+        },
+        {
+          "name": "rotation-902",
+          "titlePixels": 490,
+          "highlightPixels": 490,
+          "canvasMs": {
+            "902": 118.1
+          },
+          "exactMs": {
+            "902": 135.2
+          },
+          "progress": [
+            902
+          ],
+          "documentMs": 84.5,
+          "geometryMs": 85.2,
+          "renders": 1,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            902
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "902": 135.2
+          },
+          "ms": 144.3
+        },
+        {
+          "name": "find-ime-cycle",
+          "canvasMs": {
+            "4": 104.2
+          },
+          "exactMs": {},
+          "progress": [
+            3
+          ],
+          "ms": 208.4
+        },
+        {
+          "name": "first-hit-before-tail-and-cancel",
+          "canvasMs": {
+            "1": 16.6
+          },
+          "exactMs": {},
+          "progress": [
+            97
+          ],
+          "ms": 66.2
+        },
+        {
+          "name": "outline-and-bookmarks",
+          "canvasMs": {
+            "900": 250.3,
+            "901": 225.2
+          },
+          "exactMs": {},
+          "progress": [
+            900
+          ],
+          "ms": 250.5
+        },
+        {
+          "name": "zoom-poster",
+          "canvasMs": {
+            "1": 111.7
+          },
+          "exactMs": {
+            "1": 1051.5
+          },
+          "progress": [
+            1,
+            1
+          ],
+          "documentMs": 53.5,
+          "geometryMs": 54.1,
+          "renders": 77,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 111.7
+          },
+          "gesture": {
+            "frames": {
+              "n": 60,
+              "p50": 8.3,
+              "p95": 8.5,
+              "max": 8.5
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 62,
+              "p50": 0.5,
+              "p95": 0.9,
+              "max": 1.2
+            },
+            "slotExcess": 0,
+            "slotsPeak": 1,
+            "bitmapBytes": 92274688,
+            "protectedBytes": 25165824,
+            "inFlightPixels": 2097152,
+            "cancellations": 0,
+            "domCanvasBytesPeak": 25165824,
+            "domTilesPeak": 6,
+            "layersPeak": 1,
+            "gaps": 0,
+            "firstDisplayMs": 10.8,
+            "scale": 1.12,
+            "timeToExactMs": 69.7,
+            "anchorShiftPx": 0.32,
+            "gestureMs": 564.5,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 8.4,
+              "p95": 10.5,
+              "max": 10.8
+            },
+            "renders": 8
+          },
+          "keyboardMs": 30.6,
+          "ms": 1051.9
+        },
+        {
+          "name": "scroll-120-frames",
+          "canvasMs": {
+            "900": 124.4
+          },
+          "exactMs": {
+            "900": 124.6,
+            "910": 1218.6
+          },
+          "progress": [
+            908,
+            910
+          ],
+          "documentMs": 91.2,
+          "geometryMs": 91.7,
+          "renders": 46,
+          "distinctAtFirst": 5,
+          "firstRequests": [
+            900,
+            898,
+            899,
+            901,
+            902
+          ],
+          "slotsAtFirst": 5,
+          "coverageMs": {
+            "900": 124.5,
+            "910": 1218.6
+          },
+          "scroll": {
+            "frames": {
+              "n": 120,
+              "p50": 8.3,
+              "p95": 8.5,
+              "max": 8.9
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 120,
+              "p50": 0.3,
+              "p95": 0.8,
+              "max": 4
+            },
+            "slotExcess": 4,
+            "slotsPeak": 6,
+            "bitmapBytes": 120399668,
+            "protectedBytes": 18538228,
+            "inFlightPixels": 2097152,
+            "cancellations": 0,
+            "domSlotsPeak": 6,
+            "endPage": 910
+          },
+          "ms": 1219
+        },
+        {
+          "name": "resize-and-dpi",
+          "canvasMs": {
+            "1": 128.3
+          },
+          "exactMs": {
+            "1": 166.2
+          },
+          "progress": [
+            1
+          ],
+          "documentMs": 76.3,
+          "geometryMs": 76.6,
+          "renders": 10,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 128.4
+          },
+          "ms": 167
+        },
+        {
+          "name": "zoom-slow",
+          "canvasMs": {
+            "1": 124.2
+          },
+          "exactMs": {
+            "1": 4304.9
+          },
+          "progress": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "documentMs": 69.3,
+          "geometryMs": 69.7,
+          "renders": 30,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 124.3
+          },
+          "gesture": {
+            "frames": {
+              "n": 473,
+              "p50": 8.3,
+              "p95": 8.5,
+              "max": 9.7
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 121,
+              "p50": 0.3,
+              "p95": 0.9,
+              "max": 2.5
+            },
+            "slotExcess": 0,
+            "slotsPeak": 1,
+            "bitmapBytes": 92274688,
+            "protectedBytes": 25165824,
+            "inFlightPixels": 2097152,
+            "cancellations": 0,
+            "domCanvasBytesPeak": 25165824,
+            "domTilesPeak": 6,
+            "layersPeak": 1,
+            "gaps": 0,
+            "firstDisplayMs": 9.9,
+            "scale": 1.12,
+            "timeToExactMs": 138,
+            "anchorShiftPx": 0.32,
+            "gestureMs": 4080.4,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 66.8,
+              "p95": 67.7,
+              "max": 68
+            },
+            "renders": 8
+          },
+          "ms": 4305.3
+        },
+        {
+          "name": "zoom-continuous-900",
+          "canvasMs": {
+            "900": 131.7
+          },
+          "exactMs": {
+            "900": 841.3
+          },
+          "progress": [
+            900
+          ],
+          "documentMs": 97.6,
+          "geometryMs": 98.2,
+          "renders": 10,
+          "distinctAtFirst": 5,
+          "firstRequests": [
+            900,
+            898,
+            899,
+            901,
+            902
+          ],
+          "slotsAtFirst": 5,
+          "coverageMs": {
+            "900": 131.8
+          },
+          "gesture": {
+            "x": 548,
+            "y": 466,
+            "start": {
+              "page": 900,
+              "scrollTop": 813997.313,
+              "top": -0.333,
+              "left": 0,
+              "width": 1263,
+              "height": 893,
+              "dx": 0,
+              "dy": 0
+            },
+            "blank": 0,
+            "gaps": 0,
+            "wrongPage": 0,
+            "anchorPeakPx": 0.671,
+            "firstDisplayMs": 9.2,
+            "frames": {
+              "n": 60,
+              "p50": 8.3,
+              "p95": 8.5,
+              "max": 8.9
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 60,
+              "p50": 0.5,
+              "p95": 0.8,
+              "max": 3
+            },
+            "frameBudgetMs": 8.3,
+            "missedFrames": 0,
+            "slotExcess": 4,
+            "slotsPeak": 5,
+            "bitmapBytes": 10149620,
+            "protectedBytes": 10149620,
+            "inFlightPixels": 0,
+            "cancellations": 0,
+            "lastInput": {
+              "page": 900,
+              "scrollTop": 925589.313,
+              "top": -64.5,
+              "left": -76.667,
+              "width": 1440,
+              "height": 1017,
+              "dx": 0.131,
+              "dy": 0.587
+            },
+            "timeToExactMs": 73.7,
+            "scale": 1.71,
+            "end": {
+              "page": 900,
+              "scrollTop": 925590.688,
+              "top": -64.667,
+              "left": -76.667,
+              "width": 1440,
+              "height": 1017,
+              "dx": 0.131,
+              "dy": 0.421
+            },
+            "renders": 6
+          },
+          "ms": 841.8
+        }
+      ]
+    },
+    {
+      "variant": "A",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "dpr": 1.5,
+      "host": {
+        "startUtc": "2026-12-17T01:32:47.767Z",
+        "endUtc": "2026-12-17T01:33:30.673Z",
+        "busyPercent": 32.6
+      },
+      "records": [
+        {
+          "name": "offscreen-deep-find",
+          "firstHitMs": 636.4,
+          "completeMs": 911.7,
+          "canvasMs": {
+            "1": 125.4,
+            "900": 791.1
+          },
+          "exactMs": {
+            "900": 791.3
+          },
+          "progress": [],
+          "documentMs": 95.1,
+          "geometryMs": 95.4,
+          "renders": 12,
+          "distinctAtFirst": 60,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 40,
+          "coverageMs": {
+            "900": 791.3
+          },
+          "selectionMs": 791.4,
+          "ms": 1053.2
+        },
+        {
+          "name": "find-ime-cycle",
+          "canvasMs": {
+            "4": 125.2
+          },
+          "exactMs": {},
+          "progress": [],
+          "ms": 216.8
+        },
+        {
+          "name": "first-hit-before-tail-and-cancel",
+          "canvasMs": {
+            "1": 55.7
+          },
+          "exactMs": {},
+          "progress": [],
+          "ms": 146.8
+        },
+        {
+          "name": "outline-and-bookmarks",
+          "canvasMs": {
+            "900": 288.9,
+            "901": 264.7
+          },
+          "exactMs": {},
+          "progress": [],
+          "ms": 289.1
+        },
+        {
+          "name": "resize-and-dpi",
+          "canvasMs": {
+            "1": 94.4
+          },
+          "exactMs": {
+            "1": 128.4
+          },
+          "progress": [],
+          "documentMs": 55.6,
+          "geometryMs": 56,
+          "renders": 10,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 94.4
+          },
+          "ms": 128.5
+        },
+        {
+          "name": "mixed-continuous",
+          "canvasMs": {
+            "900": 530.7,
+            "901": 667.6
+          },
+          "exactMs": {
+            "900": 533.2,
+            "901": 667.8
+          },
+          "progress": [],
+          "documentMs": 115.9,
+          "renders": 13,
+          "geometryMs": 405.2,
+          "distinctAtFirst": 1042,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1040,
+          "coverageMs": {
+            "900": 533.2,
+            "901": 667.8
+          },
+          "selectionMs": 533.6,
+          "ms": 668.1,
+          "error": "Excessive initial page requests",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "name": "mixed-single",
+          "canvasMs": {
+            "900": 196.7,
+            "901": 221.8
+          },
+          "exactMs": {
+            "900": 197,
+            "901": 221.9
+          },
+          "progress": [],
+          "documentMs": 77.4,
+          "renders": 14,
+          "geometryMs": 184.5,
+          "distinctAtFirst": 913,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "900": 197,
+            "901": 221.9
+          },
+          "selectionMs": 197,
+          "ms": 222,
+          "error": "Excessive initial page requests",
+          "slots": [
+            901
+          ]
+        },
+        {
+          "name": "rotation-899",
+          "canvasMs": {
+            "899": 223.5
+          },
+          "exactMs": {},
+          "progress": [
+            899,
+            899,
+            899,
+            899,
+            899,
+            899,
+            899,
+            899
+          ],
+          "documentMs": 94.3,
+          "renders": 5,
+          "geometryMs": 206.6,
+          "distinctAtFirst": 904,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1,
+          "ms": 8234.7,
+          "error": "Active hit on 899 timed out (page 899, slots 899)",
+          "slots": [
+            899
+          ]
+        },
+        {
+          "name": "rotation-902",
+          "canvasMs": {
+            "902": 260.7
+          },
+          "exactMs": {},
+          "progress": [
+            902,
+            902,
+            902,
+            902,
+            902,
+            902,
+            902,
+            902
+          ],
+          "documentMs": 117.6,
+          "renders": 4,
+          "geometryMs": 243.3,
+          "distinctAtFirst": 927,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1,
+          "ms": 8273.7,
+          "error": "Active hit on 902 timed out (page 902, slots 902)",
+          "slots": [
+            902
+          ]
+        },
+        {
+          "name": "zoom-poster",
+          "canvasMs": {
+            "1": 115.9
+          },
+          "exactMs": {
+            "1": 2165.1
+          },
+          "progress": [],
+          "documentMs": 66.3,
+          "geometryMs": 66.7,
+          "renders": 562,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 116.1
+          },
+          "gesture": {
+            "frames": {
+              "n": 60,
+              "p50": 25,
+              "p95": 33.3,
+              "max": 33.5
+            },
+            "longTasks": null,
+            "over25ms": 19,
+            "layoutMs": null,
+            "domCanvasBytesPeak": 272629760,
+            "domTilesPeak": 65,
+            "layersPeak": 60,
+            "gaps": 0,
+            "firstDisplayMs": 12.9,
+            "scale": 1.12,
+            "timeToExactMs": 45.1,
+            "anchorShiftPx": 294.72,
+            "gestureMs": 1345.7,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 21.5,
+              "p95": 29.6,
+              "max": 36.2
+            },
+            "renders": 363
+          },
+          "keyboardMs": 29.7,
+          "ms": 2165.9,
+          "error": "Zoom anchor drifted by 294.72",
+          "slots": [
+            1
+          ]
+        },
+        {
+          "name": "scroll-120-frames",
+          "canvasMs": {
+            "900": 483.4
+          },
+          "exactMs": {
+            "900": 484.9
+          },
+          "progress": [
+            910,
+            910,
+            910,
+            910,
+            910,
+            910,
+            910,
+            910
+          ],
+          "documentMs": 108,
+          "renders": 50,
+          "geometryMs": 444.2,
+          "distinctAtFirst": 904,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 900,
+          "coverageMs": {
+            "900": 484.8
+          },
+          "scroll": {
+            "frames": {
+              "n": 120,
+              "p50": 8.4,
+              "p95": 16.9,
+              "max": 25.1
+            },
+            "longTasks": null,
+            "over25ms": 1,
+            "layoutMs": null,
+            "domSlotsPeak": 1200,
+            "endPage": 910
+          },
+          "missing": {
+            "page": 910,
+            "scale": 1.5,
+            "displayScale": 1.5,
+            "dpr": 1.5,
+            "geometry": {
+              "x": 35,
+              "y": 257,
+              "width": 918,
+              "height": 1188,
+              "top": 257,
+              "right": 953,
+              "bottom": 1445,
+              "left": 35
+            },
+            "view": {
+              "x": 0,
+              "y": 0,
+              "width": 1000,
+              "height": 640,
+              "top": 0,
+              "right": 1000,
+              "bottom": 640,
+              "left": 0
+            },
+            "tiles": [
+              {
+                "request": {
+                  "scale": 1.5,
+                  "pixelRatio": 1.5,
+                  "clipBox": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1024,
+                    "h": 1024
+                  },
+                  "pageNo": 910
+                },
+                "box": {
+                  "x": 35.66666793823242,
+                  "y": 257.66668701171875,
+                  "width": 681.6666870117188,
+                  "height": 681.8958740234375,
+                  "top": 257.66668701171875,
+                  "right": 717.3333549499512,
+                  "bottom": 939.5625610351562,
+                  "left": 35.66666793823242
+                }
+              },
+              {
+                "request": {
+                  "scale": 1.5,
+                  "pixelRatio": 1.5,
+                  "clipBox": {
+                    "x": 1024,
+                    "y": 0,
+                    "w": 353,
+                    "h": 1024
+                  },
+                  "pageNo": 910
+                },
+                "box": {
+                  "x": 717.3333740234375,
+                  "y": 257.66668701171875,
+                  "width": 234.98959350585938,
+                  "height": 681.8958740234375,
+                  "top": 257.66668701171875,
+                  "right": 952.3229675292969,
+                  "bottom": 939.5625610351562,
+                  "left": 717.3333740234375
+                }
+              }
+            ]
+          },
+          "ms": 9976.3,
+          "error": "Exact coverage page 910 at 1.5 timed out (page 910, slots 1,2,3,4,5,6,7,8,9,10)",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "name": "zoom-slow",
+          "canvasMs": {
+            "1": 86.8
+          },
+          "exactMs": {
+            "1": 4251.7
+          },
+          "progress": [],
+          "documentMs": 56.8,
+          "geometryMs": 57.3,
+          "renders": 975,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 86.9
+          },
+          "gesture": {
+            "frames": {
+              "n": 446,
+              "p50": 8.4,
+              "p95": 16.7,
+              "max": 33.4
+            },
+            "longTasks": null,
+            "over25ms": 1,
+            "layoutMs": null,
+            "domCanvasBytesPeak": 67108864,
+            "domTilesPeak": 16,
+            "layersPeak": 2,
+            "gaps": 0,
+            "firstDisplayMs": 11.8,
+            "scale": 1.12,
+            "timeToExactMs": 35.9,
+            "anchorShiftPx": 294.72,
+            "gestureMs": 4060.7,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 67.1,
+              "p95": 74.8,
+              "max": 80.8
+            },
+            "renders": 953
+          },
+          "ms": 4252.2,
+          "error": "Zoom anchor drifted by 294.72",
+          "slots": [
+            1
+          ]
+        },
+        {
+          "name": "zoom-continuous-900",
+          "canvasMs": {
+            "900": 449.6
+          },
+          "exactMs": {
+            "900": 3734
+          },
+          "progress": [],
+          "documentMs": 72.7,
+          "renders": 519,
+          "geometryMs": 420.4,
+          "distinctAtFirst": 905,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 900,
+          "coverageMs": {
+            "900": 451.7
+          },
+          "gesture": {
+            "x": 548,
+            "y": 466,
+            "start": {
+              "page": 900,
+              "scrollTop": 1119244,
+              "top": 0,
+              "left": 0,
+              "width": 1263,
+              "height": 893,
+              "dx": 0,
+              "dy": 0
+            },
+            "blank": 60,
+            "gaps": 60,
+            "wrongPage": 60,
+            "anchorPeakPx": 76.798,
+            "firstDisplayMs": 28,
+            "firstGap": {
+              "step": 1,
+              "page": 898,
+              "scrollTop": 1121695.375,
+              "top": -0.333,
+              "left": 0,
+              "width": 1266,
+              "height": 894,
+              "dx": 1.302,
+              "dy": 0.189
+            },
+            "frames": {
+              "n": 60,
+              "p50": 50,
+              "p95": 58.5,
+              "max": 75.1
+            },
+            "longTasks": {
+              "n": 1,
+              "p50": 50,
+              "p95": 50,
+              "max": 50
+            },
+            "over25ms": 59,
+            "layoutMs": null,
+            "frameBudgetMs": 8.3,
+            "missedFrames": 276,
+            "lastInput": {
+              "page": 897,
+              "scrollTop": 1274454,
+              "top": 0,
+              "left": 0,
+              "width": 1440,
+              "height": 1017,
+              "dx": 76.798,
+              "dy": 64.708
+            },
+            "timeToExactMs": 91,
+            "scale": 1.71,
+            "end": {
+              "page": 900,
+              "scrollTop": 1274454,
+              "top": 0,
+              "left": 0,
+              "width": 1440,
+              "height": 1017,
+              "dx": 76.798,
+              "dy": 64.708
+            },
+            "renders": 511
+          },
+          "ms": 3734.2,
+          "error": "Moved away from page 900",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "variant": "A",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "dpr": 1.5,
+      "host": {
+        "startUtc": "2026-12-17T01:33:30.692Z",
+        "endUtc": "2026-12-17T01:34:20.833Z",
+        "busyPercent": 38.1
+      },
+      "records": [
+        {
+          "name": "offscreen-deep-find",
+          "firstHitMs": 537.9,
+          "completeMs": 809.9,
+          "canvasMs": {
+            "1": 98.1,
+            "900": 660.2
+          },
+          "exactMs": {
+            "900": 660.5
+          },
+          "progress": [],
+          "documentMs": 78.8,
+          "geometryMs": 79.2,
+          "renders": 12,
+          "distinctAtFirst": 22,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 20,
+          "coverageMs": {
+            "900": 660.4
+          },
+          "selectionMs": 660.6,
+          "ms": 920
+        },
+        {
+          "name": "find-ime-cycle",
+          "canvasMs": {
+            "4": 102
+          },
+          "exactMs": {},
+          "progress": [],
+          "ms": 183.3
+        },
+        {
+          "name": "first-hit-before-tail-and-cancel",
+          "canvasMs": {
+            "1": 67.9
+          },
+          "exactMs": {},
+          "progress": [],
+          "ms": 145.6
+        },
+        {
+          "name": "outline-and-bookmarks",
+          "canvasMs": {
+            "900": 309.1,
+            "901": 284.5
+          },
+          "exactMs": {},
+          "progress": [],
+          "ms": 309.1
+        },
+        {
+          "name": "resize-and-dpi",
+          "canvasMs": {
+            "1": 105.2
+          },
+          "exactMs": {
+            "1": 144.6
+          },
+          "progress": [],
+          "documentMs": 59.2,
+          "geometryMs": 59.6,
+          "renders": 10,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 105.3
+          },
+          "ms": 144.7
+        },
+        {
+          "name": "mixed-continuous",
+          "canvasMs": {
+            "900": 587.6
+          },
+          "exactMs": {
+            "900": 589.2
+          },
+          "progress": [
+            900,
+            900,
+            900,
+            900,
+            900,
+            900,
+            900
+          ],
+          "documentMs": 133.8,
+          "renders": 8,
+          "geometryMs": 546.1,
+          "distinctAtFirst": 904,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 900,
+          "coverageMs": {
+            "900": 589.1
+          },
+          "selectionMs": 589.8,
+          "ms": 8617.3,
+          "error": "Visible canvas 901 timed out (page 900, slots 1,2,3,4,5,6,7,8,9,10)",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "name": "mixed-single",
+          "canvasMs": {
+            "900": 217.2,
+            "901": 236
+          },
+          "exactMs": {
+            "900": 217.4,
+            "901": 236.1
+          },
+          "progress": [],
+          "documentMs": 105.9,
+          "renders": 14,
+          "geometryMs": 201,
+          "distinctAtFirst": 962,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "900": 217.4,
+            "901": 236.1
+          },
+          "selectionMs": 217.6,
+          "ms": 236.2,
+          "error": "Excessive initial page requests",
+          "slots": [
+            901
+          ]
+        },
+        {
+          "name": "rotation-899",
+          "canvasMs": {
+            "899": 209.3
+          },
+          "exactMs": {},
+          "progress": [
+            899,
+            899,
+            899,
+            899,
+            899,
+            899,
+            899,
+            899
+          ],
+          "documentMs": 93.2,
+          "renders": 5,
+          "geometryMs": 184.3,
+          "distinctAtFirst": 909,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1,
+          "ms": 8218.7,
+          "error": "Active hit on 899 timed out (page 899, slots 899)",
+          "slots": [
+            899
+          ]
+        },
+        {
+          "name": "rotation-902",
+          "canvasMs": {
+            "902": 212.2
+          },
+          "exactMs": {},
+          "progress": [
+            902,
+            902,
+            902,
+            902,
+            902,
+            902,
+            902,
+            902
+          ],
+          "documentMs": 100.4,
+          "renders": 4,
+          "geometryMs": 196.4,
+          "distinctAtFirst": 924,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1,
+          "ms": 8224.2,
+          "error": "Active hit on 902 timed out (page 902, slots 902)",
+          "slots": [
+            902
+          ]
+        },
+        {
+          "name": "zoom-poster",
+          "canvasMs": {
+            "1": 90.8
+          },
+          "exactMs": {
+            "1": 1842.4
+          },
+          "progress": [],
+          "documentMs": 47.4,
+          "geometryMs": 47.8,
+          "renders": 562,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 90.9
+          },
+          "gesture": {
+            "frames": {
+              "n": 60,
+              "p50": 16.7,
+              "p95": 25.2,
+              "max": 33.5
+            },
+            "longTasks": null,
+            "over25ms": 11,
+            "layoutMs": null,
+            "domCanvasBytesPeak": 272629760,
+            "domTilesPeak": 65,
+            "layersPeak": 60,
+            "gaps": 0,
+            "firstDisplayMs": 11.5,
+            "scale": 1.12,
+            "timeToExactMs": 44.5,
+            "anchorShiftPx": 294.72,
+            "gestureMs": 1122.4,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 18,
+              "p95": 26.9,
+              "max": 29.4
+            },
+            "renders": 363
+          },
+          "keyboardMs": 32.1,
+          "ms": 1843.2,
+          "error": "Zoom anchor drifted by 294.72",
+          "slots": [
+            1
+          ]
+        },
+        {
+          "name": "scroll-120-frames",
+          "canvasMs": {
+            "900": 369.6
+          },
+          "exactMs": {
+            "900": 371.6
+          },
+          "progress": [
+            910,
+            910,
+            910,
+            910,
+            910,
+            910,
+            910,
+            910
+          ],
+          "documentMs": 78.2,
+          "renders": 50,
+          "geometryMs": 343.1,
+          "distinctAtFirst": 904,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 900,
+          "coverageMs": {
+            "900": 371.6
+          },
+          "scroll": {
+            "frames": {
+              "n": 120,
+              "p50": 8.4,
+              "p95": 8.5,
+              "max": 9.1
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": null,
+            "domSlotsPeak": 1200,
+            "endPage": 910
+          },
+          "missing": {
+            "page": 910,
+            "scale": 1.5,
+            "displayScale": 1.5,
+            "dpr": 1.5,
+            "geometry": {
+              "x": 35,
+              "y": 257,
+              "width": 918,
+              "height": 1188,
+              "top": 257,
+              "right": 953,
+              "bottom": 1445,
+              "left": 35
+            },
+            "view": {
+              "x": 0,
+              "y": 0,
+              "width": 1000,
+              "height": 640,
+              "top": 0,
+              "right": 1000,
+              "bottom": 640,
+              "left": 0
+            },
+            "tiles": [
+              {
+                "request": {
+                  "scale": 1.5,
+                  "pixelRatio": 1.5,
+                  "clipBox": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1024,
+                    "h": 1024
+                  },
+                  "pageNo": 910
+                },
+                "box": {
+                  "x": 35.66666793823242,
+                  "y": 257.66668701171875,
+                  "width": 681.6666870117188,
+                  "height": 681.8958740234375,
+                  "top": 257.66668701171875,
+                  "right": 717.3333549499512,
+                  "bottom": 939.5625610351562,
+                  "left": 35.66666793823242
+                }
+              },
+              {
+                "request": {
+                  "scale": 1.5,
+                  "pixelRatio": 1.5,
+                  "clipBox": {
+                    "x": 1024,
+                    "y": 0,
+                    "w": 353,
+                    "h": 1024
+                  },
+                  "pageNo": 910
+                },
+                "box": {
+                  "x": 717.3333740234375,
+                  "y": 257.66668701171875,
+                  "width": 234.98959350585938,
+                  "height": 681.8958740234375,
+                  "top": 257.66668701171875,
+                  "right": 952.3229675292969,
+                  "bottom": 939.5625610351562,
+                  "left": 717.3333740234375
+                }
+              }
+            ]
+          },
+          "ms": 9629.1,
+          "error": "Exact coverage page 910 at 1.5 timed out (page 910, slots 1,2,3,4,5,6,7,8,9,10)",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "name": "zoom-slow",
+          "canvasMs": {
+            "1": 127.8
+          },
+          "exactMs": {
+            "1": 4335.9
+          },
+          "progress": [],
+          "documentMs": 76.2,
+          "geometryMs": 76.6,
+          "renders": 975,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 128
+          },
+          "gesture": {
+            "frames": {
+              "n": 417,
+              "p50": 8.4,
+              "p95": 16.8,
+              "max": 25.2
+            },
+            "longTasks": null,
+            "over25ms": 5,
+            "layoutMs": null,
+            "domCanvasBytesPeak": 67108864,
+            "domTilesPeak": 16,
+            "layersPeak": 2,
+            "gaps": 0,
+            "firstDisplayMs": 11.8,
+            "scale": 1.12,
+            "timeToExactMs": 35,
+            "anchorShiftPx": 294.72,
+            "gestureMs": 4102.5,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 67.6,
+              "p95": 73.7,
+              "max": 75.9
+            },
+            "renders": 953
+          },
+          "ms": 4336.2,
+          "error": "Zoom anchor drifted by 294.72",
+          "slots": [
+            1
+          ]
+        },
+        {
+          "name": "zoom-continuous-900",
+          "canvasMs": {
+            "900": 444.3
+          },
+          "exactMs": {
+            "900": 4181.3
+          },
+          "progress": [],
+          "documentMs": 107.4,
+          "renders": 519,
+          "geometryMs": 416.7,
+          "distinctAtFirst": 904,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 900,
+          "coverageMs": {
+            "900": 445.8
+          },
+          "gesture": {
+            "x": 548,
+            "y": 466,
+            "start": {
+              "page": 900,
+              "scrollTop": 1119244,
+              "top": 0,
+              "left": 0,
+              "width": 1263,
+              "height": 893,
+              "dx": 0,
+              "dy": 0
+            },
+            "blank": 60,
+            "gaps": 60,
+            "wrongPage": 60,
+            "anchorPeakPx": 76.798,
+            "firstDisplayMs": 42.8,
+            "firstGap": {
+              "step": 1,
+              "page": 898,
+              "scrollTop": 1121695.375,
+              "top": -0.333,
+              "left": 0,
+              "width": 1266,
+              "height": 894,
+              "dx": 1.302,
+              "dy": 0.189
+            },
+            "frames": {
+              "n": 60,
+              "p50": 58.4,
+              "p95": 66.9,
+              "max": 91.5
+            },
+            "longTasks": null,
+            "over25ms": 59,
+            "layoutMs": null,
+            "frameBudgetMs": 8.3,
+            "missedFrames": 342,
+            "lastInput": {
+              "page": 897,
+              "scrollTop": 1274454,
+              "top": 0,
+              "left": 0,
+              "width": 1440,
+              "height": 1017,
+              "dx": 76.798,
+              "dy": 64.708
+            },
+            "timeToExactMs": 89.6,
+            "scale": 1.71,
+            "end": {
+              "page": 900,
+              "scrollTop": 1274454,
+              "top": 0,
+              "left": 0,
+              "width": 1440,
+              "height": 1017,
+              "dx": 76.798,
+              "dy": 64.708
+            },
+            "renders": 511
+          },
+          "ms": 4181.5,
+          "error": "Moved away from page 900",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    },
+    {
+      "variant": "B",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "dpr": 1.5,
+      "host": {
+        "startUtc": "2026-12-17T01:34:20.864Z",
+        "endUtc": "2026-12-17T01:34:35.058Z",
+        "busyPercent": 51.6
+      },
+      "records": [
+        {
+          "name": "mixed-continuous",
+          "titlePixels": 15469,
+          "slotsAfterNext": 5,
+          "canvasMs": {
+            "900": 564.1,
+            "901": 687.3
+          },
+          "exactMs": {
+            "900": 564.7,
+            "901": 687.5
+          },
+          "progress": [
+            901
+          ],
+          "documentMs": 129,
+          "geometryMs": 130.4,
+          "renders": 10,
+          "distinctAtFirst": 5,
+          "firstRequests": [
+            900,
+            898,
+            899,
+            901,
+            902
+          ],
+          "slotsAtFirst": 5,
+          "coverageMs": {
+            "900": 564.7,
+            "901": 687.5
+          },
+          "selectionMs": 565.1,
+          "ms": 687.7
+        },
+        {
+          "name": "mixed-single",
+          "titlePixels": 15469,
+          "slotsAfterNext": 1,
+          "canvasMs": {
+            "900": 158.4,
+            "901": 189.3
+          },
+          "exactMs": {
+            "900": 158.6,
+            "901": 189.4
+          },
+          "progress": [
+            901
+          ],
+          "documentMs": 107.3,
+          "geometryMs": 107.9,
+          "renders": 12,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            900
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "900": 158.6,
+            "901": 189.4
+          },
+          "selectionMs": 159,
+          "ms": 189.5
+        },
+        {
+          "name": "offscreen-deep-find",
+          "firstHitMs": 512.6,
+          "completeMs": 659.6,
+          "canvasMs": {
+            "1": 108.2,
+            "900": 634.3
+          },
+          "exactMs": {
+            "900": 634.5
+          },
+          "progress": [
+            900
+          ],
+          "documentMs": 67.4,
+          "geometryMs": 67.8,
+          "renders": 10,
+          "distinctAtFirst": 3,
+          "firstRequests": [
+            1,
+            2,
+            3
+          ],
+          "slotsAtFirst": 3,
+          "coverageMs": {
+            "900": 634.4
+          },
+          "selectionMs": 634.7,
+          "ms": 777
+        },
+        {
+          "name": "rotation-899",
+          "titlePixels": 524,
+          "highlightPixels": 524,
+          "canvasMs": {
+            "899": 100
+          },
+          "exactMs": {
+            "899": 116.8
+          },
+          "progress": [
+            899
+          ],
+          "documentMs": 66.4,
+          "geometryMs": 67.1,
+          "renders": 1,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            899
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "899": 116.8
+          },
+          "ms": 126.4
+        },
+        {
+          "name": "rotation-902",
+          "titlePixels": 490,
+          "highlightPixels": 490,
+          "canvasMs": {
+            "902": 122.1
+          },
+          "exactMs": {
+            "902": 139
+          },
+          "progress": [
+            902
+          ],
+          "documentMs": 89.9,
+          "geometryMs": 90.7,
+          "renders": 1,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            902
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "902": 139
+          },
+          "ms": 146.2
+        },
+        {
+          "name": "find-ime-cycle",
+          "canvasMs": {
+            "4": 99.2
+          },
+          "exactMs": {},
+          "progress": [
+            3
+          ],
+          "ms": 200
+        },
+        {
+          "name": "first-hit-before-tail-and-cancel",
+          "canvasMs": {
+            "1": 15.6
+          },
+          "exactMs": {},
+          "progress": [
+            97
+          ],
+          "ms": 65.8
+        },
+        {
+          "name": "outline-and-bookmarks",
+          "canvasMs": {
+            "900": 242.2,
+            "901": 217.2
+          },
+          "exactMs": {},
+          "progress": [
+            900
+          ],
+          "ms": 242.3
+        },
+        {
+          "name": "zoom-poster",
+          "canvasMs": {
+            "1": 138.7
+          },
+          "exactMs": {
+            "1": 1101.2
+          },
+          "progress": [
+            1,
+            1
+          ],
+          "documentMs": 79.7,
+          "geometryMs": 80.1,
+          "renders": 77,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 138.8
+          },
+          "gesture": {
+            "frames": {
+              "n": 60,
+              "p50": 8.3,
+              "p95": 8.4,
+              "max": 8.9
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 62,
+              "p50": 0.5,
+              "p95": 0.9,
+              "max": 1.4
+            },
+            "slotExcess": 0,
+            "slotsPeak": 1,
+            "bitmapBytes": 92274688,
+            "protectedBytes": 25165824,
+            "inFlightPixels": 2097152,
+            "cancellations": 0,
+            "domCanvasBytesPeak": 25165824,
+            "domTilesPeak": 6,
+            "layersPeak": 1,
+            "gaps": 0,
+            "firstDisplayMs": 10.1,
+            "scale": 1.12,
+            "timeToExactMs": 67.9,
+            "anchorShiftPx": 0.32,
+            "gestureMs": 562.4,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 8.3,
+              "p95": 9.6,
+              "max": 12.4
+            },
+            "renders": 8
+          },
+          "keyboardMs": 36,
+          "ms": 1101.8
+        },
+        {
+          "name": "scroll-120-frames",
+          "canvasMs": {
+            "900": 133.3
+          },
+          "exactMs": {
+            "900": 133.6,
+            "910": 1228.7
+          },
+          "progress": [
+            908,
+            910
+          ],
+          "documentMs": 97.2,
+          "geometryMs": 97.9,
+          "renders": 46,
+          "distinctAtFirst": 5,
+          "firstRequests": [
+            900,
+            898,
+            899,
+            901,
+            902
+          ],
+          "slotsAtFirst": 5,
+          "coverageMs": {
+            "900": 133.6,
+            "910": 1228.6
+          },
+          "scroll": {
+            "frames": {
+              "n": 120,
+              "p50": 8.3,
+              "p95": 8.6,
+              "max": 10.1
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 120,
+              "p50": 0.3,
+              "p95": 0.7,
+              "max": 1.7
+            },
+            "slotExcess": 4,
+            "slotsPeak": 6,
+            "bitmapBytes": 120399668,
+            "protectedBytes": 18538228,
+            "inFlightPixels": 2097152,
+            "cancellations": 0,
+            "domSlotsPeak": 6,
+            "endPage": 910
+          },
+          "ms": 1229
+        },
+        {
+          "name": "resize-and-dpi",
+          "canvasMs": {
+            "1": 109.4
+          },
+          "exactMs": {
+            "1": 150.7
+          },
+          "progress": [
+            1
+          ],
+          "documentMs": 57.9,
+          "geometryMs": 58.7,
+          "renders": 10,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 109.5
+          },
+          "ms": 150.8
+        },
+        {
+          "name": "zoom-slow",
+          "canvasMs": {
+            "1": 128.2
+          },
+          "exactMs": {
+            "1": 4310.5
+          },
+          "progress": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "documentMs": 76.1,
+          "geometryMs": 76.6,
+          "renders": 30,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 128.3
+          },
+          "gesture": {
+            "frames": {
+              "n": 474,
+              "p50": 8.4,
+              "p95": 8.6,
+              "max": 9.8
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 121,
+              "p50": 0.3,
+              "p95": 0.8,
+              "max": 2.3
+            },
+            "slotExcess": 0,
+            "slotsPeak": 1,
+            "bitmapBytes": 92274688,
+            "protectedBytes": 25165824,
+            "inFlightPixels": 2097152,
+            "cancellations": 0,
+            "domCanvasBytesPeak": 25165824,
+            "domTilesPeak": 6,
+            "layersPeak": 1,
+            "gaps": 0,
+            "firstDisplayMs": 11.1,
+            "scale": 1.12,
+            "timeToExactMs": 126.9,
+            "anchorShiftPx": 0.32,
+            "gestureMs": 4077,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 66.8,
+              "p95": 67.8,
+              "max": 72
+            },
+            "renders": 8
+          },
+          "ms": 4310.9
+        },
+        {
+          "name": "zoom-continuous-900",
+          "canvasMs": {
+            "900": 108
+          },
+          "exactMs": {
+            "900": 826.2
+          },
+          "progress": [
+            900
+          ],
+          "documentMs": 70.8,
+          "geometryMs": 71.3,
+          "renders": 10,
+          "distinctAtFirst": 5,
+          "firstRequests": [
+            900,
+            898,
+            899,
+            901,
+            902
+          ],
+          "slotsAtFirst": 5,
+          "coverageMs": {
+            "900": 108.2
+          },
+          "gesture": {
+            "x": 548,
+            "y": 466,
+            "start": {
+              "page": 900,
+              "scrollTop": 813997.313,
+              "top": -0.333,
+              "left": 0,
+              "width": 1263,
+              "height": 893,
+              "dx": 0,
+              "dy": 0
+            },
+            "blank": 0,
+            "gaps": 0,
+            "wrongPage": 0,
+            "anchorPeakPx": 0.671,
+            "firstDisplayMs": 9.9,
+            "frames": {
+              "n": 60,
+              "p50": 8.3,
+              "p95": 8.4,
+              "max": 9.3
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 60,
+              "p50": 0.5,
+              "p95": 0.7,
+              "max": 0.9
+            },
+            "frameBudgetMs": 8.4,
+            "missedFrames": 0,
+            "slotExcess": 4,
+            "slotsPeak": 5,
+            "bitmapBytes": 10149620,
+            "protectedBytes": 10149620,
+            "inFlightPixels": 0,
+            "cancellations": 0,
+            "lastInput": {
+              "page": 900,
+              "scrollTop": 925589.313,
+              "top": -64.5,
+              "left": -76.667,
+              "width": 1440,
+              "height": 1017,
+              "dx": 0.131,
+              "dy": 0.587
+            },
+            "timeToExactMs": 81.9,
+            "scale": 1.71,
+            "end": {
+              "page": 900,
+              "scrollTop": 925590.688,
+              "top": -64.667,
+              "left": -76.667,
+              "width": 1440,
+              "height": 1017,
+              "dx": 0.131,
+              "dy": 0.421
+            },
+            "renders": 6
+          },
+          "ms": 826.6
+        }
+      ]
+    },
+    {
+      "variant": "B",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "dpr": 1.5,
+      "host": {
+        "startUtc": "2026-12-17T01:34:35.105Z",
+        "endUtc": "2026-12-17T01:34:49.161Z",
+        "busyPercent": 40.7
+      },
+      "records": [
+        {
+          "name": "mixed-continuous",
+          "titlePixels": 15469,
+          "slotsAfterNext": 5,
+          "canvasMs": {
+            "900": 556.4,
+            "901": 676.2
+          },
+          "exactMs": {
+            "900": 557,
+            "901": 676.3
+          },
+          "progress": [
+            901
+          ],
+          "documentMs": 169,
+          "geometryMs": 170.2,
+          "renders": 10,
+          "distinctAtFirst": 5,
+          "firstRequests": [
+            900,
+            898,
+            899,
+            901,
+            902
+          ],
+          "slotsAtFirst": 5,
+          "coverageMs": {
+            "900": 556.9,
+            "901": 676.3
+          },
+          "selectionMs": 557.4,
+          "ms": 676.6
+        },
+        {
+          "name": "mixed-single",
+          "titlePixels": 15469,
+          "slotsAfterNext": 1,
+          "canvasMs": {
+            "900": 113,
+            "901": 146.4
+          },
+          "exactMs": {
+            "900": 113.2,
+            "901": 146.5
+          },
+          "progress": [
+            901
+          ],
+          "documentMs": 59,
+          "geometryMs": 59.8,
+          "renders": 12,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            900
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "900": 113.2,
+            "901": 146.5
+          },
+          "selectionMs": 113.4,
+          "ms": 146.6
+        },
+        {
+          "name": "offscreen-deep-find",
+          "firstHitMs": 418.5,
+          "completeMs": 559.3,
+          "canvasMs": {
+            "1": 91.3,
+            "900": 525.7
+          },
+          "exactMs": {
+            "900": 525.8
+          },
+          "progress": [
+            900
+          ],
+          "documentMs": 57.4,
+          "geometryMs": 58,
+          "renders": 10,
+          "distinctAtFirst": 3,
+          "firstRequests": [
+            1,
+            2,
+            3
+          ],
+          "slotsAtFirst": 3,
+          "coverageMs": {
+            "900": 525.8
+          },
+          "selectionMs": 526,
+          "ms": 661.9
+        },
+        {
+          "name": "rotation-899",
+          "titlePixels": 524,
+          "highlightPixels": 524,
+          "canvasMs": {
+            "899": 132.7
+          },
+          "exactMs": {
+            "899": 149.8
+          },
+          "progress": [
+            899
+          ],
+          "documentMs": 98.8,
+          "geometryMs": 99.4,
+          "renders": 1,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            899
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "899": 149.8
+          },
+          "ms": 159.3
+        },
+        {
+          "name": "rotation-902",
+          "titlePixels": 490,
+          "highlightPixels": 490,
+          "canvasMs": {
+            "902": 113.9
+          },
+          "exactMs": {
+            "902": 131
+          },
+          "progress": [
+            902
+          ],
+          "documentMs": 81.1,
+          "geometryMs": 81.6,
+          "renders": 1,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            902
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "902": 131
+          },
+          "ms": 139.8
+        },
+        {
+          "name": "find-ime-cycle",
+          "canvasMs": {
+            "4": 89.2
+          },
+          "exactMs": {},
+          "progress": [
+            3
+          ],
+          "ms": 190.5
+        },
+        {
+          "name": "first-hit-before-tail-and-cancel",
+          "canvasMs": {
+            "1": 15.1
+          },
+          "exactMs": {},
+          "progress": [
+            97
+          ],
+          "ms": 65.2
+        },
+        {
+          "name": "outline-and-bookmarks",
+          "canvasMs": {
+            "900": 258.9,
+            "901": 233.8
+          },
+          "exactMs": {},
+          "progress": [
+            900
+          ],
+          "ms": 259
+        },
+        {
+          "name": "zoom-poster",
+          "canvasMs": {
+            "1": 135.3
+          },
+          "exactMs": {
+            "1": 1093.3
+          },
+          "progress": [
+            1,
+            1
+          ],
+          "documentMs": 69.5,
+          "geometryMs": 70,
+          "renders": 77,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 135.5
+          },
+          "gesture": {
+            "frames": {
+              "n": 60,
+              "p50": 8.3,
+              "p95": 8.7,
+              "max": 9.2
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 62,
+              "p50": 0.5,
+              "p95": 0.9,
+              "max": 1.5
+            },
+            "slotExcess": 0,
+            "slotsPeak": 1,
+            "bitmapBytes": 92274688,
+            "protectedBytes": 25165824,
+            "inFlightPixels": 2097152,
+            "cancellations": 0,
+            "domCanvasBytesPeak": 25165824,
+            "domTilesPeak": 6,
+            "layersPeak": 1,
+            "gaps": 0,
+            "firstDisplayMs": 10.3,
+            "scale": 1.12,
+            "timeToExactMs": 67.6,
+            "anchorShiftPx": 0.32,
+            "gestureMs": 562.3,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 8.3,
+              "p95": 10.3,
+              "max": 12.7
+            },
+            "renders": 8
+          },
+          "keyboardMs": 33.7,
+          "ms": 1094
+        },
+        {
+          "name": "scroll-120-frames",
+          "canvasMs": {
+            "900": 124.8
+          },
+          "exactMs": {
+            "900": 125,
+            "910": 1220.1
+          },
+          "progress": [
+            908,
+            910
+          ],
+          "documentMs": 92.4,
+          "geometryMs": 92.9,
+          "renders": 46,
+          "distinctAtFirst": 5,
+          "firstRequests": [
+            900,
+            898,
+            899,
+            901,
+            902
+          ],
+          "slotsAtFirst": 5,
+          "coverageMs": {
+            "900": 125,
+            "910": 1220.1
+          },
+          "scroll": {
+            "frames": {
+              "n": 120,
+              "p50": 8.3,
+              "p95": 8.6,
+              "max": 9.9
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 120,
+              "p50": 0.3,
+              "p95": 0.8,
+              "max": 1.5
+            },
+            "slotExcess": 4,
+            "slotsPeak": 6,
+            "bitmapBytes": 120399668,
+            "protectedBytes": 18538228,
+            "inFlightPixels": 2097152,
+            "cancellations": 0,
+            "domSlotsPeak": 6,
+            "endPage": 910
+          },
+          "ms": 1220.4
+        },
+        {
+          "name": "resize-and-dpi",
+          "canvasMs": {
+            "1": 122.3
+          },
+          "exactMs": {
+            "1": 158.7
+          },
+          "progress": [
+            1
+          ],
+          "documentMs": 70.6,
+          "geometryMs": 71.2,
+          "renders": 10,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 122.4
+          },
+          "ms": 159
+        },
+        {
+          "name": "zoom-slow",
+          "canvasMs": {
+            "1": 115.1
+          },
+          "exactMs": {
+            "1": 4284.3
+          },
+          "progress": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "documentMs": 63.3,
+          "geometryMs": 63.9,
+          "renders": 30,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 115.2
+          },
+          "gesture": {
+            "frames": {
+              "n": 473,
+              "p50": 8.4,
+              "p95": 8.6,
+              "max": 10.4
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 121,
+              "p50": 0.3,
+              "p95": 0.8,
+              "max": 1.5
+            },
+            "slotExcess": 0,
+            "slotsPeak": 1,
+            "bitmapBytes": 92274688,
+            "protectedBytes": 25165824,
+            "inFlightPixels": 2097152,
+            "cancellations": 0,
+            "domCanvasBytesPeak": 25165824,
+            "domTilesPeak": 6,
+            "layersPeak": 1,
+            "gaps": 0,
+            "firstDisplayMs": 9.8,
+            "scale": 1.12,
+            "timeToExactMs": 126.6,
+            "anchorShiftPx": 0.32,
+            "gestureMs": 4068.3,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 66.8,
+              "p95": 67.6,
+              "max": 68.3
+            },
+            "renders": 8
+          },
+          "ms": 4285.2
+        },
+        {
+          "name": "zoom-continuous-900",
+          "canvasMs": {
+            "900": 133.1
+          },
+          "exactMs": {
+            "900": 842.9
+          },
+          "progress": [
+            900
+          ],
+          "documentMs": 99.1,
+          "geometryMs": 99.6,
+          "renders": 10,
+          "distinctAtFirst": 5,
+          "firstRequests": [
+            900,
+            898,
+            899,
+            901,
+            902
+          ],
+          "slotsAtFirst": 5,
+          "coverageMs": {
+            "900": 133.3
+          },
+          "gesture": {
+            "x": 548,
+            "y": 466,
+            "start": {
+              "page": 900,
+              "scrollTop": 813997.313,
+              "top": -0.333,
+              "left": 0,
+              "width": 1263,
+              "height": 893,
+              "dx": 0,
+              "dy": 0
+            },
+            "blank": 0,
+            "gaps": 0,
+            "wrongPage": 0,
+            "anchorPeakPx": 0.671,
+            "firstDisplayMs": 9.8,
+            "frames": {
+              "n": 60,
+              "p50": 8.3,
+              "p95": 8.5,
+              "max": 8.5
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": {
+              "n": 60,
+              "p50": 0.5,
+              "p95": 0.6,
+              "max": 0.9
+            },
+            "frameBudgetMs": 8.3,
+            "missedFrames": 0,
+            "slotExcess": 4,
+            "slotsPeak": 5,
+            "bitmapBytes": 10149620,
+            "protectedBytes": 10149620,
+            "inFlightPixels": 0,
+            "cancellations": 0,
+            "lastInput": {
+              "page": 900,
+              "scrollTop": 925589.313,
+              "top": -64.5,
+              "left": -76.667,
+              "width": 1440,
+              "height": 1017,
+              "dx": 0.131,
+              "dy": 0.587
+            },
+            "timeToExactMs": 74,
+            "scale": 1.71,
+            "end": {
+              "page": 900,
+              "scrollTop": 925590.688,
+              "top": -64.667,
+              "left": -76.667,
+              "width": 1440,
+              "height": 1017,
+              "dx": 0.131,
+              "dy": 0.421
+            },
+            "renders": 6
+          },
+          "ms": 843.2
+        }
+      ]
+    },
+    {
+      "variant": "A",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "dpr": 1.5,
+      "host": {
+        "startUtc": "2026-12-17T01:34:49.185Z",
+        "endUtc": "2026-12-17T01:35:32.477Z",
+        "busyPercent": 38
+      },
+      "records": [
+        {
+          "name": "offscreen-deep-find",
+          "firstHitMs": 587.2,
+          "completeMs": 885.6,
+          "canvasMs": {
+            "1": 108.8,
+            "900": 725
+          },
+          "exactMs": {
+            "900": 725.2
+          },
+          "progress": [],
+          "documentMs": 84.5,
+          "geometryMs": 84.9,
+          "renders": 12,
+          "distinctAtFirst": 22,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 20,
+          "coverageMs": {
+            "900": 725.2
+          },
+          "selectionMs": 725.3,
+          "ms": 1004.7
+        },
+        {
+          "name": "find-ime-cycle",
+          "canvasMs": {
+            "4": 126.5
+          },
+          "exactMs": {},
+          "progress": [],
+          "ms": 208.8
+        },
+        {
+          "name": "first-hit-before-tail-and-cancel",
+          "canvasMs": {
+            "1": 78.5
+          },
+          "exactMs": {},
+          "progress": [],
+          "ms": 159
+        },
+        {
+          "name": "outline-and-bookmarks",
+          "canvasMs": {
+            "900": 315.3,
+            "901": 290.3
+          },
+          "exactMs": {},
+          "progress": [],
+          "ms": 315.4
+        },
+        {
+          "name": "resize-and-dpi",
+          "canvasMs": {
+            "1": 142.1
+          },
+          "exactMs": {
+            "1": 178.3
+          },
+          "progress": [],
+          "documentMs": 85.1,
+          "geometryMs": 85.7,
+          "renders": 10,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 142.2
+          },
+          "ms": 178.5
+        },
+        {
+          "name": "mixed-continuous",
+          "canvasMs": {
+            "900": 591.5,
+            "901": 659.7
+          },
+          "exactMs": {
+            "900": 593.8,
+            "901": 659.8
+          },
+          "progress": [],
+          "documentMs": 96.1,
+          "renders": 14,
+          "geometryMs": 439,
+          "distinctAtFirst": 1078,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1060,
+          "coverageMs": {
+            "900": 593.7,
+            "901": 659.8
+          },
+          "selectionMs": 594.2,
+          "ms": 659.9,
+          "error": "Excessive initial page requests",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "name": "mixed-single",
+          "canvasMs": {
+            "900": 222,
+            "901": 238.7
+          },
+          "exactMs": {
+            "900": 222.3,
+            "901": 238.8
+          },
+          "progress": [],
+          "documentMs": 87.8,
+          "renders": 14,
+          "geometryMs": 207.1,
+          "distinctAtFirst": 993,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "900": 222.3,
+            "901": 238.7
+          },
+          "selectionMs": 222.4,
+          "ms": 238.9,
+          "error": "Excessive initial page requests",
+          "slots": [
+            901
+          ]
+        },
+        {
+          "name": "rotation-899",
+          "canvasMs": {
+            "899": 212.8
+          },
+          "exactMs": {},
+          "progress": [
+            899,
+            899,
+            899,
+            899,
+            899,
+            899,
+            899,
+            899
+          ],
+          "documentMs": 80.3,
+          "renders": 5,
+          "geometryMs": 188.2,
+          "distinctAtFirst": 937,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1,
+          "ms": 8221.1,
+          "error": "Active hit on 899 timed out (page 899, slots 899)",
+          "slots": [
+            899
+          ]
+        },
+        {
+          "name": "rotation-902",
+          "canvasMs": {
+            "902": 243.7
+          },
+          "exactMs": {},
+          "progress": [
+            902,
+            902,
+            902,
+            902,
+            902,
+            902,
+            902,
+            902
+          ],
+          "documentMs": 101.8,
+          "renders": 4,
+          "geometryMs": 222.2,
+          "distinctAtFirst": 978,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 1,
+          "ms": 8256.6,
+          "error": "Active hit on 902 timed out (page 902, slots 902)",
+          "slots": [
+            902
+          ]
+        },
+        {
+          "name": "zoom-poster",
+          "canvasMs": {
+            "1": 120.9
+          },
+          "exactMs": {
+            "1": 2044.9
+          },
+          "progress": [],
+          "documentMs": 70.4,
+          "geometryMs": 70.8,
+          "renders": 562,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 121.1
+          },
+          "gesture": {
+            "frames": {
+              "n": 60,
+              "p50": 16.8,
+              "p95": 33.4,
+              "max": 41.7
+            },
+            "longTasks": null,
+            "over25ms": 16,
+            "layoutMs": null,
+            "domCanvasBytesPeak": 272629760,
+            "domTilesPeak": 65,
+            "layersPeak": 60,
+            "gaps": 0,
+            "firstDisplayMs": 13.2,
+            "scale": 1.12,
+            "timeToExactMs": 36.4,
+            "anchorShiftPx": 294.72,
+            "gestureMs": 1279.8,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 20.5,
+              "p95": 32.3,
+              "max": 38.3
+            },
+            "renders": 363
+          },
+          "keyboardMs": 28.9,
+          "ms": 2045.6,
+          "error": "Zoom anchor drifted by 294.72",
+          "slots": [
+            1
+          ]
+        },
+        {
+          "name": "scroll-120-frames",
+          "canvasMs": {
+            "900": 405.8
+          },
+          "exactMs": {
+            "900": 407
+          },
+          "progress": [
+            910,
+            910,
+            910,
+            910,
+            910,
+            910,
+            910,
+            910
+          ],
+          "documentMs": 79.7,
+          "renders": 50,
+          "geometryMs": 381.7,
+          "distinctAtFirst": 904,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 900,
+          "coverageMs": {
+            "900": 407
+          },
+          "scroll": {
+            "frames": {
+              "n": 120,
+              "p50": 8.3,
+              "p95": 8.5,
+              "max": 16.8
+            },
+            "longTasks": null,
+            "over25ms": 0,
+            "layoutMs": null,
+            "domSlotsPeak": 1200,
+            "endPage": 910
+          },
+          "missing": {
+            "page": 910,
+            "scale": 1.5,
+            "displayScale": 1.5,
+            "dpr": 1.5,
+            "geometry": {
+              "x": 35,
+              "y": 257,
+              "width": 918,
+              "height": 1188,
+              "top": 257,
+              "right": 953,
+              "bottom": 1445,
+              "left": 35
+            },
+            "view": {
+              "x": 0,
+              "y": 0,
+              "width": 1000,
+              "height": 640,
+              "top": 0,
+              "right": 1000,
+              "bottom": 640,
+              "left": 0
+            },
+            "tiles": [
+              {
+                "request": {
+                  "scale": 1.5,
+                  "pixelRatio": 1.5,
+                  "clipBox": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1024,
+                    "h": 1024
+                  },
+                  "pageNo": 910
+                },
+                "box": {
+                  "x": 35.66666793823242,
+                  "y": 257.66668701171875,
+                  "width": 681.6666870117188,
+                  "height": 681.8958740234375,
+                  "top": 257.66668701171875,
+                  "right": 717.3333549499512,
+                  "bottom": 939.5625610351562,
+                  "left": 35.66666793823242
+                }
+              },
+              {
+                "request": {
+                  "scale": 1.5,
+                  "pixelRatio": 1.5,
+                  "clipBox": {
+                    "x": 1024,
+                    "y": 0,
+                    "w": 353,
+                    "h": 1024
+                  },
+                  "pageNo": 910
+                },
+                "box": {
+                  "x": 717.3333740234375,
+                  "y": 257.66668701171875,
+                  "width": 234.98959350585938,
+                  "height": 681.8958740234375,
+                  "top": 257.66668701171875,
+                  "right": 952.3229675292969,
+                  "bottom": 939.5625610351562,
+                  "left": 717.3333740234375
+                }
+              }
+            ]
+          },
+          "ms": 9701.8,
+          "error": "Exact coverage page 910 at 1.5 timed out (page 910, slots 1,2,3,4,5,6,7,8,9,10)",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        },
+        {
+          "name": "zoom-slow",
+          "canvasMs": {
+            "1": 110.1
+          },
+          "exactMs": {
+            "1": 4280.8
+          },
+          "progress": [],
+          "documentMs": 69.5,
+          "geometryMs": 70,
+          "renders": 974,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 110.1
+          },
+          "gesture": {
+            "frames": {
+              "n": 424,
+              "p50": 8.4,
+              "p95": 16.7,
+              "max": 33.3
+            },
+            "longTasks": null,
+            "over25ms": 2,
+            "layoutMs": null,
+            "domCanvasBytesPeak": 67108864,
+            "domTilesPeak": 16,
+            "layersPeak": 2,
+            "gaps": 0,
+            "firstDisplayMs": 12.2,
+            "scale": 1.12,
+            "timeToExactMs": 27.8,
+            "anchorShiftPx": 294.72,
+            "gestureMs": 4047.1,
+            "cadenceMs": {
+              "n": 59,
+              "p50": 67.2,
+              "p95": 73.4,
+              "max": 77.9
+            },
+            "renders": 952
+          },
+          "ms": 4281,
+          "error": "Zoom anchor drifted by 294.72",
+          "slots": [
+            1
+          ]
+        },
+        {
+          "name": "zoom-continuous-900",
+          "canvasMs": {
+            "900": 477.2
+          },
+          "exactMs": {
+            "900": 3994.7
+          },
+          "progress": [],
+          "documentMs": 88.8,
+          "renders": 519,
+          "geometryMs": 450.2,
+          "distinctAtFirst": 904,
+          "firstRequests": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "slotsAtFirst": 900,
+          "coverageMs": {
+            "900": 478.4
+          },
+          "gesture": {
+            "x": 548,
+            "y": 466,
+            "start": {
+              "page": 900,
+              "scrollTop": 1119244,
+              "top": 0,
+              "left": 0,
+              "width": 1263,
+              "height": 893,
+              "dx": 0,
+              "dy": 0
+            },
+            "blank": 60,
+            "gaps": 60,
+            "wrongPage": 60,
+            "anchorPeakPx": 76.798,
+            "firstDisplayMs": 54.8,
+            "firstGap": {
+              "step": 1,
+              "page": 898,
+              "scrollTop": 1121695.375,
+              "top": -0.333,
+              "left": 0,
+              "width": 1266,
+              "height": 894,
+              "dx": 1.302,
+              "dy": 0.189
+            },
+            "frames": {
+              "n": 60,
+              "p50": 50.1,
+              "p95": 66.5,
+              "max": 66.8
+            },
+            "longTasks": {
+              "n": 1,
+              "p50": 50,
+              "p95": 50,
+              "max": 50
+            },
+            "over25ms": 59,
+            "layoutMs": null,
+            "frameBudgetMs": 8.3,
+            "missedFrames": 314,
+            "lastInput": {
+              "page": 897,
+              "scrollTop": 1274454,
+              "top": 0,
+              "left": 0,
+              "width": 1440,
+              "height": 1017,
+              "dx": 76.798,
+              "dy": 64.708
+            },
+            "timeToExactMs": 85.5,
+            "scale": 1.71,
+            "end": {
+              "page": 900,
+              "scrollTop": 1274454,
+              "top": 0,
+              "left": 0,
+              "width": 1440,
+              "height": 1017,
+              "dx": 76.798,
+              "dy": 64.708
+            },
+            "renders": 511
+          },
+          "ms": 3995,
+          "error": "Moved away from page 900",
+          "slots": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ]
+        }
+      ]
+    }
+  ]
+}

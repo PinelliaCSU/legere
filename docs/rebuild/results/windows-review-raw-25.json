@@ -1,0 +1,1896 @@
+{
+  "platform": "win32",
+  "arch": "x64",
+  "node": "v24.24.0",
+  "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+  "releases": {
+    "A": "c2689ad3eb70512879328ae871ef7ae6d03717636724fb6811392f9b9a3f7816",
+    "B": "d4111ec6b3a99ef97cf7f30865a359cdbae26ca22fd9223e740a3e7a358fbb0d"
+  },
+  "rounds": 2,
+  "tuning": false,
+  "backgroundSha256": "bd4fc7e1a0921e1087b0cd99ea8c2ac2323126a46dabb2ad9e34154980d5425b",
+  "measurements": [
+    {
+      "scenario": "raw",
+      "variant": "A",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T09:37:57.366Z",
+        "endUtc": "2026-12-17T09:38:05.368Z",
+        "busyPercent": 20.3
+      },
+      "sample": "extra/raw-35mp.pdf",
+      "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.2.0",
+      "isolated": true,
+      "workerPreparation": {
+        "ms": 5
+      },
+      "requests": [],
+      "longTasks": [
+        64,
+        63,
+        61
+      ],
+      "peakSlots": 1,
+      "transport": [],
+      "scanTiles": {
+        "starts": [],
+        "ready": [],
+        "visible": [
+          {
+            "count": 0,
+            "time": 474.6
+          },
+          {
+            "count": 3,
+            "time": 759.9
+          },
+          {
+            "count": 4,
+            "time": 823.8
+          }
+        ]
+      },
+      "reader": 95.1,
+      "uncoveredPx": 0.025361518226564312,
+      "first": 759.9,
+      "firstPages": [],
+      "covered": 823.8,
+      "exact": 823.8,
+      "bytes": 35000682,
+      "scan": {
+        "dark": 88169,
+        "light": 155250,
+        "pngSha256": "eb0de84bd5bd0e40a81df3b414b566b7f530805f7609cb8dcda84c4331d6c992"
+      },
+      "afterOpen": {
+        "usedSize": 4233196,
+        "totalSize": 9723904,
+        "embedderHeapUsedSize": 1842664,
+        "backingStorageSize": 2161412
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 5309476,
+        "totalSize": 10248192,
+        "embedderHeapUsedSize": 5771696,
+        "backingStorageSize": 2177431
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "c2689ad3eb70512879328ae871ef7ae6d03717636724fb6811392f9b9a3f7816"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 121
+        }
+      ],
+      "protocolCount": 1,
+      "responses": {
+        "200/35000682": 1
+      },
+      "peakHeld": 35000682,
+      "peakHeldLowerBound": false,
+      "openLayoutMs": null,
+      "memoryStats": {
+        "host": {
+          "n": 32,
+          "median": 34418688,
+          "p95": 34607104,
+          "max": 199675904
+        },
+        "webview": {
+          "n": 32,
+          "median": 1105907712,
+          "p95": 1867546624,
+          "max": 1867546624
+        },
+        "start": {
+          "ms": 39,
+          "hostBytes": 33853440,
+          "webViewBytes": 358588416,
+          "children": 6
+        },
+        "home": {
+          "ms": 4853,
+          "hostBytes": 34607104,
+          "webViewBytes": 1104089088,
+          "children": 6
+        },
+        "sampleCount": 32,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "raw",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T09:38:05.392Z",
+        "endUtc": "2026-12-17T09:38:12.125Z",
+        "busyPercent": 25
+      },
+      "sample": "extra/raw-35mp.pdf",
+      "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 5
+      },
+      "requests": [
+        1
+      ],
+      "longTasks": [
+        62,
+        60
+      ],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 100,
+          "headers": 116.5,
+          "bytes": 262144,
+          "rustUs": 11392
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 175.3,
+          "headers": 177.7,
+          "bytes": 4458,
+          "rustUs": 429
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 193,
+          "headers": 265.7,
+          "bytes": 8388608,
+          "rustUs": 4300
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 272.9,
+          "headers": 294.7,
+          "bytes": 2097152,
+          "rustUs": 1370
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 272.6,
+          "headers": 309,
+          "bytes": 2097152,
+          "rustUs": 2110
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 272.9,
+          "headers": 321,
+          "bytes": 2097152,
+          "rustUs": 2402
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 272.9,
+          "headers": 334.1,
+          "bytes": 2097152,
+          "rustUs": 2821
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 310.8,
+          "headers": 353.9,
+          "bytes": 2097152,
+          "rustUs": 1990
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 297.1,
+          "headers": 366.3,
+          "bytes": 2097152,
+          "rustUs": 2290
+        },
+        {
+          "id": 9,
+          "status": 206,
+          "start": 322.8,
+          "headers": 380.7,
+          "bytes": 2097152,
+          "rustUs": 9668
+        },
+        {
+          "id": 10,
+          "status": 206,
+          "start": 336.1,
+          "headers": 392.8,
+          "bytes": 2097152,
+          "rustUs": 1716
+        },
+        {
+          "id": 11,
+          "status": 206,
+          "start": 355.8,
+          "headers": 408.4,
+          "bytes": 2097152,
+          "rustUs": 1612
+        },
+        {
+          "id": 12,
+          "status": 206,
+          "start": 368.1,
+          "headers": 421.7,
+          "bytes": 2097152,
+          "rustUs": 1625
+        },
+        {
+          "id": 13,
+          "status": 206,
+          "start": 382.6,
+          "headers": 434.3,
+          "bytes": 2097152,
+          "rustUs": 2080
+        },
+        {
+          "id": 14,
+          "status": 206,
+          "start": 394.6,
+          "headers": 450.1,
+          "bytes": 2097152,
+          "rustUs": 1574
+        },
+        {
+          "id": 15,
+          "status": 206,
+          "start": 410.2,
+          "headers": 454.2,
+          "bytes": 1179648,
+          "rustUs": 1320
+        }
+      ],
+      "scanTiles": {
+        "starts": [
+          187.3,
+          187.3,
+          187.3,
+          691.9,
+          757.3,
+          757.3,
+          757.3,
+          782.1,
+          802.4
+        ],
+        "ready": [
+          691.9,
+          712,
+          733.2,
+          756,
+          782,
+          802.4,
+          822.4,
+          945.7,
+          954.8
+        ],
+        "visible": [
+          {
+            "count": 0,
+            "time": 191.4
+          },
+          {
+            "count": 3,
+            "time": 757.2
+          },
+          {
+            "count": 4,
+            "time": 762
+          }
+        ]
+      },
+      "session": 1,
+      "open": 73.1,
+      "reader": 74.4,
+      "sourceBytes": 35000682,
+      "document": 180.2,
+      "target": 180.3,
+      "measured": 181.1,
+      "uncoveredPx": 0,
+      "first": 757.2,
+      "firstPages": [
+        1
+      ],
+      "covered": 762,
+      "exact": 762,
+      "bytes": 35000682,
+      "scan": {
+        "dark": 90106,
+        "light": 157185,
+        "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+      },
+      "afterOpen": {
+        "usedSize": 3719192,
+        "totalSize": 8912896,
+        "embedderHeapUsedSize": 1816544,
+        "backingStorageSize": 1954156
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 4877344,
+        "totalSize": 9437184,
+        "embedderHeapUsedSize": 5781096,
+        "backingStorageSize": 1970312
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "d4111ec6b3a99ef97cf7f30865a359cdbae26ca22fd9223e740a3e7a358fbb0d"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 65
+        }
+      ],
+      "protocolCount": 16,
+      "rustUs": {
+        "n": 16,
+        "median": 2035,
+        "p95": 11392,
+        "max": 11392
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/4458": 1,
+        "206/8388608": 1,
+        "206/2097152": 12,
+        "206/1179648": 1
+      },
+      "peakHeld": 8388608,
+      "openLayoutMs": {
+        "n": 2,
+        "median": 2.55,
+        "p95": 4.699999988079071,
+        "max": 4.699999988079071
+      },
+      "memoryStats": {
+        "host": {
+          "n": 26,
+          "median": 53233664,
+          "p95": 54054912,
+          "max": 65142784
+        },
+        "webview": {
+          "n": 26,
+          "median": 1035972608,
+          "p95": 1592827904,
+          "max": 1622331392
+        },
+        "start": {
+          "ms": 40,
+          "hostBytes": 35442688,
+          "webViewBytes": 361279488,
+          "children": 6
+        },
+        "home": {
+          "ms": 4090,
+          "hostBytes": 52592640,
+          "webViewBytes": 1036365824,
+          "children": 6
+        },
+        "sampleCount": 26,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "raw",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T09:38:12.149Z",
+        "endUtc": "2026-12-17T09:38:18.934Z",
+        "busyPercent": 21.3
+      },
+      "sample": "extra/raw-35mp.pdf",
+      "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 4
+      },
+      "requests": [
+        1
+      ],
+      "longTasks": [
+        60,
+        61
+      ],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 98.5,
+          "headers": 112.1,
+          "bytes": 262144,
+          "rustUs": 9118
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 163.2,
+          "headers": 165.7,
+          "bytes": 4458,
+          "rustUs": 394
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 180.5,
+          "headers": 243.3,
+          "bytes": 8388608,
+          "rustUs": 3557
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 250.7,
+          "headers": 271.5,
+          "bytes": 2097152,
+          "rustUs": 1562
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 250.9,
+          "headers": 284,
+          "bytes": 2097152,
+          "rustUs": 2326
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 251,
+          "headers": 295.8,
+          "bytes": 2097152,
+          "rustUs": 2973
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 251.1,
+          "headers": 307.4,
+          "bytes": 2097152,
+          "rustUs": 3382
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 285.9,
+          "headers": 324.2,
+          "bytes": 2097152,
+          "rustUs": 2113
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 273.4,
+          "headers": 337,
+          "bytes": 2097152,
+          "rustUs": 2202
+        },
+        {
+          "id": 9,
+          "status": 206,
+          "start": 297.7,
+          "headers": 349.9,
+          "bytes": 2097152,
+          "rustUs": 9161
+        },
+        {
+          "id": 10,
+          "status": 206,
+          "start": 309.3,
+          "headers": 362.9,
+          "bytes": 2097152,
+          "rustUs": 1992
+        },
+        {
+          "id": 11,
+          "status": 206,
+          "start": 326.1,
+          "headers": 375.6,
+          "bytes": 2097152,
+          "rustUs": 1609
+        },
+        {
+          "id": 12,
+          "status": 206,
+          "start": 338.8,
+          "headers": 390.6,
+          "bytes": 2097152,
+          "rustUs": 1945
+        },
+        {
+          "id": 13,
+          "status": 206,
+          "start": 351.7,
+          "headers": 403.8,
+          "bytes": 2097152,
+          "rustUs": 2364
+        },
+        {
+          "id": 14,
+          "status": 206,
+          "start": 364.9,
+          "headers": 416.3,
+          "bytes": 2097152,
+          "rustUs": 1609
+        },
+        {
+          "id": 15,
+          "status": 206,
+          "start": 377.5,
+          "headers": 421.1,
+          "bytes": 1179648,
+          "rustUs": 1338
+        }
+      ],
+      "scanTiles": {
+        "starts": [
+          174.7,
+          174.7,
+          174.7,
+          665.4,
+          729.1,
+          729.1,
+          729.1,
+          757.8,
+          778.2
+        ],
+        "ready": [
+          665.3,
+          684.7,
+          705.2,
+          727.9,
+          757.8,
+          778.1,
+          797.8,
+          910.7,
+          919.6
+        ],
+        "visible": [
+          {
+            "count": 0,
+            "time": 177.8
+          },
+          {
+            "count": 3,
+            "time": 729
+          },
+          {
+            "count": 4,
+            "time": 736.7
+          }
+        ]
+      },
+      "session": 1,
+      "open": 72.8,
+      "reader": 74,
+      "sourceBytes": 35000682,
+      "document": 167.9,
+      "target": 168,
+      "measured": 168.7,
+      "uncoveredPx": 0,
+      "first": 729,
+      "firstPages": [
+        1
+      ],
+      "covered": 736.7,
+      "exact": 736.7,
+      "bytes": 35000682,
+      "scan": {
+        "dark": 90106,
+        "light": 157185,
+        "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+      },
+      "afterOpen": {
+        "usedSize": 3802164,
+        "totalSize": 9175040,
+        "embedderHeapUsedSize": 1808504,
+        "backingStorageSize": 1954165
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 4969440,
+        "totalSize": 9699328,
+        "embedderHeapUsedSize": 6075096,
+        "backingStorageSize": 1970270
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "d4111ec6b3a99ef97cf7f30865a359cdbae26ca22fd9223e740a3e7a358fbb0d"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 56
+        }
+      ],
+      "protocolCount": 16,
+      "rustUs": {
+        "n": 16,
+        "median": 2157.5,
+        "p95": 9161,
+        "max": 9161
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/4458": 1,
+        "206/8388608": 1,
+        "206/2097152": 12,
+        "206/1179648": 1
+      },
+      "peakHeld": 8388608,
+      "openLayoutMs": {
+        "n": 2,
+        "median": 2.3,
+        "p95": 4.400000035762787,
+        "max": 4.400000035762787
+      },
+      "memoryStats": {
+        "host": {
+          "n": 26,
+          "median": 52531200,
+          "p95": 54054912,
+          "max": 71462912
+        },
+        "webview": {
+          "n": 26,
+          "median": 1063909376,
+          "p95": 1659445248,
+          "max": 1659473920
+        },
+        "start": {
+          "ms": 40,
+          "hostBytes": 35409920,
+          "webViewBytes": 357273600,
+          "children": 6
+        },
+        "home": {
+          "ms": 4245,
+          "hostBytes": 52543488,
+          "webViewBytes": 1064275968,
+          "children": 6
+        },
+        "sampleCount": 26,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "raw",
+      "variant": "A",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T09:38:18.959Z",
+        "endUtc": "2026-12-17T09:38:25.731Z",
+        "busyPercent": 23.2
+      },
+      "sample": "extra/raw-35mp.pdf",
+      "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.2.0",
+      "isolated": true,
+      "workerPreparation": {
+        "ms": 4
+      },
+      "requests": [],
+      "longTasks": [
+        61,
+        61,
+        50
+      ],
+      "peakSlots": 1,
+      "transport": [],
+      "scanTiles": {
+        "starts": [],
+        "ready": [],
+        "visible": [
+          {
+            "count": 0,
+            "time": 450.9
+          },
+          {
+            "count": 3,
+            "time": 724.7
+          },
+          {
+            "count": 4,
+            "time": 786.5
+          }
+        ]
+      },
+      "reader": 95.6,
+      "uncoveredPx": 0.025361518226564312,
+      "first": 724.7,
+      "firstPages": [],
+      "covered": 786.5,
+      "exact": 786.5,
+      "bytes": 35000682,
+      "scan": {
+        "dark": 88169,
+        "light": 155250,
+        "pngSha256": "eb0de84bd5bd0e40a81df3b414b566b7f530805f7609cb8dcda84c4331d6c992"
+      },
+      "afterOpen": {
+        "usedSize": 4273884,
+        "totalSize": 9461760,
+        "embedderHeapUsedSize": 1740776,
+        "backingStorageSize": 2161349
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 5386116,
+        "totalSize": 9986048,
+        "embedderHeapUsedSize": 5834184,
+        "backingStorageSize": 2177327
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "c2689ad3eb70512879328ae871ef7ae6d03717636724fb6811392f9b9a3f7816"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 57
+        }
+      ],
+      "protocolCount": 1,
+      "responses": {
+        "200/35000682": 1
+      },
+      "peakHeld": 35000682,
+      "peakHeldLowerBound": false,
+      "openLayoutMs": null,
+      "memoryStats": {
+        "host": {
+          "n": 29,
+          "median": 34709504,
+          "p95": 34709504,
+          "max": 244523008
+        },
+        "webview": {
+          "n": 29,
+          "median": 1219616768,
+          "p95": 1796091904,
+          "max": 1796128768
+        },
+        "start": {
+          "ms": 40,
+          "hostBytes": 33882112,
+          "webViewBytes": 356552704,
+          "children": 6
+        },
+        "home": {
+          "ms": 4256,
+          "hostBytes": 34709504,
+          "webViewBytes": 1219555328,
+          "children": 6
+        },
+        "sampleCount": 29,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "raw",
+      "variant": "A",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T09:38:25.754Z",
+        "endUtc": "2026-12-17T09:38:33.157Z",
+        "busyPercent": 24.6
+      },
+      "sample": "extra/raw-35mp.pdf",
+      "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.2.0",
+      "isolated": true,
+      "workerPreparation": {
+        "ms": 4
+      },
+      "requests": [],
+      "longTasks": [
+        63,
+        63
+      ],
+      "peakSlots": 1,
+      "transport": [],
+      "scanTiles": {
+        "starts": [],
+        "ready": [],
+        "visible": [
+          {
+            "count": 0,
+            "time": 456.6
+          },
+          {
+            "count": 3,
+            "time": 743.8
+          },
+          {
+            "count": 4,
+            "time": 807.7
+          }
+        ]
+      },
+      "reader": 121.1,
+      "uncoveredPx": 0.025361518226564312,
+      "first": 743.8,
+      "firstPages": [],
+      "covered": 807.7,
+      "exact": 807.7,
+      "bytes": 35000682,
+      "scan": {
+        "dark": 88169,
+        "light": 155250,
+        "pngSha256": "eb0de84bd5bd0e40a81df3b414b566b7f530805f7609cb8dcda84c4331d6c992"
+      },
+      "afterOpen": {
+        "usedSize": 4293964,
+        "totalSize": 9986048,
+        "embedderHeapUsedSize": 1843080,
+        "backingStorageSize": 2161422
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 5401776,
+        "totalSize": 10510336,
+        "embedderHeapUsedSize": 5346840,
+        "backingStorageSize": 2177444
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "c2689ad3eb70512879328ae871ef7ae6d03717636724fb6811392f9b9a3f7816"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 53
+        }
+      ],
+      "protocolCount": 1,
+      "responses": {
+        "200/35000682": 1
+      },
+      "peakHeld": 35000682,
+      "peakHeldLowerBound": false,
+      "openLayoutMs": null,
+      "memoryStats": {
+        "host": {
+          "n": 31,
+          "median": 34586624,
+          "p95": 36519936,
+          "max": 170463232
+        },
+        "webview": {
+          "n": 31,
+          "median": 1280331776,
+          "p95": 1801027584,
+          "max": 1822298112
+        },
+        "start": {
+          "ms": 43,
+          "hostBytes": 33996800,
+          "webViewBytes": 357851136,
+          "children": 6
+        },
+        "home": {
+          "ms": 4646,
+          "hostBytes": 34820096,
+          "webViewBytes": 1073655808,
+          "children": 6
+        },
+        "sampleCount": 31,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "raw",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T09:38:33.187Z",
+        "endUtc": "2026-12-17T09:38:40.030Z",
+        "busyPercent": 21.4
+      },
+      "sample": "extra/raw-35mp.pdf",
+      "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 3
+      },
+      "requests": [
+        1
+      ],
+      "longTasks": [
+        61,
+        62
+      ],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 102.5,
+          "headers": 116.2,
+          "bytes": 262144,
+          "rustUs": 8715
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 166,
+          "headers": 168.4,
+          "bytes": 4458,
+          "rustUs": 362
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 182.7,
+          "headers": 247.1,
+          "bytes": 8388608,
+          "rustUs": 3687
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 254.6,
+          "headers": 276,
+          "bytes": 2097152,
+          "rustUs": 1529
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 254.9,
+          "headers": 289.2,
+          "bytes": 2097152,
+          "rustUs": 2031
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 254.9,
+          "headers": 303.6,
+          "bytes": 2097152,
+          "rustUs": 6203
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 255,
+          "headers": 315.5,
+          "bytes": 2097152,
+          "rustUs": 6170
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 292.5,
+          "headers": 331.9,
+          "bytes": 2097152,
+          "rustUs": 1554
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 278.2,
+          "headers": 344.3,
+          "bytes": 2097152,
+          "rustUs": 2020
+        },
+        {
+          "id": 9,
+          "status": 206,
+          "start": 305.4,
+          "headers": 356.8,
+          "bytes": 2097152,
+          "rustUs": 11291
+        },
+        {
+          "id": 10,
+          "status": 206,
+          "start": 317.3,
+          "headers": 369.2,
+          "bytes": 2097152,
+          "rustUs": 1659
+        },
+        {
+          "id": 11,
+          "status": 206,
+          "start": 334,
+          "headers": 383.9,
+          "bytes": 2097152,
+          "rustUs": 1593
+        },
+        {
+          "id": 12,
+          "status": 206,
+          "start": 346.2,
+          "headers": 396.9,
+          "bytes": 2097152,
+          "rustUs": 2028
+        },
+        {
+          "id": 13,
+          "status": 206,
+          "start": 358.9,
+          "headers": 409.1,
+          "bytes": 2097152,
+          "rustUs": 2469
+        },
+        {
+          "id": 14,
+          "status": 206,
+          "start": 371.5,
+          "headers": 423.4,
+          "bytes": 2097152,
+          "rustUs": 2835
+        },
+        {
+          "id": 15,
+          "status": 206,
+          "start": 385.7,
+          "headers": 428.1,
+          "bytes": 1179648,
+          "rustUs": 1449
+        }
+      ],
+      "scanTiles": {
+        "starts": [
+          177.8,
+          177.8,
+          177.8,
+          666.4,
+          729.7,
+          729.8,
+          729.8,
+          756.4,
+          777.3
+        ],
+        "ready": [
+          666.4,
+          686.4,
+          706.6,
+          728.7,
+          756.4,
+          777.2,
+          797.3,
+          916.7,
+          926
+        ],
+        "visible": [
+          {
+            "count": 0,
+            "time": 181.3
+          },
+          {
+            "count": 3,
+            "time": 729.6
+          },
+          {
+            "count": 4,
+            "time": 735.7
+          }
+        ]
+      },
+      "session": 1,
+      "open": 74.3,
+      "reader": 76.1,
+      "sourceBytes": 35000682,
+      "document": 171.1,
+      "target": 171.2,
+      "measured": 172.1,
+      "uncoveredPx": 0,
+      "first": 729.6,
+      "firstPages": [
+        1
+      ],
+      "covered": 735.7,
+      "exact": 735.7,
+      "bytes": 35000682,
+      "scan": {
+        "dark": 90106,
+        "light": 157185,
+        "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+      },
+      "afterOpen": {
+        "usedSize": 3730344,
+        "totalSize": 8650752,
+        "embedderHeapUsedSize": 1804608,
+        "backingStorageSize": 1954154
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 4884532,
+        "totalSize": 8912896,
+        "embedderHeapUsedSize": 6180136,
+        "backingStorageSize": 1970338
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "d4111ec6b3a99ef97cf7f30865a359cdbae26ca22fd9223e740a3e7a358fbb0d"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 54
+        }
+      ],
+      "protocolCount": 16,
+      "rustUs": {
+        "n": 16,
+        "median": 2029.5,
+        "p95": 11291,
+        "max": 11291
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/4458": 1,
+        "206/8388608": 1,
+        "206/2097152": 12,
+        "206/1179648": 1
+      },
+      "peakHeld": 8388608,
+      "openLayoutMs": {
+        "n": 2,
+        "median": 2.35,
+        "p95": 4.299999952316284,
+        "max": 4.299999952316284
+      },
+      "memoryStats": {
+        "host": {
+          "n": 25,
+          "median": 52518912,
+          "p95": 66572288,
+          "max": 68935680
+        },
+        "webview": {
+          "n": 25,
+          "median": 1080528896,
+          "p95": 1660194816,
+          "max": 1678405632
+        },
+        "start": {
+          "ms": 41,
+          "hostBytes": 35647488,
+          "webViewBytes": 358920192,
+          "children": 6
+        },
+        "home": {
+          "ms": 4138,
+          "hostBytes": 52666368,
+          "webViewBytes": 1080709120,
+          "children": 6
+        },
+        "sampleCount": 25,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "raw",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T09:38:40.054Z",
+        "endUtc": "2026-12-17T09:38:46.842Z",
+        "busyPercent": 20.4
+      },
+      "sample": "extra/raw-35mp.pdf",
+      "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 3
+      },
+      "requests": [
+        1
+      ],
+      "longTasks": [
+        60,
+        61
+      ],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 104.7,
+          "headers": 118.5,
+          "bytes": 262144,
+          "rustUs": 9252
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 169.4,
+          "headers": 171.8,
+          "bytes": 4458,
+          "rustUs": 406
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 187.1,
+          "headers": 247.3,
+          "bytes": 8388608,
+          "rustUs": 3666
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 254.7,
+          "headers": 277.7,
+          "bytes": 2097152,
+          "rustUs": 1373
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 254.5,
+          "headers": 289.6,
+          "bytes": 2097152,
+          "rustUs": 2034
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 254.8,
+          "headers": 302.7,
+          "bytes": 2097152,
+          "rustUs": 2487
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 254.9,
+          "headers": 314.5,
+          "bytes": 2097152,
+          "rustUs": 3105
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 291.8,
+          "headers": 331,
+          "bytes": 2097152,
+          "rustUs": 1769
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 279.8,
+          "headers": 342.8,
+          "bytes": 2097152,
+          "rustUs": 2148
+        },
+        {
+          "id": 9,
+          "status": 206,
+          "start": 304.8,
+          "headers": 355.3,
+          "bytes": 2097152,
+          "rustUs": 12691
+        },
+        {
+          "id": 10,
+          "status": 206,
+          "start": 316.5,
+          "headers": 366.5,
+          "bytes": 2097152,
+          "rustUs": 1848
+        },
+        {
+          "id": 12,
+          "status": 206,
+          "start": 344.9,
+          "headers": 383.5,
+          "bytes": 2097152,
+          "rustUs": 1633
+        },
+        {
+          "id": 11,
+          "status": 206,
+          "start": 332.9,
+          "headers": 396.8,
+          "bytes": 2097152,
+          "rustUs": 2450
+        },
+        {
+          "id": 13,
+          "status": 206,
+          "start": 357,
+          "headers": 409.3,
+          "bytes": 2097152,
+          "rustUs": 2780
+        },
+        {
+          "id": 14,
+          "status": 206,
+          "start": 368.6,
+          "headers": 423.6,
+          "bytes": 2097152,
+          "rustUs": 1904
+        },
+        {
+          "id": 15,
+          "status": 206,
+          "start": 385.8,
+          "headers": 427.1,
+          "bytes": 1179648,
+          "rustUs": 1212
+        }
+      ],
+      "scanTiles": {
+        "starts": [
+          181,
+          181,
+          181,
+          672.1,
+          735,
+          735,
+          735,
+          763.6,
+          783.9
+        ],
+        "ready": [
+          672,
+          691.7,
+          711.4,
+          733.7,
+          763.6,
+          783.9,
+          804.3,
+          918.4,
+          927.9
+        ],
+        "visible": [
+          {
+            "count": 0,
+            "time": 184.3
+          },
+          {
+            "count": 3,
+            "time": 734.9
+          },
+          {
+            "count": 4,
+            "time": 743.1
+          }
+        ]
+      },
+      "session": 1,
+      "open": 78.7,
+      "reader": 79.9,
+      "sourceBytes": 35000682,
+      "document": 174.2,
+      "target": 174.2,
+      "measured": 175.1,
+      "uncoveredPx": 0,
+      "first": 734.9,
+      "firstPages": [
+        1
+      ],
+      "covered": 743.1,
+      "exact": 743.1,
+      "bytes": 35000682,
+      "scan": {
+        "dark": 90106,
+        "light": 157185,
+        "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+      },
+      "afterOpen": {
+        "usedSize": 3731644,
+        "totalSize": 9175040,
+        "embedderHeapUsedSize": 1798104,
+        "backingStorageSize": 1954156
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 4904256,
+        "totalSize": 9961472,
+        "embedderHeapUsedSize": 6284760,
+        "backingStorageSize": 1970260
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "d4111ec6b3a99ef97cf7f30865a359cdbae26ca22fd9223e740a3e7a358fbb0d"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 58
+        }
+      ],
+      "protocolCount": 16,
+      "rustUs": {
+        "n": 16,
+        "median": 2091,
+        "p95": 12691,
+        "max": 12691
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/4458": 1,
+        "206/8388608": 1,
+        "206/2097152": 12,
+        "206/1179648": 1
+      },
+      "peakHeld": 8388608,
+      "openLayoutMs": {
+        "n": 2,
+        "median": 2.3,
+        "p95": 4.300000011920929,
+        "max": 4.300000011920929
+      },
+      "memoryStats": {
+        "host": {
+          "n": 25,
+          "median": 53878784,
+          "p95": 54059008,
+          "max": 71036928
+        },
+        "webview": {
+          "n": 25,
+          "median": 1033932800,
+          "p95": 1590460416,
+          "max": 1629093888
+        },
+        "start": {
+          "ms": 39,
+          "hostBytes": 35549184,
+          "webViewBytes": 358412288,
+          "children": 6
+        },
+        "home": {
+          "ms": 4221,
+          "hostBytes": 52555776,
+          "webViewBytes": 1034235904,
+          "children": 6
+        },
+        "sampleCount": 25,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "raw",
+      "variant": "A",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T09:38:46.864Z",
+        "endUtc": "2026-12-17T09:38:53.732Z",
+        "busyPercent": 22.3
+      },
+      "sample": "extra/raw-35mp.pdf",
+      "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.2.0",
+      "isolated": true,
+      "workerPreparation": {
+        "ms": 4
+      },
+      "requests": [],
+      "longTasks": [
+        61,
+        61,
+        52
+      ],
+      "peakSlots": 1,
+      "transport": [],
+      "scanTiles": {
+        "starts": [],
+        "ready": [],
+        "visible": [
+          {
+            "count": 0,
+            "time": 450.8
+          },
+          {
+            "count": 3,
+            "time": 724.4
+          },
+          {
+            "count": 4,
+            "time": 787
+          }
+        ]
+      },
+      "reader": 95.7,
+      "uncoveredPx": 0.025361518226564312,
+      "first": 724.4,
+      "firstPages": [],
+      "covered": 787,
+      "exact": 787,
+      "bytes": 35000682,
+      "scan": {
+        "dark": 88169,
+        "light": 155250,
+        "pngSha256": "eb0de84bd5bd0e40a81df3b414b566b7f530805f7609cb8dcda84c4331d6c992"
+      },
+      "afterOpen": {
+        "usedSize": 4285972,
+        "totalSize": 9723904,
+        "embedderHeapUsedSize": 1724216,
+        "backingStorageSize": 2161373
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 5310740,
+        "totalSize": 10510336,
+        "embedderHeapUsedSize": 5466136,
+        "backingStorageSize": 2177392
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "c2689ad3eb70512879328ae871ef7ae6d03717636724fb6811392f9b9a3f7816"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 56
+        }
+      ],
+      "protocolCount": 1,
+      "responses": {
+        "200/35000682": 1
+      },
+      "peakHeld": 35000682,
+      "peakHeldLowerBound": false,
+      "openLayoutMs": null,
+      "memoryStats": {
+        "host": {
+          "n": 25,
+          "median": 34566144,
+          "p95": 34603008,
+          "max": 244559872
+        },
+        "webview": {
+          "n": 25,
+          "median": 1096261632,
+          "p95": 1802633216,
+          "max": 1802633216
+        },
+        "start": {
+          "ms": 41,
+          "hostBytes": 33984512,
+          "webViewBytes": 359600128,
+          "children": 6
+        },
+        "home": {
+          "ms": 4180,
+          "hostBytes": 34603008,
+          "webViewBytes": 1096650752,
+          "children": 6
+        },
+        "sampleCount": 25,
+        "minChildren": 6
+      }
+    }
+  ],
+  "summary": {
+    "raw": {
+      "A": {
+        "n": 4,
+        "failures": 0,
+        "deadlineMisses": 0,
+        "lateFirstFrames": 0,
+        "firstMs": {
+          "n": 4,
+          "median": 734.25,
+          "p95": 759.9,
+          "max": 759.9
+        },
+        "coveredMs": {
+          "n": 4,
+          "median": 797.35,
+          "p95": 823.8,
+          "max": 823.8
+        },
+        "exactMs": {
+          "n": 4,
+          "median": 797.35,
+          "p95": 823.8,
+          "max": 823.8
+        },
+        "bytes": {
+          "n": 4,
+          "median": 35000682,
+          "p95": 35000682,
+          "max": 35000682
+        },
+        "requests": {
+          "n": 4,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        },
+        "slots": {
+          "n": 4,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        },
+        "peakHeld": {
+          "n": 4,
+          "median": 35000682,
+          "p95": 35000682,
+          "max": 35000682
+        },
+        "hostPeak": {
+          "n": 4,
+          "median": 222099456,
+          "p95": 244559872,
+          "max": 244559872
+        },
+        "webViewPeak": {
+          "n": 4,
+          "median": 1812465664,
+          "p95": 1867546624,
+          "max": 1867546624
+        },
+        "hostHome": {
+          "n": 4,
+          "median": 34658304,
+          "p95": 34820096,
+          "max": 34820096
+        },
+        "webViewHome": {
+          "n": 4,
+          "median": 1100369920,
+          "p95": 1219555328,
+          "max": 1219555328
+        }
+      },
+      "B": {
+        "n": 4,
+        "failures": 0,
+        "deadlineMisses": 0,
+        "lateFirstFrames": 0,
+        "firstMs": {
+          "n": 4,
+          "median": 732.25,
+          "p95": 757.2,
+          "max": 757.2
+        },
+        "coveredMs": {
+          "n": 4,
+          "median": 739.9,
+          "p95": 762,
+          "max": 762
+        },
+        "exactMs": {
+          "n": 4,
+          "median": 739.9,
+          "p95": 762,
+          "max": 762
+        },
+        "bytes": {
+          "n": 4,
+          "median": 35000682,
+          "p95": 35000682,
+          "max": 35000682
+        },
+        "requests": {
+          "n": 4,
+          "median": 16,
+          "p95": 16,
+          "max": 16
+        },
+        "slots": {
+          "n": 4,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        },
+        "peakHeld": {
+          "n": 4,
+          "median": 8388608,
+          "p95": 8388608,
+          "max": 8388608
+        },
+        "hostPeak": {
+          "n": 4,
+          "median": 69986304,
+          "p95": 71462912,
+          "max": 71462912
+        },
+        "webViewPeak": {
+          "n": 4,
+          "median": 1644283904,
+          "p95": 1678405632,
+          "max": 1678405632
+        },
+        "hostHome": {
+          "n": 4,
+          "median": 52574208,
+          "p95": 52666368,
+          "max": 52666368
+        },
+        "webViewHome": {
+          "n": 4,
+          "median": 1050320896,
+          "p95": 1080709120,
+          "max": 1080709120
+        }
+      }
+    }
+  },
+  "environment": {
+    "width": 1280,
+    "height": 860,
+    "dpr": 1.5,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+  }
+}

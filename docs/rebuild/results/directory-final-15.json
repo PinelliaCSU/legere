@@ -1,0 +1,192 @@
+{
+  "suite": "app,modal",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "dpr": 1.5,
+  "results": [
+    {
+      "name": "home-and-settings",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "ms": 1126
+    },
+    {
+      "name": "app-shell",
+      "pauses": [
+        true,
+        false
+      ],
+      "bookmarks": 1,
+      "savedPage": 901,
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "selectionMs": 431.2,
+      "ms": 3311.5
+    },
+    {
+      "name": "automatic-resume",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "ms": 345.5
+    },
+    {
+      "name": "home-search-return-focus",
+      "homeId": 2,
+      "openedId": 1,
+      "savedPage": 900,
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "ms": 502
+    },
+    {
+      "name": "catalog-paging",
+      "lastSavedPage": 2,
+      "distinctOrigins": 2,
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "ms": 494.9
+    },
+    {
+      "name": "directory-return",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "settings": {
+        "folder": "shelf-106",
+        "page": "3 / 3",
+        "offsets": [
+          100
+        ]
+      },
+      "reader": {
+        "folder": "shelf-106",
+        "page": "3 / 3",
+        "offsets": [
+          100
+        ]
+      },
+      "ms": 523.8
+    },
+    {
+      "name": "directory-clamp-and-late-reply",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "offsets": [
+        100,
+        100,
+        50,
+        50
+      ],
+      "rootPending": true,
+      "ms": 922.4
+    },
+    {
+      "name": "directory-scope-and-refresh",
+      "directoryRefreshes": 2,
+      "documentRefreshes": 1,
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "ms": 1176.2
+    },
+    {
+      "name": "global-keyboard-and-focus",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "ms": 108.4
+    },
+    {
+      "name": "index-pause-ownership",
+      "pauseRequests": 4,
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "ms": 605.1
+    },
+    {
+      "name": "paused-add-root-error",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "before": "添加失败：E_INVALID_ARG — 路径重叠 · 索引已暂停 1929/2004",
+      "after": "添加失败：E_INVALID_ARG — 路径重叠 · 索引已暂停 1930/2004",
+      "afterScan": "文献库已加入，扫描未完成，可刷新重试：E_IO — 扫描失败 · 索引已暂停 1930/2004",
+      "ms": 100
+    },
+    {
+      "name": "reader-modal-blur",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "afterArrow": 3,
+      "afterEscape": {
+        "page": 3,
+        "query": false,
+        "reader": true
+      },
+      "ms": 233.8
+    },
+    {
+      "name": "home-modal-blur",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "book": null,
+      "ms": 61.5
+    },
+    {
+      "name": "removed-root-search",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "staleResults": 0,
+      "searchCalls": 1,
+      "ms": 109.9
+    },
+    {
+      "name": "pending-root-replace",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "modal": {
+        "oldPath": true,
+        "initialFocus": true,
+        "safeDefault": true,
+        "disabled": true,
+        "tabStopped": true,
+        "inside": true,
+        "ctrlK": true,
+        "escape": true,
+        "cancel": true,
+        "returned": true
+      },
+      "ms": 172.1
+    },
+    {
+      "name": "pending-root-remove",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "modal": {
+        "oldPath": true,
+        "initialFocus": true,
+        "safeDefault": true,
+        "disabled": true,
+        "tabStopped": true,
+        "inside": true,
+        "ctrlK": true,
+        "escape": true,
+        "cancel": true,
+        "returned": true
+      },
+      "ms": 158.9
+    }
+  ],
+  "failures": []
+}

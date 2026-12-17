@@ -1,0 +1,29 @@
+{
+  "sample": "transport/range-1200.pdf",
+  "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+  "mode": "continuous",
+  "indexing": false,
+  "version": "1.3.0",
+  "isolated": true,
+  "standby": {
+    "initial": "external",
+    "denied": "E_BUSY",
+    "queued": 1,
+    "held": true,
+    "owner": "local",
+    "takeoverMs": 2040,
+    "paused": true,
+    "indexed": 1
+  },
+  "programs": [
+    "d4111ec6b3a99ef97cf7f30865a359cdbae26ca22fd9223e740a3e7a358fbb0d"
+  ],
+  "shutdowns": [
+    {
+      "withinLimit": true,
+      "code": 0,
+      "differentWindow": false,
+      "afterCommandMs": 109
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+diff --git a/src/pdf-engine/range-source.ts b/src/pdf-engine/range-source.ts
+index fa88ef4..279fa6d 100644
+--- a/src/pdf-engine/range-source.ts
++++ b/src/pdf-engine/range-source.ts
+@@ -2,4 +1,0 @@ export const RANGE_LIMIT = 8 * 1024 * 1024;
+-// One large PDF.js request owns an entire byte reservation. Split that
+-// reservation between lanes only for streams longer than four windows.
+-export const CONTIGUOUS_LANES = 2;
+-const PARALLEL_AFTER = 4 * RANGE_LIMIT;
+@@ -101,2 +97,2 @@ export class RangeSource {
+-    const parent = this.control.signal;
+-    const segment = async (start: number, stop: number, signal: AbortSignal) => {
++    const segment = async (start: number) => {
++      const stop = start + Math.min(RANGE_LIMIT, end - start);
+@@ -104 +100 @@ export class RangeSource {
+-        return await this.fetchSegment(start, stop, signal);
++        return await this.fetchSegment(start, stop);
+@@ -106 +102 @@ export class RangeSource {
+-        if (!retry || signal.aborted || !this.recoverable(err)) throw err;
++        if (!retry || !this.recoverable(err)) throw err;
+@@ -108 +104 @@ export class RangeSource {
+-        return this.fetchSegment(start, stop, signal);
++        return this.fetchSegment(start, stop);
+@@ -111,2 +107,2 @@ export class RangeSource {
+-    if (end - begin <= RANGE_LIMIT) return segment(begin, end, parent);
+-    let cursor = begin + RANGE_LIMIT;
++    const first = await segment(begin);
++    if (end - begin <= RANGE_LIMIT) return first;
+@@ -115,36 +111,5 @@ export class RangeSource {
+-    const combined = await segment(begin, cursor, parent).then(first => {
+-      parent.throwIfAborted();
+-      const bytes = new Uint8Array(end - begin);
+-      bytes.set(first);
+-      return bytes;
+-    });
+-    const fill = async (step: number, signal: AbortSignal) => {
+-      while (cursor < end) {
+-        signal.throwIfAborted();
+-        const start = cursor;
+-        cursor += Math.min(step, end - start);
+-        const bytes = await segment(start, cursor, signal);
+-        signal.throwIfAborted();
+-        combined.set(bytes, start - begin);
+-      }
+-    };
+-    if (end - begin <= PARALLEL_AFTER) {
+-      await fill(RANGE_LIMIT, parent);
+-      return combined;
+-    }
+-
+-    // The outer FIFO reservation already accounts for all 8 MiB. A lane
+-    // claims its next offset before awaiting its own body and never queues
+-    // recursively. On failure stop siblings, but keep the reservation until
+-    // even a pending arrayBuffer which ignores cancellation has settled.
+-    parent.throwIfAborted();
+-    const group = new AbortController();
+-    const stop = () => group.abort(parent.reason);
+-    parent.addEventListener("abort", stop, { once: true });
+-    try {
+-      await Promise.all(Array.from({ length: CONTIGUOUS_LANES }, () =>
+-        fill(RANGE_LIMIT / CONTIGUOUS_LANES, group.signal).catch(error => group.abort(error))));
+-      group.signal.throwIfAborted();
+-      return combined;
+-    } finally {
+-      parent.removeEventListener("abort", stop);
++    const combined = new Uint8Array(end - begin);
++    combined.set(first);
++    for (let start = begin + RANGE_LIMIT; start < end; start += RANGE_LIMIT) {
++      this.control.signal.throwIfAborted();
++      combined.set(await segment(start), start - begin);
+@@ -151,0 +117 @@ export class RangeSource {
++    return combined;
+@@ -163 +129 @@ export class RangeSource {
+-  private async fetchSegment(begin: number, end: number, signal: AbortSignal): Promise<Uint8Array> {
++  private async fetchSegment(begin: number, end: number): Promise<Uint8Array> {
+@@ -165 +131 @@ export class RangeSource {
+-    const response = await this.request(this.url, { headers, signal, cache: "no-store" });
++    const response = await this.request(this.url, { headers, signal: this.control.signal, cache: "no-store" });
+@@ -181 +147 @@ export class RangeSource {
+-    signal.throwIfAborted();
++    this.control.signal.throwIfAborted();

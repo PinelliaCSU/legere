@@ -1,0 +1,40 @@
+{
+  "booksA": 2001,
+  "booksB": 3,
+  "version": "1.3.0",
+  "isolated": true,
+  "catalog": {
+    "corpusSha256": "7e629412962d14b245e0a007becedd7fecc3e2a9bafbc493152e1bdddff93ca3",
+    "scanMs": 475,
+    "queued": 2004,
+    "publishedMs": 13968,
+    "before": {
+      "documents": 2004,
+      "pages": 2004
+    },
+    "firstVisible": 100,
+    "sameNames": [
+      "A",
+      "B"
+    ],
+    "openedFromLastPage": true,
+    "page": 1,
+    "zoom": 1.1,
+    "lastSearchPage": 4,
+    "openedFromSearch": true,
+    "pagePreserved": true,
+    "remaining": {
+      "documents": 3,
+      "pages": 3
+    },
+    "filesUnchanged": 2004
+  },
+  "shutdowns": [
+    {
+      "withinLimit": true,
+      "code": 0,
+      "differentWindow": false,
+      "afterCommandMs": 54
+    }
+  ]
+}

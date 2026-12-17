@@ -1,0 +1,5609 @@
+{
+  "platform": "win32",
+  "arch": "x64",
+  "node": "v24.24.0",
+  "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+  "releases": {
+    "A": "a283d98010b428f63b8040a06cfa0ae65c2e3d298ea90d074ac5ba5e1039d9ff",
+    "B": "23964a6ea1d72941e90f9c0c55d3a6b6f8b40210824de381bbb86ba0e68208b0"
+  },
+  "rounds": 2,
+  "tuning": true,
+  "backgroundSha256": "bd4fc7e1a0921e1087b0cd99ea8c2ac2323126a46dabb2ad9e34154980d5425b",
+  "measurements": [
+    {
+      "scenario": "shelf",
+      "variant": "A",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T00:22:46.231Z",
+        "endUtc": "2026-12-17T00:22:48.985Z",
+        "busyPercent": 34.2
+      },
+      "sample": "transport/range-1200.pdf",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "shelf": {
+        "shell": 185.69999998807907,
+        "visible": 185.7999999821186,
+        "scripts": 1,
+        "jsBytes": 824523,
+        "engine": false,
+        "heap": {
+          "usedSize": 5523096,
+          "totalSize": 9175040,
+          "embedderHeapUsedSize": 10976064,
+          "backingStorageSize": 827956
+        }
+      },
+      "requests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "longTasks": [],
+      "peakSlots": 5,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 76.5,
+          "headers": 92.9,
+          "bytes": 262144,
+          "rustUs": 11239
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 151.9,
+          "headers": 154.5,
+          "bytes": 14565,
+          "rustUs": 420
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 155.5,
+          "headers": 157.8,
+          "bytes": 16384,
+          "rustUs": 392
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 158.8,
+          "headers": 161.2,
+          "bytes": 16384,
+          "rustUs": 383
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 162.9,
+          "headers": 165.4,
+          "bytes": 16384,
+          "rustUs": 411
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 167.8,
+          "headers": 170.8,
+          "bytes": 16384,
+          "rustUs": 460
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 168,
+          "headers": 171.2,
+          "bytes": 16384,
+          "rustUs": 490
+        },
+        {
+          "id": 9,
+          "status": 206,
+          "start": 168.3,
+          "headers": 171.9,
+          "bytes": 16384,
+          "rustUs": 277
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 168.1,
+          "headers": 172,
+          "bytes": 16384,
+          "rustUs": 341
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 168.2,
+          "headers": 172.1,
+          "bytes": 16384,
+          "rustUs": 332
+        },
+        {
+          "id": 10,
+          "status": 206,
+          "start": 168.4,
+          "headers": 172.3,
+          "bytes": 16384,
+          "rustUs": 298
+        },
+        {
+          "id": 11,
+          "status": 206,
+          "start": 168.5,
+          "headers": 172.9,
+          "bytes": 16384,
+          "rustUs": 305
+        },
+        {
+          "id": 12,
+          "status": 206,
+          "start": 168.6,
+          "headers": 173,
+          "bytes": 16384,
+          "rustUs": 268
+        },
+        {
+          "id": 13,
+          "status": 206,
+          "start": 170.9,
+          "headers": 174.1,
+          "bytes": 16384,
+          "rustUs": 480
+        },
+        {
+          "id": 14,
+          "status": 206,
+          "start": 171.6,
+          "headers": 174.5,
+          "bytes": 16384,
+          "rustUs": 339
+        },
+        {
+          "id": 15,
+          "status": 206,
+          "start": 172.2,
+          "headers": 175,
+          "bytes": 16384,
+          "rustUs": 322
+        },
+        {
+          "id": 16,
+          "status": 206,
+          "start": 172.4,
+          "headers": 175.5,
+          "bytes": 16384,
+          "rustUs": 336
+        },
+        {
+          "id": 17,
+          "status": 206,
+          "start": 172.6,
+          "headers": 175.9,
+          "bytes": 16384,
+          "rustUs": 286
+        },
+        {
+          "id": 18,
+          "status": 206,
+          "start": 173,
+          "headers": 176.3,
+          "bytes": 16384,
+          "rustUs": 354
+        },
+        {
+          "id": 19,
+          "status": 206,
+          "start": 173.4,
+          "headers": 176.7,
+          "bytes": 16384,
+          "rustUs": 322
+        },
+        {
+          "id": 20,
+          "status": 206,
+          "start": 173.6,
+          "headers": 176.8,
+          "bytes": 16384,
+          "rustUs": 237
+        },
+        {
+          "id": 21,
+          "status": 206,
+          "start": 174.3,
+          "headers": 177.8,
+          "bytes": 16384,
+          "rustUs": 284
+        },
+        {
+          "id": 22,
+          "status": 206,
+          "start": 174.7,
+          "headers": 178.2,
+          "bytes": 16384,
+          "rustUs": 383
+        },
+        {
+          "id": 23,
+          "status": 206,
+          "start": 175.2,
+          "headers": 178.7,
+          "bytes": 16384,
+          "rustUs": 274
+        },
+        {
+          "id": 24,
+          "status": 206,
+          "start": 175.7,
+          "headers": 179.2,
+          "bytes": 16384,
+          "rustUs": 341
+        },
+        {
+          "id": 25,
+          "status": 206,
+          "start": 176,
+          "headers": 180.1,
+          "bytes": 16384,
+          "rustUs": 374
+        },
+        {
+          "id": 26,
+          "status": 206,
+          "start": 176.5,
+          "headers": 180.4,
+          "bytes": 16384,
+          "rustUs": 274
+        },
+        {
+          "id": 27,
+          "status": 206,
+          "start": 176.9,
+          "headers": 180.7,
+          "bytes": 16384,
+          "rustUs": 456
+        },
+        {
+          "id": 28,
+          "status": 206,
+          "start": 177.2,
+          "headers": 181.2,
+          "bytes": 16384,
+          "rustUs": 490
+        },
+        {
+          "id": 29,
+          "status": 206,
+          "start": 177.9,
+          "headers": 181.7,
+          "bytes": 16384,
+          "rustUs": 346
+        },
+        {
+          "id": 30,
+          "status": 206,
+          "start": 178.3,
+          "headers": 182.1,
+          "bytes": 16384,
+          "rustUs": 307
+        },
+        {
+          "id": 31,
+          "status": 206,
+          "start": 178.9,
+          "headers": 182.4,
+          "bytes": 16384,
+          "rustUs": 376
+        },
+        {
+          "id": 32,
+          "status": 206,
+          "start": 179.4,
+          "headers": 182.7,
+          "bytes": 16384,
+          "rustUs": 385
+        },
+        {
+          "id": 33,
+          "status": 206,
+          "start": 180.2,
+          "headers": 183.1,
+          "bytes": 16384,
+          "rustUs": 294
+        },
+        {
+          "id": 34,
+          "status": 206,
+          "start": 180.5,
+          "headers": 183.5,
+          "bytes": 16384,
+          "rustUs": 326
+        },
+        {
+          "id": 35,
+          "status": 206,
+          "start": 180.8,
+          "headers": 184,
+          "bytes": 16384,
+          "rustUs": 283
+        },
+        {
+          "id": 36,
+          "status": 206,
+          "start": 181.3,
+          "headers": 184.7,
+          "bytes": 16384,
+          "rustUs": 283
+        },
+        {
+          "id": 37,
+          "status": 206,
+          "start": 181.8,
+          "headers": 185,
+          "bytes": 16384,
+          "rustUs": 327
+        },
+        {
+          "id": 38,
+          "status": 206,
+          "start": 182.2,
+          "headers": 185.4,
+          "bytes": 16384,
+          "rustUs": 297
+        },
+        {
+          "id": 39,
+          "status": 206,
+          "start": 182.7,
+          "headers": 185.7,
+          "bytes": 16384,
+          "rustUs": 351
+        },
+        {
+          "id": 40,
+          "status": 206,
+          "start": 182.9,
+          "headers": 186.3,
+          "bytes": 16384,
+          "rustUs": 289
+        },
+        {
+          "id": 41,
+          "status": 206,
+          "start": 183.3,
+          "headers": 186.7,
+          "bytes": 16384,
+          "rustUs": 314
+        },
+        {
+          "id": 42,
+          "status": 206,
+          "start": 183.6,
+          "headers": 186.9,
+          "bytes": 16384,
+          "rustUs": 259
+        },
+        {
+          "id": 43,
+          "status": 206,
+          "start": 184.1,
+          "headers": 187.4,
+          "bytes": 16384,
+          "rustUs": 291
+        },
+        {
+          "id": 44,
+          "status": 206,
+          "start": 184.8,
+          "headers": 188,
+          "bytes": 16384,
+          "rustUs": 313
+        },
+        {
+          "id": 45,
+          "status": 206,
+          "start": 185.2,
+          "headers": 188.6,
+          "bytes": 16384,
+          "rustUs": 365
+        },
+        {
+          "id": 46,
+          "status": 206,
+          "start": 185.6,
+          "headers": 189.1,
+          "bytes": 16384,
+          "rustUs": 419
+        },
+        {
+          "id": 47,
+          "status": 206,
+          "start": 186,
+          "headers": 189.3,
+          "bytes": 16384,
+          "rustUs": 362
+        },
+        {
+          "id": 48,
+          "status": 206,
+          "start": 186.5,
+          "headers": 189.5,
+          "bytes": 16384,
+          "rustUs": 259
+        },
+        {
+          "id": 49,
+          "status": 206,
+          "start": 187,
+          "headers": 190,
+          "bytes": 16384,
+          "rustUs": 281
+        },
+        {
+          "id": 50,
+          "status": 206,
+          "start": 187.2,
+          "headers": 190.2,
+          "bytes": 16384,
+          "rustUs": 281
+        },
+        {
+          "id": 51,
+          "status": 206,
+          "start": 187.5,
+          "headers": 190.2,
+          "bytes": 16384,
+          "rustUs": 248
+        },
+        {
+          "id": 52,
+          "status": 206,
+          "start": 188.1,
+          "headers": 190.7,
+          "bytes": 16384,
+          "rustUs": 370
+        },
+        {
+          "id": 53,
+          "status": 206,
+          "start": 191.1,
+          "headers": 193,
+          "bytes": 16384,
+          "rustUs": 299
+        },
+        {
+          "id": 54,
+          "status": 206,
+          "start": 193.5,
+          "headers": 195.5,
+          "bytes": 16384,
+          "rustUs": 307
+        },
+        {
+          "id": 55,
+          "status": 206,
+          "start": 196,
+          "headers": 197.9,
+          "bytes": 16384,
+          "rustUs": 329
+        },
+        {
+          "id": 56,
+          "status": 206,
+          "start": 198.4,
+          "headers": 200.6,
+          "bytes": 16384,
+          "rustUs": 347
+        },
+        {
+          "id": 57,
+          "status": 206,
+          "start": 201.1,
+          "headers": 202.9,
+          "bytes": 16384,
+          "rustUs": 348
+        },
+        {
+          "id": 58,
+          "status": 206,
+          "start": 203.5,
+          "headers": 205.3,
+          "bytes": 16384,
+          "rustUs": 303
+        },
+        {
+          "id": 59,
+          "status": 206,
+          "start": 205.8,
+          "headers": 207.4,
+          "bytes": 16384,
+          "rustUs": 287
+        },
+        {
+          "id": 60,
+          "status": 206,
+          "start": 207.9,
+          "headers": 210,
+          "bytes": 16384,
+          "rustUs": 417
+        },
+        {
+          "id": 61,
+          "status": 206,
+          "start": 210.5,
+          "headers": 212.3,
+          "bytes": 16384,
+          "rustUs": 302
+        },
+        {
+          "id": 62,
+          "status": 206,
+          "start": 212.8,
+          "headers": 214.5,
+          "bytes": 16384,
+          "rustUs": 295
+        },
+        {
+          "id": 63,
+          "status": 206,
+          "start": 214.8,
+          "headers": 216.5,
+          "bytes": 16384,
+          "rustUs": 247
+        },
+        {
+          "id": 64,
+          "status": 206,
+          "start": 216.9,
+          "headers": 219,
+          "bytes": 16384,
+          "rustUs": 361
+        },
+        {
+          "id": 65,
+          "status": 206,
+          "start": 219.5,
+          "headers": 221.4,
+          "bytes": 16384,
+          "rustUs": 309
+        },
+        {
+          "id": 66,
+          "status": 206,
+          "start": 222.8,
+          "headers": 224.9,
+          "bytes": 16384,
+          "rustUs": 363
+        },
+        {
+          "id": 67,
+          "status": 206,
+          "start": 225.5,
+          "headers": 227.6,
+          "bytes": 16384,
+          "rustUs": 306
+        },
+        {
+          "id": 68,
+          "status": 206,
+          "start": 228.1,
+          "headers": 230,
+          "bytes": 16384,
+          "rustUs": 325
+        },
+        {
+          "id": 69,
+          "status": 206,
+          "start": 230.5,
+          "headers": 232.1,
+          "bytes": 16384,
+          "rustUs": 264
+        },
+        {
+          "id": 70,
+          "status": 206,
+          "start": 232.6,
+          "headers": 234.3,
+          "bytes": 16384,
+          "rustUs": 292
+        },
+        {
+          "id": 71,
+          "status": 206,
+          "start": 234.7,
+          "headers": 236.6,
+          "bytes": 16384,
+          "rustUs": 297
+        },
+        {
+          "id": 72,
+          "status": 206,
+          "start": 237.1,
+          "headers": 239,
+          "bytes": 16384,
+          "rustUs": 368
+        },
+        {
+          "id": 73,
+          "status": 206,
+          "start": 247.5,
+          "headers": 272.7,
+          "bytes": 16384,
+          "rustUs": 399
+        }
+      ],
+      "session": 1,
+      "open": 71.2,
+      "sourceBytes": 11417829,
+      "document": 222.4,
+      "target": 222.5,
+      "measured": 239.9,
+      "reader": 286.4,
+      "uncoveredPx": 0.02570834755897522,
+      "selectable": 286.7,
+      "first": 355.9,
+      "firstPages": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "covered": 364.7,
+      "exact": 364.7,
+      "bytes": 1456357,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 54
+        }
+      ],
+      "protocolCount": 74,
+      "rustUs": {
+        "n": 74,
+        "median": 323.5,
+        "p95": 480,
+        "max": 11239
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/14565": 1,
+        "206/16384": 72
+      },
+      "peakHeld": 262144,
+      "openLayoutMs": {
+        "n": 4,
+        "median": 0.75,
+        "p95": 4.0999999940395355,
+        "max": 4.0999999940395355
+      }
+    },
+    {
+      "scenario": "shelf",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T00:22:49.007Z",
+        "endUtc": "2026-12-17T00:22:52.170Z",
+        "busyPercent": 43.7
+      },
+      "sample": "transport/range-1200.pdf",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "shelf": {
+        "shell": 172.59999999403954,
+        "visible": 172.7000000178814,
+        "scripts": 1,
+        "jsBytes": 359392,
+        "engine": false,
+        "heap": {
+          "usedSize": 4323468,
+          "totalSize": 8126464,
+          "embedderHeapUsedSize": 11226848,
+          "backingStorageSize": 363312
+        }
+      },
+      "requests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "longTasks": [],
+      "peakSlots": 5,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 90,
+          "headers": 108.5,
+          "bytes": 262144,
+          "rustUs": 13909
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 164.9,
+          "headers": 167.6,
+          "bytes": 14565,
+          "rustUs": 458
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 168.5,
+          "headers": 170.7,
+          "bytes": 16384,
+          "rustUs": 387
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 171.8,
+          "headers": 174.5,
+          "bytes": 16384,
+          "rustUs": 431
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 175.7,
+          "headers": 178.4,
+          "bytes": 16384,
+          "rustUs": 425
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 180.7,
+          "headers": 183.5,
+          "bytes": 16384,
+          "rustUs": 514
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 180.3,
+          "headers": 184.5,
+          "bytes": 16384,
+          "rustUs": 764
+        },
+        {
+          "id": 10,
+          "status": 206,
+          "start": 181.2,
+          "headers": 184.7,
+          "bytes": 16384,
+          "rustUs": 368
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 181,
+          "headers": 185.4,
+          "bytes": 16384,
+          "rustUs": 460
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 180.9,
+          "headers": 185.4,
+          "bytes": 16384,
+          "rustUs": 536
+        },
+        {
+          "id": 9,
+          "status": 206,
+          "start": 181.1,
+          "headers": 185.6,
+          "bytes": 16384,
+          "rustUs": 486
+        },
+        {
+          "id": 11,
+          "status": 206,
+          "start": 181.3,
+          "headers": 185.8,
+          "bytes": 16384,
+          "rustUs": 266
+        },
+        {
+          "id": 12,
+          "status": 206,
+          "start": 181.4,
+          "headers": 185.9,
+          "bytes": 16384,
+          "rustUs": 279
+        },
+        {
+          "id": 13,
+          "status": 206,
+          "start": 183.9,
+          "headers": 187.7,
+          "bytes": 16384,
+          "rustUs": 576
+        },
+        {
+          "id": 14,
+          "status": 206,
+          "start": 184.9,
+          "headers": 188.4,
+          "bytes": 16384,
+          "rustUs": 574
+        },
+        {
+          "id": 16,
+          "status": 206,
+          "start": 186,
+          "headers": 188.8,
+          "bytes": 16384,
+          "rustUs": 372
+        },
+        {
+          "id": 17,
+          "status": 206,
+          "start": 186.4,
+          "headers": 189.3,
+          "bytes": 16384,
+          "rustUs": 337
+        },
+        {
+          "id": 18,
+          "status": 206,
+          "start": 186.8,
+          "headers": 189.9,
+          "bytes": 16384,
+          "rustUs": 377
+        },
+        {
+          "id": 19,
+          "status": 206,
+          "start": 186.9,
+          "headers": 190.5,
+          "bytes": 16384,
+          "rustUs": 400
+        },
+        {
+          "id": 20,
+          "status": 206,
+          "start": 187.1,
+          "headers": 191.2,
+          "bytes": 16384,
+          "rustUs": 329
+        },
+        {
+          "id": 21,
+          "status": 206,
+          "start": 187.9,
+          "headers": 191.6,
+          "bytes": 16384,
+          "rustUs": 349
+        },
+        {
+          "id": 22,
+          "status": 206,
+          "start": 188.6,
+          "headers": 192.1,
+          "bytes": 16384,
+          "rustUs": 348
+        },
+        {
+          "id": 23,
+          "status": 206,
+          "start": 189.1,
+          "headers": 192.7,
+          "bytes": 16384,
+          "rustUs": 450
+        },
+        {
+          "id": 24,
+          "status": 206,
+          "start": 189.5,
+          "headers": 193.2,
+          "bytes": 16384,
+          "rustUs": 383
+        },
+        {
+          "id": 25,
+          "status": 206,
+          "start": 190.1,
+          "headers": 193.7,
+          "bytes": 16384,
+          "rustUs": 321
+        },
+        {
+          "id": 26,
+          "status": 206,
+          "start": 190.8,
+          "headers": 194.6,
+          "bytes": 16384,
+          "rustUs": 652
+        },
+        {
+          "id": 27,
+          "status": 206,
+          "start": 191.4,
+          "headers": 195.2,
+          "bytes": 16384,
+          "rustUs": 376
+        },
+        {
+          "id": 28,
+          "status": 206,
+          "start": 191.8,
+          "headers": 195.8,
+          "bytes": 16384,
+          "rustUs": 525
+        },
+        {
+          "id": 29,
+          "status": 206,
+          "start": 192.2,
+          "headers": 196.2,
+          "bytes": 16384,
+          "rustUs": 358
+        },
+        {
+          "id": 30,
+          "status": 206,
+          "start": 192.9,
+          "headers": 196.6,
+          "bytes": 16384,
+          "rustUs": 283
+        },
+        {
+          "id": 31,
+          "status": 206,
+          "start": 193.5,
+          "headers": 197.5,
+          "bytes": 16384,
+          "rustUs": 509
+        },
+        {
+          "id": 32,
+          "status": 206,
+          "start": 194,
+          "headers": 198.2,
+          "bytes": 16384,
+          "rustUs": 388
+        },
+        {
+          "id": 33,
+          "status": 206,
+          "start": 194.9,
+          "headers": 198.6,
+          "bytes": 16384,
+          "rustUs": 474
+        },
+        {
+          "id": 15,
+          "status": 206,
+          "start": 185.2,
+          "headers": 199.1,
+          "bytes": 16384,
+          "rustUs": 11133
+        },
+        {
+          "id": 34,
+          "status": 206,
+          "start": 195.4,
+          "headers": 199.3,
+          "bytes": 16384,
+          "rustUs": 342
+        },
+        {
+          "id": 35,
+          "status": 206,
+          "start": 196,
+          "headers": 200.1,
+          "bytes": 16384,
+          "rustUs": 370
+        },
+        {
+          "id": 36,
+          "status": 206,
+          "start": 196.4,
+          "headers": 200.2,
+          "bytes": 16384,
+          "rustUs": 377
+        },
+        {
+          "id": 37,
+          "status": 206,
+          "start": 196.9,
+          "headers": 200.9,
+          "bytes": 16384,
+          "rustUs": 354
+        },
+        {
+          "id": 38,
+          "status": 206,
+          "start": 197.7,
+          "headers": 201.8,
+          "bytes": 16384,
+          "rustUs": 348
+        },
+        {
+          "id": 39,
+          "status": 206,
+          "start": 198.3,
+          "headers": 202.2,
+          "bytes": 16384,
+          "rustUs": 342
+        },
+        {
+          "id": 40,
+          "status": 206,
+          "start": 198.8,
+          "headers": 202.3,
+          "bytes": 16384,
+          "rustUs": 347
+        },
+        {
+          "id": 41,
+          "status": 206,
+          "start": 199.5,
+          "headers": 202.9,
+          "bytes": 16384,
+          "rustUs": 334
+        },
+        {
+          "id": 42,
+          "status": 206,
+          "start": 199.8,
+          "headers": 203.3,
+          "bytes": 16384,
+          "rustUs": 345
+        },
+        {
+          "id": 43,
+          "status": 206,
+          "start": 200.3,
+          "headers": 204,
+          "bytes": 16384,
+          "rustUs": 422
+        },
+        {
+          "id": 44,
+          "status": 206,
+          "start": 200.6,
+          "headers": 204.4,
+          "bytes": 16384,
+          "rustUs": 368
+        },
+        {
+          "id": 45,
+          "status": 206,
+          "start": 201,
+          "headers": 205.2,
+          "bytes": 16384,
+          "rustUs": 456
+        },
+        {
+          "id": 46,
+          "status": 206,
+          "start": 202,
+          "headers": 205.7,
+          "bytes": 16384,
+          "rustUs": 366
+        },
+        {
+          "id": 47,
+          "status": 206,
+          "start": 202.6,
+          "headers": 206.2,
+          "bytes": 16384,
+          "rustUs": 529
+        },
+        {
+          "id": 48,
+          "status": 206,
+          "start": 202.8,
+          "headers": 206.5,
+          "bytes": 16384,
+          "rustUs": 425
+        },
+        {
+          "id": 50,
+          "status": 206,
+          "start": 203.6,
+          "headers": 207,
+          "bytes": 16384,
+          "rustUs": 349
+        },
+        {
+          "id": 49,
+          "status": 206,
+          "start": 203,
+          "headers": 207.5,
+          "bytes": 16384,
+          "rustUs": 558
+        },
+        {
+          "id": 51,
+          "status": 206,
+          "start": 204.2,
+          "headers": 207.7,
+          "bytes": 16384,
+          "rustUs": 383
+        },
+        {
+          "id": 52,
+          "status": 206,
+          "start": 204.6,
+          "headers": 208,
+          "bytes": 16384,
+          "rustUs": 378
+        },
+        {
+          "id": 53,
+          "status": 206,
+          "start": 208.7,
+          "headers": 211.1,
+          "bytes": 16384,
+          "rustUs": 391
+        },
+        {
+          "id": 54,
+          "status": 206,
+          "start": 211.7,
+          "headers": 214,
+          "bytes": 16384,
+          "rustUs": 391
+        },
+        {
+          "id": 55,
+          "status": 206,
+          "start": 214.8,
+          "headers": 216.9,
+          "bytes": 16384,
+          "rustUs": 353
+        },
+        {
+          "id": 56,
+          "status": 206,
+          "start": 217.3,
+          "headers": 219.6,
+          "bytes": 16384,
+          "rustUs": 461
+        },
+        {
+          "id": 57,
+          "status": 206,
+          "start": 220.1,
+          "headers": 222.2,
+          "bytes": 16384,
+          "rustUs": 374
+        },
+        {
+          "id": 58,
+          "status": 206,
+          "start": 222.7,
+          "headers": 224.5,
+          "bytes": 16384,
+          "rustUs": 353
+        },
+        {
+          "id": 59,
+          "status": 206,
+          "start": 224.9,
+          "headers": 226.8,
+          "bytes": 16384,
+          "rustUs": 322
+        },
+        {
+          "id": 60,
+          "status": 206,
+          "start": 227.3,
+          "headers": 229.3,
+          "bytes": 16384,
+          "rustUs": 382
+        },
+        {
+          "id": 61,
+          "status": 206,
+          "start": 229.9,
+          "headers": 231.8,
+          "bytes": 16384,
+          "rustUs": 362
+        },
+        {
+          "id": 62,
+          "status": 206,
+          "start": 232.3,
+          "headers": 234.1,
+          "bytes": 16384,
+          "rustUs": 337
+        },
+        {
+          "id": 63,
+          "status": 206,
+          "start": 234.5,
+          "headers": 236.1,
+          "bytes": 16384,
+          "rustUs": 290
+        },
+        {
+          "id": 64,
+          "status": 206,
+          "start": 236.7,
+          "headers": 238.8,
+          "bytes": 16384,
+          "rustUs": 356
+        },
+        {
+          "id": 65,
+          "status": 206,
+          "start": 239.4,
+          "headers": 241.5,
+          "bytes": 16384,
+          "rustUs": 345
+        },
+        {
+          "id": 66,
+          "status": 206,
+          "start": 243.2,
+          "headers": 245.4,
+          "bytes": 16384,
+          "rustUs": 455
+        },
+        {
+          "id": 67,
+          "status": 206,
+          "start": 246.1,
+          "headers": 248.8,
+          "bytes": 16384,
+          "rustUs": 457
+        },
+        {
+          "id": 68,
+          "status": 206,
+          "start": 249.6,
+          "headers": 251.9,
+          "bytes": 16384,
+          "rustUs": 400
+        },
+        {
+          "id": 69,
+          "status": 206,
+          "start": 252.6,
+          "headers": 255.1,
+          "bytes": 16384,
+          "rustUs": 403
+        },
+        {
+          "id": 70,
+          "status": 206,
+          "start": 255.7,
+          "headers": 257.9,
+          "bytes": 16384,
+          "rustUs": 385
+        },
+        {
+          "id": 71,
+          "status": 206,
+          "start": 258.5,
+          "headers": 260.7,
+          "bytes": 16384,
+          "rustUs": 348
+        },
+        {
+          "id": 72,
+          "status": 206,
+          "start": 261.3,
+          "headers": 263.5,
+          "bytes": 16384,
+          "rustUs": 422
+        },
+        {
+          "id": 73,
+          "status": 206,
+          "start": 274.6,
+          "headers": 317.9,
+          "bytes": 16384,
+          "rustUs": 454
+        }
+      ],
+      "session": 1,
+      "open": 63.8,
+      "sourceBytes": 11417829,
+      "document": 242.7,
+      "target": 242.8,
+      "measured": 264.7,
+      "reader": 333.6,
+      "uncoveredPx": 0.02570834755897522,
+      "selectable": 334.2,
+      "first": 359.7,
+      "firstPages": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "covered": 405.3,
+      "exact": 405.3,
+      "bytes": 1456357,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 63
+        }
+      ],
+      "protocolCount": 74,
+      "rustUs": {
+        "n": 74,
+        "median": 382.5,
+        "p95": 652,
+        "max": 13909
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/14565": 1,
+        "206/16384": 72
+      },
+      "peakHeld": 262144,
+      "openLayoutMs": {
+        "n": 4,
+        "median": 0.75,
+        "p95": 5.699999988079071,
+        "max": 5.699999988079071
+      }
+    },
+    {
+      "scenario": "shelf",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T00:22:52.190Z",
+        "endUtc": "2026-12-17T00:22:55.201Z",
+        "busyPercent": 42
+      },
+      "sample": "transport/range-1200.pdf",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "shelf": {
+        "shell": 154,
+        "visible": 154.09999999403954,
+        "scripts": 1,
+        "jsBytes": 359392,
+        "engine": false,
+        "heap": {
+          "usedSize": 4239140,
+          "totalSize": 7864320,
+          "embedderHeapUsedSize": 10462592,
+          "backingStorageSize": 363282
+        }
+      },
+      "requests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "longTasks": [
+        73
+      ],
+      "peakSlots": 5,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 90.1,
+          "headers": 104.3,
+          "bytes": 262144,
+          "rustUs": 9693
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 160.3,
+          "headers": 163.3,
+          "bytes": 14565,
+          "rustUs": 590
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 164.9,
+          "headers": 168.7,
+          "bytes": 16384,
+          "rustUs": 708
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 170.4,
+          "headers": 174.1,
+          "bytes": 16384,
+          "rustUs": 582
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 176,
+          "headers": 179,
+          "bytes": 16384,
+          "rustUs": 484
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 182.2,
+          "headers": 185.4,
+          "bytes": 16384,
+          "rustUs": 443
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 182,
+          "headers": 186.5,
+          "bytes": 16384,
+          "rustUs": 795
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 182.3,
+          "headers": 186.7,
+          "bytes": 16384,
+          "rustUs": 531
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 182.5,
+          "headers": 186.9,
+          "bytes": 16384,
+          "rustUs": 518
+        },
+        {
+          "id": 10,
+          "status": 206,
+          "start": 182.8,
+          "headers": 187,
+          "bytes": 16384,
+          "rustUs": 489
+        },
+        {
+          "id": 9,
+          "status": 206,
+          "start": 182.6,
+          "headers": 187.5,
+          "bytes": 16384,
+          "rustUs": 489
+        },
+        {
+          "id": 11,
+          "status": 206,
+          "start": 182.8,
+          "headers": 187.9,
+          "bytes": 16384,
+          "rustUs": 323
+        },
+        {
+          "id": 12,
+          "status": 206,
+          "start": 182.8,
+          "headers": 188.2,
+          "bytes": 16384,
+          "rustUs": 1080
+        },
+        {
+          "id": 13,
+          "status": 206,
+          "start": 186.1,
+          "headers": 190.2,
+          "bytes": 16384,
+          "rustUs": 550
+        },
+        {
+          "id": 14,
+          "status": 206,
+          "start": 187.1,
+          "headers": 190.7,
+          "bytes": 16384,
+          "rustUs": 484
+        },
+        {
+          "id": 15,
+          "status": 206,
+          "start": 187.2,
+          "headers": 191,
+          "bytes": 16384,
+          "rustUs": 391
+        },
+        {
+          "id": 16,
+          "status": 206,
+          "start": 187.7,
+          "headers": 191.3,
+          "bytes": 16384,
+          "rustUs": 405
+        },
+        {
+          "id": 17,
+          "status": 206,
+          "start": 187.8,
+          "headers": 191.5,
+          "bytes": 16384,
+          "rustUs": 392
+        },
+        {
+          "id": 18,
+          "status": 206,
+          "start": 188.3,
+          "headers": 192.4,
+          "bytes": 16384,
+          "rustUs": 513
+        },
+        {
+          "id": 19,
+          "status": 206,
+          "start": 188.6,
+          "headers": 192.9,
+          "bytes": 16384,
+          "rustUs": 305
+        },
+        {
+          "id": 20,
+          "status": 206,
+          "start": 188.8,
+          "headers": 193.6,
+          "bytes": 16384,
+          "rustUs": 410
+        },
+        {
+          "id": 21,
+          "status": 206,
+          "start": 190.4,
+          "headers": 195,
+          "bytes": 16384,
+          "rustUs": 384
+        },
+        {
+          "id": 22,
+          "status": 206,
+          "start": 191,
+          "headers": 196.1,
+          "bytes": 16384,
+          "rustUs": 607
+        },
+        {
+          "id": 23,
+          "status": 206,
+          "start": 191.6,
+          "headers": 197.5,
+          "bytes": 16384,
+          "rustUs": 420
+        },
+        {
+          "id": 24,
+          "status": 206,
+          "start": 191.8,
+          "headers": 198.2,
+          "bytes": 16384,
+          "rustUs": 607
+        },
+        {
+          "id": 25,
+          "status": 206,
+          "start": 192,
+          "headers": 198.7,
+          "bytes": 16384,
+          "rustUs": 434
+        },
+        {
+          "id": 26,
+          "status": 206,
+          "start": 192.6,
+          "headers": 199,
+          "bytes": 16384,
+          "rustUs": 289
+        },
+        {
+          "id": 27,
+          "status": 206,
+          "start": 193.1,
+          "headers": 199.3,
+          "bytes": 16384,
+          "rustUs": 394
+        },
+        {
+          "id": 28,
+          "status": 206,
+          "start": 193.7,
+          "headers": 199.3,
+          "bytes": 16384,
+          "rustUs": 280
+        },
+        {
+          "id": 29,
+          "status": 206,
+          "start": 195.2,
+          "headers": 200.1,
+          "bytes": 16384,
+          "rustUs": 344
+        },
+        {
+          "id": 30,
+          "status": 206,
+          "start": 196.2,
+          "headers": 200.5,
+          "bytes": 16384,
+          "rustUs": 276
+        },
+        {
+          "id": 31,
+          "status": 206,
+          "start": 197.7,
+          "headers": 201.8,
+          "bytes": 16384,
+          "rustUs": 390
+        },
+        {
+          "id": 32,
+          "status": 206,
+          "start": 198.4,
+          "headers": 202.7,
+          "bytes": 16384,
+          "rustUs": 521
+        },
+        {
+          "id": 33,
+          "status": 206,
+          "start": 198.9,
+          "headers": 203.1,
+          "bytes": 16384,
+          "rustUs": 359
+        },
+        {
+          "id": 34,
+          "status": 206,
+          "start": 199.4,
+          "headers": 203.3,
+          "bytes": 16384,
+          "rustUs": 292
+        },
+        {
+          "id": 35,
+          "status": 206,
+          "start": 199.7,
+          "headers": 203.9,
+          "bytes": 16384,
+          "rustUs": 469
+        },
+        {
+          "id": 36,
+          "status": 206,
+          "start": 199.9,
+          "headers": 204.1,
+          "bytes": 16384,
+          "rustUs": 510
+        },
+        {
+          "id": 37,
+          "status": 206,
+          "start": 200.3,
+          "headers": 204.2,
+          "bytes": 16384,
+          "rustUs": 289
+        },
+        {
+          "id": 38,
+          "status": 206,
+          "start": 200.8,
+          "headers": 204.7,
+          "bytes": 16384,
+          "rustUs": 317
+        },
+        {
+          "id": 39,
+          "status": 206,
+          "start": 202,
+          "headers": 205.2,
+          "bytes": 16384,
+          "rustUs": 367
+        },
+        {
+          "id": 40,
+          "status": 206,
+          "start": 202.9,
+          "headers": 206.2,
+          "bytes": 16384,
+          "rustUs": 362
+        },
+        {
+          "id": 41,
+          "status": 206,
+          "start": 203.5,
+          "headers": 206.4,
+          "bytes": 16384,
+          "rustUs": 252
+        },
+        {
+          "id": 42,
+          "status": 206,
+          "start": 203.6,
+          "headers": 207.2,
+          "bytes": 16384,
+          "rustUs": 362
+        },
+        {
+          "id": 43,
+          "status": 206,
+          "start": 204.1,
+          "headers": 208.3,
+          "bytes": 16384,
+          "rustUs": 300
+        },
+        {
+          "id": 44,
+          "status": 206,
+          "start": 204.5,
+          "headers": 209.1,
+          "bytes": 16384,
+          "rustUs": 313
+        },
+        {
+          "id": 45,
+          "status": 206,
+          "start": 204.6,
+          "headers": 209.7,
+          "bytes": 16384,
+          "rustUs": 321
+        },
+        {
+          "id": 47,
+          "status": 206,
+          "start": 205.3,
+          "headers": 210.3,
+          "bytes": 16384,
+          "rustUs": 444
+        },
+        {
+          "id": 46,
+          "status": 206,
+          "start": 204.9,
+          "headers": 210.7,
+          "bytes": 16384,
+          "rustUs": 636
+        },
+        {
+          "id": 48,
+          "status": 206,
+          "start": 206.5,
+          "headers": 210.8,
+          "bytes": 16384,
+          "rustUs": 391
+        },
+        {
+          "id": 49,
+          "status": 206,
+          "start": 207.2,
+          "headers": 211.2,
+          "bytes": 16384,
+          "rustUs": 765
+        },
+        {
+          "id": 50,
+          "status": 206,
+          "start": 207.6,
+          "headers": 212.3,
+          "bytes": 16384,
+          "rustUs": 539
+        },
+        {
+          "id": 51,
+          "status": 206,
+          "start": 208.6,
+          "headers": 212.7,
+          "bytes": 16384,
+          "rustUs": 309
+        },
+        {
+          "id": 52,
+          "status": 206,
+          "start": 209.4,
+          "headers": 213.3,
+          "bytes": 16384,
+          "rustUs": 495
+        },
+        {
+          "id": 53,
+          "status": 206,
+          "start": 213.9,
+          "headers": 216.3,
+          "bytes": 16384,
+          "rustUs": 469
+        },
+        {
+          "id": 54,
+          "status": 206,
+          "start": 217,
+          "headers": 220.7,
+          "bytes": 16384,
+          "rustUs": 399
+        },
+        {
+          "id": 55,
+          "status": 206,
+          "start": 221.5,
+          "headers": 225.5,
+          "bytes": 16384,
+          "rustUs": 456
+        },
+        {
+          "id": 56,
+          "status": 206,
+          "start": 226.2,
+          "headers": 229,
+          "bytes": 16384,
+          "rustUs": 452
+        },
+        {
+          "id": 57,
+          "status": 206,
+          "start": 229.6,
+          "headers": 232.6,
+          "bytes": 16384,
+          "rustUs": 356
+        },
+        {
+          "id": 58,
+          "status": 206,
+          "start": 233.6,
+          "headers": 237,
+          "bytes": 16384,
+          "rustUs": 442
+        },
+        {
+          "id": 59,
+          "status": 206,
+          "start": 237.7,
+          "headers": 240.2,
+          "bytes": 16384,
+          "rustUs": 349
+        },
+        {
+          "id": 60,
+          "status": 206,
+          "start": 241.2,
+          "headers": 244.7,
+          "bytes": 16384,
+          "rustUs": 618
+        },
+        {
+          "id": 61,
+          "status": 206,
+          "start": 245.9,
+          "headers": 249.4,
+          "bytes": 16384,
+          "rustUs": 465
+        },
+        {
+          "id": 62,
+          "status": 206,
+          "start": 250.2,
+          "headers": 253,
+          "bytes": 16384,
+          "rustUs": 481
+        },
+        {
+          "id": 63,
+          "status": 206,
+          "start": 253.8,
+          "headers": 257.1,
+          "bytes": 16384,
+          "rustUs": 557
+        },
+        {
+          "id": 64,
+          "status": 206,
+          "start": 257.8,
+          "headers": 260.9,
+          "bytes": 16384,
+          "rustUs": 462
+        },
+        {
+          "id": 65,
+          "status": 206,
+          "start": 261.6,
+          "headers": 264.6,
+          "bytes": 16384,
+          "rustUs": 544
+        },
+        {
+          "id": 66,
+          "status": 206,
+          "start": 266.5,
+          "headers": 271.6,
+          "bytes": 16384,
+          "rustUs": 660
+        },
+        {
+          "id": 67,
+          "status": 206,
+          "start": 272.3,
+          "headers": 274.6,
+          "bytes": 16384,
+          "rustUs": 478
+        },
+        {
+          "id": 68,
+          "status": 206,
+          "start": 275.4,
+          "headers": 278.2,
+          "bytes": 16384,
+          "rustUs": 357
+        },
+        {
+          "id": 69,
+          "status": 206,
+          "start": 278.8,
+          "headers": 281,
+          "bytes": 16384,
+          "rustUs": 317
+        },
+        {
+          "id": 70,
+          "status": 206,
+          "start": 281.7,
+          "headers": 284.1,
+          "bytes": 16384,
+          "rustUs": 375
+        },
+        {
+          "id": 71,
+          "status": 206,
+          "start": 284.8,
+          "headers": 287.3,
+          "bytes": 16384,
+          "rustUs": 398
+        },
+        {
+          "id": 72,
+          "status": 206,
+          "start": 287.9,
+          "headers": 289.7,
+          "bytes": 16384,
+          "rustUs": 342
+        },
+        {
+          "id": 73,
+          "status": 206,
+          "start": 300.9,
+          "headers": 375.2,
+          "bytes": 16384,
+          "rustUs": 543
+        }
+      ],
+      "session": 1,
+      "open": 64.4,
+      "sourceBytes": 11417829,
+      "reader": 85.9,
+      "document": 265.9,
+      "target": 265.9,
+      "measured": 290.8,
+      "uncoveredPx": 0.02570834755897522,
+      "selectable": 392,
+      "first": 455.2,
+      "firstPages": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "covered": 497.1,
+      "exact": 497.1,
+      "bytes": 1456357,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 52
+        }
+      ],
+      "protocolCount": 74,
+      "rustUs": {
+        "n": 74,
+        "median": 442.5,
+        "p95": 765,
+        "max": 9693
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/14565": 1,
+        "206/16384": 72
+      },
+      "peakHeld": 262144,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 1.2,
+        "p95": 4.9000000059604645,
+        "max": 4.9000000059604645
+      }
+    },
+    {
+      "scenario": "shelf",
+      "variant": "A",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T00:22:55.227Z",
+        "endUtc": "2026-12-17T00:22:58.148Z",
+        "busyPercent": 42.4
+      },
+      "sample": "transport/range-1200.pdf",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "shelf": {
+        "shell": 161.7999999821186,
+        "visible": 162,
+        "scripts": 1,
+        "jsBytes": 824523,
+        "engine": false,
+        "heap": {
+          "usedSize": 5627676,
+          "totalSize": 9175040,
+          "embedderHeapUsedSize": 10718000,
+          "backingStorageSize": 827949
+        }
+      },
+      "requests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "longTasks": [
+        78
+      ],
+      "peakSlots": 5,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 79.1,
+          "headers": 95.6,
+          "bytes": 262144,
+          "rustUs": 11612
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 148.3,
+          "headers": 151,
+          "bytes": 14565,
+          "rustUs": 362
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 152,
+          "headers": 154.2,
+          "bytes": 16384,
+          "rustUs": 333
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 155.2,
+          "headers": 157.3,
+          "bytes": 16384,
+          "rustUs": 312
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 158.4,
+          "headers": 161,
+          "bytes": 16384,
+          "rustUs": 438
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 163.8,
+          "headers": 170.1,
+          "bytes": 16384,
+          "rustUs": 621
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 164.1,
+          "headers": 171.8,
+          "bytes": 16384,
+          "rustUs": 1471
+        },
+        {
+          "id": 10,
+          "status": 206,
+          "start": 164.5,
+          "headers": 173.5,
+          "bytes": 16384,
+          "rustUs": 627
+        },
+        {
+          "id": 9,
+          "status": 206,
+          "start": 164.4,
+          "headers": 173.8,
+          "bytes": 16384,
+          "rustUs": 704
+        },
+        {
+          "id": 11,
+          "status": 206,
+          "start": 164.6,
+          "headers": 174.3,
+          "bytes": 16384,
+          "rustUs": 322
+        },
+        {
+          "id": 12,
+          "status": 206,
+          "start": 164.7,
+          "headers": 175,
+          "bytes": 16384,
+          "rustUs": 1062
+        },
+        {
+          "id": 13,
+          "status": 206,
+          "start": 170.3,
+          "headers": 176.6,
+          "bytes": 16384,
+          "rustUs": 538
+        },
+        {
+          "id": 14,
+          "status": 206,
+          "start": 172.1,
+          "headers": 177.7,
+          "bytes": 16384,
+          "rustUs": 762
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 163.5,
+          "headers": 178.2,
+          "bytes": 16384,
+          "rustUs": 9339
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 164.2,
+          "headers": 178.9,
+          "bytes": 16384,
+          "rustUs": 10206
+        },
+        {
+          "id": 15,
+          "status": 206,
+          "start": 173.9,
+          "headers": 179.1,
+          "bytes": 16384,
+          "rustUs": 448
+        },
+        {
+          "id": 16,
+          "status": 206,
+          "start": 174.4,
+          "headers": 179.7,
+          "bytes": 16384,
+          "rustUs": 427
+        },
+        {
+          "id": 17,
+          "status": 206,
+          "start": 174.7,
+          "headers": 180.3,
+          "bytes": 16384,
+          "rustUs": 361
+        },
+        {
+          "id": 18,
+          "status": 206,
+          "start": 175.2,
+          "headers": 180.5,
+          "bytes": 16384,
+          "rustUs": 353
+        },
+        {
+          "id": 19,
+          "status": 206,
+          "start": 176.9,
+          "headers": 180.7,
+          "bytes": 16384,
+          "rustUs": 355
+        },
+        {
+          "id": 20,
+          "status": 206,
+          "start": 178,
+          "headers": 181.4,
+          "bytes": 16384,
+          "rustUs": 387
+        },
+        {
+          "id": 21,
+          "status": 206,
+          "start": 178.4,
+          "headers": 182.1,
+          "bytes": 16384,
+          "rustUs": 324
+        },
+        {
+          "id": 22,
+          "status": 206,
+          "start": 179.2,
+          "headers": 182.6,
+          "bytes": 16384,
+          "rustUs": 412
+        },
+        {
+          "id": 23,
+          "status": 206,
+          "start": 179.5,
+          "headers": 183.1,
+          "bytes": 16384,
+          "rustUs": 409
+        },
+        {
+          "id": 24,
+          "status": 206,
+          "start": 179.9,
+          "headers": 184,
+          "bytes": 16384,
+          "rustUs": 389
+        },
+        {
+          "id": 25,
+          "status": 206,
+          "start": 180.5,
+          "headers": 185,
+          "bytes": 16384,
+          "rustUs": 471
+        },
+        {
+          "id": 26,
+          "status": 206,
+          "start": 180.9,
+          "headers": 185.5,
+          "bytes": 16384,
+          "rustUs": 522
+        },
+        {
+          "id": 27,
+          "status": 206,
+          "start": 180.9,
+          "headers": 186.2,
+          "bytes": 16384,
+          "rustUs": 513
+        },
+        {
+          "id": 28,
+          "status": 206,
+          "start": 181.7,
+          "headers": 187.1,
+          "bytes": 16384,
+          "rustUs": 632
+        },
+        {
+          "id": 29,
+          "status": 206,
+          "start": 182.4,
+          "headers": 187.8,
+          "bytes": 16384,
+          "rustUs": 362
+        },
+        {
+          "id": 30,
+          "status": 206,
+          "start": 182.7,
+          "headers": 188.2,
+          "bytes": 16384,
+          "rustUs": 563
+        },
+        {
+          "id": 31,
+          "status": 206,
+          "start": 183.3,
+          "headers": 188.4,
+          "bytes": 16384,
+          "rustUs": 411
+        },
+        {
+          "id": 32,
+          "status": 206,
+          "start": 184.3,
+          "headers": 189.3,
+          "bytes": 16384,
+          "rustUs": 803
+        },
+        {
+          "id": 33,
+          "status": 206,
+          "start": 185.2,
+          "headers": 189.8,
+          "bytes": 16384,
+          "rustUs": 359
+        },
+        {
+          "id": 34,
+          "status": 206,
+          "start": 185.6,
+          "headers": 190.5,
+          "bytes": 16384,
+          "rustUs": 589
+        },
+        {
+          "id": 35,
+          "status": 206,
+          "start": 186.4,
+          "headers": 190.7,
+          "bytes": 16384,
+          "rustUs": 402
+        },
+        {
+          "id": 36,
+          "status": 206,
+          "start": 187.3,
+          "headers": 191.4,
+          "bytes": 16384,
+          "rustUs": 464
+        },
+        {
+          "id": 37,
+          "status": 206,
+          "start": 188.1,
+          "headers": 191.8,
+          "bytes": 16384,
+          "rustUs": 436
+        },
+        {
+          "id": 38,
+          "status": 206,
+          "start": 188.7,
+          "headers": 192.3,
+          "bytes": 16384,
+          "rustUs": 380
+        },
+        {
+          "id": 39,
+          "status": 206,
+          "start": 188.9,
+          "headers": 193.2,
+          "bytes": 16384,
+          "rustUs": 376
+        },
+        {
+          "id": 40,
+          "status": 206,
+          "start": 189.6,
+          "headers": 193.8,
+          "bytes": 16384,
+          "rustUs": 372
+        },
+        {
+          "id": 41,
+          "status": 206,
+          "start": 190.1,
+          "headers": 194.3,
+          "bytes": 16384,
+          "rustUs": 521
+        },
+        {
+          "id": 42,
+          "status": 206,
+          "start": 190.7,
+          "headers": 195.3,
+          "bytes": 16384,
+          "rustUs": 366
+        },
+        {
+          "id": 43,
+          "status": 206,
+          "start": 191,
+          "headers": 195.9,
+          "bytes": 16384,
+          "rustUs": 460
+        },
+        {
+          "id": 44,
+          "status": 206,
+          "start": 191.5,
+          "headers": 197.2,
+          "bytes": 16384,
+          "rustUs": 362
+        },
+        {
+          "id": 45,
+          "status": 206,
+          "start": 192,
+          "headers": 197.5,
+          "bytes": 16384,
+          "rustUs": 438
+        },
+        {
+          "id": 46,
+          "status": 206,
+          "start": 192.6,
+          "headers": 198.6,
+          "bytes": 16384,
+          "rustUs": 327
+        },
+        {
+          "id": 47,
+          "status": 206,
+          "start": 193.4,
+          "headers": 199.6,
+          "bytes": 16384,
+          "rustUs": 814
+        },
+        {
+          "id": 48,
+          "status": 206,
+          "start": 193.9,
+          "headers": 200.1,
+          "bytes": 16384,
+          "rustUs": 1245
+        },
+        {
+          "id": 49,
+          "status": 206,
+          "start": 194.5,
+          "headers": 200.9,
+          "bytes": 16384,
+          "rustUs": 616
+        },
+        {
+          "id": 50,
+          "status": 206,
+          "start": 195.4,
+          "headers": 201.8,
+          "bytes": 16384,
+          "rustUs": 519
+        },
+        {
+          "id": 51,
+          "status": 206,
+          "start": 196.2,
+          "headers": 202.4,
+          "bytes": 16384,
+          "rustUs": 543
+        },
+        {
+          "id": 52,
+          "status": 206,
+          "start": 197.6,
+          "headers": 202.9,
+          "bytes": 16384,
+          "rustUs": 845
+        },
+        {
+          "id": 53,
+          "status": 206,
+          "start": 203.7,
+          "headers": 207.4,
+          "bytes": 16384,
+          "rustUs": 608
+        },
+        {
+          "id": 54,
+          "status": 206,
+          "start": 208.6,
+          "headers": 210.9,
+          "bytes": 16384,
+          "rustUs": 473
+        },
+        {
+          "id": 55,
+          "status": 206,
+          "start": 211.5,
+          "headers": 213.9,
+          "bytes": 16384,
+          "rustUs": 361
+        },
+        {
+          "id": 56,
+          "status": 206,
+          "start": 214.6,
+          "headers": 216.5,
+          "bytes": 16384,
+          "rustUs": 316
+        },
+        {
+          "id": 57,
+          "status": 206,
+          "start": 217,
+          "headers": 218.7,
+          "bytes": 16384,
+          "rustUs": 284
+        },
+        {
+          "id": 58,
+          "status": 206,
+          "start": 219.2,
+          "headers": 221.1,
+          "bytes": 16384,
+          "rustUs": 368
+        },
+        {
+          "id": 59,
+          "status": 206,
+          "start": 221.8,
+          "headers": 223.8,
+          "bytes": 16384,
+          "rustUs": 344
+        },
+        {
+          "id": 60,
+          "status": 206,
+          "start": 224.5,
+          "headers": 226.5,
+          "bytes": 16384,
+          "rustUs": 360
+        },
+        {
+          "id": 61,
+          "status": 206,
+          "start": 227.2,
+          "headers": 229.4,
+          "bytes": 16384,
+          "rustUs": 439
+        },
+        {
+          "id": 62,
+          "status": 206,
+          "start": 230,
+          "headers": 232.7,
+          "bytes": 16384,
+          "rustUs": 609
+        },
+        {
+          "id": 63,
+          "status": 206,
+          "start": 233.2,
+          "headers": 235.5,
+          "bytes": 16384,
+          "rustUs": 341
+        },
+        {
+          "id": 64,
+          "status": 206,
+          "start": 236.6,
+          "headers": 239.2,
+          "bytes": 16384,
+          "rustUs": 483
+        },
+        {
+          "id": 65,
+          "status": 206,
+          "start": 239.9,
+          "headers": 242.3,
+          "bytes": 16384,
+          "rustUs": 385
+        },
+        {
+          "id": 66,
+          "status": 206,
+          "start": 244.2,
+          "headers": 246.8,
+          "bytes": 16384,
+          "rustUs": 402
+        },
+        {
+          "id": 67,
+          "status": 206,
+          "start": 247.3,
+          "headers": 249.8,
+          "bytes": 16384,
+          "rustUs": 457
+        },
+        {
+          "id": 68,
+          "status": 206,
+          "start": 250.5,
+          "headers": 252.8,
+          "bytes": 16384,
+          "rustUs": 478
+        },
+        {
+          "id": 69,
+          "status": 206,
+          "start": 253.4,
+          "headers": 256.3,
+          "bytes": 16384,
+          "rustUs": 413
+        },
+        {
+          "id": 70,
+          "status": 206,
+          "start": 257.1,
+          "headers": 259,
+          "bytes": 16384,
+          "rustUs": 369
+        },
+        {
+          "id": 71,
+          "status": 206,
+          "start": 260,
+          "headers": 263,
+          "bytes": 16384,
+          "rustUs": 372
+        },
+        {
+          "id": 72,
+          "status": 206,
+          "start": 263.8,
+          "headers": 266,
+          "bytes": 16384,
+          "rustUs": 358
+        },
+        {
+          "id": 73,
+          "status": 206,
+          "start": 276.5,
+          "headers": 356.8,
+          "bytes": 16384,
+          "rustUs": 410
+        }
+      ],
+      "session": 1,
+      "open": 69,
+      "reader": 73.2,
+      "sourceBytes": 11417829,
+      "document": 243.7,
+      "target": 243.8,
+      "measured": 267.1,
+      "uncoveredPx": 0.02570834755897522,
+      "selectable": 377.1,
+      "first": 444.6,
+      "firstPages": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "covered": 477.5,
+      "exact": 477.5,
+      "bytes": 1456357,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 61
+        }
+      ],
+      "protocolCount": 74,
+      "rustUs": {
+        "n": 74,
+        "median": 431.5,
+        "p95": 1471,
+        "max": 11612
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/14565": 1,
+        "206/16384": 72
+      },
+      "peakHeld": 262144,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 1.1,
+        "p95": 5.0999999940395355,
+        "max": 5.0999999940395355
+      }
+    },
+    {
+      "scenario": "shelf",
+      "variant": "A",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T00:22:58.168Z",
+        "endUtc": "2026-12-17T00:23:01.068Z",
+        "busyPercent": 40.8
+      },
+      "sample": "transport/range-1200.pdf",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "shelf": {
+        "shell": 179,
+        "visible": 179,
+        "scripts": 1,
+        "jsBytes": 824523,
+        "engine": false,
+        "heap": {
+          "usedSize": 5561372,
+          "totalSize": 9437184,
+          "embedderHeapUsedSize": 10590456,
+          "backingStorageSize": 827935
+        }
+      },
+      "requests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "longTasks": [
+        51
+      ],
+      "peakSlots": 5,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 103.4,
+          "headers": 121.6,
+          "bytes": 262144,
+          "rustUs": 12482
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 192.7,
+          "headers": 195.3,
+          "bytes": 14565,
+          "rustUs": 374
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 197.5,
+          "headers": 201.5,
+          "bytes": 16384,
+          "rustUs": 437
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 202.8,
+          "headers": 205.6,
+          "bytes": 16384,
+          "rustUs": 352
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 206.9,
+          "headers": 209.9,
+          "bytes": 16384,
+          "rustUs": 429
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 213.6,
+          "headers": 216.5,
+          "bytes": 16384,
+          "rustUs": 390
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 213.9,
+          "headers": 217.2,
+          "bytes": 16384,
+          "rustUs": 445
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 214.1,
+          "headers": 217.4,
+          "bytes": 16384,
+          "rustUs": 281
+        },
+        {
+          "id": 9,
+          "status": 206,
+          "start": 214.2,
+          "headers": 218,
+          "bytes": 16384,
+          "rustUs": 344
+        },
+        {
+          "id": 10,
+          "status": 206,
+          "start": 214.4,
+          "headers": 218.3,
+          "bytes": 16384,
+          "rustUs": 230
+        },
+        {
+          "id": 11,
+          "status": 206,
+          "start": 214.4,
+          "headers": 218.4,
+          "bytes": 16384,
+          "rustUs": 329
+        },
+        {
+          "id": 12,
+          "status": 206,
+          "start": 214.6,
+          "headers": 218.7,
+          "bytes": 16384,
+          "rustUs": 363
+        },
+        {
+          "id": 13,
+          "status": 206,
+          "start": 217.5,
+          "headers": 220,
+          "bytes": 16384,
+          "rustUs": 477
+        },
+        {
+          "id": 14,
+          "status": 206,
+          "start": 218.1,
+          "headers": 220.5,
+          "bytes": 16384,
+          "rustUs": 248
+        },
+        {
+          "id": 15,
+          "status": 206,
+          "start": 218.4,
+          "headers": 220.9,
+          "bytes": 16384,
+          "rustUs": 267
+        },
+        {
+          "id": 16,
+          "status": 206,
+          "start": 219.1,
+          "headers": 221.5,
+          "bytes": 16384,
+          "rustUs": 408
+        },
+        {
+          "id": 17,
+          "status": 206,
+          "start": 219.3,
+          "headers": 222,
+          "bytes": 16384,
+          "rustUs": 268
+        },
+        {
+          "id": 18,
+          "status": 206,
+          "start": 219.4,
+          "headers": 222.9,
+          "bytes": 16384,
+          "rustUs": 440
+        },
+        {
+          "id": 19,
+          "status": 206,
+          "start": 219.5,
+          "headers": 223.7,
+          "bytes": 16384,
+          "rustUs": 345
+        },
+        {
+          "id": 20,
+          "status": 206,
+          "start": 220.2,
+          "headers": 223.9,
+          "bytes": 16384,
+          "rustUs": 393
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 213.9,
+          "headers": 224.5,
+          "bytes": 16384,
+          "rustUs": 7871
+        },
+        {
+          "id": 21,
+          "status": 206,
+          "start": 220.7,
+          "headers": 224.9,
+          "bytes": 16384,
+          "rustUs": 593
+        },
+        {
+          "id": 22,
+          "status": 206,
+          "start": 221,
+          "headers": 225.2,
+          "bytes": 16384,
+          "rustUs": 281
+        },
+        {
+          "id": 23,
+          "status": 206,
+          "start": 221.7,
+          "headers": 225.5,
+          "bytes": 16384,
+          "rustUs": 280
+        },
+        {
+          "id": 24,
+          "status": 206,
+          "start": 222.2,
+          "headers": 226.3,
+          "bytes": 16384,
+          "rustUs": 715
+        },
+        {
+          "id": 25,
+          "status": 206,
+          "start": 223.1,
+          "headers": 227.1,
+          "bytes": 16384,
+          "rustUs": 507
+        },
+        {
+          "id": 26,
+          "status": 206,
+          "start": 224,
+          "headers": 227.9,
+          "bytes": 16384,
+          "rustUs": 333
+        },
+        {
+          "id": 27,
+          "status": 206,
+          "start": 224.5,
+          "headers": 229.3,
+          "bytes": 16384,
+          "rustUs": 442
+        },
+        {
+          "id": 28,
+          "status": 206,
+          "start": 225,
+          "headers": 229.9,
+          "bytes": 16384,
+          "rustUs": 351
+        },
+        {
+          "id": 29,
+          "status": 206,
+          "start": 225.7,
+          "headers": 230,
+          "bytes": 16384,
+          "rustUs": 297
+        },
+        {
+          "id": 30,
+          "status": 206,
+          "start": 226,
+          "headers": 230.6,
+          "bytes": 16384,
+          "rustUs": 384
+        },
+        {
+          "id": 31,
+          "status": 206,
+          "start": 226.1,
+          "headers": 230.8,
+          "bytes": 16384,
+          "rustUs": 316
+        },
+        {
+          "id": 32,
+          "status": 206,
+          "start": 226.6,
+          "headers": 231.5,
+          "bytes": 16384,
+          "rustUs": 405
+        },
+        {
+          "id": 33,
+          "status": 206,
+          "start": 227.4,
+          "headers": 231.7,
+          "bytes": 16384,
+          "rustUs": 321
+        },
+        {
+          "id": 34,
+          "status": 206,
+          "start": 228.1,
+          "headers": 232.2,
+          "bytes": 16384,
+          "rustUs": 533
+        },
+        {
+          "id": 35,
+          "status": 206,
+          "start": 229.6,
+          "headers": 233,
+          "bytes": 16384,
+          "rustUs": 485
+        },
+        {
+          "id": 36,
+          "status": 206,
+          "start": 230.3,
+          "headers": 233.7,
+          "bytes": 16384,
+          "rustUs": 453
+        },
+        {
+          "id": 38,
+          "status": 206,
+          "start": 231,
+          "headers": 234.2,
+          "bytes": 16384,
+          "rustUs": 495
+        },
+        {
+          "id": 37,
+          "status": 206,
+          "start": 230.5,
+          "headers": 234.8,
+          "bytes": 16384,
+          "rustUs": 602
+        },
+        {
+          "id": 39,
+          "status": 206,
+          "start": 231.2,
+          "headers": 235.5,
+          "bytes": 16384,
+          "rustUs": 421
+        },
+        {
+          "id": 41,
+          "status": 206,
+          "start": 232,
+          "headers": 235.9,
+          "bytes": 16384,
+          "rustUs": 297
+        },
+        {
+          "id": 40,
+          "status": 206,
+          "start": 231.9,
+          "headers": 236.2,
+          "bytes": 16384,
+          "rustUs": 392
+        },
+        {
+          "id": 42,
+          "status": 206,
+          "start": 232.4,
+          "headers": 236.7,
+          "bytes": 16384,
+          "rustUs": 529
+        },
+        {
+          "id": 43,
+          "status": 206,
+          "start": 233.2,
+          "headers": 236.9,
+          "bytes": 16384,
+          "rustUs": 341
+        },
+        {
+          "id": 44,
+          "status": 206,
+          "start": 233.8,
+          "headers": 237.2,
+          "bytes": 16384,
+          "rustUs": 416
+        },
+        {
+          "id": 45,
+          "status": 206,
+          "start": 234.4,
+          "headers": 237.6,
+          "bytes": 16384,
+          "rustUs": 296
+        },
+        {
+          "id": 46,
+          "status": 206,
+          "start": 234.9,
+          "headers": 238,
+          "bytes": 16384,
+          "rustUs": 283
+        },
+        {
+          "id": 47,
+          "status": 206,
+          "start": 235.6,
+          "headers": 238.6,
+          "bytes": 16384,
+          "rustUs": 292
+        },
+        {
+          "id": 48,
+          "status": 206,
+          "start": 236,
+          "headers": 238.9,
+          "bytes": 16384,
+          "rustUs": 313
+        },
+        {
+          "id": 49,
+          "status": 206,
+          "start": 236.3,
+          "headers": 239.2,
+          "bytes": 16384,
+          "rustUs": 368
+        },
+        {
+          "id": 50,
+          "status": 206,
+          "start": 236.7,
+          "headers": 239.7,
+          "bytes": 16384,
+          "rustUs": 224
+        },
+        {
+          "id": 51,
+          "status": 206,
+          "start": 237,
+          "headers": 239.8,
+          "bytes": 16384,
+          "rustUs": 278
+        },
+        {
+          "id": 52,
+          "status": 206,
+          "start": 237.4,
+          "headers": 240.2,
+          "bytes": 16384,
+          "rustUs": 378
+        },
+        {
+          "id": 53,
+          "status": 206,
+          "start": 240.7,
+          "headers": 242.7,
+          "bytes": 16384,
+          "rustUs": 341
+        },
+        {
+          "id": 54,
+          "status": 206,
+          "start": 243.3,
+          "headers": 245.6,
+          "bytes": 16384,
+          "rustUs": 355
+        },
+        {
+          "id": 55,
+          "status": 206,
+          "start": 246.1,
+          "headers": 248.3,
+          "bytes": 16384,
+          "rustUs": 328
+        },
+        {
+          "id": 56,
+          "status": 206,
+          "start": 248.9,
+          "headers": 250.9,
+          "bytes": 16384,
+          "rustUs": 308
+        },
+        {
+          "id": 57,
+          "status": 206,
+          "start": 251.3,
+          "headers": 253.3,
+          "bytes": 16384,
+          "rustUs": 383
+        },
+        {
+          "id": 58,
+          "status": 206,
+          "start": 253.9,
+          "headers": 256.4,
+          "bytes": 16384,
+          "rustUs": 324
+        },
+        {
+          "id": 59,
+          "status": 206,
+          "start": 256.9,
+          "headers": 259,
+          "bytes": 16384,
+          "rustUs": 307
+        },
+        {
+          "id": 60,
+          "status": 206,
+          "start": 259.5,
+          "headers": 261.5,
+          "bytes": 16384,
+          "rustUs": 290
+        },
+        {
+          "id": 61,
+          "status": 206,
+          "start": 262,
+          "headers": 263.8,
+          "bytes": 16384,
+          "rustUs": 352
+        },
+        {
+          "id": 62,
+          "status": 206,
+          "start": 264.4,
+          "headers": 266.3,
+          "bytes": 16384,
+          "rustUs": 357
+        },
+        {
+          "id": 63,
+          "status": 206,
+          "start": 266.9,
+          "headers": 269,
+          "bytes": 16384,
+          "rustUs": 312
+        },
+        {
+          "id": 64,
+          "status": 206,
+          "start": 269.6,
+          "headers": 271.4,
+          "bytes": 16384,
+          "rustUs": 303
+        },
+        {
+          "id": 65,
+          "status": 206,
+          "start": 271.7,
+          "headers": 273.5,
+          "bytes": 16384,
+          "rustUs": 279
+        },
+        {
+          "id": 66,
+          "status": 206,
+          "start": 275.2,
+          "headers": 277.1,
+          "bytes": 16384,
+          "rustUs": 411
+        },
+        {
+          "id": 67,
+          "status": 206,
+          "start": 277.6,
+          "headers": 279.3,
+          "bytes": 16384,
+          "rustUs": 264
+        },
+        {
+          "id": 68,
+          "status": 206,
+          "start": 279.8,
+          "headers": 281.6,
+          "bytes": 16384,
+          "rustUs": 305
+        },
+        {
+          "id": 69,
+          "status": 206,
+          "start": 282,
+          "headers": 283.5,
+          "bytes": 16384,
+          "rustUs": 246
+        },
+        {
+          "id": 70,
+          "status": 206,
+          "start": 283.9,
+          "headers": 285.3,
+          "bytes": 16384,
+          "rustUs": 265
+        },
+        {
+          "id": 71,
+          "status": 206,
+          "start": 285.7,
+          "headers": 287.1,
+          "bytes": 16384,
+          "rustUs": 292
+        },
+        {
+          "id": 72,
+          "status": 206,
+          "start": 287.5,
+          "headers": 288.9,
+          "bytes": 16384,
+          "rustUs": 254
+        },
+        {
+          "id": 73,
+          "status": 206,
+          "start": 297.4,
+          "headers": 350.3,
+          "bytes": 16384,
+          "rustUs": 493
+        }
+      ],
+      "session": 1,
+      "open": 97.8,
+      "sourceBytes": 11417829,
+      "document": 274.6,
+      "target": 274.6,
+      "measured": 289.8,
+      "reader": 371.6,
+      "uncoveredPx": 0.02570834755897522,
+      "selectable": 371.8,
+      "first": 395,
+      "firstPages": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "covered": 458,
+      "exact": 458,
+      "bytes": 1456357,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 53
+        }
+      ],
+      "protocolCount": 74,
+      "rustUs": {
+        "n": 74,
+        "median": 348,
+        "p95": 602,
+        "max": 12482
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/14565": 1,
+        "206/16384": 72
+      },
+      "peakHeld": 262144,
+      "openLayoutMs": {
+        "n": 4,
+        "median": 0.75,
+        "p95": 4.300000011920929,
+        "max": 4.300000011920929
+      }
+    },
+    {
+      "scenario": "shelf",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T00:23:01.091Z",
+        "endUtc": "2026-12-17T00:23:03.732Z",
+        "busyPercent": 33
+      },
+      "sample": "transport/range-1200.pdf",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "shelf": {
+        "shell": 137.30000001192093,
+        "visible": 137.40000000596046,
+        "scripts": 1,
+        "jsBytes": 359392,
+        "engine": false,
+        "heap": {
+          "usedSize": 4227180,
+          "totalSize": 7864320,
+          "embedderHeapUsedSize": 10987488,
+          "backingStorageSize": 363277
+        }
+      },
+      "requests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "longTasks": [],
+      "peakSlots": 5,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 111.7,
+          "headers": 129.7,
+          "bytes": 262144,
+          "rustUs": 13068
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 177.9,
+          "headers": 180.2,
+          "bytes": 14565,
+          "rustUs": 374
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 181.1,
+          "headers": 183.3,
+          "bytes": 16384,
+          "rustUs": 345
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 184.5,
+          "headers": 187.7,
+          "bytes": 16384,
+          "rustUs": 568
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 188.9,
+          "headers": 191.9,
+          "bytes": 16384,
+          "rustUs": 487
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 193.9,
+          "headers": 198.1,
+          "bytes": 16384,
+          "rustUs": 1069
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 194.2,
+          "headers": 199.5,
+          "bytes": 16384,
+          "rustUs": 862
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 194.3,
+          "headers": 199.8,
+          "bytes": 16384,
+          "rustUs": 717
+        },
+        {
+          "id": 12,
+          "status": 206,
+          "start": 194.8,
+          "headers": 199.9,
+          "bytes": 16384,
+          "rustUs": 482
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 194.3,
+          "headers": 200.2,
+          "bytes": 16384,
+          "rustUs": 803
+        },
+        {
+          "id": 9,
+          "status": 206,
+          "start": 194.5,
+          "headers": 200.3,
+          "bytes": 16384,
+          "rustUs": 731
+        },
+        {
+          "id": 10,
+          "status": 206,
+          "start": 194.7,
+          "headers": 200.5,
+          "bytes": 16384,
+          "rustUs": 612
+        },
+        {
+          "id": 11,
+          "status": 206,
+          "start": 194.7,
+          "headers": 200.5,
+          "bytes": 16384,
+          "rustUs": 538
+        },
+        {
+          "id": 14,
+          "status": 206,
+          "start": 199.6,
+          "headers": 203.5,
+          "bytes": 16384,
+          "rustUs": 382
+        },
+        {
+          "id": 13,
+          "status": 206,
+          "start": 198.4,
+          "headers": 203.6,
+          "bytes": 16384,
+          "rustUs": 408
+        },
+        {
+          "id": 15,
+          "status": 206,
+          "start": 200.3,
+          "headers": 203.8,
+          "bytes": 16384,
+          "rustUs": 422
+        },
+        {
+          "id": 16,
+          "status": 206,
+          "start": 200.7,
+          "headers": 204.5,
+          "bytes": 16384,
+          "rustUs": 288
+        },
+        {
+          "id": 17,
+          "status": 206,
+          "start": 201,
+          "headers": 204.7,
+          "bytes": 16384,
+          "rustUs": 221
+        },
+        {
+          "id": 18,
+          "status": 206,
+          "start": 201.1,
+          "headers": 205,
+          "bytes": 16384,
+          "rustUs": 280
+        },
+        {
+          "id": 19,
+          "status": 206,
+          "start": 201.2,
+          "headers": 205.3,
+          "bytes": 16384,
+          "rustUs": 230
+        },
+        {
+          "id": 20,
+          "status": 206,
+          "start": 201.3,
+          "headers": 205.5,
+          "bytes": 16384,
+          "rustUs": 210
+        },
+        {
+          "id": 21,
+          "status": 206,
+          "start": 204,
+          "headers": 209.3,
+          "bytes": 16384,
+          "rustUs": 435
+        },
+        {
+          "id": 22,
+          "status": 206,
+          "start": 204.3,
+          "headers": 209.5,
+          "bytes": 16384,
+          "rustUs": 413
+        },
+        {
+          "id": 23,
+          "status": 206,
+          "start": 204.5,
+          "headers": 209.9,
+          "bytes": 16384,
+          "rustUs": 421
+        },
+        {
+          "id": 24,
+          "status": 206,
+          "start": 205,
+          "headers": 210.1,
+          "bytes": 16384,
+          "rustUs": 386
+        },
+        {
+          "id": 25,
+          "status": 206,
+          "start": 205.2,
+          "headers": 210.2,
+          "bytes": 16384,
+          "rustUs": 339
+        },
+        {
+          "id": 26,
+          "status": 206,
+          "start": 205.6,
+          "headers": 210.7,
+          "bytes": 16384,
+          "rustUs": 421
+        },
+        {
+          "id": 27,
+          "status": 206,
+          "start": 205.9,
+          "headers": 211.1,
+          "bytes": 16384,
+          "rustUs": 238
+        },
+        {
+          "id": 28,
+          "status": 206,
+          "start": 206,
+          "headers": 211.8,
+          "bytes": 16384,
+          "rustUs": 273
+        },
+        {
+          "id": 29,
+          "status": 206,
+          "start": 209.6,
+          "headers": 212.1,
+          "bytes": 16384,
+          "rustUs": 328
+        },
+        {
+          "id": 30,
+          "status": 206,
+          "start": 209.9,
+          "headers": 212.4,
+          "bytes": 16384,
+          "rustUs": 244
+        },
+        {
+          "id": 31,
+          "status": 206,
+          "start": 210.4,
+          "headers": 213.2,
+          "bytes": 16384,
+          "rustUs": 351
+        },
+        {
+          "id": 32,
+          "status": 206,
+          "start": 210.5,
+          "headers": 213.5,
+          "bytes": 16384,
+          "rustUs": 463
+        },
+        {
+          "id": 33,
+          "status": 206,
+          "start": 210.6,
+          "headers": 213.8,
+          "bytes": 16384,
+          "rustUs": 295
+        },
+        {
+          "id": 34,
+          "status": 206,
+          "start": 210.8,
+          "headers": 214.2,
+          "bytes": 16384,
+          "rustUs": 214
+        },
+        {
+          "id": 35,
+          "status": 206,
+          "start": 211.2,
+          "headers": 214.7,
+          "bytes": 16384,
+          "rustUs": 300
+        },
+        {
+          "id": 36,
+          "status": 206,
+          "start": 211.9,
+          "headers": 215.3,
+          "bytes": 16384,
+          "rustUs": 291
+        },
+        {
+          "id": 37,
+          "status": 206,
+          "start": 212.3,
+          "headers": 215.5,
+          "bytes": 16384,
+          "rustUs": 298
+        },
+        {
+          "id": 38,
+          "status": 206,
+          "start": 212.6,
+          "headers": 215.8,
+          "bytes": 16384,
+          "rustUs": 209
+        },
+        {
+          "id": 39,
+          "status": 206,
+          "start": 213.2,
+          "headers": 216.2,
+          "bytes": 16384,
+          "rustUs": 331
+        },
+        {
+          "id": 40,
+          "status": 206,
+          "start": 213.7,
+          "headers": 216.6,
+          "bytes": 16384,
+          "rustUs": 279
+        },
+        {
+          "id": 41,
+          "status": 206,
+          "start": 214,
+          "headers": 217,
+          "bytes": 16384,
+          "rustUs": 386
+        },
+        {
+          "id": 42,
+          "status": 206,
+          "start": 214.4,
+          "headers": 217.3,
+          "bytes": 16384,
+          "rustUs": 388
+        },
+        {
+          "id": 43,
+          "status": 206,
+          "start": 214.9,
+          "headers": 217.7,
+          "bytes": 16384,
+          "rustUs": 361
+        },
+        {
+          "id": 44,
+          "status": 206,
+          "start": 215.5,
+          "headers": 218.1,
+          "bytes": 16384,
+          "rustUs": 222
+        },
+        {
+          "id": 45,
+          "status": 206,
+          "start": 215.9,
+          "headers": 218.7,
+          "bytes": 16384,
+          "rustUs": 253
+        },
+        {
+          "id": 46,
+          "status": 206,
+          "start": 216.3,
+          "headers": 218.8,
+          "bytes": 16384,
+          "rustUs": 207
+        },
+        {
+          "id": 47,
+          "status": 206,
+          "start": 216.6,
+          "headers": 219.2,
+          "bytes": 16384,
+          "rustUs": 347
+        },
+        {
+          "id": 48,
+          "status": 206,
+          "start": 216.8,
+          "headers": 219.3,
+          "bytes": 16384,
+          "rustUs": 274
+        },
+        {
+          "id": 49,
+          "status": 206,
+          "start": 217.1,
+          "headers": 219.6,
+          "bytes": 16384,
+          "rustUs": 297
+        },
+        {
+          "id": 50,
+          "status": 206,
+          "start": 217.4,
+          "headers": 219.7,
+          "bytes": 16384,
+          "rustUs": 206
+        },
+        {
+          "id": 51,
+          "status": 206,
+          "start": 217.8,
+          "headers": 220.3,
+          "bytes": 16384,
+          "rustUs": 327
+        },
+        {
+          "id": 52,
+          "status": 206,
+          "start": 218.2,
+          "headers": 220.4,
+          "bytes": 16384,
+          "rustUs": 260
+        },
+        {
+          "id": 53,
+          "status": 206,
+          "start": 220.9,
+          "headers": 222.1,
+          "bytes": 16384,
+          "rustUs": 227
+        },
+        {
+          "id": 54,
+          "status": 206,
+          "start": 222.5,
+          "headers": 223.9,
+          "bytes": 16384,
+          "rustUs": 247
+        },
+        {
+          "id": 55,
+          "status": 206,
+          "start": 224.2,
+          "headers": 225.7,
+          "bytes": 16384,
+          "rustUs": 265
+        },
+        {
+          "id": 56,
+          "status": 206,
+          "start": 226.1,
+          "headers": 227.4,
+          "bytes": 16384,
+          "rustUs": 245
+        },
+        {
+          "id": 57,
+          "status": 206,
+          "start": 227.8,
+          "headers": 229,
+          "bytes": 16384,
+          "rustUs": 228
+        },
+        {
+          "id": 58,
+          "status": 206,
+          "start": 229.4,
+          "headers": 230.6,
+          "bytes": 16384,
+          "rustUs": 209
+        },
+        {
+          "id": 59,
+          "status": 206,
+          "start": 230.8,
+          "headers": 232.2,
+          "bytes": 16384,
+          "rustUs": 220
+        },
+        {
+          "id": 60,
+          "status": 206,
+          "start": 232.6,
+          "headers": 234.2,
+          "bytes": 16384,
+          "rustUs": 302
+        },
+        {
+          "id": 61,
+          "status": 206,
+          "start": 234.7,
+          "headers": 236.7,
+          "bytes": 16384,
+          "rustUs": 387
+        },
+        {
+          "id": 62,
+          "status": 206,
+          "start": 237,
+          "headers": 238.9,
+          "bytes": 16384,
+          "rustUs": 451
+        },
+        {
+          "id": 63,
+          "status": 206,
+          "start": 239.4,
+          "headers": 241.3,
+          "bytes": 16384,
+          "rustUs": 539
+        },
+        {
+          "id": 64,
+          "status": 206,
+          "start": 242,
+          "headers": 243.9,
+          "bytes": 16384,
+          "rustUs": 368
+        },
+        {
+          "id": 65,
+          "status": 206,
+          "start": 244.2,
+          "headers": 245.5,
+          "bytes": 16384,
+          "rustUs": 214
+        },
+        {
+          "id": 66,
+          "status": 206,
+          "start": 246.7,
+          "headers": 248.4,
+          "bytes": 16384,
+          "rustUs": 330
+        },
+        {
+          "id": 67,
+          "status": 206,
+          "start": 248.8,
+          "headers": 250.3,
+          "bytes": 16384,
+          "rustUs": 362
+        },
+        {
+          "id": 68,
+          "status": 206,
+          "start": 250.7,
+          "headers": 252.1,
+          "bytes": 16384,
+          "rustUs": 259
+        },
+        {
+          "id": 69,
+          "status": 206,
+          "start": 252.4,
+          "headers": 254.1,
+          "bytes": 16384,
+          "rustUs": 273
+        },
+        {
+          "id": 70,
+          "status": 206,
+          "start": 254.5,
+          "headers": 256.1,
+          "bytes": 16384,
+          "rustUs": 314
+        },
+        {
+          "id": 71,
+          "status": 206,
+          "start": 256.6,
+          "headers": 258.5,
+          "bytes": 16384,
+          "rustUs": 313
+        },
+        {
+          "id": 72,
+          "status": 206,
+          "start": 259.2,
+          "headers": 261.1,
+          "bytes": 16384,
+          "rustUs": 370
+        },
+        {
+          "id": 73,
+          "status": 206,
+          "start": 272.5,
+          "headers": 288.9,
+          "bytes": 16384,
+          "rustUs": 333
+        }
+      ],
+      "session": 1,
+      "open": 85.2,
+      "sourceBytes": 11417829,
+      "document": 246.4,
+      "target": 246.4,
+      "measured": 262.6,
+      "reader": 303,
+      "uncoveredPx": 0.02570834755897522,
+      "selectable": 303.4,
+      "first": 326.2,
+      "firstPages": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "covered": 370.8,
+      "exact": 370.8,
+      "bytes": 1456357,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 53
+        }
+      ],
+      "protocolCount": 74,
+      "rustUs": {
+        "n": 74,
+        "median": 329,
+        "p95": 803,
+        "max": 13068
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/14565": 1,
+        "206/16384": 72
+      },
+      "peakHeld": 262144,
+      "openLayoutMs": {
+        "n": 4,
+        "median": 0.7,
+        "p95": 5.5999999940395355,
+        "max": 5.5999999940395355
+      }
+    },
+    {
+      "scenario": "shelf",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T00:23:03.753Z",
+        "endUtc": "2026-12-17T00:23:06.498Z",
+        "busyPercent": 33.3
+      },
+      "sample": "transport/range-1200.pdf",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "shelf": {
+        "shell": 168.5,
+        "visible": 168.59999999403954,
+        "scripts": 1,
+        "jsBytes": 359392,
+        "engine": false,
+        "heap": {
+          "usedSize": 4292608,
+          "totalSize": 8126464,
+          "embedderHeapUsedSize": 11656848,
+          "backingStorageSize": 363381
+        }
+      },
+      "requests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "longTasks": [],
+      "peakSlots": 5,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 91.2,
+          "headers": 104.6,
+          "bytes": 262144,
+          "rustUs": 9407
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 153.6,
+          "headers": 156.3,
+          "bytes": 14565,
+          "rustUs": 427
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 157.3,
+          "headers": 161.1,
+          "bytes": 16384,
+          "rustUs": 492
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 162.2,
+          "headers": 164.3,
+          "bytes": 16384,
+          "rustUs": 351
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 165.2,
+          "headers": 167.2,
+          "bytes": 16384,
+          "rustUs": 400
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 169.1,
+          "headers": 173.8,
+          "bytes": 16384,
+          "rustUs": 595
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 169,
+          "headers": 173.9,
+          "bytes": 16384,
+          "rustUs": 892
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 169.2,
+          "headers": 174,
+          "bytes": 16384,
+          "rustUs": 429
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 169.3,
+          "headers": 174.7,
+          "bytes": 16384,
+          "rustUs": 581
+        },
+        {
+          "id": 10,
+          "status": 206,
+          "start": 169.5,
+          "headers": 174.9,
+          "bytes": 16384,
+          "rustUs": 1128
+        },
+        {
+          "id": 9,
+          "status": 206,
+          "start": 169.3,
+          "headers": 174.9,
+          "bytes": 16384,
+          "rustUs": 1279
+        },
+        {
+          "id": 11,
+          "status": 206,
+          "start": 169.5,
+          "headers": 175.2,
+          "bytes": 16384,
+          "rustUs": 219
+        },
+        {
+          "id": 12,
+          "status": 206,
+          "start": 169.6,
+          "headers": 175.3,
+          "bytes": 16384,
+          "rustUs": 245
+        },
+        {
+          "id": 13,
+          "status": 206,
+          "start": 174.3,
+          "headers": 177.4,
+          "bytes": 16384,
+          "rustUs": 440
+        },
+        {
+          "id": 14,
+          "status": 206,
+          "start": 174.5,
+          "headers": 178.2,
+          "bytes": 16384,
+          "rustUs": 455
+        },
+        {
+          "id": 16,
+          "status": 206,
+          "start": 175.7,
+          "headers": 179.9,
+          "bytes": 16384,
+          "rustUs": 469
+        },
+        {
+          "id": 17,
+          "status": 206,
+          "start": 176.1,
+          "headers": 180.1,
+          "bytes": 16384,
+          "rustUs": 321
+        },
+        {
+          "id": 18,
+          "status": 206,
+          "start": 176.2,
+          "headers": 182.2,
+          "bytes": 16384,
+          "rustUs": 332
+        },
+        {
+          "id": 19,
+          "status": 206,
+          "start": 176.4,
+          "headers": 182.3,
+          "bytes": 16384,
+          "rustUs": 317
+        },
+        {
+          "id": 20,
+          "status": 206,
+          "start": 176.5,
+          "headers": 182.6,
+          "bytes": 16384,
+          "rustUs": 326
+        },
+        {
+          "id": 22,
+          "status": 206,
+          "start": 178.4,
+          "headers": 182.6,
+          "bytes": 16384,
+          "rustUs": 389
+        },
+        {
+          "id": 21,
+          "status": 206,
+          "start": 177.7,
+          "headers": 183,
+          "bytes": 16384,
+          "rustUs": 522
+        },
+        {
+          "id": 23,
+          "status": 206,
+          "start": 180.2,
+          "headers": 183.3,
+          "bytes": 16384,
+          "rustUs": 282
+        },
+        {
+          "id": 24,
+          "status": 206,
+          "start": 180.4,
+          "headers": 183.4,
+          "bytes": 16384,
+          "rustUs": 345
+        },
+        {
+          "id": 15,
+          "status": 206,
+          "start": 174.7,
+          "headers": 184.4,
+          "bytes": 16384,
+          "rustUs": 7623
+        },
+        {
+          "id": 25,
+          "status": 206,
+          "start": 182.7,
+          "headers": 187.3,
+          "bytes": 16384,
+          "rustUs": 504
+        },
+        {
+          "id": 26,
+          "status": 206,
+          "start": 183,
+          "headers": 187.6,
+          "bytes": 16384,
+          "rustUs": 343
+        },
+        {
+          "id": 27,
+          "status": 206,
+          "start": 183.6,
+          "headers": 189,
+          "bytes": 16384,
+          "rustUs": 530
+        },
+        {
+          "id": 28,
+          "status": 206,
+          "start": 183.7,
+          "headers": 189.6,
+          "bytes": 16384,
+          "rustUs": 419
+        },
+        {
+          "id": 29,
+          "status": 206,
+          "start": 183.7,
+          "headers": 190.5,
+          "bytes": 16384,
+          "rustUs": 396
+        },
+        {
+          "id": 30,
+          "status": 206,
+          "start": 184.1,
+          "headers": 190.7,
+          "bytes": 16384,
+          "rustUs": 502
+        },
+        {
+          "id": 31,
+          "status": 206,
+          "start": 184.2,
+          "headers": 190.9,
+          "bytes": 16384,
+          "rustUs": 340
+        },
+        {
+          "id": 32,
+          "status": 206,
+          "start": 184.7,
+          "headers": 191.4,
+          "bytes": 16384,
+          "rustUs": 325
+        },
+        {
+          "id": 33,
+          "status": 206,
+          "start": 187.6,
+          "headers": 191.5,
+          "bytes": 16384,
+          "rustUs": 366
+        },
+        {
+          "id": 34,
+          "status": 206,
+          "start": 188.1,
+          "headers": 191.9,
+          "bytes": 16384,
+          "rustUs": 288
+        },
+        {
+          "id": 35,
+          "status": 206,
+          "start": 189.2,
+          "headers": 192.8,
+          "bytes": 16384,
+          "rustUs": 449
+        },
+        {
+          "id": 36,
+          "status": 206,
+          "start": 189.8,
+          "headers": 193.2,
+          "bytes": 16384,
+          "rustUs": 282
+        },
+        {
+          "id": 37,
+          "status": 206,
+          "start": 190.7,
+          "headers": 193.7,
+          "bytes": 16384,
+          "rustUs": 240
+        },
+        {
+          "id": 38,
+          "status": 206,
+          "start": 190.9,
+          "headers": 194,
+          "bytes": 16384,
+          "rustUs": 204
+        },
+        {
+          "id": 39,
+          "status": 206,
+          "start": 191.2,
+          "headers": 194.4,
+          "bytes": 16384,
+          "rustUs": 272
+        },
+        {
+          "id": 40,
+          "status": 206,
+          "start": 191.5,
+          "headers": 195.3,
+          "bytes": 16384,
+          "rustUs": 342
+        },
+        {
+          "id": 41,
+          "status": 206,
+          "start": 191.9,
+          "headers": 195.4,
+          "bytes": 16384,
+          "rustUs": 217
+        },
+        {
+          "id": 42,
+          "status": 206,
+          "start": 192.1,
+          "headers": 195.9,
+          "bytes": 16384,
+          "rustUs": 233
+        },
+        {
+          "id": 43,
+          "status": 206,
+          "start": 193,
+          "headers": 196.6,
+          "bytes": 16384,
+          "rustUs": 274
+        },
+        {
+          "id": 44,
+          "status": 206,
+          "start": 193.5,
+          "headers": 196.9,
+          "bytes": 16384,
+          "rustUs": 263
+        },
+        {
+          "id": 45,
+          "status": 206,
+          "start": 193.9,
+          "headers": 197.2,
+          "bytes": 16384,
+          "rustUs": 304
+        },
+        {
+          "id": 46,
+          "status": 206,
+          "start": 194.2,
+          "headers": 197.7,
+          "bytes": 16384,
+          "rustUs": 348
+        },
+        {
+          "id": 47,
+          "status": 206,
+          "start": 194.6,
+          "headers": 198,
+          "bytes": 16384,
+          "rustUs": 300
+        },
+        {
+          "id": 48,
+          "status": 206,
+          "start": 195.5,
+          "headers": 198.4,
+          "bytes": 16384,
+          "rustUs": 312
+        },
+        {
+          "id": 49,
+          "status": 206,
+          "start": 195.8,
+          "headers": 198.8,
+          "bytes": 16384,
+          "rustUs": 435
+        },
+        {
+          "id": 50,
+          "status": 206,
+          "start": 196.1,
+          "headers": 199.6,
+          "bytes": 16384,
+          "rustUs": 412
+        },
+        {
+          "id": 51,
+          "status": 206,
+          "start": 196.7,
+          "headers": 199.7,
+          "bytes": 16384,
+          "rustUs": 434
+        },
+        {
+          "id": 52,
+          "status": 206,
+          "start": 197,
+          "headers": 199.8,
+          "bytes": 16384,
+          "rustUs": 377
+        },
+        {
+          "id": 53,
+          "status": 206,
+          "start": 200.5,
+          "headers": 203.1,
+          "bytes": 16384,
+          "rustUs": 454
+        },
+        {
+          "id": 54,
+          "status": 206,
+          "start": 203.7,
+          "headers": 205.9,
+          "bytes": 16384,
+          "rustUs": 336
+        },
+        {
+          "id": 55,
+          "status": 206,
+          "start": 206.6,
+          "headers": 208.8,
+          "bytes": 16384,
+          "rustUs": 312
+        },
+        {
+          "id": 56,
+          "status": 206,
+          "start": 209.3,
+          "headers": 211.4,
+          "bytes": 16384,
+          "rustUs": 346
+        },
+        {
+          "id": 57,
+          "status": 206,
+          "start": 212,
+          "headers": 214,
+          "bytes": 16384,
+          "rustUs": 313
+        },
+        {
+          "id": 58,
+          "status": 206,
+          "start": 214.5,
+          "headers": 216.3,
+          "bytes": 16384,
+          "rustUs": 297
+        },
+        {
+          "id": 59,
+          "status": 206,
+          "start": 216.9,
+          "headers": 219,
+          "bytes": 16384,
+          "rustUs": 338
+        },
+        {
+          "id": 60,
+          "status": 206,
+          "start": 219.6,
+          "headers": 222.4,
+          "bytes": 16384,
+          "rustUs": 436
+        },
+        {
+          "id": 61,
+          "status": 206,
+          "start": 222.9,
+          "headers": 224.8,
+          "bytes": 16384,
+          "rustUs": 311
+        },
+        {
+          "id": 62,
+          "status": 206,
+          "start": 225.3,
+          "headers": 227.2,
+          "bytes": 16384,
+          "rustUs": 308
+        },
+        {
+          "id": 63,
+          "status": 206,
+          "start": 227.7,
+          "headers": 229.5,
+          "bytes": 16384,
+          "rustUs": 303
+        },
+        {
+          "id": 64,
+          "status": 206,
+          "start": 230.1,
+          "headers": 231.8,
+          "bytes": 16384,
+          "rustUs": 307
+        },
+        {
+          "id": 65,
+          "status": 206,
+          "start": 232.1,
+          "headers": 234,
+          "bytes": 16384,
+          "rustUs": 302
+        },
+        {
+          "id": 66,
+          "status": 206,
+          "start": 235.5,
+          "headers": 237.8,
+          "bytes": 16384,
+          "rustUs": 455
+        },
+        {
+          "id": 67,
+          "status": 206,
+          "start": 238.3,
+          "headers": 240.2,
+          "bytes": 16384,
+          "rustUs": 315
+        },
+        {
+          "id": 68,
+          "status": 206,
+          "start": 240.8,
+          "headers": 242.6,
+          "bytes": 16384,
+          "rustUs": 306
+        },
+        {
+          "id": 69,
+          "status": 206,
+          "start": 243.1,
+          "headers": 244.9,
+          "bytes": 16384,
+          "rustUs": 373
+        },
+        {
+          "id": 70,
+          "status": 206,
+          "start": 245.6,
+          "headers": 247.4,
+          "bytes": 16384,
+          "rustUs": 334
+        },
+        {
+          "id": 71,
+          "status": 206,
+          "start": 247.8,
+          "headers": 249.7,
+          "bytes": 16384,
+          "rustUs": 287
+        },
+        {
+          "id": 72,
+          "status": 206,
+          "start": 250.3,
+          "headers": 252.2,
+          "bytes": 16384,
+          "rustUs": 296
+        },
+        {
+          "id": 73,
+          "status": 206,
+          "start": 261.2,
+          "headers": 302.1,
+          "bytes": 16384,
+          "rustUs": 372
+        }
+      ],
+      "session": 1,
+      "open": 66.9,
+      "sourceBytes": 11417829,
+      "document": 235.1,
+      "target": 235.2,
+      "measured": 253.3,
+      "reader": 316.3,
+      "uncoveredPx": 0.02570834755897522,
+      "selectable": 316.7,
+      "first": 341.1,
+      "firstPages": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "covered": 388.7,
+      "exact": 388.7,
+      "bytes": 1456357,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 59
+        }
+      ],
+      "protocolCount": 74,
+      "rustUs": {
+        "n": 74,
+        "median": 342.5,
+        "p95": 1128,
+        "max": 9407
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/14565": 1,
+        "206/16384": 72
+      },
+      "peakHeld": 262144,
+      "openLayoutMs": {
+        "n": 4,
+        "median": 0.7,
+        "p95": 4.300000011920929,
+        "max": 4.300000011920929
+      }
+    },
+    {
+      "scenario": "shelf",
+      "variant": "A",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T00:23:06.522Z",
+        "endUtc": "2026-12-17T00:23:09.250Z",
+        "busyPercent": 28.6
+      },
+      "sample": "transport/range-1200.pdf",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "mode": "continuous",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "shelf": {
+        "shell": 136.40000000596046,
+        "visible": 136.5,
+        "scripts": 1,
+        "jsBytes": 824523,
+        "engine": false,
+        "heap": {
+          "usedSize": 5779584,
+          "totalSize": 9699328,
+          "embedderHeapUsedSize": 10990552,
+          "backingStorageSize": 828014
+        }
+      },
+      "requests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "longTasks": [
+        77
+      ],
+      "peakSlots": 5,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 70.6,
+          "headers": 84.9,
+          "bytes": 262144,
+          "rustUs": 10106
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 138.7,
+          "headers": 142,
+          "bytes": 14565,
+          "rustUs": 530
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 143.2,
+          "headers": 145.6,
+          "bytes": 16384,
+          "rustUs": 376
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 146.7,
+          "headers": 149.7,
+          "bytes": 16384,
+          "rustUs": 369
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 151.3,
+          "headers": 153.8,
+          "bytes": 16384,
+          "rustUs": 398
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 156.6,
+          "headers": 159.7,
+          "bytes": 16384,
+          "rustUs": 485
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 156.7,
+          "headers": 159.8,
+          "bytes": 16384,
+          "rustUs": 480
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 156.8,
+          "headers": 160.5,
+          "bytes": 16384,
+          "rustUs": 343
+        },
+        {
+          "id": 9,
+          "status": 206,
+          "start": 157.1,
+          "headers": 160.6,
+          "bytes": 16384,
+          "rustUs": 356
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 157,
+          "headers": 160.9,
+          "bytes": 16384,
+          "rustUs": 386
+        },
+        {
+          "id": 10,
+          "status": 206,
+          "start": 157.1,
+          "headers": 161.2,
+          "bytes": 16384,
+          "rustUs": 380
+        },
+        {
+          "id": 11,
+          "status": 206,
+          "start": 157.2,
+          "headers": 161.6,
+          "bytes": 16384,
+          "rustUs": 211
+        },
+        {
+          "id": 12,
+          "status": 206,
+          "start": 157.3,
+          "headers": 161.6,
+          "bytes": 16384,
+          "rustUs": 334
+        },
+        {
+          "id": 13,
+          "status": 206,
+          "start": 160,
+          "headers": 162.9,
+          "bytes": 16384,
+          "rustUs": 443
+        },
+        {
+          "id": 14,
+          "status": 206,
+          "start": 160.3,
+          "headers": 163.3,
+          "bytes": 16384,
+          "rustUs": 463
+        },
+        {
+          "id": 15,
+          "status": 206,
+          "start": 161.2,
+          "headers": 163.8,
+          "bytes": 16384,
+          "rustUs": 251
+        },
+        {
+          "id": 16,
+          "status": 206,
+          "start": 161.8,
+          "headers": 164.5,
+          "bytes": 16384,
+          "rustUs": 445
+        },
+        {
+          "id": 17,
+          "status": 206,
+          "start": 162.3,
+          "headers": 164.9,
+          "bytes": 16384,
+          "rustUs": 352
+        },
+        {
+          "id": 18,
+          "status": 206,
+          "start": 162.5,
+          "headers": 165.4,
+          "bytes": 16384,
+          "rustUs": 339
+        },
+        {
+          "id": 19,
+          "status": 206,
+          "start": 162.6,
+          "headers": 166.2,
+          "bytes": 16384,
+          "rustUs": 474
+        },
+        {
+          "id": 20,
+          "status": 206,
+          "start": 162.7,
+          "headers": 166.6,
+          "bytes": 16384,
+          "rustUs": 465
+        },
+        {
+          "id": 21,
+          "status": 206,
+          "start": 163.1,
+          "headers": 167.3,
+          "bytes": 16384,
+          "rustUs": 427
+        },
+        {
+          "id": 22,
+          "status": 206,
+          "start": 163.4,
+          "headers": 167.9,
+          "bytes": 16384,
+          "rustUs": 465
+        },
+        {
+          "id": 24,
+          "status": 206,
+          "start": 164.7,
+          "headers": 168.4,
+          "bytes": 16384,
+          "rustUs": 412
+        },
+        {
+          "id": 25,
+          "status": 206,
+          "start": 165.1,
+          "headers": 168.4,
+          "bytes": 16384,
+          "rustUs": 343
+        },
+        {
+          "id": 26,
+          "status": 206,
+          "start": 165.5,
+          "headers": 169.1,
+          "bytes": 16384,
+          "rustUs": 386
+        },
+        {
+          "id": 27,
+          "status": 206,
+          "start": 166.4,
+          "headers": 169.6,
+          "bytes": 16384,
+          "rustUs": 523
+        },
+        {
+          "id": 28,
+          "status": 206,
+          "start": 166.8,
+          "headers": 170.4,
+          "bytes": 16384,
+          "rustUs": 486
+        },
+        {
+          "id": 29,
+          "status": 206,
+          "start": 167.5,
+          "headers": 171,
+          "bytes": 16384,
+          "rustUs": 400
+        },
+        {
+          "id": 30,
+          "status": 206,
+          "start": 168.1,
+          "headers": 171.4,
+          "bytes": 16384,
+          "rustUs": 280
+        },
+        {
+          "id": 31,
+          "status": 206,
+          "start": 168.7,
+          "headers": 172,
+          "bytes": 16384,
+          "rustUs": 338
+        },
+        {
+          "id": 32,
+          "status": 206,
+          "start": 168.8,
+          "headers": 172.6,
+          "bytes": 16384,
+          "rustUs": 375
+        },
+        {
+          "id": 34,
+          "status": 206,
+          "start": 169.8,
+          "headers": 173.1,
+          "bytes": 16384,
+          "rustUs": 425
+        },
+        {
+          "id": 33,
+          "status": 206,
+          "start": 169.3,
+          "headers": 173.6,
+          "bytes": 16384,
+          "rustUs": 549
+        },
+        {
+          "id": 35,
+          "status": 206,
+          "start": 170.5,
+          "headers": 174.3,
+          "bytes": 16384,
+          "rustUs": 548
+        },
+        {
+          "id": 36,
+          "status": 206,
+          "start": 171.2,
+          "headers": 174.7,
+          "bytes": 16384,
+          "rustUs": 305
+        },
+        {
+          "id": 37,
+          "status": 206,
+          "start": 171.6,
+          "headers": 175.1,
+          "bytes": 16384,
+          "rustUs": 355
+        },
+        {
+          "id": 38,
+          "status": 206,
+          "start": 172.2,
+          "headers": 175.5,
+          "bytes": 16384,
+          "rustUs": 259
+        },
+        {
+          "id": 39,
+          "status": 206,
+          "start": 172.8,
+          "headers": 175.8,
+          "bytes": 16384,
+          "rustUs": 359
+        },
+        {
+          "id": 40,
+          "status": 206,
+          "start": 173.2,
+          "headers": 176.3,
+          "bytes": 16384,
+          "rustUs": 304
+        },
+        {
+          "id": 23,
+          "status": 206,
+          "start": 163.9,
+          "headers": 176.9,
+          "bytes": 16384,
+          "rustUs": 10479
+        },
+        {
+          "id": 41,
+          "status": 206,
+          "start": 173.8,
+          "headers": 178,
+          "bytes": 16384,
+          "rustUs": 446
+        },
+        {
+          "id": 42,
+          "status": 206,
+          "start": 174.5,
+          "headers": 178.4,
+          "bytes": 16384,
+          "rustUs": 343
+        },
+        {
+          "id": 43,
+          "status": 206,
+          "start": 175,
+          "headers": 179.1,
+          "bytes": 16384,
+          "rustUs": 401
+        },
+        {
+          "id": 44,
+          "status": 206,
+          "start": 175.3,
+          "headers": 179.5,
+          "bytes": 16384,
+          "rustUs": 469
+        },
+        {
+          "id": 45,
+          "status": 206,
+          "start": 175.7,
+          "headers": 180.1,
+          "bytes": 16384,
+          "rustUs": 438
+        },
+        {
+          "id": 46,
+          "status": 206,
+          "start": 176,
+          "headers": 180.2,
+          "bytes": 16384,
+          "rustUs": 360
+        },
+        {
+          "id": 47,
+          "status": 206,
+          "start": 176.4,
+          "headers": 181,
+          "bytes": 16384,
+          "rustUs": 348
+        },
+        {
+          "id": 48,
+          "status": 206,
+          "start": 177.3,
+          "headers": 181.6,
+          "bytes": 16384,
+          "rustUs": 595
+        },
+        {
+          "id": 49,
+          "status": 206,
+          "start": 178.2,
+          "headers": 182.1,
+          "bytes": 16384,
+          "rustUs": 361
+        },
+        {
+          "id": 50,
+          "status": 206,
+          "start": 178.6,
+          "headers": 182.3,
+          "bytes": 16384,
+          "rustUs": 238
+        },
+        {
+          "id": 51,
+          "status": 206,
+          "start": 179.2,
+          "headers": 182.9,
+          "bytes": 16384,
+          "rustUs": 311
+        },
+        {
+          "id": 52,
+          "status": 206,
+          "start": 179.6,
+          "headers": 182.9,
+          "bytes": 16384,
+          "rustUs": 302
+        },
+        {
+          "id": 53,
+          "status": 206,
+          "start": 183.6,
+          "headers": 186.8,
+          "bytes": 16384,
+          "rustUs": 414
+        },
+        {
+          "id": 54,
+          "status": 206,
+          "start": 187.6,
+          "headers": 189.8,
+          "bytes": 16384,
+          "rustUs": 432
+        },
+        {
+          "id": 55,
+          "status": 206,
+          "start": 190.2,
+          "headers": 192.1,
+          "bytes": 16384,
+          "rustUs": 344
+        },
+        {
+          "id": 56,
+          "status": 206,
+          "start": 192.7,
+          "headers": 194.6,
+          "bytes": 16384,
+          "rustUs": 404
+        },
+        {
+          "id": 57,
+          "status": 206,
+          "start": 195.1,
+          "headers": 197,
+          "bytes": 16384,
+          "rustUs": 343
+        },
+        {
+          "id": 58,
+          "status": 206,
+          "start": 197.4,
+          "headers": 199.3,
+          "bytes": 16384,
+          "rustUs": 342
+        },
+        {
+          "id": 59,
+          "status": 206,
+          "start": 199.8,
+          "headers": 201.7,
+          "bytes": 16384,
+          "rustUs": 344
+        },
+        {
+          "id": 60,
+          "status": 206,
+          "start": 202.2,
+          "headers": 204.3,
+          "bytes": 16384,
+          "rustUs": 378
+        },
+        {
+          "id": 61,
+          "status": 206,
+          "start": 204.8,
+          "headers": 206.7,
+          "bytes": 16384,
+          "rustUs": 353
+        },
+        {
+          "id": 62,
+          "status": 206,
+          "start": 207.1,
+          "headers": 209.1,
+          "bytes": 16384,
+          "rustUs": 362
+        },
+        {
+          "id": 63,
+          "status": 206,
+          "start": 209.8,
+          "headers": 211.8,
+          "bytes": 16384,
+          "rustUs": 366
+        },
+        {
+          "id": 64,
+          "status": 206,
+          "start": 212.3,
+          "headers": 214.3,
+          "bytes": 16384,
+          "rustUs": 351
+        },
+        {
+          "id": 65,
+          "status": 206,
+          "start": 214.8,
+          "headers": 216.8,
+          "bytes": 16384,
+          "rustUs": 371
+        },
+        {
+          "id": 66,
+          "status": 206,
+          "start": 218.4,
+          "headers": 220.7,
+          "bytes": 16384,
+          "rustUs": 395
+        },
+        {
+          "id": 67,
+          "status": 206,
+          "start": 221.3,
+          "headers": 223.2,
+          "bytes": 16384,
+          "rustUs": 377
+        },
+        {
+          "id": 68,
+          "status": 206,
+          "start": 223.8,
+          "headers": 225.6,
+          "bytes": 16384,
+          "rustUs": 354
+        },
+        {
+          "id": 69,
+          "status": 206,
+          "start": 226.1,
+          "headers": 228.2,
+          "bytes": 16384,
+          "rustUs": 631
+        },
+        {
+          "id": 70,
+          "status": 206,
+          "start": 228.8,
+          "headers": 230.8,
+          "bytes": 16384,
+          "rustUs": 308
+        },
+        {
+          "id": 71,
+          "status": 206,
+          "start": 231.4,
+          "headers": 233.3,
+          "bytes": 16384,
+          "rustUs": 342
+        },
+        {
+          "id": 72,
+          "status": 206,
+          "start": 233.8,
+          "headers": 236.1,
+          "bytes": 16384,
+          "rustUs": 366
+        },
+        {
+          "id": 73,
+          "status": 206,
+          "start": 245.6,
+          "headers": 323.8,
+          "bytes": 16384,
+          "rustUs": 411
+        }
+      ],
+      "session": 1,
+      "open": 66.9,
+      "sourceBytes": 11417829,
+      "reader": 80.6,
+      "document": 217.9,
+      "target": 218,
+      "measured": 237.5,
+      "uncoveredPx": 0.02570834755897522,
+      "selectable": 345,
+      "first": 406.7,
+      "firstPages": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "covered": 444.2,
+      "exact": 444.2,
+      "bytes": 1456357,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 54
+        }
+      ],
+      "protocolCount": 74,
+      "rustUs": {
+        "n": 74,
+        "median": 375.5,
+        "p95": 595,
+        "max": 10479
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/14565": 1,
+        "206/16384": 72
+      },
+      "peakHeld": 262144,
+      "openLayoutMs": {
+        "n": 4,
+        "median": 1.8,
+        "p95": 4.5,
+        "max": 4.5
+      }
+    }
+  ],
+  "summary": {
+    "shelf": {
+      "A": {
+        "n": 4,
+        "failures": 0,
+        "deadlineMisses": 0,
+        "lateFirstFrames": 0,
+        "shellMs": {
+          "n": 4,
+          "median": 170.4,
+          "p95": 185.69999998807907,
+          "max": 185.69999998807907
+        },
+        "shelfMs": {
+          "n": 4,
+          "median": 170.5,
+          "p95": 185.7999999821186,
+          "max": 185.7999999821186
+        },
+        "shelfHeap": {
+          "n": 4,
+          "median": 5594524,
+          "p95": 5779584,
+          "max": 5779584
+        },
+        "firstMs": {
+          "n": 4,
+          "median": 400.85,
+          "p95": 444.6,
+          "max": 444.6
+        },
+        "selectableMs": {
+          "n": 4,
+          "median": 358.4,
+          "p95": 377.1,
+          "max": 377.1
+        },
+        "coveredMs": {
+          "n": 4,
+          "median": 451.1,
+          "p95": 477.5,
+          "max": 477.5
+        },
+        "exactMs": {
+          "n": 4,
+          "median": 451.1,
+          "p95": 477.5,
+          "max": 477.5
+        },
+        "bytes": {
+          "n": 4,
+          "median": 1456357,
+          "p95": 1456357,
+          "max": 1456357
+        },
+        "requests": {
+          "n": 4,
+          "median": 74,
+          "p95": 74,
+          "max": 74
+        },
+        "slots": {
+          "n": 4,
+          "median": 5,
+          "p95": 5,
+          "max": 5
+        },
+        "peakHeld": {
+          "n": 4,
+          "median": 262144,
+          "p95": 262144,
+          "max": 262144
+        }
+      },
+      "B": {
+        "n": 4,
+        "failures": 0,
+        "deadlineMisses": 0,
+        "lateFirstFrames": 0,
+        "shellMs": {
+          "n": 4,
+          "median": 161.25,
+          "p95": 172.59999999403954,
+          "max": 172.59999999403954
+        },
+        "shelfMs": {
+          "n": 4,
+          "median": 161.35,
+          "p95": 172.7000000178814,
+          "max": 172.7000000178814
+        },
+        "shelfHeap": {
+          "n": 4,
+          "median": 4265874,
+          "p95": 4323468,
+          "max": 4323468
+        },
+        "firstMs": {
+          "n": 4,
+          "median": 350.4,
+          "p95": 455.2,
+          "max": 455.2
+        },
+        "selectableMs": {
+          "n": 4,
+          "median": 325.45,
+          "p95": 392,
+          "max": 392
+        },
+        "coveredMs": {
+          "n": 4,
+          "median": 397,
+          "p95": 497.1,
+          "max": 497.1
+        },
+        "exactMs": {
+          "n": 4,
+          "median": 397,
+          "p95": 497.1,
+          "max": 497.1
+        },
+        "bytes": {
+          "n": 4,
+          "median": 1456357,
+          "p95": 1456357,
+          "max": 1456357
+        },
+        "requests": {
+          "n": 4,
+          "median": 74,
+          "p95": 74,
+          "max": 74
+        },
+        "slots": {
+          "n": 4,
+          "median": 5,
+          "p95": 5,
+          "max": 5
+        },
+        "peakHeld": {
+          "n": 4,
+          "median": 262144,
+          "p95": 262144,
+          "max": 262144
+        }
+      }
+    }
+  },
+  "environment": {
+    "width": 1280,
+    "height": 860,
+    "dpr": 1.5,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+  }
+}

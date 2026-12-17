@@ -1,0 +1,4919 @@
+{
+  "platform": "win32",
+  "arch": "x64",
+  "node": "v24.24.0",
+  "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+  "releases": {
+    "A": "eb82f7745014c4b4082ac4fb8c454d6eea9754352378fcc56d35833d9e8266e5",
+    "B": "339610be8229c95b89153f4988ca75278d460d33987b224bfc36847ce0640b68"
+  },
+  "rounds": 2,
+  "tuning": false,
+  "backgroundSha256": "bd4fc7e1a0921e1087b0cd99ea8c2ac2323126a46dabb2ad9e34154980d5425b",
+  "measurements": [
+    {
+      "scenario": "platesRapid",
+      "variant": "A",
+      "pass": false,
+      "assertion": "No intermediate page shown and committed during the 100 turns",
+      "host": {
+        "startUtc": "2026-12-17T04:34:05.235Z",
+        "endUtc": "2026-12-17T04:34:12.347Z",
+        "busyPercent": 25.9
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 4
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 87.1,
+          "headers": 102.5,
+          "bytes": 262144,
+          "rustUs": 11488
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 157.9,
+          "headers": 159.8,
+          "bytes": 8673,
+          "rustUs": 369
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 160.5,
+          "headers": 163.4,
+          "bytes": 16384,
+          "rustUs": 300
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 166,
+          "headers": 167.8,
+          "bytes": 16384,
+          "rustUs": 349
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 168.5,
+          "headers": 169.9,
+          "bytes": 16384,
+          "rustUs": 252
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 170.5,
+          "headers": 171.9,
+          "bytes": 16384,
+          "rustUs": 247
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 188.5,
+          "headers": 192.5,
+          "bytes": 16384,
+          "rustUs": 388
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 188.3,
+          "headers": 192.6,
+          "bytes": 16384,
+          "rustUs": 482
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 193.8,
+          "headers": 199,
+          "bytes": 442368,
+          "rustUs": 677
+        }
+      ],
+      "session": 1,
+      "open": 64.2,
+      "reader": 66.5,
+      "sourceBytes": 551608801,
+      "document": 177.2,
+      "target": 177.3,
+      "measured": 178.2,
+      "uncoveredPx": 0,
+      "selectable": 225.1,
+      "first": 256.4,
+      "firstPages": [
+        900
+      ],
+      "covered": 264.1,
+      "exact": 264.1,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5727036,
+        "totalSize": 9961472,
+        "embedderHeapUsedSize": 13415552,
+        "backingStorageSize": 839107
+      },
+      "turns": {
+        "mode": "rapid",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 1,
+        "blank": 100,
+        "currentBlank": 100,
+        "lag": 0,
+        "peakCanvasBytes": 0,
+        "peakMounted": 0,
+        "seenPages": 0,
+        "peakCacheBytes": 14343924,
+        "peakInFlightPixels": 1195776,
+        "gap": 0,
+        "elapsedMs": 829.2,
+        "intermediatePages": 0,
+        "intermediateCommits": 0,
+        "shownAndCommitted": 0,
+        "framesMs": {
+          "n": 100,
+          "p50": 8.4,
+          "p95": 8.6,
+          "max": 9.9
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.8,
+          "p95": 1.6,
+          "max": 1.8
+        },
+        "settleMs": 50.2,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 101,
+          "p50": 0.8,
+          "p95": 1.4,
+          "max": 1.6
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 104,
+          "selectable": 42,
+          "tile-start": 204,
+          "tile-ready": 7,
+          "tile-cancel": 197
+        },
+        "pagesCommitted": 1,
+        "maxCommitsPerPage": 4
+      },
+      "afterTurns": {
+        "usedSize": 8609200,
+        "totalSize": 14155776,
+        "embedderHeapUsedSize": 18560232,
+        "backingStorageSize": 840501
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 8616648,
+        "totalSize": 14155776,
+        "embedderHeapUsedSize": 18554600,
+        "backingStorageSize": 840811
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 7530816,
+        "totalSize": 14680064,
+        "embedderHeapUsedSize": 24122080,
+        "backingStorageSize": 856871
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "eb82f7745014c4b4082ac4fb8c454d6eea9754352378fcc56d35833d9e8266e5"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": true,
+          "afterCommandMs": 54
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 369,
+        "p95": 11488,
+        "max": 11488
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.4,
+        "p95": 3.899999976158142,
+        "max": 3.899999976158142
+      },
+      "memoryStats": {
+        "host": {
+          "n": 25,
+          "median": 47300608,
+          "p95": 47362048,
+          "max": 48697344
+        },
+        "webview": {
+          "n": 25,
+          "median": 445071360,
+          "p95": 530268160,
+          "max": 559497216
+        },
+        "start": {
+          "ms": 37,
+          "hostBytes": 37863424,
+          "webViewBytes": 356040704,
+          "children": 6
+        },
+        "home": {
+          "ms": 3896,
+          "hostBytes": 47300608,
+          "webViewBytes": 442351616,
+          "children": 6
+        },
+        "sampleCount": 25,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRapid",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T04:34:12.368Z",
+        "endUtc": "2026-12-17T04:34:19.761Z",
+        "busyPercent": 26.3
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 4
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 88.3,
+          "headers": 101.6,
+          "bytes": 262144,
+          "rustUs": 9015
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 149.2,
+          "headers": 151.6,
+          "bytes": 8673,
+          "rustUs": 411
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 152.4,
+          "headers": 154.6,
+          "bytes": 16384,
+          "rustUs": 371
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 156,
+          "headers": 157.8,
+          "bytes": 16384,
+          "rustUs": 367
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 158.7,
+          "headers": 160.5,
+          "bytes": 16384,
+          "rustUs": 357
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 161.3,
+          "headers": 163.6,
+          "bytes": 16384,
+          "rustUs": 368
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 177.3,
+          "headers": 180.5,
+          "bytes": 16384,
+          "rustUs": 457
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 177.8,
+          "headers": 180.5,
+          "bytes": 16384,
+          "rustUs": 333
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 182.2,
+          "headers": 187.8,
+          "bytes": 442368,
+          "rustUs": 629
+        }
+      ],
+      "session": 1,
+      "open": 65.2,
+      "reader": 66.6,
+      "sourceBytes": 551608801,
+      "document": 168.6,
+      "target": 168.7,
+      "measured": 169.9,
+      "uncoveredPx": 0,
+      "selectable": 215.8,
+      "first": 249.1,
+      "firstPages": [
+        900
+      ],
+      "covered": 252.9,
+      "exact": 252.9,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5718716,
+        "totalSize": 10223616,
+        "embedderHeapUsedSize": 13441576,
+        "backingStorageSize": 841670
+      },
+      "turns": {
+        "mode": "rapid",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 1,
+        "blank": 54,
+        "currentBlank": 54,
+        "lag": 0,
+        "peakCanvasBytes": 1824768,
+        "peakMounted": 1,
+        "seenPages": 46,
+        "peakCacheBytes": 15153908,
+        "peakInFlightPixels": 1921792,
+        "gap": 0,
+        "elapsedMs": 834.7,
+        "intermediatePages": 46,
+        "intermediateCommits": 46,
+        "shownAndCommitted": 46,
+        "framesMs": {
+          "n": 100,
+          "p50": 8.4,
+          "p95": 8.7,
+          "max": 9.5
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.7,
+          "p95": 1.4,
+          "max": 2.6
+        },
+        "settleMs": 42.5,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 101,
+          "p50": 0.5,
+          "p95": 1.3,
+          "max": 2
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 104,
+          "selectable": 72,
+          "tile-start": 219,
+          "tile-ready": 54,
+          "tile-cancel": 165
+        },
+        "pagesCommitted": 47,
+        "maxCommitsPerPage": 5
+      },
+      "afterTurns": {
+        "usedSize": 9869988,
+        "totalSize": 16515072,
+        "embedderHeapUsedSize": 37023208,
+        "backingStorageSize": 844415
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 9875336,
+        "totalSize": 16515072,
+        "embedderHeapUsedSize": 37023208,
+        "backingStorageSize": 844652
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 9289476,
+        "totalSize": 17301504,
+        "embedderHeapUsedSize": 41640048,
+        "backingStorageSize": 860721
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "339610be8229c95b89153f4988ca75278d460d33987b224bfc36847ce0640b68"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": true,
+          "afterCommandMs": 55
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 371,
+        "p95": 9015,
+        "max": 9015
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.5,
+        "p95": 3.800000011920929,
+        "max": 3.800000011920929
+      },
+      "memoryStats": {
+        "host": {
+          "n": 24,
+          "median": 65191936,
+          "p95": 66064384,
+          "max": 66531328
+        },
+        "webview": {
+          "n": 24,
+          "median": 470425600,
+          "p95": 558764032,
+          "max": 590045184
+        },
+        "start": {
+          "ms": 40,
+          "hostBytes": 55615488,
+          "webViewBytes": 357076992,
+          "children": 6
+        },
+        "home": {
+          "ms": 3734,
+          "hostBytes": 65191936,
+          "webViewBytes": 467521536,
+          "children": 6
+        },
+        "sampleCount": 24,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRapid",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T04:34:19.785Z",
+        "endUtc": "2026-12-17T04:34:26.708Z",
+        "busyPercent": 28.9
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 3
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 106.1,
+          "headers": 122.9,
+          "bytes": 262144,
+          "rustUs": 11780
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 176.4,
+          "headers": 179,
+          "bytes": 8673,
+          "rustUs": 321
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 180.2,
+          "headers": 182.3,
+          "bytes": 16384,
+          "rustUs": 304
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 183.8,
+          "headers": 186.4,
+          "bytes": 16384,
+          "rustUs": 312
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 187.7,
+          "headers": 189.8,
+          "bytes": 16384,
+          "rustUs": 308
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 190.7,
+          "headers": 192.6,
+          "bytes": 16384,
+          "rustUs": 308
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 208.5,
+          "headers": 211,
+          "bytes": 16384,
+          "rustUs": 448
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 209,
+          "headers": 211.1,
+          "bytes": 16384,
+          "rustUs": 369
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 213.3,
+          "headers": 218.9,
+          "bytes": 442368,
+          "rustUs": 602
+        }
+      ],
+      "session": 1,
+      "open": 76.4,
+      "reader": 78,
+      "sourceBytes": 551608801,
+      "document": 197.2,
+      "target": 197.3,
+      "measured": 198.5,
+      "uncoveredPx": 0,
+      "selectable": 244.4,
+      "first": 280.2,
+      "firstPages": [
+        900
+      ],
+      "covered": 298.7,
+      "exact": 298.7,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5687416,
+        "totalSize": 9961472,
+        "embedderHeapUsedSize": 12605848,
+        "backingStorageSize": 841602
+      },
+      "turns": {
+        "mode": "rapid",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 1,
+        "blank": 53,
+        "currentBlank": 53,
+        "lag": 0,
+        "peakCanvasBytes": 1824768,
+        "peakMounted": 1,
+        "seenPages": 47,
+        "peakCacheBytes": 15310580,
+        "peakInFlightPixels": 1921792,
+        "gap": 0,
+        "elapsedMs": 835,
+        "intermediatePages": 47,
+        "intermediateCommits": 47,
+        "shownAndCommitted": 47,
+        "framesMs": {
+          "n": 100,
+          "p50": 8.3,
+          "p95": 8.8,
+          "max": 10.3
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.6,
+          "p95": 1.3,
+          "max": 1.7
+        },
+        "settleMs": 42.1,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 101,
+          "p50": 0.5,
+          "p95": 1.2,
+          "max": 1.5
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 104,
+          "selectable": 78,
+          "tile-start": 222,
+          "tile-ready": 55,
+          "tile-cancel": 167
+        },
+        "pagesCommitted": 48,
+        "maxCommitsPerPage": 3
+      },
+      "afterTurns": {
+        "usedSize": 9717956,
+        "totalSize": 17563648,
+        "embedderHeapUsedSize": 38452184,
+        "backingStorageSize": 844185
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 9724604,
+        "totalSize": 17563648,
+        "embedderHeapUsedSize": 38452184,
+        "backingStorageSize": 844403
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 10906736,
+        "totalSize": 17563648,
+        "embedderHeapUsedSize": 42969384,
+        "backingStorageSize": 860468
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "339610be8229c95b89153f4988ca75278d460d33987b224bfc36847ce0640b68"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": true,
+          "afterCommandMs": 54
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 321,
+        "p95": 11780,
+        "max": 11780
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.5,
+        "p95": 4,
+        "max": 4
+      },
+      "memoryStats": {
+        "host": {
+          "n": 24,
+          "median": 47263744,
+          "p95": 47325184,
+          "max": 47788032
+        },
+        "webview": {
+          "n": 24,
+          "median": 476284928,
+          "p95": 559792128,
+          "max": 590667776
+        },
+        "start": {
+          "ms": 40,
+          "hostBytes": 37818368,
+          "webViewBytes": 356454400,
+          "children": 6
+        },
+        "home": {
+          "ms": 3786,
+          "hostBytes": 47263744,
+          "webViewBytes": 473264128,
+          "children": 6
+        },
+        "sampleCount": 24,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRapid",
+      "variant": "A",
+      "pass": false,
+      "assertion": "No intermediate page shown and committed during the 100 turns",
+      "host": {
+        "startUtc": "2026-12-17T04:34:26.748Z",
+        "endUtc": "2026-12-17T04:34:33.741Z",
+        "busyPercent": 23.8
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 3
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 171.6,
+          "headers": 188.4,
+          "bytes": 262144,
+          "rustUs": 12214
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 240.3,
+          "headers": 242.6,
+          "bytes": 8673,
+          "rustUs": 321
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 243.6,
+          "headers": 245.6,
+          "bytes": 16384,
+          "rustUs": 336
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 247.3,
+          "headers": 249.4,
+          "bytes": 16384,
+          "rustUs": 325
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 250.4,
+          "headers": 252.7,
+          "bytes": 16384,
+          "rustUs": 343
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 253.5,
+          "headers": 255.2,
+          "bytes": 16384,
+          "rustUs": 300
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 271,
+          "headers": 273.6,
+          "bytes": 16384,
+          "rustUs": 382
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 271.5,
+          "headers": 273.7,
+          "bytes": 16384,
+          "rustUs": 288
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 274.7,
+          "headers": 280.3,
+          "bytes": 442368,
+          "rustUs": 628
+        }
+      ],
+      "session": 1,
+      "open": 135.1,
+      "reader": 137.4,
+      "sourceBytes": 551608801,
+      "document": 259.7,
+      "target": 259.8,
+      "measured": 260.8,
+      "uncoveredPx": 0,
+      "selectable": 310,
+      "first": 348.3,
+      "firstPages": [
+        900
+      ],
+      "covered": 350.5,
+      "exact": 350.5,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5596992,
+        "totalSize": 9961472,
+        "embedderHeapUsedSize": 13938512,
+        "backingStorageSize": 839096
+      },
+      "turns": {
+        "mode": "rapid",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 1,
+        "blank": 100,
+        "currentBlank": 100,
+        "lag": 0,
+        "peakCanvasBytes": 0,
+        "peakMounted": 0,
+        "seenPages": 0,
+        "peakCacheBytes": 10149620,
+        "peakInFlightPixels": 1921792,
+        "gap": 0,
+        "elapsedMs": 831.6,
+        "intermediatePages": 0,
+        "intermediateCommits": 0,
+        "shownAndCommitted": 0,
+        "framesMs": {
+          "n": 100,
+          "p50": 8.4,
+          "p95": 8.5,
+          "max": 9.5
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.9,
+          "p95": 1.1,
+          "max": 1.5
+        },
+        "settleMs": 50.3,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 101,
+          "p50": 0.8,
+          "p95": 1.1,
+          "max": 1.5
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 104,
+          "selectable": 90,
+          "tile-start": 204,
+          "tile-ready": 7,
+          "tile-cancel": 197
+        },
+        "pagesCommitted": 1,
+        "maxCommitsPerPage": 4
+      },
+      "afterTurns": {
+        "usedSize": 8747248,
+        "totalSize": 16252928,
+        "embedderHeapUsedSize": 31575720,
+        "backingStorageSize": 841877
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 8752572,
+        "totalSize": 16252928,
+        "embedderHeapUsedSize": 31575720,
+        "backingStorageSize": 842104
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 9852032,
+        "totalSize": 16252928,
+        "embedderHeapUsedSize": 36292408,
+        "backingStorageSize": 858130
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "eb82f7745014c4b4082ac4fb8c454d6eea9754352378fcc56d35833d9e8266e5"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": true,
+          "afterCommandMs": 55
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 336,
+        "p95": 12214,
+        "max": 12214
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.4,
+        "p95": 4.200000047683716,
+        "max": 4.200000047683716
+      },
+      "memoryStats": {
+        "host": {
+          "n": 25,
+          "median": 46952448,
+          "p95": 46977024,
+          "max": 47886336
+        },
+        "webview": {
+          "n": 25,
+          "median": 461271040,
+          "p95": 539627520,
+          "max": 604999680
+        },
+        "start": {
+          "ms": 37,
+          "hostBytes": 37736448,
+          "webViewBytes": 362291200,
+          "children": 6
+        },
+        "home": {
+          "ms": 3843,
+          "hostBytes": 46952448,
+          "webViewBytes": 472436736,
+          "children": 6
+        },
+        "sampleCount": 25,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRapid",
+      "variant": "A",
+      "pass": false,
+      "assertion": "No intermediate page shown and committed during the 100 turns",
+      "host": {
+        "startUtc": "2026-12-17T04:34:33.759Z",
+        "endUtc": "2026-12-17T04:34:40.812Z",
+        "busyPercent": 22.9
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 4
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 156.3,
+          "headers": 173.2,
+          "bytes": 262144,
+          "rustUs": 12221
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 221.6,
+          "headers": 223.5,
+          "bytes": 8673,
+          "rustUs": 333
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 224.4,
+          "headers": 225.9,
+          "bytes": 16384,
+          "rustUs": 273
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 227.3,
+          "headers": 229.5,
+          "bytes": 16384,
+          "rustUs": 437
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 230.3,
+          "headers": 232.2,
+          "bytes": 16384,
+          "rustUs": 307
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 232.9,
+          "headers": 235,
+          "bytes": 16384,
+          "rustUs": 311
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 251,
+          "headers": 258.7,
+          "bytes": 16384,
+          "rustUs": 1393
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 250.6,
+          "headers": 258.9,
+          "bytes": 16384,
+          "rustUs": 1607
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 260.4,
+          "headers": 265.9,
+          "bytes": 442368,
+          "rustUs": 637
+        }
+      ],
+      "session": 1,
+      "open": 126.4,
+      "reader": 128.5,
+      "sourceBytes": 551608801,
+      "document": 240.1,
+      "target": 240.2,
+      "measured": 241.1,
+      "uncoveredPx": 0,
+      "selectable": 291.9,
+      "first": 336,
+      "firstPages": [
+        900
+      ],
+      "covered": 353.7,
+      "exact": 353.8,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5558720,
+        "totalSize": 10485760,
+        "embedderHeapUsedSize": 12486376,
+        "backingStorageSize": 839040
+      },
+      "turns": {
+        "mode": "rapid",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 1,
+        "blank": 100,
+        "currentBlank": 100,
+        "lag": 0,
+        "peakCanvasBytes": 0,
+        "peakMounted": 0,
+        "seenPages": 0,
+        "peakCacheBytes": 10149620,
+        "peakInFlightPixels": 1921792,
+        "gap": 0,
+        "elapsedMs": 828.9,
+        "intermediatePages": 0,
+        "intermediateCommits": 0,
+        "shownAndCommitted": 0,
+        "framesMs": {
+          "n": 100,
+          "p50": 8.4,
+          "p95": 8.5,
+          "max": 9.3
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.9,
+          "p95": 1.2,
+          "max": 2.5
+        },
+        "settleMs": 58.5,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 101,
+          "p50": 0.9,
+          "p95": 1.2,
+          "max": 2.4
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 104,
+          "selectable": 90,
+          "tile-start": 204,
+          "tile-ready": 7,
+          "tile-cancel": 197
+        },
+        "pagesCommitted": 1,
+        "maxCommitsPerPage": 4
+      },
+      "afterTurns": {
+        "usedSize": 7475636,
+        "totalSize": 14680064,
+        "embedderHeapUsedSize": 27330776,
+        "backingStorageSize": 841826
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 7480944,
+        "totalSize": 14680064,
+        "embedderHeapUsedSize": 27332936,
+        "backingStorageSize": 842052
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 8646540,
+        "totalSize": 14680064,
+        "embedderHeapUsedSize": 31704112,
+        "backingStorageSize": 858093
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "eb82f7745014c4b4082ac4fb8c454d6eea9754352378fcc56d35833d9e8266e5"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": true,
+          "afterCommandMs": 59
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 437,
+        "p95": 12221,
+        "max": 12221
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.5,
+        "p95": 4.300000011920929,
+        "max": 4.300000011920929
+      },
+      "memoryStats": {
+        "host": {
+          "n": 25,
+          "median": 46751744,
+          "p95": 48619520,
+          "max": 48873472
+        },
+        "webview": {
+          "n": 25,
+          "median": 453378048,
+          "p95": 529014784,
+          "max": 590319616
+        },
+        "start": {
+          "ms": 40,
+          "hostBytes": 38072320,
+          "webViewBytes": 359677952,
+          "children": 6
+        },
+        "home": {
+          "ms": 3883,
+          "hostBytes": 46751744,
+          "webViewBytes": 463998976,
+          "children": 6
+        },
+        "sampleCount": 25,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRapid",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T04:34:40.832Z",
+        "endUtc": "2026-12-17T04:34:47.790Z",
+        "busyPercent": 25.1
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 3
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 89.8,
+          "headers": 181.7,
+          "bytes": 262144,
+          "rustUs": 10510
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 233,
+          "headers": 235.7,
+          "bytes": 8673,
+          "rustUs": 486
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 236.7,
+          "headers": 239.1,
+          "bytes": 16384,
+          "rustUs": 357
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 240.8,
+          "headers": 243,
+          "bytes": 16384,
+          "rustUs": 339
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 243.9,
+          "headers": 246.2,
+          "bytes": 16384,
+          "rustUs": 402
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 247,
+          "headers": 249.3,
+          "bytes": 16384,
+          "rustUs": 338
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 266.2,
+          "headers": 269.3,
+          "bytes": 16384,
+          "rustUs": 418
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 266.6,
+          "headers": 269.4,
+          "bytes": 16384,
+          "rustUs": 389
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 271,
+          "headers": 276.9,
+          "bytes": 442368,
+          "rustUs": 591
+        }
+      ],
+      "session": 1,
+      "open": 63.1,
+      "reader": 64.5,
+      "sourceBytes": 551608801,
+      "document": 253.9,
+      "target": 253.9,
+      "measured": 255.1,
+      "uncoveredPx": 0,
+      "selectable": 305.4,
+      "first": 340.1,
+      "firstPages": [
+        900
+      ],
+      "covered": 354.8,
+      "exact": 354.8,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5830524,
+        "totalSize": 10223616,
+        "embedderHeapUsedSize": 13565920,
+        "backingStorageSize": 841690
+      },
+      "turns": {
+        "mode": "rapid",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 1,
+        "blank": 16,
+        "currentBlank": 16,
+        "lag": 0,
+        "peakCanvasBytes": 1824768,
+        "peakMounted": 1,
+        "seenPages": 84,
+        "peakCacheBytes": 15310580,
+        "peakInFlightPixels": 1752832,
+        "gap": 0,
+        "elapsedMs": 832.4,
+        "intermediatePages": 83,
+        "intermediateCommits": 83,
+        "shownAndCommitted": 83,
+        "framesMs": {
+          "n": 100,
+          "p50": 8.3,
+          "p95": 8.6,
+          "max": 9.5
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.5,
+          "p95": 1.1,
+          "max": 1.9
+        },
+        "settleMs": 32.8,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 101,
+          "p50": 0.4,
+          "p95": 0.9,
+          "max": 1.8
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 104,
+          "selectable": 92,
+          "tile-start": 265,
+          "tile-ready": 91,
+          "tile-cancel": 174
+        },
+        "pagesCommitted": 84,
+        "maxCommitsPerPage": 3
+      },
+      "afterTurns": {
+        "usedSize": 10626620,
+        "totalSize": 17039360,
+        "embedderHeapUsedSize": 48279800,
+        "backingStorageSize": 844912
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 10631908,
+        "totalSize": 17039360,
+        "embedderHeapUsedSize": 48279800,
+        "backingStorageSize": 845128
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 9514012,
+        "totalSize": 18612224,
+        "embedderHeapUsedSize": 52636944,
+        "backingStorageSize": 861132
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "339610be8229c95b89153f4988ca75278d460d33987b224bfc36847ce0640b68"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": true,
+          "afterCommandMs": 52
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 402,
+        "p95": 10510,
+        "max": 10510
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.7,
+        "p95": 4.199999988079071,
+        "max": 4.199999988079071
+      },
+      "memoryStats": {
+        "host": {
+          "n": 26,
+          "median": 47812608,
+          "p95": 47828992,
+          "max": 50446336
+        },
+        "webview": {
+          "n": 26,
+          "median": 486461440,
+          "p95": 568782848,
+          "max": 600612864
+        },
+        "start": {
+          "ms": 37,
+          "hostBytes": 37867520,
+          "webViewBytes": 359628800,
+          "children": 6
+        },
+        "home": {
+          "ms": 3956,
+          "hostBytes": 47828992,
+          "webViewBytes": 496463872,
+          "children": 6
+        },
+        "sampleCount": 26,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRapid",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T04:34:47.816Z",
+        "endUtc": "2026-12-17T04:34:54.821Z",
+        "busyPercent": 28.5
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 3
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 106.2,
+          "headers": 122.7,
+          "bytes": 262144,
+          "rustUs": 11637
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 181,
+          "headers": 183.7,
+          "bytes": 8673,
+          "rustUs": 401
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 184.9,
+          "headers": 187.6,
+          "bytes": 16384,
+          "rustUs": 414
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 189.8,
+          "headers": 193.1,
+          "bytes": 16384,
+          "rustUs": 410
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 194,
+          "headers": 197.6,
+          "bytes": 16384,
+          "rustUs": 378
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 198.9,
+          "headers": 201.2,
+          "bytes": 16384,
+          "rustUs": 337
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 219.1,
+          "headers": 224.3,
+          "bytes": 16384,
+          "rustUs": 522
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 219.6,
+          "headers": 224.5,
+          "bytes": 16384,
+          "rustUs": 325
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 225.5,
+          "headers": 231.9,
+          "bytes": 442368,
+          "rustUs": 535
+        }
+      ],
+      "session": 1,
+      "open": 77.9,
+      "reader": 80,
+      "sourceBytes": 551608801,
+      "document": 206.7,
+      "target": 207,
+      "measured": 208.4,
+      "uncoveredPx": 0,
+      "selectable": 260.8,
+      "first": 295.2,
+      "firstPages": [
+        900
+      ],
+      "covered": 297,
+      "exact": 297,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5749008,
+        "totalSize": 10223616,
+        "embedderHeapUsedSize": 12497024,
+        "backingStorageSize": 841700
+      },
+      "turns": {
+        "mode": "rapid",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 1,
+        "blank": 25,
+        "currentBlank": 25,
+        "lag": 0,
+        "peakCanvasBytes": 1824768,
+        "peakMounted": 1,
+        "seenPages": 75,
+        "peakCacheBytes": 13642484,
+        "peakInFlightPixels": 1847296,
+        "gap": 0,
+        "elapsedMs": 835.6,
+        "intermediatePages": 74,
+        "intermediateCommits": 74,
+        "shownAndCommitted": 74,
+        "framesMs": {
+          "n": 100,
+          "p50": 8.3,
+          "p95": 8.5,
+          "max": 9.2
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.5,
+          "p95": 1,
+          "max": 1.8
+        },
+        "settleMs": 41.7,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 101,
+          "p50": 0.4,
+          "p95": 0.9,
+          "max": 1.3
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 104,
+          "selectable": 85,
+          "tile-start": 227,
+          "tile-ready": 82,
+          "tile-cancel": 145
+        },
+        "pagesCommitted": 75,
+        "maxCommitsPerPage": 4
+      },
+      "afterTurns": {
+        "usedSize": 9425464,
+        "totalSize": 13893632,
+        "embedderHeapUsedSize": 41100696,
+        "backingStorageSize": 844611
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 9430760,
+        "totalSize": 13893632,
+        "embedderHeapUsedSize": 41100696,
+        "backingStorageSize": 844828
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 8187344,
+        "totalSize": 15990784,
+        "embedderHeapUsedSize": 45908480,
+        "backingStorageSize": 860895
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "339610be8229c95b89153f4988ca75278d460d33987b224bfc36847ce0640b68"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": true,
+          "afterCommandMs": 54
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 410,
+        "p95": 11637,
+        "max": 11637
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 1,
+        "p95": 4.199999988079071,
+        "max": 4.199999988079071
+      },
+      "memoryStats": {
+        "host": {
+          "n": 25,
+          "median": 47087616,
+          "p95": 49078272,
+          "max": 49246208
+        },
+        "webview": {
+          "n": 25,
+          "median": 479522816,
+          "p95": 547049472,
+          "max": 583028736
+        },
+        "start": {
+          "ms": 51,
+          "hostBytes": 37818368,
+          "webViewBytes": 358592512,
+          "children": 6
+        },
+        "home": {
+          "ms": 3809,
+          "hostBytes": 47087616,
+          "webViewBytes": 489095168,
+          "children": 6
+        },
+        "sampleCount": 25,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRapid",
+      "variant": "A",
+      "pass": false,
+      "assertion": "No intermediate page shown and committed during the 100 turns",
+      "host": {
+        "startUtc": "2026-12-17T04:34:54.842Z",
+        "endUtc": "2026-12-17T04:35:01.778Z",
+        "busyPercent": 25.7
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 3
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 103.1,
+          "headers": 121,
+          "bytes": 262144,
+          "rustUs": 12971
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 168.4,
+          "headers": 170.7,
+          "bytes": 8673,
+          "rustUs": 419
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 171.7,
+          "headers": 173.6,
+          "bytes": 16384,
+          "rustUs": 358
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 174.8,
+          "headers": 176.9,
+          "bytes": 16384,
+          "rustUs": 356
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 178,
+          "headers": 180.1,
+          "bytes": 16384,
+          "rustUs": 375
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 180.9,
+          "headers": 182.9,
+          "bytes": 16384,
+          "rustUs": 356
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 197,
+          "headers": 199.4,
+          "bytes": 16384,
+          "rustUs": 425
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 197.4,
+          "headers": 199.6,
+          "bytes": 16384,
+          "rustUs": 420
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 200.5,
+          "headers": 205.7,
+          "bytes": 442368,
+          "rustUs": 584
+        }
+      ],
+      "session": 1,
+      "open": 72.4,
+      "reader": 74.3,
+      "sourceBytes": 551608801,
+      "document": 187.2,
+      "target": 187.2,
+      "measured": 188.3,
+      "uncoveredPx": 0,
+      "selectable": 234,
+      "first": 266.7,
+      "firstPages": [
+        900
+      ],
+      "covered": 269.5,
+      "exact": 269.5,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5570696,
+        "totalSize": 9961472,
+        "embedderHeapUsedSize": 13252232,
+        "backingStorageSize": 839123
+      },
+      "turns": {
+        "mode": "rapid",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 1,
+        "blank": 100,
+        "currentBlank": 100,
+        "lag": 0,
+        "peakCanvasBytes": 0,
+        "peakMounted": 0,
+        "seenPages": 0,
+        "peakCacheBytes": 10149620,
+        "peakInFlightPixels": 1921792,
+        "gap": 0,
+        "elapsedMs": 829.2,
+        "intermediatePages": 0,
+        "intermediateCommits": 0,
+        "shownAndCommitted": 0,
+        "framesMs": {
+          "n": 100,
+          "p50": 8.4,
+          "p95": 8.4,
+          "max": 9.6
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.9,
+          "p95": 1.2,
+          "max": 2.2
+        },
+        "settleMs": 58.3,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 101,
+          "p50": 0.8,
+          "p95": 1.1,
+          "max": 2.1
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 104,
+          "selectable": 89,
+          "tile-start": 204,
+          "tile-ready": 7,
+          "tile-cancel": 197
+        },
+        "pagesCommitted": 1,
+        "maxCommitsPerPage": 4
+      },
+      "afterTurns": {
+        "usedSize": 8728432,
+        "totalSize": 16515072,
+        "embedderHeapUsedSize": 30775520,
+        "backingStorageSize": 841888
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 8733780,
+        "totalSize": 16515072,
+        "embedderHeapUsedSize": 30904608,
+        "backingStorageSize": 842125
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 9907332,
+        "totalSize": 16515072,
+        "embedderHeapUsedSize": 35914824,
+        "backingStorageSize": 858180
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "eb82f7745014c4b4082ac4fb8c454d6eea9754352378fcc56d35833d9e8266e5"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": true,
+          "afterCommandMs": 54
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 419,
+        "p95": 12971,
+        "max": 12971
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.8,
+        "p95": 3.600000023841858,
+        "max": 3.600000023841858
+      },
+      "memoryStats": {
+        "host": {
+          "n": 26,
+          "median": 46686208,
+          "p95": 46886912,
+          "max": 46886912
+        },
+        "webview": {
+          "n": 26,
+          "median": 462385152,
+          "p95": 533811200,
+          "max": 589864960
+        },
+        "start": {
+          "ms": 42,
+          "hostBytes": 37769216,
+          "webViewBytes": 364785664,
+          "children": 6
+        },
+        "home": {
+          "ms": 3890,
+          "hostBytes": 46886912,
+          "webViewBytes": 472911872,
+          "children": 6
+        },
+        "sampleCount": 26,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRepeat",
+      "variant": "A",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T04:35:01.797Z",
+        "endUtc": "2026-12-17T04:35:11.238Z",
+        "busyPercent": 23.3
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 4
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 85.6,
+          "headers": 99.2,
+          "bytes": 262144,
+          "rustUs": 9682
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 150.7,
+          "headers": 153.3,
+          "bytes": 8673,
+          "rustUs": 441
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 154.3,
+          "headers": 156.2,
+          "bytes": 16384,
+          "rustUs": 357
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 157.6,
+          "headers": 159.8,
+          "bytes": 16384,
+          "rustUs": 392
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 161.4,
+          "headers": 163.3,
+          "bytes": 16384,
+          "rustUs": 378
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 164.2,
+          "headers": 166.1,
+          "bytes": 16384,
+          "rustUs": 347
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 182.9,
+          "headers": 187,
+          "bytes": 16384,
+          "rustUs": 624
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 182.4,
+          "headers": 187.2,
+          "bytes": 16384,
+          "rustUs": 755
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 188.3,
+          "headers": 194.5,
+          "bytes": 442368,
+          "rustUs": 623
+        }
+      ],
+      "session": 1,
+      "open": 63.6,
+      "reader": 64.5,
+      "sourceBytes": 551608801,
+      "document": 171.2,
+      "target": 171.4,
+      "measured": 172.4,
+      "uncoveredPx": 0,
+      "selectable": 221.2,
+      "first": 256.6,
+      "firstPages": [
+        900
+      ],
+      "covered": 260.9,
+      "exact": 260.9,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5705104,
+        "totalSize": 10485760,
+        "embedderHeapUsedSize": 13195152,
+        "backingStorageSize": 839108
+      },
+      "turns": {
+        "mode": "repeat",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 4,
+        "blank": 9,
+        "currentBlank": 9,
+        "lag": 0,
+        "peakCanvasBytes": 14598144,
+        "peakMounted": 4,
+        "seenPages": 99,
+        "peakCacheBytes": 268433012,
+        "peakInFlightPixels": 2873344,
+        "gap": 0,
+        "settleMs": 9.4,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "elapsedMs": 3338,
+        "intermediatePages": 98,
+        "intermediateCommits": 98,
+        "shownAndCommitted": 98,
+        "framesMs": {
+          "n": 400,
+          "p50": 8.4,
+          "p95": 8.5,
+          "max": 10.1
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.4,
+          "p95": 0.9,
+          "max": 1
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 201,
+          "p50": 0.2,
+          "p95": 0.7,
+          "max": 2.6
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 101,
+          "selectable": 100,
+          "tile-start": 414,
+          "tile-ready": 411,
+          "tile-cancel": 3
+        },
+        "pagesCommitted": 99,
+        "maxCommitsPerPage": 2
+      },
+      "afterTurns": {
+        "usedSize": 6408756,
+        "totalSize": 13893632,
+        "embedderHeapUsedSize": 55279904,
+        "backingStorageSize": 836545
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 6415368,
+        "totalSize": 13893632,
+        "embedderHeapUsedSize": 55286248,
+        "backingStorageSize": 836760
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 7593340,
+        "totalSize": 14155776,
+        "embedderHeapUsedSize": 59821832,
+        "backingStorageSize": 852798
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "eb82f7745014c4b4082ac4fb8c454d6eea9754352378fcc56d35833d9e8266e5"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": true,
+          "afterCommandMs": 58
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 441,
+        "p95": 9682,
+        "max": 9682
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.5,
+        "p95": 4.199999988079071,
+        "max": 4.199999988079071
+      },
+      "memoryStats": {
+        "host": {
+          "n": 41,
+          "median": 46067712,
+          "p95": 46473216,
+          "max": 46968832
+        },
+        "webview": {
+          "n": 41,
+          "median": 508403712,
+          "p95": 607723520,
+          "max": 624398336
+        },
+        "start": {
+          "ms": 43,
+          "hostBytes": 37879808,
+          "webViewBytes": 357859328,
+          "children": 6
+        },
+        "home": {
+          "ms": 6318,
+          "hostBytes": 46473216,
+          "webViewBytes": 504242176,
+          "children": 6
+        },
+        "sampleCount": 41,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRepeat",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T04:35:11.259Z",
+        "endUtc": "2026-12-17T04:35:20.578Z",
+        "busyPercent": 22.8
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 3
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 84.4,
+          "headers": 101,
+          "bytes": 262144,
+          "rustUs": 12578
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 150.2,
+          "headers": 152.3,
+          "bytes": 8673,
+          "rustUs": 363
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 153.4,
+          "headers": 155.3,
+          "bytes": 16384,
+          "rustUs": 331
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 156.7,
+          "headers": 158.4,
+          "bytes": 16384,
+          "rustUs": 309
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 159,
+          "headers": 160.6,
+          "bytes": 16384,
+          "rustUs": 245
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 161.4,
+          "headers": 163.1,
+          "bytes": 16384,
+          "rustUs": 324
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 177.3,
+          "headers": 179.9,
+          "bytes": 16384,
+          "rustUs": 456
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 177.5,
+          "headers": 179.9,
+          "bytes": 16384,
+          "rustUs": 460
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 180.7,
+          "headers": 185.3,
+          "bytes": 442368,
+          "rustUs": 579
+        }
+      ],
+      "session": 1,
+      "open": 60.4,
+      "reader": 63.2,
+      "sourceBytes": 551608801,
+      "document": 167.1,
+      "target": 167.2,
+      "measured": 168.1,
+      "uncoveredPx": 0,
+      "selectable": 215.1,
+      "first": 252.2,
+      "firstPages": [
+        900
+      ],
+      "covered": 253.6,
+      "exact": 253.6,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5581176,
+        "totalSize": 9699328,
+        "embedderHeapUsedSize": 12769968,
+        "backingStorageSize": 841629
+      },
+      "turns": {
+        "mode": "repeat",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 4,
+        "blank": 11,
+        "currentBlank": 11,
+        "lag": 0,
+        "peakCanvasBytes": 14598144,
+        "peakMounted": 4,
+        "seenPages": 98,
+        "peakCacheBytes": 268392104,
+        "peakInFlightPixels": 2707456,
+        "gap": 0,
+        "elapsedMs": 3340.1,
+        "intermediatePages": 97,
+        "intermediateCommits": 97,
+        "shownAndCommitted": 97,
+        "framesMs": {
+          "n": 400,
+          "p50": 8.3,
+          "p95": 8.6,
+          "max": 10.3
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.5,
+          "p95": 0.9,
+          "max": 3.1
+        },
+        "settleMs": 33.7,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 201,
+          "p50": 0.2,
+          "p95": 0.7,
+          "max": 3.1
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 104,
+          "selectable": 100,
+          "tile-start": 510,
+          "tile-ready": 496,
+          "tile-cancel": 14
+        },
+        "pagesCommitted": 98,
+        "maxCommitsPerPage": 4
+      },
+      "afterTurns": {
+        "usedSize": 7298408,
+        "totalSize": 15466496,
+        "embedderHeapUsedSize": 30513424,
+        "backingStorageSize": 839005
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 7305056,
+        "totalSize": 15466496,
+        "embedderHeapUsedSize": 30513424,
+        "backingStorageSize": 839231
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 8700108,
+        "totalSize": 15728640,
+        "embedderHeapUsedSize": 35103656,
+        "backingStorageSize": 855273
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "339610be8229c95b89153f4988ca75278d460d33987b224bfc36847ce0640b68"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": true,
+          "afterCommandMs": 61
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 363,
+        "p95": 12578,
+        "max": 12578
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.3,
+        "p95": 3.699999988079071,
+        "max": 3.699999988079071
+      },
+      "memoryStats": {
+        "host": {
+          "n": 41,
+          "median": 46235648,
+          "p95": 47120384,
+          "max": 48259072
+        },
+        "webview": {
+          "n": 41,
+          "median": 556634112,
+          "p95": 637886464,
+          "max": 660361216
+        },
+        "start": {
+          "ms": 39,
+          "hostBytes": 37806080,
+          "webViewBytes": 359403520,
+          "children": 6
+        },
+        "home": {
+          "ms": 6221,
+          "hostBytes": 46612480,
+          "webViewBytes": 556642304,
+          "children": 6
+        },
+        "sampleCount": 41,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRepeat",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T04:35:20.600Z",
+        "endUtc": "2026-12-17T04:35:29.940Z",
+        "busyPercent": 25
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 4
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 89.3,
+          "headers": 102.9,
+          "bytes": 262144,
+          "rustUs": 9488
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 153.5,
+          "headers": 155.5,
+          "bytes": 8673,
+          "rustUs": 374
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 156.2,
+          "headers": 157.6,
+          "bytes": 16384,
+          "rustUs": 256
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 158.7,
+          "headers": 160.2,
+          "bytes": 16384,
+          "rustUs": 262
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 160.7,
+          "headers": 162.2,
+          "bytes": 16384,
+          "rustUs": 272
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 162.8,
+          "headers": 164.3,
+          "bytes": 16384,
+          "rustUs": 267
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 177.5,
+          "headers": 182.7,
+          "bytes": 16384,
+          "rustUs": 1150
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 177.7,
+          "headers": 182.9,
+          "bytes": 16384,
+          "rustUs": 803
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 183.8,
+          "headers": 188.6,
+          "bytes": 442368,
+          "rustUs": 724
+        }
+      ],
+      "session": 1,
+      "open": 66.4,
+      "reader": 67.4,
+      "sourceBytes": 551608801,
+      "document": 168.2,
+      "target": 168.3,
+      "measured": 169.1,
+      "uncoveredPx": 0,
+      "selectable": 214.5,
+      "first": 248.7,
+      "firstPages": [
+        900
+      ],
+      "covered": 253.7,
+      "exact": 253.7,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5654336,
+        "totalSize": 9961472,
+        "embedderHeapUsedSize": 12618400,
+        "backingStorageSize": 841583
+      },
+      "turns": {
+        "mode": "repeat",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 4,
+        "blank": 14,
+        "currentBlank": 14,
+        "lag": 0,
+        "peakCanvasBytes": 14598144,
+        "peakMounted": 4,
+        "seenPages": 97,
+        "peakCacheBytes": 268392104,
+        "peakInFlightPixels": 2707456,
+        "gap": 0,
+        "elapsedMs": 3337.2,
+        "intermediatePages": 96,
+        "intermediateCommits": 96,
+        "shownAndCommitted": 96,
+        "framesMs": {
+          "n": 400,
+          "p50": 8.4,
+          "p95": 8.7,
+          "max": 9.5
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.5,
+          "p95": 1.1,
+          "max": 1.9
+        },
+        "settleMs": 33.4,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 201,
+          "p50": 0.2,
+          "p95": 0.8,
+          "max": 2.2
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 104,
+          "selectable": 100,
+          "tile-start": 511,
+          "tile-ready": 496,
+          "tile-cancel": 15
+        },
+        "pagesCommitted": 97,
+        "maxCommitsPerPage": 3
+      },
+      "afterTurns": {
+        "usedSize": 13386356,
+        "totalSize": 18612224,
+        "embedderHeapUsedSize": 116648904,
+        "backingStorageSize": 844212
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 13393040,
+        "totalSize": 18612224,
+        "embedderHeapUsedSize": 116653216,
+        "backingStorageSize": 844449
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 9695376,
+        "totalSize": 21495808,
+        "embedderHeapUsedSize": 121194880,
+        "backingStorageSize": 860520
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "339610be8229c95b89153f4988ca75278d460d33987b224bfc36847ce0640b68"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 62
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 374,
+        "p95": 9488,
+        "max": 9488
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.5,
+        "p95": 3.5,
+        "max": 3.5
+      },
+      "memoryStats": {
+        "host": {
+          "n": 40,
+          "median": 43855872,
+          "p95": 44220416,
+          "max": 44453888
+        },
+        "webview": {
+          "n": 40,
+          "median": 566833152,
+          "p95": 639123456,
+          "max": 673624064
+        },
+        "start": {
+          "ms": 36,
+          "hostBytes": 35483648,
+          "webViewBytes": 357142528,
+          "children": 6
+        },
+        "home": {
+          "ms": 6192,
+          "hostBytes": 44220416,
+          "webViewBytes": 565346304,
+          "children": 6
+        },
+        "sampleCount": 40,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRepeat",
+      "variant": "A",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T04:35:29.970Z",
+        "endUtc": "2026-12-17T04:35:39.392Z",
+        "busyPercent": 22.8
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 3
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 94.6,
+          "headers": 109.1,
+          "bytes": 262144,
+          "rustUs": 10175
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 156.1,
+          "headers": 158.4,
+          "bytes": 8673,
+          "rustUs": 386
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 159.2,
+          "headers": 161,
+          "bytes": 16384,
+          "rustUs": 399
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 162.9,
+          "headers": 165,
+          "bytes": 16384,
+          "rustUs": 392
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 165.8,
+          "headers": 168.3,
+          "bytes": 16384,
+          "rustUs": 382
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 169.1,
+          "headers": 171.8,
+          "bytes": 16384,
+          "rustUs": 685
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 186,
+          "headers": 189,
+          "bytes": 16384,
+          "rustUs": 340
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 185.6,
+          "headers": 189.1,
+          "bytes": 16384,
+          "rustUs": 510
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 190.8,
+          "headers": 198.2,
+          "bytes": 442368,
+          "rustUs": 610
+        }
+      ],
+      "session": 1,
+      "open": 71.2,
+      "reader": 72.9,
+      "sourceBytes": 551608801,
+      "document": 176.3,
+      "target": 176.3,
+      "measured": 177.5,
+      "uncoveredPx": 0,
+      "selectable": 240.9,
+      "first": 279.9,
+      "firstPages": [
+        900
+      ],
+      "covered": 300,
+      "exact": 300,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5554604,
+        "totalSize": 10223616,
+        "embedderHeapUsedSize": 13405248,
+        "backingStorageSize": 839046
+      },
+      "turns": {
+        "mode": "repeat",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 4,
+        "blank": 9,
+        "currentBlank": 9,
+        "lag": 0,
+        "peakCanvasBytes": 14598144,
+        "peakMounted": 4,
+        "seenPages": 99,
+        "peakCacheBytes": 268227132,
+        "peakInFlightPixels": 2707456,
+        "gap": 0,
+        "settleMs": 10.8,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "elapsedMs": 3336.3,
+        "intermediatePages": 98,
+        "intermediateCommits": 98,
+        "shownAndCommitted": 98,
+        "framesMs": {
+          "n": 400,
+          "p50": 8.4,
+          "p95": 8.6,
+          "max": 9.7
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.4,
+          "p95": 0.8,
+          "max": 2.2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 201,
+          "p50": 0.2,
+          "p95": 0.6,
+          "max": 2.2
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 101,
+          "selectable": 100,
+          "tile-start": 413,
+          "tile-ready": 410,
+          "tile-cancel": 3
+        },
+        "pagesCommitted": 99,
+        "maxCommitsPerPage": 2
+      },
+      "afterTurns": {
+        "usedSize": 6169312,
+        "totalSize": 14155776,
+        "embedderHeapUsedSize": 42974768,
+        "backingStorageSize": 835571
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 6175996,
+        "totalSize": 14155776,
+        "embedderHeapUsedSize": 42984264,
+        "backingStorageSize": 835808
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 7365524,
+        "totalSize": 14417920,
+        "embedderHeapUsedSize": 48177640,
+        "backingStorageSize": 851843
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "eb82f7745014c4b4082ac4fb8c454d6eea9754352378fcc56d35833d9e8266e5"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 51
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 399,
+        "p95": 10175,
+        "max": 10175
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.5,
+        "p95": 3.800000011920929,
+        "max": 3.800000011920929
+      },
+      "memoryStats": {
+        "host": {
+          "n": 41,
+          "median": 43909120,
+          "p95": 45084672,
+          "max": 46157824
+        },
+        "webview": {
+          "n": 41,
+          "median": 510898176,
+          "p95": 608223232,
+          "max": 629948416
+        },
+        "start": {
+          "ms": 42,
+          "hostBytes": 35389440,
+          "webViewBytes": 363548672,
+          "children": 6
+        },
+        "home": {
+          "ms": 6341,
+          "hostBytes": 44273664,
+          "webViewBytes": 506683392,
+          "children": 6
+        },
+        "sampleCount": 41,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRepeat",
+      "variant": "A",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T04:35:39.417Z",
+        "endUtc": "2026-12-17T04:35:48.739Z",
+        "busyPercent": 17.3
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 3
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 88.9,
+          "headers": 104.5,
+          "bytes": 262144,
+          "rustUs": 10872
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 153.2,
+          "headers": 155.3,
+          "bytes": 8673,
+          "rustUs": 383
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 156.1,
+          "headers": 158.1,
+          "bytes": 16384,
+          "rustUs": 365
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 159.4,
+          "headers": 161.4,
+          "bytes": 16384,
+          "rustUs": 340
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 162.2,
+          "headers": 164.4,
+          "bytes": 16384,
+          "rustUs": 391
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 165.3,
+          "headers": 167.4,
+          "bytes": 16384,
+          "rustUs": 363
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 182.1,
+          "headers": 185.5,
+          "bytes": 16384,
+          "rustUs": 1621
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 181.6,
+          "headers": 185.6,
+          "bytes": 16384,
+          "rustUs": 1780
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 186.7,
+          "headers": 191.9,
+          "bytes": 442368,
+          "rustUs": 564
+        }
+      ],
+      "session": 1,
+      "open": 65.2,
+      "reader": 66.5,
+      "sourceBytes": 551608801,
+      "document": 171.7,
+      "target": 171.7,
+      "measured": 172.7,
+      "uncoveredPx": 0,
+      "selectable": 219.4,
+      "first": 253.8,
+      "firstPages": [
+        900
+      ],
+      "covered": 255,
+      "exact": 255,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5570304,
+        "totalSize": 9961472,
+        "embedderHeapUsedSize": 13581488,
+        "backingStorageSize": 839000
+      },
+      "turns": {
+        "mode": "repeat",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 4,
+        "blank": 19,
+        "currentBlank": 19,
+        "lag": 0,
+        "peakCanvasBytes": 14598144,
+        "peakMounted": 4,
+        "seenPages": 99,
+        "peakCacheBytes": 268405848,
+        "peakInFlightPixels": 2873344,
+        "gap": 0,
+        "elapsedMs": 3338.1,
+        "intermediatePages": 98,
+        "intermediateCommits": 98,
+        "shownAndCommitted": 98,
+        "framesMs": {
+          "n": 400,
+          "p50": 8.3,
+          "p95": 8.7,
+          "max": 10
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.4,
+          "p95": 0.9,
+          "max": 1.5
+        },
+        "settleMs": 33.5,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 201,
+          "p50": 0.2,
+          "p95": 0.7,
+          "max": 1.2
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 101,
+          "selectable": 100,
+          "tile-start": 412,
+          "tile-ready": 410,
+          "tile-cancel": 1
+        },
+        "pagesCommitted": 99,
+        "maxCommitsPerPage": 2
+      },
+      "afterTurns": {
+        "usedSize": 5289024,
+        "totalSize": 14680064,
+        "embedderHeapUsedSize": 23613408,
+        "backingStorageSize": 833919
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 5295892,
+        "totalSize": 14680064,
+        "embedderHeapUsedSize": 23692264,
+        "backingStorageSize": 834237
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 6496608,
+        "totalSize": 14942208,
+        "embedderHeapUsedSize": 28149200,
+        "backingStorageSize": 850310
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "eb82f7745014c4b4082ac4fb8c454d6eea9754352378fcc56d35833d9e8266e5"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 58
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 391,
+        "p95": 10872,
+        "max": 10872
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.4,
+        "p95": 3.600000023841858,
+        "max": 3.600000023841858
+      },
+      "memoryStats": {
+        "host": {
+          "n": 42,
+          "median": 43839488,
+          "p95": 44240896,
+          "max": 45633536
+        },
+        "webview": {
+          "n": 42,
+          "median": 534540288,
+          "p95": 614412288,
+          "max": 634691584
+        },
+        "start": {
+          "ms": 42,
+          "hostBytes": 35500032,
+          "webViewBytes": 360120320,
+          "children": 6
+        },
+        "home": {
+          "ms": 6338,
+          "hostBytes": 44240896,
+          "webViewBytes": 531345408,
+          "children": 6
+        },
+        "sampleCount": 42,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRepeat",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T04:35:48.761Z",
+        "endUtc": "2026-12-17T04:35:58.017Z",
+        "busyPercent": 22
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 4
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 87.9,
+          "headers": 105.3,
+          "bytes": 262144,
+          "rustUs": 13473
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 154,
+          "headers": 156.2,
+          "bytes": 8673,
+          "rustUs": 405
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 157,
+          "headers": 159,
+          "bytes": 16384,
+          "rustUs": 387
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 160.3,
+          "headers": 162.3,
+          "bytes": 16384,
+          "rustUs": 360
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 163.1,
+          "headers": 164.8,
+          "bytes": 16384,
+          "rustUs": 302
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 165.6,
+          "headers": 167.1,
+          "bytes": 16384,
+          "rustUs": 300
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 180.3,
+          "headers": 184.9,
+          "bytes": 16384,
+          "rustUs": 1209
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 180.6,
+          "headers": 185.1,
+          "bytes": 16384,
+          "rustUs": 843
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 186.3,
+          "headers": 191.2,
+          "bytes": 442368,
+          "rustUs": 606
+        }
+      ],
+      "session": 1,
+      "open": 65.8,
+      "reader": 66.8,
+      "sourceBytes": 551608801,
+      "document": 171.1,
+      "target": 171.2,
+      "measured": 172,
+      "uncoveredPx": 0,
+      "selectable": 217.8,
+      "first": 249.8,
+      "firstPages": [
+        900
+      ],
+      "covered": 256.5,
+      "exact": 256.6,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5664644,
+        "totalSize": 9961472,
+        "embedderHeapUsedSize": 13422848,
+        "backingStorageSize": 841741
+      },
+      "turns": {
+        "mode": "repeat",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 4,
+        "blank": 9,
+        "currentBlank": 9,
+        "lag": 0,
+        "peakCanvasBytes": 14598144,
+        "peakMounted": 4,
+        "seenPages": 99,
+        "peakCacheBytes": 268392104,
+        "peakInFlightPixels": 2707456,
+        "gap": 0,
+        "elapsedMs": 3338.6,
+        "intermediatePages": 98,
+        "intermediateCommits": 98,
+        "shownAndCommitted": 98,
+        "framesMs": {
+          "n": 400,
+          "p50": 8.3,
+          "p95": 8.7,
+          "max": 11.4
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.5,
+          "p95": 1,
+          "max": 2.1
+        },
+        "settleMs": 33.1,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 201,
+          "p50": 0.2,
+          "p95": 0.7,
+          "max": 1.9
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 104,
+          "selectable": 100,
+          "tile-start": 510,
+          "tile-ready": 497,
+          "tile-cancel": 13
+        },
+        "pagesCommitted": 99,
+        "maxCommitsPerPage": 4
+      },
+      "afterTurns": {
+        "usedSize": 13430936,
+        "totalSize": 18874368,
+        "embedderHeapUsedSize": 116862600,
+        "backingStorageSize": 844416
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 13437596,
+        "totalSize": 18874368,
+        "embedderHeapUsedSize": 116866912,
+        "backingStorageSize": 844643
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 9813704,
+        "totalSize": 20447232,
+        "embedderHeapUsedSize": 122468584,
+        "backingStorageSize": 860703
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "339610be8229c95b89153f4988ca75278d460d33987b224bfc36847ce0640b68"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 245
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 405,
+        "p95": 13473,
+        "max": 13473
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.4,
+        "p95": 3.699999988079071,
+        "max": 3.699999988079071
+      },
+      "memoryStats": {
+        "host": {
+          "n": 41,
+          "median": 43749376,
+          "p95": 44158976,
+          "max": 47833088
+        },
+        "webview": {
+          "n": 41,
+          "median": 569380864,
+          "p95": 644108288,
+          "max": 667721728
+        },
+        "start": {
+          "ms": 34,
+          "hostBytes": 35368960,
+          "webViewBytes": 356597760,
+          "children": 6
+        },
+        "home": {
+          "ms": 6307,
+          "hostBytes": 44158976,
+          "webViewBytes": 567656448,
+          "children": 6
+        },
+        "sampleCount": 41,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRepeat",
+      "variant": "B",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T04:35:58.035Z",
+        "endUtc": "2026-12-17T04:36:07.329Z",
+        "busyPercent": 29.1
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 4
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 90.2,
+          "headers": 106.4,
+          "bytes": 262144,
+          "rustUs": 11349
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 155.9,
+          "headers": 158.5,
+          "bytes": 8673,
+          "rustUs": 496
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 159.9,
+          "headers": 163.1,
+          "bytes": 16384,
+          "rustUs": 739
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 164.6,
+          "headers": 167.3,
+          "bytes": 16384,
+          "rustUs": 434
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 168.3,
+          "headers": 171,
+          "bytes": 16384,
+          "rustUs": 626
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 172.2,
+          "headers": 174.2,
+          "bytes": 16384,
+          "rustUs": 380
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 190.5,
+          "headers": 193.4,
+          "bytes": 16384,
+          "rustUs": 491
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 190.2,
+          "headers": 193.4,
+          "bytes": 16384,
+          "rustUs": 747
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 194.8,
+          "headers": 199.9,
+          "bytes": 442368,
+          "rustUs": 662
+        }
+      ],
+      "session": 1,
+      "open": 64.4,
+      "reader": 65.7,
+      "sourceBytes": 551608801,
+      "document": 179.2,
+      "target": 179.2,
+      "measured": 180.1,
+      "uncoveredPx": 0,
+      "selectable": 230,
+      "first": 266,
+      "firstPages": [
+        900
+      ],
+      "covered": 267.3,
+      "exact": 267.3,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5680560,
+        "totalSize": 10223616,
+        "embedderHeapUsedSize": 12596736,
+        "backingStorageSize": 841777
+      },
+      "turns": {
+        "mode": "repeat",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 4,
+        "blank": 14,
+        "currentBlank": 14,
+        "lag": 0,
+        "peakCanvasBytes": 14598144,
+        "peakMounted": 4,
+        "seenPages": 97,
+        "peakCacheBytes": 268392104,
+        "peakInFlightPixels": 2707456,
+        "gap": 0,
+        "elapsedMs": 3340.6,
+        "intermediatePages": 96,
+        "intermediateCommits": 96,
+        "shownAndCommitted": 96,
+        "framesMs": {
+          "n": 400,
+          "p50": 8.4,
+          "p95": 8.5,
+          "max": 11.7
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.5,
+          "p95": 1,
+          "max": 1.7
+        },
+        "settleMs": 33.5,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 201,
+          "p50": 0.3,
+          "p95": 0.7,
+          "max": 1.6
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 104,
+          "selectable": 100,
+          "tile-start": 510,
+          "tile-ready": 493,
+          "tile-cancel": 17
+        },
+        "pagesCommitted": 97,
+        "maxCommitsPerPage": 3
+      },
+      "afterTurns": {
+        "usedSize": 11532160,
+        "totalSize": 18087936,
+        "embedderHeapUsedSize": 51060000,
+        "backingStorageSize": 840302
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 11538796,
+        "totalSize": 18087936,
+        "embedderHeapUsedSize": 51068496,
+        "backingStorageSize": 840519
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 7212288,
+        "totalSize": 19136512,
+        "embedderHeapUsedSize": 55665616,
+        "backingStorageSize": 856549
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "339610be8229c95b89153f4988ca75278d460d33987b224bfc36847ce0640b68"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 122
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 626,
+        "p95": 11349,
+        "max": 11349
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.3,
+        "p95": 4.400000035762787,
+        "max": 4.400000035762787
+      },
+      "memoryStats": {
+        "host": {
+          "n": 41,
+          "median": 43921408,
+          "p95": 44240896,
+          "max": 47484928
+        },
+        "webview": {
+          "n": 41,
+          "median": 526602240,
+          "p95": 627073024,
+          "max": 639709184
+        },
+        "start": {
+          "ms": 38,
+          "hostBytes": 35647488,
+          "webViewBytes": 360890368,
+          "children": 6
+        },
+        "home": {
+          "ms": 6352,
+          "hostBytes": 44220416,
+          "webViewBytes": 523718656,
+          "children": 6
+        },
+        "sampleCount": 41,
+        "minChildren": 6
+      }
+    },
+    {
+      "scenario": "platesRepeat",
+      "variant": "A",
+      "pass": true,
+      "host": {
+        "startUtc": "2026-12-17T04:36:07.351Z",
+        "endUtc": "2026-12-17T04:36:16.964Z",
+        "busyPercent": 21.3
+      },
+      "sample": "extra/plates-1200.pdf",
+      "hash": "04bc79e65dd2255eba2baef6f6d5b8ef1ceac6470e8abcf502941f743b5a954d",
+      "mode": "single",
+      "indexing": false,
+      "version": "1.3.0",
+      "isolated": true,
+      "workerPreparation": {
+        "initial": "local",
+        "owner": "local",
+        "ms": 6
+      },
+      "requests": [
+        900
+      ],
+      "longTasks": [],
+      "peakSlots": 1,
+      "transport": [
+        {
+          "id": 0,
+          "status": 206,
+          "start": 110.9,
+          "headers": 127.9,
+          "bytes": 262144,
+          "rustUs": 12468
+        },
+        {
+          "id": 1,
+          "status": 206,
+          "start": 180.3,
+          "headers": 182.5,
+          "bytes": 8673,
+          "rustUs": 477
+        },
+        {
+          "id": 2,
+          "status": 206,
+          "start": 183.2,
+          "headers": 185,
+          "bytes": 16384,
+          "rustUs": 297
+        },
+        {
+          "id": 3,
+          "status": 206,
+          "start": 186.8,
+          "headers": 189.1,
+          "bytes": 16384,
+          "rustUs": 379
+        },
+        {
+          "id": 4,
+          "status": 206,
+          "start": 189.9,
+          "headers": 191.7,
+          "bytes": 16384,
+          "rustUs": 369
+        },
+        {
+          "id": 5,
+          "status": 206,
+          "start": 192.3,
+          "headers": 194.6,
+          "bytes": 16384,
+          "rustUs": 416
+        },
+        {
+          "id": 6,
+          "status": 206,
+          "start": 209.3,
+          "headers": 212.5,
+          "bytes": 16384,
+          "rustUs": 577
+        },
+        {
+          "id": 7,
+          "status": 206,
+          "start": 209.5,
+          "headers": 212.7,
+          "bytes": 16384,
+          "rustUs": 612
+        },
+        {
+          "id": 8,
+          "status": 206,
+          "start": 213.8,
+          "headers": 220.4,
+          "bytes": 442368,
+          "rustUs": 834
+        }
+      ],
+      "session": 1,
+      "open": 79.3,
+      "reader": 81,
+      "sourceBytes": 551608801,
+      "document": 199,
+      "target": 199.1,
+      "measured": 200,
+      "uncoveredPx": 0,
+      "selectable": 249.8,
+      "first": 286.6,
+      "firstPages": [
+        900
+      ],
+      "covered": 292.8,
+      "exact": 292.8,
+      "bytes": 811489,
+      "beforeTurns": {
+        "usedSize": 5445816,
+        "totalSize": 10223616,
+        "embedderHeapUsedSize": 12892504,
+        "backingStorageSize": 839117
+      },
+      "turns": {
+        "mode": "repeat",
+        "steps": 100,
+        "start": 900,
+        "peakSlots": 1,
+        "stride": 4,
+        "blank": 15,
+        "currentBlank": 15,
+        "lag": 0,
+        "peakCanvasBytes": 14598144,
+        "peakMounted": 4,
+        "seenPages": 99,
+        "peakCacheBytes": 268433012,
+        "peakInFlightPixels": 2873344,
+        "gap": 0,
+        "settleMs": 10.9,
+        "finalProof": {
+          "page": 1000,
+          "visible": 4,
+          "stale": 0,
+          "gap": 0,
+          "textMatched": true,
+          "consecutive": 2
+        },
+        "elapsedMs": 3335.8,
+        "intermediatePages": 98,
+        "intermediateCommits": 98,
+        "shownAndCommitted": 98,
+        "framesMs": {
+          "n": 400,
+          "p50": 8.3,
+          "p95": 8.5,
+          "max": 9.6
+        },
+        "over25Ms": 0,
+        "over50Ms": 0,
+        "handlerMs": {
+          "n": 100,
+          "p50": 0.4,
+          "p95": 0.8,
+          "max": 2.5
+        },
+        "final": 1000,
+        "layoutMs": {
+          "n": 201,
+          "p50": 0.2,
+          "p95": 0.7,
+          "max": 2.5
+        },
+        "longTasks": null,
+        "counts": {
+          "measure": 101,
+          "selectable": 100,
+          "tile-start": 414,
+          "tile-ready": 410,
+          "tile-cancel": 3
+        },
+        "pagesCommitted": 99,
+        "maxCommitsPerPage": 2
+      },
+      "afterTurns": {
+        "usedSize": 10102536,
+        "totalSize": 15728640,
+        "embedderHeapUsedSize": 102449040,
+        "backingStorageSize": 840678
+      },
+      "indexAfterTurns": {
+        "paused": true,
+        "running": 0
+      },
+      "afterOpen": {
+        "usedSize": 10109148,
+        "totalSize": 15728640,
+        "embedderHeapUsedSize": 102580712,
+        "backingStorageSize": 840893
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "savedPage": 1000,
+      "indexAfterClose": {
+        "paused": true,
+        "running": 0
+      },
+      "afterHome": {
+        "usedSize": 11307248,
+        "totalSize": 16515072,
+        "embedderHeapUsedSize": 107873408,
+        "backingStorageSize": 856941
+      },
+      "viewportAfter": [
+        1280,
+        860,
+        1.5
+      ],
+      "programs": [
+        "eb82f7745014c4b4082ac4fb8c454d6eea9754352378fcc56d35833d9e8266e5"
+      ],
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 61
+        }
+      ],
+      "protocolCount": 9,
+      "rustUs": {
+        "n": 9,
+        "median": 477,
+        "p95": 12468,
+        "max": 12468
+      },
+      "responses": {
+        "206/262144": 1,
+        "206/8673": 1,
+        "206/16384": 6,
+        "206/442368": 1
+      },
+      "peakHeld": 442368,
+      "openLayoutMs": {
+        "n": 3,
+        "median": 0.5,
+        "p95": 4.099999964237213,
+        "max": 4.099999964237213
+      },
+      "memoryStats": {
+        "host": {
+          "n": 41,
+          "median": 43954176,
+          "p95": 44326912,
+          "max": 45838336
+        },
+        "webview": {
+          "n": 41,
+          "median": 534372352,
+          "p95": 602755072,
+          "max": 624603136
+        },
+        "start": {
+          "ms": 42,
+          "hostBytes": 35643392,
+          "webViewBytes": 356634624,
+          "children": 6
+        },
+        "home": {
+          "ms": 6308,
+          "hostBytes": 44326912,
+          "webViewBytes": 540844032,
+          "children": 6
+        },
+        "sampleCount": 41,
+        "minChildren": 6
+      }
+    }
+  ],
+  "summary": {
+    "platesRapid": {
+      "A": {
+        "n": 4,
+        "failures": 4,
+        "deadlineMisses": 0,
+        "lateFirstFrames": 0,
+        "firstMs": {
+          "n": 4,
+          "median": 301.35,
+          "p95": 348.3,
+          "max": 348.3
+        },
+        "selectableMs": {
+          "n": 4,
+          "median": 262.95,
+          "p95": 310,
+          "max": 310
+        },
+        "coveredMs": {
+          "n": 4,
+          "median": 310,
+          "p95": 353.7,
+          "max": 353.7
+        },
+        "exactMs": {
+          "n": 4,
+          "median": 310,
+          "p95": 353.8,
+          "max": 353.8
+        },
+        "bytes": {
+          "n": 4,
+          "median": 811489,
+          "p95": 811489,
+          "max": 811489
+        },
+        "requests": {
+          "n": 4,
+          "median": 9,
+          "p95": 9,
+          "max": 9
+        },
+        "slots": {
+          "n": 4,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        },
+        "peakHeld": {
+          "n": 4,
+          "median": 442368,
+          "p95": 442368,
+          "max": 442368
+        },
+        "hostPeak": {
+          "n": 4,
+          "median": 48291840,
+          "p95": 48873472,
+          "max": 48873472
+        },
+        "webViewPeak": {
+          "n": 4,
+          "median": 590092288,
+          "p95": 604999680,
+          "max": 604999680
+        },
+        "hostHome": {
+          "n": 4,
+          "median": 46919680,
+          "p95": 47300608,
+          "max": 47300608
+        },
+        "webViewHome": {
+          "n": 4,
+          "median": 468217856,
+          "p95": 472911872,
+          "max": 472911872
+        },
+        "turnFrameP95": {
+          "n": 4,
+          "median": 8.5,
+          "p95": 8.6,
+          "max": 8.6
+        },
+        "turnMax": {
+          "n": 4,
+          "median": 9.55,
+          "p95": 9.9,
+          "max": 9.9
+        },
+        "turnBlank": {
+          "n": 4,
+          "median": 100,
+          "p95": 100,
+          "max": 100
+        },
+        "turnSettle": {
+          "n": 4,
+          "median": 54.3,
+          "p95": 58.5,
+          "max": 58.5
+        },
+        "turnLag": {
+          "n": 4,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "turnSlots": {
+          "n": 4,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        }
+      },
+      "B": {
+        "n": 4,
+        "failures": 0,
+        "deadlineMisses": 0,
+        "lateFirstFrames": 0,
+        "firstMs": {
+          "n": 4,
+          "median": 287.7,
+          "p95": 340.1,
+          "max": 340.1
+        },
+        "selectableMs": {
+          "n": 4,
+          "median": 252.6,
+          "p95": 305.4,
+          "max": 305.4
+        },
+        "coveredMs": {
+          "n": 4,
+          "median": 297.85,
+          "p95": 354.8,
+          "max": 354.8
+        },
+        "exactMs": {
+          "n": 4,
+          "median": 297.85,
+          "p95": 354.8,
+          "max": 354.8
+        },
+        "bytes": {
+          "n": 4,
+          "median": 811489,
+          "p95": 811489,
+          "max": 811489
+        },
+        "requests": {
+          "n": 4,
+          "median": 9,
+          "p95": 9,
+          "max": 9
+        },
+        "slots": {
+          "n": 4,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        },
+        "peakHeld": {
+          "n": 4,
+          "median": 442368,
+          "p95": 442368,
+          "max": 442368
+        },
+        "hostPeak": {
+          "n": 4,
+          "median": 49846272,
+          "p95": 66531328,
+          "max": 66531328
+        },
+        "webViewPeak": {
+          "n": 4,
+          "median": 590356480,
+          "p95": 600612864,
+          "max": 600612864
+        },
+        "hostHome": {
+          "n": 4,
+          "median": 47546368,
+          "p95": 65191936,
+          "max": 65191936
+        },
+        "webViewHome": {
+          "n": 4,
+          "median": 481179648,
+          "p95": 496463872,
+          "max": 496463872
+        },
+        "turnFrameP95": {
+          "n": 4,
+          "median": 8.65,
+          "p95": 8.8,
+          "max": 8.8
+        },
+        "turnMax": {
+          "n": 4,
+          "median": 9.5,
+          "p95": 10.3,
+          "max": 10.3
+        },
+        "turnBlank": {
+          "n": 4,
+          "median": 39,
+          "p95": 54,
+          "max": 54
+        },
+        "turnSettle": {
+          "n": 4,
+          "median": 41.9,
+          "p95": 42.5,
+          "max": 42.5
+        },
+        "turnLag": {
+          "n": 4,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "turnSlots": {
+          "n": 4,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        }
+      }
+    },
+    "platesRepeat": {
+      "A": {
+        "n": 4,
+        "failures": 0,
+        "deadlineMisses": 0,
+        "lateFirstFrames": 0,
+        "firstMs": {
+          "n": 4,
+          "median": 268.25,
+          "p95": 286.6,
+          "max": 286.6
+        },
+        "selectableMs": {
+          "n": 4,
+          "median": 231.05,
+          "p95": 249.8,
+          "max": 249.8
+        },
+        "coveredMs": {
+          "n": 4,
+          "median": 276.85,
+          "p95": 300,
+          "max": 300
+        },
+        "exactMs": {
+          "n": 4,
+          "median": 276.85,
+          "p95": 300,
+          "max": 300
+        },
+        "bytes": {
+          "n": 4,
+          "median": 811489,
+          "p95": 811489,
+          "max": 811489
+        },
+        "requests": {
+          "n": 4,
+          "median": 9,
+          "p95": 9,
+          "max": 9
+        },
+        "slots": {
+          "n": 4,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        },
+        "peakHeld": {
+          "n": 4,
+          "median": 442368,
+          "p95": 442368,
+          "max": 442368
+        },
+        "hostPeak": {
+          "n": 4,
+          "median": 45998080,
+          "p95": 46968832,
+          "max": 46968832
+        },
+        "webViewPeak": {
+          "n": 4,
+          "median": 627275776,
+          "p95": 634691584,
+          "max": 634691584
+        },
+        "hostHome": {
+          "n": 4,
+          "median": 44300288,
+          "p95": 46473216,
+          "max": 46473216
+        },
+        "webViewHome": {
+          "n": 4,
+          "median": 519014400,
+          "p95": 540844032,
+          "max": 540844032
+        },
+        "turnFrameP95": {
+          "n": 4,
+          "median": 8.55,
+          "p95": 8.7,
+          "max": 8.7
+        },
+        "turnMax": {
+          "n": 4,
+          "median": 9.85,
+          "p95": 10.1,
+          "max": 10.1
+        },
+        "turnBlank": {
+          "n": 4,
+          "median": 12,
+          "p95": 19,
+          "max": 19
+        },
+        "turnSettle": {
+          "n": 4,
+          "median": 10.85,
+          "p95": 33.5,
+          "max": 33.5
+        },
+        "turnLag": {
+          "n": 4,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "turnSlots": {
+          "n": 4,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        }
+      },
+      "B": {
+        "n": 4,
+        "failures": 0,
+        "deadlineMisses": 0,
+        "lateFirstFrames": 0,
+        "firstMs": {
+          "n": 4,
+          "median": 251,
+          "p95": 266,
+          "max": 266
+        },
+        "selectableMs": {
+          "n": 4,
+          "median": 216.45,
+          "p95": 230,
+          "max": 230
+        },
+        "coveredMs": {
+          "n": 4,
+          "median": 255.1,
+          "p95": 267.3,
+          "max": 267.3
+        },
+        "exactMs": {
+          "n": 4,
+          "median": 255.15,
+          "p95": 267.3,
+          "max": 267.3
+        },
+        "bytes": {
+          "n": 4,
+          "median": 811489,
+          "p95": 811489,
+          "max": 811489
+        },
+        "requests": {
+          "n": 4,
+          "median": 9,
+          "p95": 9,
+          "max": 9
+        },
+        "slots": {
+          "n": 4,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        },
+        "peakHeld": {
+          "n": 4,
+          "median": 442368,
+          "p95": 442368,
+          "max": 442368
+        },
+        "hostPeak": {
+          "n": 4,
+          "median": 47659008,
+          "p95": 48259072,
+          "max": 48259072
+        },
+        "webViewPeak": {
+          "n": 4,
+          "median": 664041472,
+          "p95": 673624064,
+          "max": 673624064
+        },
+        "hostHome": {
+          "n": 4,
+          "median": 44220416,
+          "p95": 46612480,
+          "max": 46612480
+        },
+        "webViewHome": {
+          "n": 4,
+          "median": 560994304,
+          "p95": 567656448,
+          "max": 567656448
+        },
+        "turnFrameP95": {
+          "n": 4,
+          "median": 8.65,
+          "p95": 8.7,
+          "max": 8.7
+        },
+        "turnMax": {
+          "n": 4,
+          "median": 10.85,
+          "p95": 11.7,
+          "max": 11.7
+        },
+        "turnBlank": {
+          "n": 4,
+          "median": 12.5,
+          "p95": 14,
+          "max": 14
+        },
+        "turnSettle": {
+          "n": 4,
+          "median": 33.45,
+          "p95": 33.7,
+          "max": 33.7
+        },
+        "turnLag": {
+          "n": 4,
+          "median": 0,
+          "p95": 0,
+          "max": 0
+        },
+        "turnSlots": {
+          "n": 4,
+          "median": 1,
+          "p95": 1,
+          "max": 1
+        }
+      }
+    }
+  },
+  "environment": {
+    "width": 1280,
+    "height": 860,
+    "dpr": 1.5,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+  }
+}

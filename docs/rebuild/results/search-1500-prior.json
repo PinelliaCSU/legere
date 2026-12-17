@@ -1,0 +1,82 @@
+{
+  "node": "v24.24.0",
+  "pages": 1500,
+  "rounds": 5,
+  "charsPerPage": 3000,
+  "queries": [
+    "未命中甲",
+    "未命中乙"
+  ],
+  "correctness": "passed",
+  "scope": "synthetic in-memory text provider, no PDF.js, IPC or UI",
+  "results": [
+    {
+      "role": "baseline",
+      "sourceSHA256": "df4219effddd486921c3d5d614bfa99015c9442537dac36b9e1178d9f8e28ac0",
+      "scans": [
+        {
+          "query": "未命中甲",
+          "reads": 1500,
+          "retainedPages": 1368,
+          "estimatedBytes": 8383104,
+          "medianMs": 626.02,
+          "timingsMs": [
+            797.51,
+            637.75,
+            626.02,
+            588.65,
+            611.24
+          ]
+        },
+        {
+          "query": "未命中乙",
+          "reads": 1500,
+          "retainedPages": 1368,
+          "estimatedBytes": 8383104,
+          "medianMs": 709.45,
+          "timingsMs": [
+            713.64,
+            709.45,
+            649.62,
+            719.95,
+            607.82
+          ]
+        }
+      ]
+    },
+    {
+      "role": "candidate",
+      "sourceSHA256": "f5dbd41589c9426be5c692c67dcbc3226f5a8a99ffb6ce9337dd54964a5e7bab",
+      "scans": [
+        {
+          "query": "未命中甲",
+          "reads": 1500,
+          "retainedPages": 1368,
+          "estimatedBytes": 8383104,
+          "medianMs": 14.22,
+          "timingsMs": [
+            14.22,
+            22.13,
+            13.47,
+            13.46,
+            14.8
+          ]
+        },
+        {
+          "query": "未命中乙",
+          "reads": 132,
+          "retainedPages": 1368,
+          "estimatedBytes": 8383104,
+          "medianMs": 5.04,
+          "timingsMs": [
+            6.19,
+            4.03,
+            5.04,
+            5.28,
+            4.53
+          ]
+        }
+      ]
+    }
+  ]
+}

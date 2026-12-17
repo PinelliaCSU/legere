@@ -1,0 +1,106 @@
+{
+  "sample": "reader/poster.pdf",
+  "hash": "2523105c9a0d865b75ef895adfa4c85e1d6949625b7fa19b344a68176ca9e36e",
+  "mode": "continuous",
+  "indexing": false,
+  "version": "1.3.0",
+  "isolated": true,
+  "workerPreparation": {
+    "initial": "local",
+    "owner": "local",
+    "ms": 4
+  },
+  "requests": [
+    1
+  ],
+  "longTasks": [
+    61
+  ],
+  "layoutMs": [
+    5.300000011920929,
+    0.5
+  ],
+  "peakSlots": 1,
+  "transport": [
+    {
+      "id": 0,
+      "status": 200,
+      "start": 162.1,
+      "headers": 172.7
+    }
+  ],
+  "session": 1,
+  "open": 83.7,
+  "sourceBytes": 20450,
+  "reader": 146.2,
+  "document": 176.3,
+  "target": 176.4,
+  "measured": 177.3,
+  "uncoveredPx": 0,
+  "rectangles": [
+    [
+      0,
+      32,
+      1268,
+      850
+    ],
+    [
+      0,
+      32,
+      682.6875,
+      714.6875
+    ],
+    [
+      682.6875,
+      32,
+      1365.3125,
+      714.6875
+    ],
+    [
+      0,
+      714.6875,
+      682.6875,
+      1397.3125
+    ],
+    [
+      682.6875,
+      714.6875,
+      1365.3125,
+      1397.3125
+    ]
+  ],
+  "selectable": 326.2,
+  "first": 332.2,
+  "firstPages": [
+    1
+  ],
+  "covered": 338.4,
+  "exact": 338.4,
+  "environment": {
+    "width": 1280,
+    "height": 860,
+    "dpr": 1.5,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+  },
+  "protocol": [
+    {
+      "id": 0,
+      "rustUs": 7767,
+      "status": 200,
+      "bytes": 20450,
+      "peakHeld": 20450
+    }
+  ],
+  "bytes": 20450,
+  "programs": [
+    "d4111ec6b3a99ef97cf7f30865a359cdbae26ca22fd9223e740a3e7a358fbb0d"
+  ],
+  "shutdowns": [
+    {
+      "withinLimit": true,
+      "code": 0,
+      "differentWindow": false,
+      "afterCommandMs": 60
+    }
+  ]
+}

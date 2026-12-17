@@ -1,0 +1,160 @@
+{
+  "node": "v24.24.0",
+  "pages": 300,
+  "pairsPerRun": 6,
+  "runnerSha256": "5bc040017aacd99b49602862ab55e81705f829448a7ce60a24d21d0a5c7a20c8",
+  "generatorSha256": "92f7285d5b2d92390af39aebdd58ec41bb8893e05df097689b12dd799d1c3703",
+  "fixtureSha256": "fe64d79e5542426ed1ccdd999ccf014038c82db56c7a403839660c2e9d532260",
+  "observations": [
+    {
+      "variant": "A",
+      "started": "2026-12-17T09:25:05.933Z",
+      "durationMs": 17651.49,
+      "busyPercent": 14.1,
+      "cacheBytes": 1755750,
+      "rows": [
+        {
+          "query": "viewport",
+          "hits": 1136,
+          "uncachedMs": 785,
+          "cachedMs": 729
+        },
+        {
+          "query": "cache",
+          "hits": 1182,
+          "uncachedMs": 93,
+          "cachedMs": 2
+        },
+        {
+          "query": "range request",
+          "hits": 15,
+          "uncachedMs": 86,
+          "cachedMs": 1
+        }
+      ]
+    },
+    {
+      "variant": "B",
+      "started": "2026-12-17T09:25:23.593Z",
+      "durationMs": 11049.41,
+      "busyPercent": 15.3,
+      "cacheBytes": 1755750,
+      "rows": [
+        {
+          "query": "viewport",
+          "hits": 1136,
+          "uncachedMs": 720,
+          "cachedMs": 742
+        },
+        {
+          "query": "cache",
+          "hits": 1182,
+          "uncachedMs": 36,
+          "cachedMs": 2
+        },
+        {
+          "query": "range request",
+          "hits": 15,
+          "uncachedMs": 40,
+          "cachedMs": 1
+        }
+      ]
+    },
+    {
+      "variant": "B",
+      "started": "2026-12-17T09:25:34.646Z",
+      "durationMs": 10420.99,
+      "busyPercent": 14.7,
+      "cacheBytes": 1755750,
+      "rows": [
+        {
+          "query": "viewport",
+          "hits": 1136,
+          "uncachedMs": 665,
+          "cachedMs": 624
+        },
+        {
+          "query": "cache",
+          "hits": 1182,
+          "uncachedMs": 33,
+          "cachedMs": 2
+        },
+        {
+          "query": "range request",
+          "hits": 15,
+          "uncachedMs": 33,
+          "cachedMs": 1
+        }
+      ]
+    },
+    {
+      "variant": "A",
+      "started": "2026-12-17T09:25:45.069Z",
+      "durationMs": 18073.17,
+      "busyPercent": 16.1,
+      "cacheBytes": 1755750,
+      "rows": [
+        {
+          "query": "viewport",
+          "hits": 1136,
+          "uncachedMs": 831,
+          "cachedMs": 779
+        },
+        {
+          "query": "cache",
+          "hits": 1182,
+          "uncachedMs": 80,
+          "cachedMs": 2
+        },
+        {
+          "query": "range request",
+          "hits": 15,
+          "uncachedMs": 88,
+          "cachedMs": 1
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "A": [
+      {
+        "query": "viewport",
+        "hits": 1136,
+        "uncachedMs": 808,
+        "cachedMs": 754
+      },
+      {
+        "query": "cache",
+        "hits": 1182,
+        "uncachedMs": 86.5,
+        "cachedMs": 2
+      },
+      {
+        "query": "range request",
+        "hits": 15,
+        "uncachedMs": 87,
+        "cachedMs": 1
+      }
+    ],
+    "B": [
+      {
+        "query": "viewport",
+        "hits": 1136,
+        "uncachedMs": 692.5,
+        "cachedMs": 683
+      },
+      {
+        "query": "cache",
+        "hits": 1182,
+        "uncachedMs": 34.5,
+        "cachedMs": 2
+      },
+      {
+        "query": "range request",
+        "hits": 15,
+        "uncachedMs": 36.5,
+        "cachedMs": 1
+      }
+    ]
+  }
+}

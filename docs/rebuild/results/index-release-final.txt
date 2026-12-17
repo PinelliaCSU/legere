@@ -1,0 +1,175 @@
+
+running 158 tests
+test commands::library::protocol_url_tests::document_url_for_round_trips_through_protocol_parser ... ok
+capabilities: fts5=true contentless_delete=true
+test db::priority::tests::only_the_dedicated_worker_changes_priority_and_restores_on_every_exit ... ok
+test db::tests::fts5_probe_reports_capability ... ok
+test db::tests::integrity_check_detects_equal_counts_with_different_rowids ... ok
+test db::tests::document_filter_treats_underscore_as_a_literal_character ... ok
+test db::tests::library_root_crud_and_cascade ... ok
+test db::tests::path_key_is_case_and_separator_insensitive ... ok
+test db::tests::page_fts_rowid_is_bound_to_page_text_and_cascades ... ok
+test db::tests::migrations_are_idempotent_and_create_schema ... ok
+test db::tests::purge_also_removes_soft_deleted_rows_that_would_block_the_unique_key ... ok
+test db::tests::progress_and_history_are_atomic_and_stale_saves_cannot_rewind_them ... ok
+test db::tests::rename_library_root_trims_and_validates ... ok
+test db::tests::replace_library_root_rejects_a_path_owned_by_another_root ... ok
+test db::tests::readers_are_bounded_when_idle_and_do_not_share_snapshots ... ok
+test db::tests::replace_library_root_points_elsewhere_and_purges_old_documents ... ok
+test db::tests::reading_history_keeps_the_five_latest_other_readable_books ... ok
+test db::tests::settings_roundtrip ... ok
+test db::tests::soft_delete_hides_document_from_list ... ok
+test db::tests::stale_root_and_bookmark_requests_cannot_reach_new_records_after_reopen ... ok
+test db::upgrade_tests::keeps_user_records_and_published_rowids_and_backs_up_live_wal ... ok
+test db::upgrade_tests::migration_aborts_if_a_user_field_changes_even_when_counts_match ... ok
+test db::upgrade_tests::migration_rolls_back_every_change_on_sqlite_full ... ok
+test db::upgrade_tests::failure_inside_003_rolls_v1_and_v2_back_to_their_exact_starting_schema ... ok
+test db::upgrade_tests::quarantines_misaligned_fts_and_deduplicates_interrupted_jobs ... ok
+test db::upgrade_tests::rollback_exports_all_reading_records_and_merges_only_verified_lineage ... ok
+test db::upgrade_tests::rollback_keeps_newer_v1_progress_and_never_replaces_a_racing_target ... ok
+test db::upgrade_tests::rollback_refuses_unknown_backups_or_preexisting_directories ... ok
+test db::upgrade_tests::a_stale_resume_setting_never_selects_a_newly_imported_book ... ok
+test error::tests::error_code_strings_are_stable ... ok
+test error::tests::io_error_is_retriable ... ok
+index_flate upstream_partial_bytes=17 complete=false
+test index::extract::stream_tests::a_truncated_flate_stream_can_look_like_a_complete_text_page ... ok
+test index::extract::stream_tests::blank_content_tolerant_text_and_indirect_filters_remain_readable ... ok
+test index::extract::stream_tests::broken_content_never_publishes_a_blank_page_or_a_valid_prefix ... ok
+test index::extract::stream_tests::flate_requires_complete_data_and_rejects_partial_output ... ok
+test index::tests::extracts_text_from_tj_array ... ok
+test index::tests::extracts_text_from_tj_operators ... ok
+test index::tests::garbage_is_not_treated_as_text ... ok
+test db::upgrade_tests::v1_dirty_date_literals_survive_upgrade_and_cannot_block_real_progress ... ok
+test index::tests::real_fixture_streams_include_cjk_and_distinguish_empty_from_password_protected ... ok
+test index::tests::real_pdf_extraction_smoke ... ignored
+test index::tests::seg_text_is_space_joined ... ok
+test index::tests::indexed_tokens_are_exactly_query_tokens_for_mixed_language_pages ... ok
+test index::tests::segmentation_is_deterministic_and_symmetric ... ok
+test db::upgrade_tests::rollback_repairs_only_the_copy_of_a_misaligned_v1_text_index ... ok
+test db::upgrade_tests::v2_upgrade_retains_the_predecessor_queue_and_reading_data_and_can_restore_v1 ... ok
+test isolation::tests::rejects_fallbacks_and_reused_siblings ... ok
+LEGERE_GATE {"after":[],"before":[["progress",6113,true],["save",184,true],["search",254,true],["url",146,true]],"stage":"extract","timeoutMs":2000}
+test jobs::gates::extraction_does_not_block_foreground ... ok
+test jobs::tests::a_temporarily_missing_directory_is_not_a_deletion ... ok
+test jobs::tests::a_source_change_during_a_decode_failure_revokes_the_old_version_and_waits_to_settle ... ok
+test jobs::tests::cancel_between_claim_and_execute_does_not_start_the_extractor ... ok
+test jobs::tests::batch_byte_limit_counts_raw_and_segmented_text_and_keeps_a_large_page_whole ... ok
+test jobs::tests::failed_batch_rolls_back_page_and_fts_together ... ok
+
+running 1 test
+test jobs::tests::higher_priority_suspends_at_batch_and_resumes_with_new_owner ... ok
+test jobs::tests::cancel_and_publish_have_one_winner_and_one_event ... ok
+
+running 1 test
+test jobs::tests::only_verified_all_empty_books_switch_to_no_text ... ok
+test jobs::tests::only_committed_terminal_events_are_delivered_and_status_is_throttled ... ok
+index_pause resume pause_us=147 action_to_exit_us=3010
+test jobs::tests::replaced_root_and_reused_document_id_cannot_inherit_a_worker ... ok
+
+running 1 test
+test jobs::tests::resilience::offline_root_defers_retries_and_recovers_without_a_watcher ... ok
+test jobs::tests::resilience::one_fallback_scan_resolves_a_burst_and_a_reused_filename ... ok
+index_pause cancel pause_us=208 action_to_exit_us=1736
+test jobs::tests::crash_after_second_batch_before_and_after_publish ... ok
+test jobs::tests::resilience::pending_probe_survives_shutdown_but_cannot_revive_a_removed_root ... ok
+test jobs::tests::resilience::rename_before_publication_keeps_the_original_book ... ok
+test jobs::tests::resilience::root_removed_during_a_stale_claim_cannot_be_recreated ... ok
+test jobs::tests::retries_get_new_tokens_keep_old_snapshot_and_emit_terminal_once ... ok
+test jobs::tests::root_scoped_rebuild_releases_the_writer_after_every_64_documents ... ok
+index_pause close pause_us=384 action_to_exit_us=815
+test jobs::tests::pause_stops_inside_one_book_and_cancel_close_and_manual_resume_wake_it ... ok
+test jobs::tests::resilience::swap_before_watcher_or_after_restart_keeps_both_books ... ok
+test jobs::tests::snapshots_survive_rebuild_and_retirement ... ok
+test jobs::tests::source_removal_and_revival_revoke_queued_and_running_owners ... ok
+test jobs::tests::same_size_same_mtime_replacement_is_detected_before_watcher_notification ... ok
+test jobs::tests::stress::index_with_foreground_reads_and_progress_saves ... ignored, requires generated synthetic fixtures and release profile
+test library::import_tests::import_2001 ... ignored, Python 3, 2004 PDFs and isolated SQLite database
+test library::import_tests::import_201 ... ignored, Python 3, 204 PDFs and isolated SQLite database
+test library::roots::tests::path_boundaries_do_not_confuse_siblings_or_volume_roots ... ok
+test library::tests::catalog_100k ... ignored, Synthetic 100k-document catalog on disk, no PDFs or indexing
+test library::tests::diff_detects_insert ... ok
+test library::tests::diff_detects_size_or_mtime_change ... ok
+test library::tests::diff_ignores_unchanged ... ok
+test library::tests::diff_revives_soft_deleted_and_removes_missing ... ok
+test jobs::tests::source_replacement_after_publish_invalidates_immediately_and_reindexes_the_new_revision ... ok
+test library::tests::document_url_shape_is_platform_correct ... ok
+test library::tests::identity::adding_nested_roots_or_racing_plans_keeps_the_original_catalog ... ok
+test library::tests::identity::hard_links_never_merge_independent_bookmarks ... ok
+test library::tests::directory_pagination_preserves_literal_paths_counts_and_stable_order ... ok
+test library::tests::identity::malformed_legacy_dates_are_retained_and_recent_views_use_time_indexes ... ok
+test library::tests::identity::moving_onto_a_deleted_path_does_not_adopt_the_previous_bookmarks ... ok
+test library::tests::identity::nested_roots_and_aliases_do_not_purge_user_data ... ok
+test library::tests::identity::new_book_arriving_at_the_source_of_a_move_starts_without_old_progress ... ok
+test jobs::tests::sqlite_full_after_two_batches_before_publish_and_during_event_drain ... ok
+test library::tests::identity::recent_sort_preserves_mixed_fractional_precisions ... ok
+test library::tests::identity::settling_move_retains_original_id_and_reading_records ... ok
+test library::tests::overlapping_scans_share_one_transactional_queue_and_retry_failed_inserts ... ok
+test library::tests::identity::swapping_two_filenames_keeps_both_identified_books ... ok
+test library::tests::replacement_rejects_duplicate_roots_cleans_old_jobs_and_preserves_same_folder ... ok
+test library::tests::same_size_and_mtime_replacement_invalidates_source_and_move_preserves_progress ... ok
+test library::tests::scan_end_to_end_add_update_remove_revive ... ok
+test library::tests::settling_files_and_inaccessible_roots_are_not_deletions ... ok
+test library::watch_tests::continuous_copy_has_bounded_memory_and_cannot_starve_scans ... ok
+test library::watch_tests::events_within_window_do_not_flush ... ok
+test library::watch_tests::multiple_paths_flush_together ... ok
+test library::watch_tests::take_drains_and_resets ... ok
+test library::watch_tests::window_is_800ms ... ok
+test logging::custom_directory_keeps_unrelated_files_including_backups ... ok
+test protocol::cache::tests::blocked_file_does_not_serialize_other_documents ... ok
+test protocol::cache::tests::error_paths_keep_their_existing_semantics ... ok
+test protocol::cache::tests::lru_eviction_keeps_bounds_without_panic ... ok
+test protocol::cache::tests::oversized_span_is_not_cached ... ok
+test library::tests::stale_watcher_cannot_overwrite_a_replaced_root ... ok
+test protocol::cache::tests::same_size_and_mtime_replacement_changes_etag ... ok
+test protocol::cache::tests::rewritten_file_invalidates_cache_and_returns_fresh_bytes ... ok
+test protocol::range::tests::empty_file_is_unsatisfiable_for_any_range ... ok
+test protocol::range::tests::end_beyond_eof_is_clamped ... ok
+test protocol::range::tests::invalid_syntax ... ok
+test protocol::range::tests::no_header_is_full ... ok
+test protocol::range::tests::open_ended_range_goes_to_eof ... ok
+test protocol::range::tests::simple_range ... ok
+test protocol::range::tests::span_is_capped ... ok
+test protocol::range::tests::start_beyond_eof_is_unsatisfiable ... ok
+test protocol::range::tests::suffix_range ... ok
+test protocol::cache::tests::second_read_hits_segment_cache_with_identical_bytes ... ok
+test protocol::serve::identity::an_evicted_source_cannot_read_a_different_file_on_reopen ... ok
+test protocol::serve::identity::command_waits_for_reconciliation_after_a_swap ... ok
+test protocol::serve::identity::legacy_null_identity_can_open_prior_to_first_scan ... ok
+test protocol::serve::identity::in_place_revision_keeps_access_and_changes_etag_for_large_ranges ... ok
+test library::tests::scans_register_only_changed_and_revived_documents_once ... ok
+test protocol::serve::identity::removed_and_replaced_path_with_identical_size_and_mtime ... ok
+test protocol::tests::document_id_from_both_uri_shapes ... ok
+test protocol::tests::empty_file_is_500_with_readable_reason ... ok
+test protocol::tests::error_responses_still_expose_range_headers ... ok
+test protocol::tests::get_range_0_99_is_206_with_content_range ... ok
+test protocol::tests::get_without_range_is_200_with_full_span ... ok
+test protocol::tests::head_has_real_length_and_three_headers_without_body ... ok
+test protocol::tests::illegal_syntax_is_400 ... ok
+test protocol::tests::io_error_kinds_map_to_distinct_statuses ... ok
+test protocol::tests::lookup_errors_map_to_404_403_423_500 ... ok
+test protocol::tests::multi_range_is_400 ... ok
+test protocol::tests::non_bytes_unit_is_400 ... ok
+test protocol::tests::oversized_span_is_truncated_and_declared ... ok
+test protocol::tests::preflight_is_204_with_allow_and_range_headers ... ok
+test protocol::tests::read_span_handles_cjk_and_space_names ... ok
+test protocol::tests::read_span_reads_real_file_bytes ... ok
+test protocol::tests::respond_full_and_partial ... ok
+test protocol::tests::reversed_range_is_400 ... ok
+test protocol::tests::start_beyond_size_is_416_with_star_size ... ok
+test protocol::tests::suffix_range_covers_file_tail ... ok
+test protocol::tests::windows_sharing_violation_is_423_not_500 ... ok
+test search::tests::expanding_lowercase_and_multibyte_offsets_still_refer_to_the_original_page ... ok
+test search::tests::match_expression_shapes ... ok
+test protocol::serve::identity::swapped_objects_are_never_served_to_the_previous_id ... ok
+test search::tests::ranges_use_char_offsets ... ok
+test protocol::serve::tests::live_source_is_checked_on_every_request_even_when_the_span_is_cached ... ok
+test search::tests::sanitize_strips_fts_syntax ... ok
+test search::tests::publication_and_gc_between_rank_and_read_keep_one_page_consistent ... ok
+test search::tests::snippet_has_ellipsis_when_truncated ... ok
+test state::tests::db_failure_stays_visible_to_the_frontend ... ok
+test search::tests::rank_filters_counts_offsets_and_delayed_raw_text_reads ... ok
+test search::tests::snapshot_detects_bm25_changes_even_before_candidate_is_published ... ok
+LEGERE_GATE {"after":[["save",2009494,true]],"before":[["progress",9715,true],["search",305,true],["url",349,true]],"stage":"batch","timeoutMs":2000}
+test jobs::gates::wal_readers_do_not_wait_for_a_batch_commit ... ok
+
+test result: ok. 153 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 2.68s

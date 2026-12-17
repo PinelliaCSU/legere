@@ -1,0 +1,48 @@
+{
+  "suite": "zoom-target",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "dpr": 1,
+  "results": [
+    {
+      "name": "zoom-target",
+      "canvasMs": {
+        "903": 981.3
+      },
+      "exactMs": {
+        "900": 766.7,
+        "902": 960,
+        "1200": 522.5
+      },
+      "progress": [
+        902,
+        903
+      ],
+      "documentMs": 13.1,
+      "geometryMs": 13.4,
+      "renders": 43,
+      "coverageMs": {
+        "900": 766.6,
+        "902": 950,
+        "1200": 522.4
+      },
+      "zoomTarget": {
+        "page": 902,
+        "scale": 1.457
+      },
+      "distinctAtFirst": 13,
+      "firstRequests": [
+        1200,
+        1198,
+        1199,
+        1196,
+        1197,
+        900,
+        901,
+        902
+      ],
+      "slotsAtFirst": 5,
+      "ms": 981.9
+    }
+  ],
+  "failures": []
+}

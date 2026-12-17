@@ -1,0 +1,21 @@
+{
+  "commit": "413a64fe6f24c099ea0591f301fbfc84617c2f1f",
+  "variants": {
+    "A": {
+      "viewport": "31c5aa40b6f774977ba3761e8d589a53f5f26f84e5a629c06a60512f95a32870",
+      "scheduler": "ba6bdf31d65ed08ee00254fd130804dafef661775e446f1508b57f24e80374f5",
+      "adapter": "ecdd5559f9efa7e1c2390bea07a66c2490664b1c0e2bdfa717f5a8b0ce122162",
+      "engine": "0524a1fa9455f34a7a284188abe44e79a0a43e97775d20ec6933d3139e3ff13b",
+      "transport": "7669e83229186e3c0277066f48f89598a8e02036dd533a296312cd85d4f403ae",
+      "exe": "a0423fd659a2916118eab55a8c9e3c5d7d6619ff88e51a03fc9d4f66af7af970"
+    },
+    "M": {
+      "viewport": "31c5aa40b6f774977ba3761e8d589a53f5f26f84e5a629c06a60512f95a32870",
+      "scheduler": "7df2d6f5aa1679d783ee1ff7b064ca45efc2f4fc1ab2c4f56f0fbe0fec8b3c68",
+      "adapter": "ecdd5559f9efa7e1c2390bea07a66c2490664b1c0e2bdfa717f5a8b0ce122162",
+      "engine": "0524a1fa9455f34a7a284188abe44e79a0a43e97775d20ec6933d3139e3ff13b",
+      "transport": "7669e83229186e3c0277066f48f89598a8e02036dd533a296312cd85d4f403ae",
+      "exe": "add51f0cc5e242265ea662476aa1c00df3c82eb3b265ae63c96ed9daeef0cf46"
+    }
+  }
+}

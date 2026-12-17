@@ -1,0 +1,334 @@
+{
+  "sample": "extra/raw-35mp.pdf",
+  "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+  "mode": "continuous",
+  "indexing": false,
+  "version": "1.3.0",
+  "isolated": true,
+  "requests": [
+    1
+  ],
+  "longTasks": [
+    52,
+    61
+  ],
+  "layoutMs": [
+    4.0999999940395355,
+    0.20000001788139343
+  ],
+  "peakSlots": 1,
+  "transport": [
+    {
+      "id": 0,
+      "status": 206,
+      "start": 95.4,
+      "headers": 105.7
+    },
+    {
+      "id": 1,
+      "status": 206,
+      "start": 151.7,
+      "headers": 154.1
+    },
+    {
+      "id": 2,
+      "status": 206,
+      "start": 165.9,
+      "headers": 235.5
+    },
+    {
+      "id": 3,
+      "status": 206,
+      "start": 241.9,
+      "headers": 262.9
+    },
+    {
+      "id": 5,
+      "status": 206,
+      "start": 242.1,
+      "headers": 278.6
+    },
+    {
+      "id": 4,
+      "status": 206,
+      "start": 242.1,
+      "headers": 290.4
+    },
+    {
+      "id": 6,
+      "status": 206,
+      "start": 242.3,
+      "headers": 303.6
+    },
+    {
+      "id": 7,
+      "status": 206,
+      "start": 265.2,
+      "headers": 319.6
+    },
+    {
+      "id": 8,
+      "status": 206,
+      "start": 280.2,
+      "headers": 331.2
+    },
+    {
+      "id": 9,
+      "status": 206,
+      "start": 292,
+      "headers": 343.2
+    },
+    {
+      "id": 10,
+      "status": 206,
+      "start": 305.7,
+      "headers": 356.9
+    },
+    {
+      "id": 12,
+      "status": 206,
+      "start": 333.1,
+      "headers": 369.6
+    },
+    {
+      "id": 11,
+      "status": 206,
+      "start": 321.3,
+      "headers": 382.3
+    },
+    {
+      "id": 13,
+      "status": 206,
+      "start": 345.2,
+      "headers": 393.3
+    },
+    {
+      "id": 14,
+      "status": 206,
+      "start": 358.7,
+      "headers": 405.9
+    },
+    {
+      "id": 15,
+      "status": 206,
+      "start": 371.4,
+      "headers": 410.9
+    }
+  ],
+  "session": 1,
+  "open": 91.8,
+  "sourceBytes": 35000682,
+  "reader": 113.9,
+  "document": 156.1,
+  "target": 156.2,
+  "measured": 157,
+  "uncoveredPx": 0,
+  "rectangles": [
+    [
+      0,
+      32,
+      1268,
+      850
+    ],
+    [
+      0,
+      32,
+      682.6875,
+      714.6875
+    ],
+    [
+      682.6875,
+      32,
+      1365.3125,
+      714.6875
+    ],
+    [
+      0,
+      714.6875,
+      682.6875,
+      1397.3125
+    ],
+    [
+      682.6875,
+      714.6875,
+      1365.3125,
+      1397.3125
+    ]
+  ],
+  "first": 676.6,
+  "firstPages": [
+    1
+  ],
+  "covered": 850.7,
+  "exact": 850.7,
+  "environment": {
+    "width": 1280,
+    "height": 860,
+    "dpr": 1.5,
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+  },
+  "protocol": [
+    {
+      "id": 0,
+      "rustUs": 6696,
+      "status": 206,
+      "bytes": 262144,
+      "peakHeld": 262144
+    },
+    {
+      "id": 1,
+      "rustUs": 372,
+      "status": 206,
+      "bytes": 4458,
+      "peakHeld": 262144
+    },
+    {
+      "id": 2,
+      "rustUs": 3918,
+      "status": 206,
+      "bytes": 8388608,
+      "peakHeld": 8388608
+    },
+    {
+      "id": 3,
+      "rustUs": 1573,
+      "status": 206,
+      "bytes": 2097152,
+      "peakHeld": 8388608
+    },
+    {
+      "id": 5,
+      "rustUs": 1741,
+      "status": 206,
+      "bytes": 2097152,
+      "peakHeld": 8388608
+    },
+    {
+      "id": 4,
+      "rustUs": 9642,
+      "status": 206,
+      "bytes": 2097152,
+      "peakHeld": 8388608
+    },
+    {
+      "id": 6,
+      "rustUs": 9826,
+      "status": 206,
+      "bytes": 2097152,
+      "peakHeld": 8388608
+    },
+    {
+      "id": 7,
+      "rustUs": 1919,
+      "status": 206,
+      "bytes": 2097152,
+      "peakHeld": 8388608
+    },
+    {
+      "id": 8,
+      "rustUs": 2565,
+      "status": 206,
+      "bytes": 2097152,
+      "peakHeld": 8388608
+    },
+    {
+      "id": 9,
+      "rustUs": 2938,
+      "status": 206,
+      "bytes": 2097152,
+      "peakHeld": 8388608
+    },
+    {
+      "id": 10,
+      "rustUs": 1560,
+      "status": 206,
+      "bytes": 2097152,
+      "peakHeld": 8388608
+    },
+    {
+      "id": 12,
+      "rustUs": 1983,
+      "status": 206,
+      "bytes": 2097152,
+      "peakHeld": 8388608
+    },
+    {
+      "id": 11,
+      "rustUs": 2470,
+      "status": 206,
+      "bytes": 2097152,
+      "peakHeld": 8388608
+    },
+    {
+      "id": 13,
+      "rustUs": 1436,
+      "status": 206,
+      "bytes": 2097152,
+      "peakHeld": 8388608
+    },
+    {
+      "id": 14,
+      "rustUs": 1563,
+      "status": 206,
+      "bytes": 2097152,
+      "peakHeld": 8388608
+    },
+    {
+      "id": 15,
+      "rustUs": 1215,
+      "status": 206,
+      "bytes": 1179648,
+      "peakHeld": 8388608
+    }
+  ],
+  "bytes": 35000682,
+  "scan": {
+    "dark": 90106,
+    "light": 157185,
+    "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+  },
+  "seams": {
+    "x": 0,
+    "y": -252,
+    "sx": 1.5,
+    "sy": 1.5,
+    "sources": 4,
+    "uncovered": 0,
+    "pixels": 102400,
+    "differences": 0,
+    "edgeDifferences": 0,
+    "firstMismatchY": null,
+    "lastMismatchY": null,
+    "dockTop": 1201,
+    "cropTop": 612,
+    "cropBottom": 932,
+    "sourceSha256": "4b09a69967320d2c3ccb9a9e501e039da74c527e2f80b39fa7945b219242e858",
+    "screenSha256": "4b09a69967320d2c3ccb9a9e501e039da74c527e2f80b39fa7945b219242e858",
+    "initial": {
+      "x": 0,
+      "y": 48,
+      "sx": 1.5,
+      "sy": 1.5,
+      "sources": 4,
+      "uncovered": 0,
+      "pixels": 102400,
+      "differences": 11657,
+      "edgeDifferences": 208,
+      "firstMismatchY": 1180,
+      "lastMismatchY": 1231,
+      "dockTop": 1201,
+      "cropTop": 912,
+      "cropBottom": 1232,
+      "sourceSha256": "4b09a69967320d2c3ccb9a9e501e039da74c527e2f80b39fa7945b219242e858",
+      "screenSha256": "b3e735da93ce71c15ef702bb80e853b697878c07c31e954366763e38fc07faf1"
+    }
+  },
+  "shutdowns": [
+    {
+      "withinLimit": true,
+      "code": 0,
+      "differentWindow": true,
+      "afterCommandMs": 56
+    }
+  ]
+}

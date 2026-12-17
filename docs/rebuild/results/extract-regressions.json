@@ -1,0 +1,40 @@
+{
+  "control": "e9686b81a0a3eb01af80fde084b4d3ef45cb6377",
+  "method": "Identical assertions in index::extract::stream_tests with only the test module backported to the control. Isolated cargo test --locked --offline --lib index::extract::stream_tests -- --nocapture.",
+  "prior": {
+    "summary": "FAILED. 5 passed; 4 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.01s",
+    "tests": {
+      "a_font_decompression_limit_failure_must_not_publish_fallback_text": "ok",
+      "a_truncated_flate_stream_can_look_like_a_complete_text_page": "ok",
+      "blank_content_tolerant_text_and_indirect_filters_remain_readable": "ok",
+      "broken_content_never_publishes_a_blank_page_or_a_valid_prefix": "ok",
+      "flate_requires_complete_data_and_rejects_partial_output": "ok",
+      "flate_requires_complete_data_before_png_prediction": "FAILED",
+      "flate_requires_complete_data_inside_a_filter_chain": "FAILED",
+      "flate_requires_complete_data_with_default_and_indirect_params": "FAILED",
+      "nested_graphics_states_restore_the_text_font_even_across_text_objects": "FAILED"
+    },
+    "acceptedPartial": [
+      "hex then flate",
+      "null",
+      "png"
+    ],
+    "wrongNestedFont": true
+  },
+  "corrected": {
+    "summary": "ok. 9 passed; 0 failed; 0 ignored; 0 measured; 182 filtered out; finished in 0.01s",
+    "tests": {
+      "a_font_decompression_limit_failure_must_not_publish_fallback_text": "ok",
+      "a_truncated_flate_stream_can_look_like_a_complete_text_page": "ok",
+      "blank_content_tolerant_text_and_indirect_filters_remain_readable": "ok",
+      "broken_content_never_publishes_a_blank_page_or_a_valid_prefix": "ok",
+      "flate_requires_complete_data_and_rejects_partial_output": "ok",
+      "flate_requires_complete_data_before_png_prediction": "ok",
+      "flate_requires_complete_data_inside_a_filter_chain": "ok",
+      "flate_requires_complete_data_with_default_and_indirect_params": "ok",
+      "nested_graphics_states_restore_the_text_font_even_across_text_objects": "ok"
+    },
+    "acceptedPartial": [],
+    "wrongNestedFont": false
+  }
+}

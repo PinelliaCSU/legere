@@ -1,0 +1,1106 @@
+{
+  "started": "2026-12-16T11:44:16.809Z",
+  "finished": "2026-12-16T11:46:02.209Z",
+  "platform": "win32 10.0.26300 x64",
+  "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+  "logicalProcessors": 16,
+  "physicalMemoryBytes": 29797376000,
+  "profile": "cargo test --release --test search_benchmark",
+  "beforeCommit": "61a5c147f0ed29c496c5cc5bc9ddb8763965c2a9",
+  "testSHA256": "d3836913d3ef072cee446ec2e7d4f01c7b43a1d9547a016332524534f55a8817",
+  "corpus": {
+    "books": 200,
+    "pagesPerBook": 500,
+    "bytesPerPage": 1746,
+    "documentLimit": 20,
+    "hitsPerDocument": 3
+  },
+  "medians": [
+    {
+      "case": "common",
+      "version": "before",
+      "first_us": 635544.5,
+      "page_us": 447889.5,
+      "page_n": 20,
+      "page_p95_us": 588736,
+      "page_max_us": 623893,
+      "count_us": 117165.5,
+      "serde_us": 214
+    },
+    {
+      "case": "common",
+      "version": "after",
+      "first_us": 172987,
+      "page_us": 36823.5,
+      "page_n": 20,
+      "page_p95_us": 45436,
+      "page_max_us": 74426,
+      "count_us": 12744,
+      "serde_us": 124.5,
+      "rank_us": 25186,
+      "read_us": 1294.5,
+      "dto_us": 762
+    },
+    {
+      "case": "dense",
+      "version": "before",
+      "first_us": 655307.5,
+      "page_us": 569642.5,
+      "page_n": 20,
+      "page_p95_us": 945872,
+      "page_max_us": 1037815,
+      "count_us": 259063.5,
+      "serde_us": 113.5
+    },
+    {
+      "case": "dense",
+      "version": "after",
+      "first_us": 162569.5,
+      "page_us": 158902,
+      "page_n": 20,
+      "page_p95_us": 426334,
+      "page_max_us": 431501,
+      "count_us": 57453,
+      "serde_us": 88.5,
+      "rank_us": 113593.5,
+      "read_us": 1084,
+      "dto_us": 736.5
+    }
+  ],
+  "runs": [
+    {
+      "version": "before",
+      "exit": 101,
+      "cases": [
+        {
+          "case": "common",
+          "count_documents": 200,
+          "count_pages": 20000,
+          "count_us": [
+            160209,
+            139543,
+            153392,
+            116148,
+            112290,
+            99433,
+            91403,
+            94402,
+            90429,
+            98272
+          ],
+          "document_order_exact": false,
+          "first_ids": [
+            2,
+            5,
+            8,
+            11,
+            14
+          ],
+          "first_page_hits": 60,
+          "first_us": 615987,
+          "page_us": [
+            623893,
+            579573,
+            508499,
+            588736,
+            462590,
+            306455,
+            299464,
+            285194,
+            297626,
+            292479
+          ],
+          "per_book_counts_and_order_exact": true,
+          "reachable_documents": 50,
+          "result_documents": 50,
+          "serde_us": [
+            436,
+            322,
+            233,
+            142,
+            208,
+            128,
+            161,
+            122,
+            222,
+            127
+          ],
+          "sqlite": "3.54.1",
+          "version": "1.2.0"
+        },
+        {
+          "case": "dense",
+          "count_documents": 200,
+          "count_pages": 100000,
+          "count_us": [
+            176739,
+            174393,
+            224966,
+            217320,
+            190278,
+            184833,
+            199817,
+            222951,
+            172752,
+            191454
+          ],
+          "document_order_exact": false,
+          "first_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "first_page_hits": 39,
+          "first_us": 445597,
+          "page_us": [
+            428683,
+            375330,
+            419051,
+            450462,
+            445230,
+            392706,
+            389570,
+            417811,
+            401178,
+            400802
+          ],
+          "per_book_counts_and_order_exact": false,
+          "reachable_documents": 13,
+          "result_documents": 13,
+          "serde_us": [
+            101,
+            69,
+            136,
+            85,
+            148,
+            93,
+            136,
+            69,
+            106,
+            79
+          ],
+          "sqlite": "3.54.1",
+          "version": "1.2.0"
+        }
+      ]
+    },
+    {
+      "version": "after",
+      "exit": 0,
+      "cases": [
+        {
+          "case": "common",
+          "count_documents": 200,
+          "count_pages": 20000,
+          "count_us": [
+            12276,
+            12463,
+            12906,
+            11482,
+            12224,
+            12272,
+            15148,
+            12479,
+            9961,
+            12439
+          ],
+          "document_order_exact": true,
+          "first_ids": [
+            2,
+            5,
+            8,
+            11,
+            14
+          ],
+          "first_page_hits": 60,
+          "first_us": 154302,
+          "page_us": [
+            34467,
+            36379,
+            38759,
+            35890,
+            35622,
+            37877,
+            37371,
+            36632,
+            36908,
+            31210
+          ],
+          "per_book_counts_and_order_exact": true,
+          "reachable_documents": 200,
+          "result_documents": 200,
+          "serde_us": [
+            167,
+            188,
+            179,
+            134,
+            104,
+            77,
+            91,
+            258,
+            64,
+            242
+          ],
+          "sqlite": "3.54.1",
+          "version": "1.3.0"
+        },
+        {
+          "case": "dense",
+          "count_documents": 200,
+          "count_pages": 100000,
+          "count_us": [
+            49295,
+            54086,
+            46554,
+            48488,
+            56781,
+            56147,
+            46495,
+            58125,
+            48335,
+            51632
+          ],
+          "document_order_exact": true,
+          "first_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "first_page_hits": 60,
+          "first_us": 128746,
+          "page_us": [
+            135312,
+            143610,
+            148390,
+            149626,
+            149251,
+            149502,
+            143212,
+            147053,
+            134607,
+            151583
+          ],
+          "per_book_counts_and_order_exact": true,
+          "reachable_documents": 200,
+          "result_documents": 200,
+          "serde_us": [
+            82,
+            88,
+            87,
+            95,
+            87,
+            76,
+            84,
+            92,
+            86,
+            82
+          ],
+          "sqlite": "3.54.1",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "version": "after",
+      "exit": 0,
+      "cases": [
+        {
+          "case": "common",
+          "count_documents": 200,
+          "count_pages": 20000,
+          "count_us": [
+            15454,
+            12871,
+            13684,
+            15228,
+            12617,
+            11396,
+            13743,
+            14124,
+            13959,
+            24336
+          ],
+          "document_order_exact": true,
+          "first_ids": [
+            2,
+            5,
+            8,
+            11,
+            14
+          ],
+          "first_page_hits": 60,
+          "first_us": 191672,
+          "page_us": [
+            35661,
+            38566,
+            35083,
+            37817,
+            36689,
+            39364,
+            40260,
+            36739,
+            45436,
+            74426
+          ],
+          "per_book_counts_and_order_exact": true,
+          "reachable_documents": 200,
+          "result_documents": 200,
+          "serde_us": [
+            100,
+            129,
+            119,
+            258,
+            121,
+            107,
+            92,
+            152,
+            128,
+            94
+          ],
+          "sqlite": "3.54.1",
+          "version": "1.3.0"
+        },
+        {
+          "case": "dense",
+          "count_documents": 200,
+          "count_pages": 100000,
+          "count_us": [
+            98110,
+            171462,
+            200911,
+            132329,
+            80378,
+            109540,
+            71902,
+            113319,
+            73091,
+            53566
+          ],
+          "document_order_exact": true,
+          "first_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "first_page_hits": 60,
+          "first_us": 196393,
+          "page_us": [
+            266033,
+            322622,
+            426334,
+            431501,
+            338082,
+            247232,
+            270014,
+            208768,
+            202310,
+            166221
+          ],
+          "per_book_counts_and_order_exact": true,
+          "reachable_documents": 200,
+          "result_documents": 200,
+          "serde_us": [
+            96,
+            351,
+            89,
+            194,
+            116,
+            98,
+            140,
+            96,
+            79,
+            82
+          ],
+          "sqlite": "3.54.1",
+          "version": "1.3.0"
+        }
+      ]
+    },
+    {
+      "version": "before",
+      "exit": 101,
+      "cases": [
+        {
+          "case": "common",
+          "count_documents": 200,
+          "count_pages": 20000,
+          "count_us": [
+            118183,
+            194823,
+            153356,
+            113185,
+            136404,
+            87263,
+            83692,
+            129763,
+            146099,
+            136569
+          ],
+          "document_order_exact": false,
+          "first_ids": [
+            2,
+            5,
+            8,
+            11,
+            14
+          ],
+          "first_page_hits": 60,
+          "first_us": 655102,
+          "page_us": [
+            309011,
+            470863,
+            484431,
+            453960,
+            400917,
+            448121,
+            279012,
+            365633,
+            565423,
+            447658
+          ],
+          "per_book_counts_and_order_exact": true,
+          "reachable_documents": 50,
+          "result_documents": 50,
+          "serde_us": [
+            247,
+            259,
+            627,
+            281,
+            108,
+            185,
+            135,
+            236,
+            220,
+            138
+          ],
+          "sqlite": "3.54.1",
+          "version": "1.2.0"
+        },
+        {
+          "case": "dense",
+          "count_documents": 200,
+          "count_pages": 100000,
+          "count_us": [
+            312009,
+            404686,
+            622166,
+            414892,
+            565218,
+            375995,
+            293161,
+            373705,
+            537800,
+            615350
+          ],
+          "document_order_exact": false,
+          "first_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "first_page_hits": 39,
+          "first_us": 865018,
+          "page_us": [
+            920416,
+            945872,
+            773837,
+            1037815,
+            878227,
+            838371,
+            856946,
+            688823,
+            815339,
+            750872
+          ],
+          "per_book_counts_and_order_exact": false,
+          "reachable_documents": 13,
+          "result_documents": 13,
+          "serde_us": [
+            97,
+            121,
+            270,
+            208,
+            240,
+            773,
+            487,
+            75,
+            329,
+            73
+          ],
+          "sqlite": "3.54.1",
+          "version": "1.2.0"
+        }
+      ]
+    }
+  ],
+  "separateAfterProfile": {
+    "version": "after",
+    "exit": 0,
+    "cases": [
+      {
+        "case": "common",
+        "count_documents": 200,
+        "count_pages": 20000,
+        "count_us": [
+          9675,
+          8776,
+          9699,
+          9531,
+          9004,
+          12384,
+          9753,
+          10710,
+          9331,
+          11372
+        ],
+        "document_order_exact": true,
+        "first_ids": [
+          2,
+          5,
+          8,
+          11,
+          14
+        ],
+        "first_page_hits": 60,
+        "first_us": 149274,
+        "page_us": [
+          31171,
+          25819,
+          25030,
+          27804,
+          29499,
+          27243,
+          35504,
+          24991,
+          29494,
+          26479
+        ],
+        "per_book_counts_and_order_exact": true,
+        "reachable_documents": 200,
+        "result_documents": 200,
+        "serde_us": [
+          144,
+          67,
+          185,
+          79,
+          78,
+          101,
+          115,
+          96,
+          70,
+          89
+        ],
+        "sqlite": "3.54.1",
+        "version": "1.3.0",
+        "profile": [
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 41225,
+            "read_us": 1007,
+            "dto_us": 715,
+            "documents": 200,
+            "elapsed_ms": 149
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 28594,
+            "read_us": 1559,
+            "dto_us": 857,
+            "documents": 200,
+            "elapsed_ms": 31
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 24077,
+            "read_us": 937,
+            "dto_us": 712,
+            "documents": 200,
+            "elapsed_ms": 25
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 23270,
+            "read_us": 976,
+            "dto_us": 672,
+            "documents": 200,
+            "elapsed_ms": 24
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 25491,
+            "read_us": 1392,
+            "dto_us": 818,
+            "documents": 200,
+            "elapsed_ms": 27
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 27541,
+            "read_us": 1120,
+            "dto_us": 699,
+            "documents": 200,
+            "elapsed_ms": 29
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 24881,
+            "read_us": 1472,
+            "dto_us": 798,
+            "documents": 200,
+            "elapsed_ms": 27
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 32799,
+            "read_us": 1568,
+            "dto_us": 1004,
+            "documents": 200,
+            "elapsed_ms": 35
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 22961,
+            "read_us": 1197,
+            "dto_us": 726,
+            "documents": 200,
+            "elapsed_ms": 24
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 27628,
+            "read_us": 1085,
+            "dto_us": 688,
+            "documents": 200,
+            "elapsed_ms": 29
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 23562,
+            "read_us": 1765,
+            "dto_us": 1037,
+            "documents": 200,
+            "elapsed_ms": 26
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 29338,
+            "read_us": 1023,
+            "dto_us": 674,
+            "documents": 200,
+            "elapsed_ms": 31
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 29868,
+            "read_us": 1596,
+            "dto_us": 939,
+            "documents": 200,
+            "elapsed_ms": 32
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 32828,
+            "read_us": 945,
+            "dto_us": 662,
+            "documents": 200,
+            "elapsed_ms": 34
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 24457,
+            "read_us": 1062,
+            "dto_us": 684,
+            "documents": 200,
+            "elapsed_ms": 26
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 26519,
+            "read_us": 1812,
+            "dto_us": 988,
+            "documents": 200,
+            "elapsed_ms": 29
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 33665,
+            "read_us": 1187,
+            "dto_us": 701,
+            "documents": 200,
+            "elapsed_ms": 35
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 31029,
+            "read_us": 1822,
+            "dto_us": 1237,
+            "documents": 200,
+            "elapsed_ms": 34
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 33208,
+            "read_us": 1146,
+            "dto_us": 702,
+            "documents": 200,
+            "elapsed_ms": 35
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 33388,
+            "read_us": 1780,
+            "dto_us": 1054,
+            "documents": 200,
+            "elapsed_ms": 36
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 43654,
+            "read_us": 1931,
+            "dto_us": 1021,
+            "documents": 200,
+            "elapsed_ms": 46
+          },
+          {
+            "candidates": 20000,
+            "raw_rows": 0,
+            "raw_bytes": 0,
+            "rank_us": 34608,
+            "read_us": 0,
+            "dto_us": 0,
+            "documents": 200,
+            "elapsed_ms": 34
+          }
+        ]
+      },
+      {
+        "case": "dense",
+        "count_documents": 200,
+        "count_pages": 100000,
+        "count_us": [
+          40029,
+          37711,
+          46394,
+          44322,
+          46212,
+          43146,
+          37565,
+          39828,
+          38435,
+          40532
+        ],
+        "document_order_exact": true,
+        "first_ids": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "first_page_hits": 60,
+        "first_us": 121626,
+        "page_us": [
+          117287,
+          109481,
+          114491,
+          117931,
+          117447,
+          120795,
+          111715,
+          111036,
+          107254,
+          125840
+        ],
+        "per_book_counts_and_order_exact": true,
+        "reachable_documents": 200,
+        "result_documents": 200,
+        "serde_us": [
+          66,
+          166,
+          92,
+          155,
+          65,
+          93,
+          231,
+          96,
+          82,
+          63
+        ],
+        "sqlite": "3.54.1",
+        "version": "1.3.0",
+        "profile": [
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 119987,
+            "read_us": 878,
+            "dto_us": 673,
+            "documents": 200,
+            "elapsed_ms": 121
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 115478,
+            "read_us": 1037,
+            "dto_us": 686,
+            "documents": 200,
+            "elapsed_ms": 117
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 106649,
+            "read_us": 1663,
+            "dto_us": 1020,
+            "documents": 200,
+            "elapsed_ms": 109
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 111709,
+            "read_us": 1528,
+            "dto_us": 1141,
+            "documents": 200,
+            "elapsed_ms": 114
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 115915,
+            "read_us": 1182,
+            "dto_us": 707,
+            "documents": 200,
+            "elapsed_ms": 117
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 115834,
+            "read_us": 840,
+            "dto_us": 669,
+            "documents": 200,
+            "elapsed_ms": 117
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 117813,
+            "read_us": 1678,
+            "dto_us": 1164,
+            "documents": 200,
+            "elapsed_ms": 120
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 109879,
+            "read_us": 1017,
+            "dto_us": 690,
+            "documents": 200,
+            "elapsed_ms": 111
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 109048,
+            "read_us": 1131,
+            "dto_us": 766,
+            "documents": 200,
+            "elapsed_ms": 110
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 105512,
+            "read_us": 880,
+            "dto_us": 775,
+            "documents": 200,
+            "elapsed_ms": 107
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 124227,
+            "read_us": 862,
+            "dto_us": 666,
+            "documents": 200,
+            "elapsed_ms": 125
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 121703,
+            "read_us": 1107,
+            "dto_us": 720,
+            "documents": 200,
+            "elapsed_ms": 123
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 130591,
+            "read_us": 1673,
+            "dto_us": 946,
+            "documents": 200,
+            "elapsed_ms": 133
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 113915,
+            "read_us": 1041,
+            "dto_us": 705,
+            "documents": 200,
+            "elapsed_ms": 115
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 104475,
+            "read_us": 1095,
+            "dto_us": 773,
+            "documents": 200,
+            "elapsed_ms": 106
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 109344,
+            "read_us": 1837,
+            "dto_us": 968,
+            "documents": 200,
+            "elapsed_ms": 112
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 109697,
+            "read_us": 855,
+            "dto_us": 675,
+            "documents": 200,
+            "elapsed_ms": 111
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 140882,
+            "read_us": 1996,
+            "dto_us": 1217,
+            "documents": 200,
+            "elapsed_ms": 144
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 168927,
+            "read_us": 1562,
+            "dto_us": 1007,
+            "documents": 200,
+            "elapsed_ms": 171
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 123165,
+            "read_us": 1132,
+            "dto_us": 710,
+            "documents": 200,
+            "elapsed_ms": 125
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 60,
+            "raw_bytes": 104760,
+            "rank_us": 123688,
+            "read_us": 1893,
+            "dto_us": 1032,
+            "documents": 200,
+            "elapsed_ms": 126
+          },
+          {
+            "candidates": 100000,
+            "raw_rows": 0,
+            "raw_bytes": 0,
+            "rank_us": 195547,
+            "read_us": 0,
+            "dto_us": 0,
+            "documents": 200,
+            "elapsed_ms": 195
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "node": "v24.24.0",
+  "pages": 300,
+  "pairsPerRun": 6,
+  "runnerSha256": "5bc040017aacd99b49602862ab55e81705f829448a7ce60a24d21d0a5c7a20c8",
+  "generatorSha256": "92f7285d5b2d92390af39aebdd58ec41bb8893e05df097689b12dd799d1c3703",
+  "fixtureSha256": "fe64d79e5542426ed1ccdd999ccf014038c82db56c7a403839660c2e9d532260",
+  "observations": [
+    {
+      "variant": "A",
+      "started": "2026-12-16T14:13:08.217Z",
+      "cacheBytes": 1755750,
+      "rows": [
+        {
+          "query": "viewport",
+          "hits": 1136,
+          "uncachedMs": 807,
+          "cachedMs": 783
+        },
+        {
+          "query": "cache",
+          "hits": 1182,
+          "uncachedMs": 68,
+          "cachedMs": 2
+        },
+        {
+          "query": "range request",
+          "hits": 15,
+          "uncachedMs": 72,
+          "cachedMs": 1
+        }
+      ]
+    },
+    {
+      "variant": "B",
+      "started": "2026-12-16T14:13:27.278Z",
+      "cacheBytes": 1755750,
+      "rows": [
+        {
+          "query": "viewport",
+          "hits": 1136,
+          "uncachedMs": 831,
+          "cachedMs": 841
+        },
+        {
+          "query": "cache",
+          "hits": 1182,
+          "uncachedMs": 74,
+          "cachedMs": 2
+        },
+        {
+          "query": "range request",
+          "hits": 15,
+          "uncachedMs": 79,
+          "cachedMs": 1
+        }
+      ]
+    },
+    {
+      "variant": "B",
+      "started": "2026-12-16T14:14:46.367Z",
+      "cacheBytes": 1755750,
+      "rows": [
+        {
+          "query": "viewport",
+          "hits": 1136,
+          "uncachedMs": 968,
+          "cachedMs": 949
+        },
+        {
+          "query": "cache",
+          "hits": 1182,
+          "uncachedMs": 85,
+          "cachedMs": 2
+        },
+        {
+          "query": "range request",
+          "hits": 15,
+          "uncachedMs": 84,
+          "cachedMs": 1
+        }
+      ]
+    },
+    {
+      "variant": "A",
+      "started": "2026-12-16T14:16:03.304Z",
+      "cacheBytes": 1755750,
+      "rows": [
+        {
+          "query": "viewport",
+          "hits": 1136,
+          "uncachedMs": 854,
+          "cachedMs": 875
+        },
+        {
+          "query": "cache",
+          "hits": 1182,
+          "uncachedMs": 93,
+          "cachedMs": 2
+        },
+        {
+          "query": "range request",
+          "hits": 15,
+          "uncachedMs": 86,
+          "cachedMs": 1
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "A": [
+      {
+        "query": "viewport",
+        "hits": 1136,
+        "uncachedMs": 830.5,
+        "cachedMs": 829
+      },
+      {
+        "query": "cache",
+        "hits": 1182,
+        "uncachedMs": 80.5,
+        "cachedMs": 2
+      },
+      {
+        "query": "range request",
+        "hits": 15,
+        "uncachedMs": 79,
+        "cachedMs": 1
+      }
+    ],
+    "B": [
+      {
+        "query": "viewport",
+        "hits": 1136,
+        "uncachedMs": 899.5,
+        "cachedMs": 895
+      },
+      {
+        "query": "cache",
+        "hits": 1182,
+        "uncachedMs": 79.5,
+        "cachedMs": 2
+      },
+      {
+        "query": "range request",
+        "hits": 15,
+        "uncachedMs": 81.5,
+        "cachedMs": 1
+      }
+    ]
+  }
+}

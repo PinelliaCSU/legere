@@ -1,0 +1,111 @@
+{
+  "source": "aed0e27c8bfba9589fd4d0fedc8a504c19d0b317",
+  "before": "9a48e52241765fa9dd6dc711d7344aaa0d817caf81d94808da92239b658b07c1",
+  "after": "ac8d0a256a3778cfeae8ccbd699f8c92be1e4bf9db23efb486783e311ab7de20",
+  "files": [
+    {
+      "path": "scripts/rebuild/browser/app.jsx",
+      "lines": [
+        666
+      ],
+      "before": "3746c05ac561801c67766a30ef5f8609fe868db8785ea27d281a06fd0ddacf44",
+      "after": "8677e0a5c1f7823a3400cb6a8778a514ca0153cce803bb4fb2847a0653fc63ab"
+    },
+    {
+      "path": "scripts/rebuild/browser/compare.mjs",
+      "lines": [
+        104
+      ],
+      "before": "f6979c165a7003dfc2b8e2e63a73da7e8fdb68cd7a36227a59795637ff8e73a3",
+      "after": "58ee05a677e9ac9866ea5ed7c275ab350fe0846a4104676578ce403ef8b0219a"
+    },
+    {
+      "path": "scripts/rebuild/browser/dom.mjs",
+      "lines": [
+        128
+      ],
+      "before": "e40c62c5b7aad332098f796370840b90bdf493528a5b3554023f7b3a478e428e",
+      "after": "8b0674bcabb1c16c33fe4c8560241d2e4273fd8c18ba0b2964d7a803a7c522b5"
+    },
+    {
+      "path": "scripts/rebuild/browser/driver.jsx",
+      "lines": [
+        159
+      ],
+      "before": "fb2e2cc3890d18a30343d88fe94c94dc23e95abca01885d005109e1b9861b8a2",
+      "after": "0baf66cc097eb31fa6263dfae923587b625487cdd89f12b8ca2bde36cd0ef835"
+    },
+    {
+      "path": "scripts/rebuild/browser/find.mjs",
+      "lines": [
+        130
+      ],
+      "before": "228b4a9d8ca68ff10e33bd9bdd5097f9857fe1baddb2d46273d90e1af0bee3ff",
+      "after": "a55e0a2c1eb87ce436b8b28ebe4b642b16d18f6f015e6bc6eaa09665ff54eb49"
+    },
+    {
+      "path": "scripts/rebuild/browser/library-data.mjs",
+      "lines": [
+        129
+      ],
+      "before": "d6a2efd22e4abcc9f622b372e218be976960a3879f42345f49be5b856b40bff7",
+      "after": "2abe1838c0914a74ea3d5615f7a1228ec2bdba74943f4e131da270617f8791ab"
+    },
+    {
+      "path": "scripts/rebuild/browser/lifetime.mjs",
+      "lines": [
+        154
+      ],
+      "before": "884dd47fe488ee1ef0fe0edf2ea0f7827dfcb56a06973b875ff671e9b02be934",
+      "after": "3d07c77d02bf28b905952e392fd65912d065f95efcfbe5bc184621834c138b6b"
+    },
+    {
+      "path": "scripts/rebuild/browser/long.mjs",
+      "lines": [
+        128
+      ],
+      "before": "522ef4522e60c5622ebb3cc6a5cb0b6604bade303d5b2ec067873c76f7803ce7",
+      "after": "1116fbd4e041f8ef8580e4ba7b0db3512252fe7d98f84b4b868c1d26fa203fff"
+    },
+    {
+      "path": "scripts/rebuild/browser/pdfs.mjs",
+      "lines": [
+        62
+      ],
+      "before": "480a372d11ef9365b537ba999ec47c13a183dcb93cb5514f931d58ffac302d63",
+      "after": "c2fe7a1578c7647b981013bfbdf5aa3a33470a536d6614c87d38a8a72d6ec694"
+    },
+    {
+      "path": "scripts/rebuild/browser/performance.mjs",
+      "lines": [
+        272
+      ],
+      "before": "614bbaeb652e5d59ba4cd5c22462dbc09db592b94462ec54b057d50162e7b4e6",
+      "after": "e8512d0d23e7774a57b3d705d087cb7f20519a1323fe61f64c572c7e823b27b5"
+    },
+    {
+      "path": "scripts/rebuild/browser/quality.mjs",
+      "lines": [
+        84
+      ],
+      "before": "ac5ffe2729d2e91cd70106274f123744367fb6dc01e4b6d173fd502d2039d215",
+      "after": "5e559b2feaf34961324e9cc129de583affea48801c2f3eb7257d7449f89d9946"
+    },
+    {
+      "path": "scripts/rebuild/browser/transport-server.mjs",
+      "lines": [
+        109
+      ],
+      "before": "50ea79c4cd8318074bacd95a0f7603a9fdbdbad12d94dff7912599dad3dd06a4",
+      "after": "ac0493e3560807865e124a3af641f1aa2d6f5dc9231b33237a3082e28b2114da"
+    },
+    {
+      "path": "scripts/rebuild/browser/transport.mjs",
+      "lines": [
+        118
+      ],
+      "before": "a71ad3dd52ec6c5a62fa12c8beddfba3d0d624c3ce1ae94963d80b017b243133",
+      "after": "c8df26e1cb5cc8daf3ae10fdf6df14b3b07a308299f94dc5e584ee41ef315932"
+    }
+  ]
+}

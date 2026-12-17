@@ -1,0 +1,412 @@
+{
+  "version": "1.3.0",
+  "archive": {
+    "name": "Legere-v1.3.0-windows-x64.zip",
+    "bytes": 38327973,
+    "sha256": "2ebbceef600a54c0cb3180467c0b5a3f15cd1008f2d21d7b3b0f973fd6442873"
+  },
+  "files": {
+    "legere.exe": {
+      "bytes": 23357440,
+      "sha256": "d4111ec6b3a99ef97cf7f30865a359cdbae26ca22fd9223e740a3e7a358fbb0d"
+    },
+    "restore_v12.exe": {
+      "bytes": 5216768,
+      "sha256": "399785a2207dd7599b35ecbfe7341421a24c0230d2ff682e7672d08a1cb11287"
+    },
+    "Legere_1.3.0_x64_en-US.msi": {
+      "bytes": 13066240,
+      "sha256": "0dc8490cac63efd7cf30757da7f4dd3f8b106fded9cafb64c1ac6c1c7e32f36e"
+    },
+    "Legere_1.3.0_x64-setup.exe": {
+      "bytes": 9938197,
+      "sha256": "858b96f85b5aaa37f48d218e0c0a724a436207ae174f1031891382ba43dc6079"
+    },
+    "index-rollback.md": {
+      "bytes": 12281,
+      "sha256": "61ee02a3e43e297f1e2ee569569d0514751725bfa1f5d9f040af2984afeb549a"
+    },
+    "WINDOWS.txt": {
+      "bytes": 1792,
+      "sha256": "f0f7c05276d9e304e0a1f4934b9f11f3f065fd9dbe597fd40234901f1c8619cc"
+    }
+  },
+  "payloads": {
+    "msi": {
+      "kind": "MSI",
+      "offset": 19402016,
+      "standaloneSha256": "d4111ec6b3a99ef97cf7f30865a359cdbae26ca22fd9223e740a3e7a358fbb0d",
+      "payloadSha256": "bf14850f79acacc3f3e6e2d5f609c494615afd432882fa641a10cb76b45a68d5",
+      "checkedBytes": 23357440
+    },
+    "nsis": {
+      "kind": "NSS",
+      "offset": 19402016,
+      "standaloneSha256": "d4111ec6b3a99ef97cf7f30865a359cdbae26ca22fd9223e740a3e7a358fbb0d",
+      "payloadSha256": "11f73daf47b6a81603f4161e17d965d36670cd399d9de43e738fbaaf6cedbeaf",
+      "checkedBytes": 23357440
+    }
+  },
+  "baseline": "c2689ad3eb70512879328ae871ef7ae6d03717636724fb6811392f9b9a3f7816",
+  "tests": {
+    "msiAudit": {
+      "version": "1.3.0",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "programs": [
+        "bf14850f79acacc3f3e6e2d5f609c494615afd432882fa641a10cb76b45a68d5"
+      ],
+      "isolated": true,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 52
+        }
+      ],
+      "assets": {
+        "entries": [
+          "assets/index-DgHpNQSI.css",
+          "assets/index-raTxh2HZ.js"
+        ],
+        "worker": "assets/pdf.worker.min-CIqJB0yW.mjs",
+        "groups": {
+          "assets": 6,
+          "pdfjs/cmaps": 169,
+          "pdfjs/standard_fonts": 16,
+          "pdfjs/iccs": 2,
+          "pdfjs/wasm": 15
+        },
+        "count": 208,
+        "bytes": 5535572,
+        "manifestSha256": "676fb7f497e2bf0ff1ca53cd8da52670a1bc835cabfe4e537c3a2d1fdb6d136a"
+      },
+      "audit": {
+        "ax": {
+          "page": 1,
+          "title": 1,
+          "previous": 1,
+          "next": 1,
+          "canvas": 0
+        },
+        "ink": {
+          "width": 1920,
+          "height": 1290,
+          "ink": 14829,
+          "outside": 0,
+          "textBox": [
+            65.5,
+            113.73052978515625,
+            510.037841796875,
+            176.76583099365234
+          ],
+          "inkBox": [
+            71,
+            131.66666666666666,
+            509,
+            177.66666666666666
+          ]
+        },
+        "highlight": {
+          "edgeError": 0.022216796875,
+          "visible": true,
+          "pixels": {
+            "samples": 58080,
+            "luma10": 124,
+            "luma90": 239
+          }
+        },
+        "keyboardNext": 1,
+        "keyboardPrevious": true
+      }
+    },
+    "msiReading": {
+      "version": "1.3.0",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "programs": [
+        "bf14850f79acacc3f3e6e2d5f609c494615afd432882fa641a10cb76b45a68d5"
+      ],
+      "isolated": true,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 334
+        },
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 331
+        }
+      ],
+      "journey": {
+        "carousel": 5,
+        "indexWhileReading": true,
+        "homeToBook": 274,
+        "globalTo900": 496,
+        "selectedAndPanned": 514,
+        "found1199": 1005,
+        "noteCleared": true,
+        "bookmarksOutlineAndModes": 1175,
+        "history": 1471,
+        "settingsAndResume": 1746
+      },
+      "savedPage": 1199,
+      "restarted": true,
+      "reloaded": true,
+      "yields": 3,
+      "indexed": 3,
+      "backgroundHits": {
+        "documents": 1,
+        "pages": 12000
+      }
+    },
+    "nsisAudit": {
+      "version": "1.3.0",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "programs": [
+        "11f73daf47b6a81603f4161e17d965d36670cd399d9de43e738fbaaf6cedbeaf"
+      ],
+      "isolated": true,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 52
+        }
+      ],
+      "assets": {
+        "entries": [
+          "assets/index-DgHpNQSI.css",
+          "assets/index-raTxh2HZ.js"
+        ],
+        "worker": "assets/pdf.worker.min-CIqJB0yW.mjs",
+        "groups": {
+          "assets": 6,
+          "pdfjs/cmaps": 169,
+          "pdfjs/standard_fonts": 16,
+          "pdfjs/iccs": 2,
+          "pdfjs/wasm": 15
+        },
+        "count": 208,
+        "bytes": 5535572,
+        "manifestSha256": "676fb7f497e2bf0ff1ca53cd8da52670a1bc835cabfe4e537c3a2d1fdb6d136a"
+      },
+      "audit": {
+        "ax": {
+          "page": 1,
+          "title": 1,
+          "previous": 1,
+          "next": 1,
+          "canvas": 0
+        },
+        "ink": {
+          "width": 1920,
+          "height": 1290,
+          "ink": 14829,
+          "outside": 0,
+          "textBox": [
+            65.5,
+            113.73052978515625,
+            510.037841796875,
+            176.76583099365234
+          ],
+          "inkBox": [
+            71,
+            131.66666666666666,
+            509,
+            177.66666666666666
+          ]
+        },
+        "highlight": {
+          "edgeError": 0.022216796875,
+          "visible": true,
+          "pixels": {
+            "samples": 58080,
+            "luma10": 124,
+            "luma90": 239
+          }
+        },
+        "keyboardNext": 1,
+        "keyboardPrevious": true
+      }
+    },
+    "nsisReading": {
+      "version": "1.3.0",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "programs": [
+        "11f73daf47b6a81603f4161e17d965d36670cd399d9de43e738fbaaf6cedbeaf"
+      ],
+      "isolated": true,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 341
+        },
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 342
+        }
+      ],
+      "journey": {
+        "carousel": 9,
+        "indexWhileReading": true,
+        "homeToBook": 269,
+        "globalTo900": 480,
+        "selectedAndPanned": 497,
+        "found1199": 963,
+        "noteCleared": true,
+        "bookmarksOutlineAndModes": 1133,
+        "history": 1404,
+        "settingsAndResume": 1680
+      },
+      "savedPage": 1199,
+      "restarted": true,
+      "reloaded": true,
+      "yields": 2,
+      "indexed": 3,
+      "backgroundHits": {
+        "documents": 1,
+        "pages": 12000
+      }
+    },
+    "standaloneIndex": {
+      "version": "1.3.0",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "programs": [
+        "d4111ec6b3a99ef97cf7f30865a359cdbae26ca22fd9223e740a3e7a358fbb0d"
+      ],
+      "isolated": true,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 273
+        }
+      ],
+      "savedPage": 901,
+      "exercise": {
+        "steps": 60,
+        "blankFrames": 0,
+        "holeFrames": 0,
+        "peakCanvasBytes": 10149620,
+        "peakCacheBytes": 49643956,
+        "peakInFlightPixels": 2703360,
+        "peakProtectedBytes": 14783168,
+        "renderCalls": 18,
+        "firstChangeMs": 7.3,
+        "framesMs": {
+          "n": 60,
+          "p50": 8.3,
+          "p95": 8.6,
+          "max": 8.9
+        },
+        "scale": 1.71,
+        "exact": true,
+        "final": {
+          "gap": 0.05804443359375,
+          "bytes": 12509184,
+          "stale": 0,
+          "width": 1440,
+          "visible": 4
+        },
+        "settleMs": 81.7,
+        "drift": 0.421,
+        "keyboardMs": 33.3,
+        "panned": true,
+        "next": true,
+        "nextMs": 33,
+        "page": 901,
+        "layoutMs": {
+          "n": 68,
+          "p50": 0.5,
+          "p95": 0.8,
+          "max": 1.1
+        }
+      },
+      "home": {
+        "slots": 0,
+        "canvases": 0
+      },
+      "indexAfterZoom": {
+        "paused": true,
+        "running": 1,
+        "page": 3424
+      },
+      "indexAfterClose": {
+        "paused": false,
+        "running": 1,
+        "page": 9728
+      }
+    },
+    "roundTrip": {
+      "version": "1.2.0",
+      "hash": "9e7d4884e544ae8da0b901e204ae1aa26f6d4715676e33e1e1b590fb734a1784",
+      "programs": [
+        "c2689ad3eb70512879328ae871ef7ae6d03717636724fb6811392f9b9a3f7816",
+        "d4111ec6b3a99ef97cf7f30865a359cdbae26ca22fd9223e740a3e7a358fbb0d"
+      ],
+      "isolated": true,
+      "shutdowns": [
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 54
+        },
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 51
+        },
+        {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 51
+        }
+      ],
+      "originalBackupUnchanged": true,
+      "before": {
+        "page": 900,
+        "bookmarks": [
+          900
+        ],
+        "count": {
+          "documents": 1,
+          "pages": 1
+        }
+      },
+      "afterUpgrade": {
+        "page": 900,
+        "bookmarks": [
+          900
+        ],
+        "count": {
+          "documents": 1,
+          "pages": 1
+        }
+      },
+      "afterRollback": {
+        "page": 901,
+        "bookmarks": [
+          900,
+          901
+        ],
+        "count": {
+          "documents": 1,
+          "pages": 1
+        }
+      }
+    }
+  }
+}

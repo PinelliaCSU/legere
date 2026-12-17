@@ -1,0 +1,585 @@
+{
+  "purpose": "Independent lifecycle checks under concurrent load. 80 x 50 ms cutoff unchanged. An additional diagnostic interval cannot turn a failure into a pass.",
+  "legacy": {
+    "exe": "f7b015e914ca7f58ef20466ec13fcece8611b54fac6a1040b355e3de4bbc2693",
+    "runs": [
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 1017.9,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 59
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 903.4,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 57
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 1028,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 57
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 921.4,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 63
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 1095,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 62
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 907,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 64
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 869.5,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 53
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 953.8,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 60
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 913.1,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 60
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 883.8,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 53
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 1027.5,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 56
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 939.7,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 54
+        }
+      }
+    ]
+  },
+  "diagnostic": {
+    "exe": "a283d98010b428f63b8040a06cfa0ae65c2e3d298ea90d074ac5ba5e1039d9ff",
+    "runs": [
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 886.6,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 62
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 986,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 60
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 838.1,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 54
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 939.5,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 61
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 840.7,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 62
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 901.3,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 50
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 838.3,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 62
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 920.8,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 58
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 852.6,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 51
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 908.4,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 57
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 904.6,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "afterCommandMs": 55
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 954.3,
+        "close": {
+          "withinLimit": false,
+          "code": null,
+          "afterCommandMs": 4562,
+          "state": {
+            "window": true,
+            "responding": true,
+            "threads": 35
+          },
+          "finalCode": null,
+          "observedMs": 15457,
+          "events": [],
+          "panic": false
+        }
+      }
+    ]
+  },
+  "windowSelectionCheck": {
+    "withinLimit": true,
+    "code": 0,
+    "differentWindow": true,
+    "afterCommandMs": 55
+  },
+  "final": {
+    "exe": "a283d98010b428f63b8040a06cfa0ae65c2e3d298ea90d074ac5ba5e1039d9ff",
+    "runs": [
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 803.1,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 57
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 898.9,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 64
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 917.4,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 49
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 849.9,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 51
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 883.5,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 54
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 817.6,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 53
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 824.4,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 58
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 784.2,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 59
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 870.8,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 55
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 938.8,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 53
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 796.1,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 63
+        }
+      },
+      {
+        "isolated": true,
+        "hash": "62625f9292524ad7306085ee4e7a31d65cdd569b01cce9bd64c7c8bf51e3d1f4",
+        "scan": {
+          "dark": 90106,
+          "light": 157185,
+          "pngSha256": "4b2d31ba378aa81adf02672156e440dd5f13f93c7169cadd218fdd2ca59b4023"
+        },
+        "exact": 828.1,
+        "close": {
+          "withinLimit": true,
+          "code": 0,
+          "differentWindow": false,
+          "afterCommandMs": 59
+        }
+      }
+    ]
+  }
+}

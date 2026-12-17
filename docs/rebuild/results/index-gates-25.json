@@ -1,0 +1,727 @@
+{
+  "description": "Windows Rust worker and WAL, one process per sample, Jieba warmed, tuples [request, elapsed_us, validAtGate]. After-release times include the artificial 2000ms hold.",
+  "platform": "win32",
+  "arch": "x64",
+  "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+  "rust": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "build": "release",
+  "A": "61a5c147f0ed29c496c5cc5bc9ddb8763965c2a9",
+  "B": "1.3.0",
+  "sampleSHA256": "4d80e2d60e99c6090668f1e2086e0b162a1a14949f18863a141366e0f55ebda2",
+  "records": [
+    {
+      "version": "A",
+      "samples": [
+        {
+          "after": [
+            [
+              "url",
+              2020648,
+              true
+            ],
+            [
+              "progress",
+              2022106,
+              true
+            ],
+            [
+              "search",
+              2023324,
+              false
+            ],
+            [
+              "save",
+              2023684,
+              true
+            ]
+          ],
+          "before": [],
+          "stage": "extract",
+          "timeoutMs": 2000
+        },
+        {
+          "after": [
+            [
+              "url",
+              2022447,
+              true
+            ],
+            [
+              "save",
+              2022566,
+              true
+            ],
+            [
+              "search",
+              2029487,
+              false
+            ],
+            [
+              "progress",
+              2030385,
+              true
+            ]
+          ],
+          "before": [],
+          "stage": "batch",
+          "timeoutMs": 2000
+        }
+      ]
+    },
+    {
+      "version": "B",
+      "samples": [
+        {
+          "after": [],
+          "before": [
+            [
+              "progress",
+              8463,
+              true
+            ],
+            [
+              "save",
+              283,
+              true
+            ],
+            [
+              "search",
+              462,
+              true
+            ],
+            [
+              "url",
+              230,
+              true
+            ]
+          ],
+          "stage": "extract",
+          "timeoutMs": 2000
+        },
+        {
+          "after": [
+            [
+              "save",
+              2013197,
+              true
+            ]
+          ],
+          "before": [
+            [
+              "progress",
+              10300,
+              true
+            ],
+            [
+              "search",
+              321,
+              true
+            ],
+            [
+              "url",
+              158,
+              true
+            ]
+          ],
+          "stage": "batch",
+          "timeoutMs": 2000
+        }
+      ]
+    },
+    {
+      "version": "B",
+      "samples": [
+        {
+          "after": [],
+          "before": [
+            [
+              "progress",
+              135,
+              true
+            ],
+            [
+              "save",
+              400,
+              true
+            ],
+            [
+              "search",
+              6318,
+              true
+            ],
+            [
+              "url",
+              223,
+              true
+            ]
+          ],
+          "stage": "extract",
+          "timeoutMs": 2000
+        },
+        {
+          "after": [
+            [
+              "save",
+              2005254,
+              true
+            ]
+          ],
+          "before": [
+            [
+              "progress",
+              6566,
+              true
+            ],
+            [
+              "search",
+              168,
+              true
+            ],
+            [
+              "url",
+              165,
+              true
+            ]
+          ],
+          "stage": "batch",
+          "timeoutMs": 2000
+        }
+      ]
+    },
+    {
+      "version": "A",
+      "samples": [
+        {
+          "after": [
+            [
+              "url",
+              2020968,
+              true
+            ],
+            [
+              "progress",
+              2021761,
+              true
+            ],
+            [
+              "search",
+              2022616,
+              false
+            ],
+            [
+              "save",
+              2022716,
+              true
+            ]
+          ],
+          "before": [],
+          "stage": "extract",
+          "timeoutMs": 2000
+        },
+        {
+          "after": [
+            [
+              "url",
+              2012493,
+              true
+            ],
+            [
+              "progress",
+              2014315,
+              true
+            ],
+            [
+              "search",
+              2015925,
+              false
+            ],
+            [
+              "save",
+              2016117,
+              true
+            ]
+          ],
+          "before": [],
+          "stage": "batch",
+          "timeoutMs": 2000
+        }
+      ]
+    },
+    {
+      "version": "A",
+      "samples": [
+        {
+          "after": [
+            [
+              "url",
+              2024679,
+              true
+            ],
+            [
+              "save",
+              2024953,
+              true
+            ],
+            [
+              "search",
+              2036095,
+              false
+            ],
+            [
+              "progress",
+              2037125,
+              true
+            ]
+          ],
+          "before": [],
+          "stage": "extract",
+          "timeoutMs": 2000
+        },
+        {
+          "after": [
+            [
+              "url",
+              2015678,
+              true
+            ],
+            [
+              "progress",
+              2016027,
+              true
+            ],
+            [
+              "search",
+              2015422,
+              false
+            ],
+            [
+              "save",
+              2015085,
+              true
+            ]
+          ],
+          "before": [],
+          "stage": "batch",
+          "timeoutMs": 2000
+        }
+      ]
+    },
+    {
+      "version": "B",
+      "samples": [
+        {
+          "after": [],
+          "before": [
+            [
+              "progress",
+              145,
+              true
+            ],
+            [
+              "save",
+              479,
+              true
+            ],
+            [
+              "search",
+              331,
+              true
+            ],
+            [
+              "url",
+              191,
+              true
+            ]
+          ],
+          "stage": "extract",
+          "timeoutMs": 2000
+        },
+        {
+          "after": [
+            [
+              "save",
+              2002128,
+              true
+            ]
+          ],
+          "before": [
+            [
+              "progress",
+              10083,
+              true
+            ],
+            [
+              "search",
+              10867,
+              true
+            ],
+            [
+              "url",
+              193,
+              true
+            ]
+          ],
+          "stage": "batch",
+          "timeoutMs": 2000
+        }
+      ]
+    },
+    {
+      "version": "B",
+      "samples": [
+        {
+          "after": [],
+          "before": [
+            [
+              "progress",
+              12751,
+              true
+            ],
+            [
+              "save",
+              289,
+              true
+            ],
+            [
+              "search",
+              13267,
+              true
+            ],
+            [
+              "url",
+              258,
+              true
+            ]
+          ],
+          "stage": "extract",
+          "timeoutMs": 2000
+        },
+        {
+          "after": [
+            [
+              "save",
+              2013315,
+              true
+            ]
+          ],
+          "before": [
+            [
+              "progress",
+              83,
+              true
+            ],
+            [
+              "search",
+              11613,
+              true
+            ],
+            [
+              "url",
+              438,
+              true
+            ]
+          ],
+          "stage": "batch",
+          "timeoutMs": 2000
+        }
+      ]
+    },
+    {
+      "version": "A",
+      "samples": [
+        {
+          "after": [
+            [
+              "url",
+              2021649,
+              true
+            ],
+            [
+              "progress",
+              2022391,
+              true
+            ],
+            [
+              "search",
+              2023554,
+              false
+            ],
+            [
+              "save",
+              2023832,
+              true
+            ]
+          ],
+          "before": [],
+          "stage": "extract",
+          "timeoutMs": 2000
+        },
+        {
+          "after": [
+            [
+              "url",
+              2019230,
+              true
+            ],
+            [
+              "progress",
+              2020007,
+              true
+            ],
+            [
+              "search",
+              2020887,
+              false
+            ],
+            [
+              "save",
+              2021054,
+              true
+            ]
+          ],
+          "before": [],
+          "stage": "batch",
+          "timeoutMs": 2000
+        }
+      ]
+    },
+    {
+      "version": "A",
+      "samples": [
+        {
+          "after": [
+            [
+              "url",
+              2016801,
+              true
+            ],
+            [
+              "search",
+              2017701,
+              false
+            ],
+            [
+              "progress",
+              2018285,
+              true
+            ],
+            [
+              "save",
+              2018349,
+              true
+            ]
+          ],
+          "before": [],
+          "stage": "extract",
+          "timeoutMs": 2000
+        },
+        {
+          "after": [
+            [
+              "url",
+              2021667,
+              true
+            ],
+            [
+              "progress",
+              2022460,
+              true
+            ],
+            [
+              "search",
+              2023310,
+              false
+            ],
+            [
+              "save",
+              2023680,
+              true
+            ]
+          ],
+          "before": [],
+          "stage": "batch",
+          "timeoutMs": 2000
+        }
+      ]
+    },
+    {
+      "version": "B",
+      "samples": [
+        {
+          "after": [],
+          "before": [
+            [
+              "progress",
+              120,
+              true
+            ],
+            [
+              "save",
+              693,
+              true
+            ],
+            [
+              "search",
+              11739,
+              true
+            ],
+            [
+              "url",
+              568,
+              true
+            ]
+          ],
+          "stage": "extract",
+          "timeoutMs": 2000
+        },
+        {
+          "after": [
+            [
+              "save",
+              2007286,
+              true
+            ]
+          ],
+          "before": [
+            [
+              "progress",
+              10585,
+              true
+            ],
+            [
+              "search",
+              314,
+              true
+            ],
+            [
+              "url",
+              221,
+              true
+            ]
+          ],
+          "stage": "batch",
+          "timeoutMs": 2000
+        }
+      ]
+    },
+    {
+      "version": "B",
+      "samples": [
+        {
+          "after": [],
+          "before": [
+            [
+              "progress",
+              10056,
+              true
+            ],
+            [
+              "save",
+              502,
+              true
+            ],
+            [
+              "search",
+              10469,
+              true
+            ],
+            [
+              "url",
+              2126,
+              true
+            ]
+          ],
+          "stage": "extract",
+          "timeoutMs": 2000
+        },
+        {
+          "after": [
+            [
+              "save",
+              2005022,
+              true
+            ]
+          ],
+          "before": [
+            [
+              "progress",
+              82,
+              true
+            ],
+            [
+              "search",
+              9114,
+              true
+            ],
+            [
+              "url",
+              225,
+              true
+            ]
+          ],
+          "stage": "batch",
+          "timeoutMs": 2000
+        }
+      ]
+    },
+    {
+      "version": "A",
+      "samples": [
+        {
+          "after": [
+            [
+              "url",
+              2035544,
+              true
+            ],
+            [
+              "save",
+              2035752,
+              true
+            ],
+            [
+              "progress",
+              2059969,
+              true
+            ],
+            [
+              "search",
+              2061068,
+              false
+            ]
+          ],
+          "before": [],
+          "stage": "extract",
+          "timeoutMs": 2000
+        },
+        {
+          "after": [
+            [
+              "url",
+              2024566,
+              true
+            ],
+            [
+              "search",
+              2025673,
+              false
+            ],
+            [
+              "save",
+              2025837,
+              true
+            ],
+            [
+              "progress",
+              2033429,
+              true
+            ]
+          ],
+          "before": [],
+          "stage": "batch",
+          "timeoutMs": 2000
+        }
+      ]
+    }
+  ]
+}

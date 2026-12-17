@@ -1,0 +1,157 @@
+{
+  "suite": "dense",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "dpr": 1.25,
+  "results": [],
+  "failures": [
+    {
+      "name": "dense-40000-pdf",
+      "canvasMs": {
+        "1": 555.3
+      },
+      "exactMs": {
+        "1": 2256.7
+      },
+      "progress": [
+        1,
+        1,
+        1
+      ],
+      "documentMs": 58.7,
+      "geometryMs": 59.6,
+      "renders": 23,
+      "distinctAtFirst": 1,
+      "firstRequests": [
+        1
+      ],
+      "slotsAtFirst": 1,
+      "coverageMs": {
+        "1": 555.8
+      },
+      "firstMs": 713,
+      "matches": 40000,
+      "nodes": 40000,
+      "passivePaths": 0,
+      "navigation": [
+        {
+          "index": 1,
+          "ms": 96.5,
+          "removed": 0
+        },
+        {
+          "index": 0,
+          "ms": 80.1,
+          "removed": 0
+        },
+        {
+          "index": 39999,
+          "ms": 180.6,
+          "removed": 0
+        },
+        {
+          "index": 0,
+          "ms": 68.5,
+          "removed": 0
+        }
+      ],
+      "ms": 2441,
+      "error": "40,000 hits retained 40000 highlight nodes",
+      "slots": [
+        1
+      ]
+    },
+    {
+      "name": "dense-mixed-light",
+      "canvasMs": {
+        "1": 16.9
+      },
+      "exactMs": {},
+      "progress": [
+        1
+      ],
+      "colors": {
+        "normal": [
+          255,
+          236,
+          170,
+          66
+        ],
+        "selected": [
+          255,
+          213,
+          103,
+          97
+        ],
+        "outline": "0.8px solid rgb(201, 154, 46)"
+      },
+      "passivePaths": 0,
+      "ms": 102.6,
+      "error": "No compact passive geometry for ordinary lines on mixed page",
+      "slots": [
+        1
+      ]
+    },
+    {
+      "name": "dense-mixed-dark",
+      "canvasMs": {
+        "1": 16.8
+      },
+      "exactMs": {},
+      "progress": [
+        1
+      ],
+      "colors": {
+        "normal": [
+          89,
+          73,
+          27,
+          66
+        ],
+        "selected": [
+          124,
+          100,
+          37,
+          97
+        ],
+        "outline": "0.8px solid rgb(201, 168, 60)"
+      },
+      "passivePaths": 0,
+      "ms": 143.9,
+      "error": "No compact passive geometry for ordinary lines on mixed page",
+      "slots": [
+        1
+      ]
+    },
+    {
+      "name": "dense-mixed-paper",
+      "canvasMs": {
+        "1": 16.7
+      },
+      "exactMs": {},
+      "progress": [
+        1
+      ],
+      "colors": {
+        "normal": [
+          247,
+          216,
+          139,
+          66
+        ],
+        "selected": [
+          231,
+          195,
+          105,
+          97
+        ],
+        "outline": "0.8px solid rgb(168, 129, 58)"
+      },
+      "passivePaths": 0,
+      "ms": 102,
+      "error": "No compact passive geometry for ordinary lines on mixed page",
+      "slots": [
+        1
+      ]
+    }
+  ]
+}

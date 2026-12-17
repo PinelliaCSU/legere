@@ -1,0 +1,1855 @@
+{
+  "driverSha256": "5bc2f89be1afc693fbe2067d9f8dde839bd62377cb22a4723838e40be859f057",
+  "red": {
+    "version": 20,
+    "viewportSha256": "5943aecfcc7d1ef0aa74c9fd2509997e9e10680022625ea9eaefa76ce126ee74",
+    "reports": [
+      {
+        "suite": "late-geometry,zoom-target",
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "dpr": 1,
+        "results": [
+          {
+            "name": "zoom-target",
+            "canvasMs": {
+              "903": 659
+            },
+            "exactMs": {
+              "900": 550.6,
+              "902": 650.5,
+              "1200": 406.1
+            },
+            "progress": [
+              902,
+              903
+            ],
+            "documentMs": 10.6,
+            "geometryMs": 10.7,
+            "renders": 43,
+            "coverageMs": {
+              "900": 550.6,
+              "902": 646.3,
+              "1200": 406.1
+            },
+            "zoomTarget": {
+              "page": 902,
+              "scale": 1.457
+            },
+            "distinctAtFirst": 13,
+            "firstRequests": [
+              1200,
+              1198,
+              1199,
+              1196,
+              1197,
+              900,
+              901,
+              902
+            ],
+            "slotsAtFirst": 5,
+            "ms": 659.3
+          },
+          {
+            "name": "late-neighbour-redirect",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.6,
+              "940": 75.7
+            },
+            "progress": [
+              940
+            ],
+            "documentMs": 1.4,
+            "geometryMs": 1.5,
+            "renders": 11,
+            "coverageMs": {
+              "900": 16.6,
+              "940": 43.8
+            },
+            "before": {
+              "page": 940,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 940,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 75.7
+          },
+          {
+            "name": "late-neighbour-scroll",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.4,
+              "904": 66.9
+            },
+            "progress": [
+              904
+            ],
+            "documentMs": 1.4,
+            "geometryMs": 1.4,
+            "renders": 9,
+            "coverageMs": {
+              "900": 16.4,
+              "904": 33.1
+            },
+            "before": {
+              "page": 904,
+              "top": 228,
+              "height": 230500
+            },
+            "after": {
+              "page": 904,
+              "top": 228,
+              "height": 231720
+            },
+            "ms": 66.9
+          },
+          {
+            "name": "late-neighbour-zoom",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 18.3,
+              "902": 67
+            },
+            "progress": [
+              902
+            ],
+            "documentMs": 1.5,
+            "geometryMs": 1.6,
+            "renders": 13,
+            "coverageMs": {
+              "900": 18.3,
+              "902": 25.2
+            },
+            "before": {
+              "page": 902,
+              "top": 203,
+              "height": 663700
+            },
+            "after": {
+              "page": 902,
+              "top": 203.875,
+              "height": 667365
+            },
+            "ms": 67
+          }
+        ],
+        "failures": [
+          {
+            "name": "late-neighbour-resume",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 14
+            },
+            "progress": [
+              901
+            ],
+            "documentMs": 1.7,
+            "geometryMs": 1.8,
+            "renders": 6,
+            "coverageMs": {
+              "900": 13.7
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 901,
+              "top": -868,
+              "height": 231720
+            },
+            "ms": 47.5,
+            "error": "Late geometry changed the reading page",
+            "slots": [
+              899,
+              900,
+              901,
+              902,
+              903
+            ]
+          },
+          {
+            "name": "late-neighbour-last",
+            "canvasMs": {},
+            "exactMs": {
+              "1200": 17.1
+            },
+            "progress": [
+              1199
+            ],
+            "documentMs": 0.9,
+            "geometryMs": 0.9,
+            "renders": 4,
+            "coverageMs": {
+              "1200": 17.1
+            },
+            "before": {
+              "page": 1200,
+              "top": 380,
+              "height": 230500
+            },
+            "after": {
+              "page": 1199,
+              "top": 705,
+              "height": 231720
+            },
+            "ms": 50.8,
+            "error": "Late geometry changed the reading page",
+            "slots": [
+              1197,
+              1198,
+              1199,
+              1200
+            ]
+          },
+          {
+            "name": "late-neighbour-jump",
+            "canvasMs": {},
+            "exactMs": {
+              "700": 16.7,
+              "900": 83.4
+            },
+            "progress": [
+              901
+            ],
+            "documentMs": 2.8,
+            "geometryMs": 2.9,
+            "renders": 12,
+            "coverageMs": {
+              "700": 16.7,
+              "900": 83.2
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 901,
+              "top": -868,
+              "height": 231720
+            },
+            "ms": 109.2,
+            "error": "Late geometry changed the reading page",
+            "slots": [
+              899,
+              900,
+              901,
+              902,
+              903
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "late-geometry,zoom-target",
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "dpr": 1.25,
+        "results": [
+          {
+            "name": "zoom-target",
+            "canvasMs": {
+              "903": 758.2
+            },
+            "exactMs": {
+              "900": 648.9,
+              "902": 750.6,
+              "1200": 425.9
+            },
+            "progress": [
+              902,
+              903
+            ],
+            "documentMs": 20.4,
+            "geometryMs": 20.7,
+            "renders": 48,
+            "coverageMs": {
+              "900": 648.9,
+              "902": 743.3,
+              "1200": 425.8
+            },
+            "zoomTarget": {
+              "page": 902,
+              "scale": 1.457
+            },
+            "distinctAtFirst": 13,
+            "firstRequests": [
+              1200,
+              1198,
+              1199,
+              1196,
+              1197,
+              900,
+              901,
+              902
+            ],
+            "slotsAtFirst": 5,
+            "ms": 758.7
+          },
+          {
+            "name": "late-neighbour-redirect",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 17,
+              "940": 75.7
+            },
+            "progress": [
+              940
+            ],
+            "documentMs": 1.3,
+            "geometryMs": 1.3,
+            "renders": 11,
+            "coverageMs": {
+              "900": 17,
+              "940": 43.8
+            },
+            "before": {
+              "page": 940,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 940,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 75.8
+          },
+          {
+            "name": "late-neighbour-scroll",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.4,
+              "904": 67
+            },
+            "progress": [
+              904
+            ],
+            "documentMs": 1.4,
+            "geometryMs": 1.4,
+            "renders": 8,
+            "coverageMs": {
+              "900": 16.4,
+              "904": 33.4
+            },
+            "before": {
+              "page": 904,
+              "top": 228,
+              "height": 230500
+            },
+            "after": {
+              "page": 904,
+              "top": 228,
+              "height": 231720
+            },
+            "ms": 67.1
+          },
+          {
+            "name": "late-neighbour-zoom",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.3,
+              "902": 66.9
+            },
+            "progress": [
+              902
+            ],
+            "documentMs": 1.5,
+            "geometryMs": 1.5,
+            "renders": 12,
+            "coverageMs": {
+              "900": 16.3,
+              "902": 25.2
+            },
+            "before": {
+              "page": 902,
+              "top": 203.40000915527344,
+              "height": 663700
+            },
+            "after": {
+              "page": 902,
+              "top": 203.5,
+              "height": 667365
+            },
+            "ms": 67
+          }
+        ],
+        "failures": [
+          {
+            "name": "late-neighbour-resume",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 13.5
+            },
+            "progress": [
+              901
+            ],
+            "documentMs": 1.1,
+            "geometryMs": 1.3,
+            "renders": 7,
+            "coverageMs": {
+              "900": 13.3
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 901,
+              "top": -867.2000122070312,
+              "height": 231720
+            },
+            "ms": 47.1,
+            "error": "Late geometry changed the reading page",
+            "slots": [
+              899,
+              900,
+              901,
+              902,
+              903
+            ]
+          },
+          {
+            "name": "late-neighbour-last",
+            "canvasMs": {},
+            "exactMs": {
+              "1200": 16.7
+            },
+            "progress": [
+              1199
+            ],
+            "documentMs": 1.3,
+            "geometryMs": 1.3,
+            "renders": 5,
+            "coverageMs": {
+              "1200": 16.6
+            },
+            "before": {
+              "page": 1200,
+              "top": 380,
+              "height": 230500
+            },
+            "after": {
+              "page": 1199,
+              "top": 705.6000366210938,
+              "height": 231720
+            },
+            "ms": 50.4,
+            "error": "Late geometry changed the reading page",
+            "slots": [
+              1197,
+              1198,
+              1199,
+              1200
+            ]
+          },
+          {
+            "name": "late-neighbour-jump",
+            "canvasMs": {},
+            "exactMs": {
+              "700": 16.9,
+              "900": 80.5
+            },
+            "progress": [
+              901
+            ],
+            "documentMs": 0.7,
+            "geometryMs": 0.7,
+            "renders": 13,
+            "coverageMs": {
+              "700": 16.9,
+              "900": 80.5
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 901,
+              "top": -867.2000122070312,
+              "height": 231720
+            },
+            "ms": 109,
+            "error": "Late geometry changed the reading page",
+            "slots": [
+              899,
+              900,
+              901,
+              902,
+              903
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "late-geometry,zoom-target",
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "dpr": 1.5,
+        "results": [
+          {
+            "name": "zoom-target",
+            "canvasMs": {
+              "903": 660.5
+            },
+            "exactMs": {
+              "900": 545.1,
+              "902": 653.2,
+              "1200": 413.7
+            },
+            "progress": [
+              902,
+              903
+            ],
+            "documentMs": 10.4,
+            "geometryMs": 10.6,
+            "renders": 51,
+            "coverageMs": {
+              "900": 545.1,
+              "902": 650.5,
+              "1200": 413.7
+            },
+            "zoomTarget": {
+              "page": 902,
+              "scale": 1.457
+            },
+            "distinctAtFirst": 13,
+            "firstRequests": [
+              1200,
+              1198,
+              1199,
+              1196,
+              1197,
+              900,
+              901,
+              902
+            ],
+            "slotsAtFirst": 5,
+            "ms": 660.9
+          },
+          {
+            "name": "late-neighbour-redirect",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.8,
+              "940": 77.3
+            },
+            "progress": [
+              940
+            ],
+            "documentMs": 1.5,
+            "geometryMs": 1.6,
+            "renders": 11,
+            "coverageMs": {
+              "900": 16.8,
+              "940": 43.7
+            },
+            "before": {
+              "page": 940,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 940,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 77.4
+          },
+          {
+            "name": "late-neighbour-scroll",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.9,
+              "904": 67
+            },
+            "progress": [
+              904
+            ],
+            "documentMs": 1.2,
+            "geometryMs": 1.2,
+            "renders": 8,
+            "coverageMs": {
+              "900": 16.9,
+              "904": 33.3
+            },
+            "before": {
+              "page": 904,
+              "top": 228,
+              "height": 230500
+            },
+            "after": {
+              "page": 904,
+              "top": 228,
+              "height": 231720
+            },
+            "ms": 67
+          },
+          {
+            "name": "late-neighbour-zoom",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.8,
+              "902": 67.6
+            },
+            "progress": [
+              902
+            ],
+            "documentMs": 0.8,
+            "geometryMs": 0.8,
+            "renders": 16,
+            "coverageMs": {
+              "900": 16.8,
+              "902": 25.3
+            },
+            "before": {
+              "page": 902,
+              "top": 203.6666717529297,
+              "height": 663700
+            },
+            "after": {
+              "page": 902,
+              "top": 203.20834350585938,
+              "height": 667365
+            },
+            "ms": 67.7
+          }
+        ],
+        "failures": [
+          {
+            "name": "late-neighbour-resume",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 20
+            },
+            "progress": [
+              901
+            ],
+            "documentMs": 2.8,
+            "geometryMs": 2.9,
+            "renders": 8,
+            "coverageMs": {
+              "900": 19.6
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 901,
+              "top": -867.3333740234375,
+              "height": 231720
+            },
+            "ms": 53.3,
+            "error": "Late geometry changed the reading page",
+            "slots": [
+              899,
+              900,
+              901,
+              902,
+              903
+            ]
+          },
+          {
+            "name": "late-neighbour-last",
+            "canvasMs": {},
+            "exactMs": {
+              "1200": 16.7
+            },
+            "progress": [
+              1199
+            ],
+            "documentMs": 1.6,
+            "geometryMs": 1.7,
+            "renders": 6,
+            "coverageMs": {
+              "1200": 16.6
+            },
+            "before": {
+              "page": 1200,
+              "top": 380,
+              "height": 230500
+            },
+            "after": {
+              "page": 1199,
+              "top": 705.3333740234375,
+              "height": 231720
+            },
+            "ms": 50.1,
+            "error": "Late geometry changed the reading page",
+            "slots": [
+              1197,
+              1198,
+              1199,
+              1200
+            ]
+          },
+          {
+            "name": "late-neighbour-jump",
+            "canvasMs": {},
+            "exactMs": {
+              "700": 16.6,
+              "900": 76.9
+            },
+            "progress": [
+              901
+            ],
+            "documentMs": 1.3,
+            "geometryMs": 1.4,
+            "renders": 14,
+            "coverageMs": {
+              "700": 16.6,
+              "900": 76.9
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 901,
+              "top": -867.3333740234375,
+              "height": 231720
+            },
+            "ms": 100.6,
+            "error": "Late geometry changed the reading page",
+            "slots": [
+              899,
+              900,
+              901,
+              902,
+              903
+            ]
+          }
+        ]
+      },
+      {
+        "suite": "late-geometry,zoom-target",
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "dpr": 2,
+        "results": [
+          {
+            "name": "zoom-target",
+            "canvasMs": {
+              "903": 790.1
+            },
+            "exactMs": {
+              "900": 641.3,
+              "902": 778.9,
+              "1200": 435.4
+            },
+            "progress": [
+              902,
+              903
+            ],
+            "documentMs": 11,
+            "geometryMs": 11.2,
+            "renders": 64,
+            "coverageMs": {
+              "900": 641.3,
+              "902": 770,
+              "1200": 435.3
+            },
+            "zoomTarget": {
+              "page": 902,
+              "scale": 1.457
+            },
+            "distinctAtFirst": 13,
+            "firstRequests": [
+              1200,
+              1198,
+              1199,
+              1196,
+              1197,
+              900,
+              901,
+              902
+            ],
+            "slotsAtFirst": 5,
+            "ms": 790.7
+          },
+          {
+            "name": "late-neighbour-redirect",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.8,
+              "940": 75.6
+            },
+            "progress": [
+              940
+            ],
+            "documentMs": 1.8,
+            "geometryMs": 1.8,
+            "renders": 11,
+            "coverageMs": {
+              "900": 16.8,
+              "940": 44.9
+            },
+            "before": {
+              "page": 940,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 940,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 75.6
+          },
+          {
+            "name": "late-neighbour-scroll",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.7,
+              "904": 66.8
+            },
+            "progress": [
+              904
+            ],
+            "documentMs": 1.1,
+            "geometryMs": 1.1,
+            "renders": 8,
+            "coverageMs": {
+              "900": 16.7,
+              "904": 33.7
+            },
+            "before": {
+              "page": 904,
+              "top": 228,
+              "height": 230500
+            },
+            "after": {
+              "page": 904,
+              "top": 228,
+              "height": 231720
+            },
+            "ms": 66.8
+          },
+          {
+            "name": "late-neighbour-zoom",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.8,
+              "902": 67.1
+            },
+            "progress": [
+              902
+            ],
+            "documentMs": 1.2,
+            "geometryMs": 1.2,
+            "renders": 19,
+            "coverageMs": {
+              "900": 16.8,
+              "902": 25.7
+            },
+            "before": {
+              "page": 902,
+              "top": 203.5,
+              "height": 663700
+            },
+            "after": {
+              "page": 902,
+              "top": 203.375,
+              "height": 667365
+            },
+            "ms": 67.1
+          }
+        ],
+        "failures": [
+          {
+            "name": "late-neighbour-resume",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 38.9
+            },
+            "progress": [
+              901
+            ],
+            "documentMs": 1.8,
+            "geometryMs": 2,
+            "renders": 8,
+            "coverageMs": {
+              "900": 38.5
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 901,
+              "top": -867.5,
+              "height": 231720
+            },
+            "ms": 69.8,
+            "error": "Late geometry changed the reading page",
+            "slots": [
+              899,
+              900,
+              901,
+              902,
+              903
+            ]
+          },
+          {
+            "name": "late-neighbour-last",
+            "canvasMs": {},
+            "exactMs": {
+              "1200": 20.3
+            },
+            "progress": [
+              1199
+            ],
+            "documentMs": 1,
+            "geometryMs": 1.1,
+            "renders": 6,
+            "coverageMs": {
+              "1200": 20.2
+            },
+            "before": {
+              "page": 1200,
+              "top": 380,
+              "height": 230500
+            },
+            "after": {
+              "page": 1199,
+              "top": 705.5,
+              "height": 231720
+            },
+            "ms": 50.1,
+            "error": "Late geometry changed the reading page",
+            "slots": [
+              1197,
+              1198,
+              1199,
+              1200
+            ]
+          },
+          {
+            "name": "late-neighbour-jump",
+            "canvasMs": {},
+            "exactMs": {
+              "700": 16.6,
+              "900": 92.3
+            },
+            "progress": [
+              901
+            ],
+            "documentMs": 1.5,
+            "geometryMs": 1.6,
+            "renders": 14,
+            "coverageMs": {
+              "700": 16.6,
+              "900": 91.8
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 901,
+              "top": -867.5,
+              "height": 231720
+            },
+            "ms": 117.2,
+            "error": "Late geometry changed the reading page",
+            "slots": [
+              899,
+              900,
+              901,
+              902,
+              903
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "green": {
+    "version": 25,
+    "viewportSha256": "949a38315a9e34878477e60cd9ceecdfb90f900a1fb7a56e7387098970958895",
+    "reports": [
+      {
+        "suite": "late-geometry,zoom-target",
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "dpr": 1,
+        "results": [
+          {
+            "name": "zoom-target",
+            "canvasMs": {
+              "903": 801.5
+            },
+            "exactMs": {
+              "900": 677.5,
+              "902": 793.4,
+              "1200": 497.9
+            },
+            "progress": [
+              902,
+              903
+            ],
+            "documentMs": 20,
+            "geometryMs": 20.3,
+            "renders": 43,
+            "coverageMs": {
+              "900": 677.5,
+              "902": 789.5,
+              "1200": 497.8
+            },
+            "zoomTarget": {
+              "page": 902,
+              "scale": 1.457
+            },
+            "distinctAtFirst": 13,
+            "firstRequests": [
+              1200,
+              1198,
+              1199,
+              1196,
+              1197,
+              900,
+              901,
+              902
+            ],
+            "slotsAtFirst": 5,
+            "ms": 801.9
+          },
+          {
+            "name": "late-neighbour-resume",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 52
+            },
+            "progress": [
+              900
+            ],
+            "documentMs": 1.3,
+            "geometryMs": 1.5,
+            "renders": 6,
+            "coverageMs": {
+              "900": 18.1
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 900,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 52.1
+          },
+          {
+            "name": "late-neighbour-last",
+            "canvasMs": {},
+            "exactMs": {
+              "1200": 50.4
+            },
+            "progress": [
+              1200
+            ],
+            "documentMs": 1,
+            "geometryMs": 1,
+            "renders": 4,
+            "coverageMs": {
+              "1200": 16.9
+            },
+            "before": {
+              "page": 1200,
+              "top": 380,
+              "height": 230500
+            },
+            "after": {
+              "page": 1200,
+              "top": 380,
+              "height": 231720
+            },
+            "ms": 50.4
+          },
+          {
+            "name": "late-neighbour-jump",
+            "canvasMs": {},
+            "exactMs": {
+              "700": 16.9,
+              "900": 117
+            },
+            "progress": [
+              900
+            ],
+            "documentMs": 1.2,
+            "geometryMs": 1.2,
+            "renders": 12,
+            "coverageMs": {
+              "700": 16.9,
+              "900": 85.6
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 900,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 117
+          },
+          {
+            "name": "late-neighbour-redirect",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.6,
+              "940": 75.7
+            },
+            "progress": [
+              940
+            ],
+            "documentMs": 0.9,
+            "geometryMs": 1,
+            "renders": 11,
+            "coverageMs": {
+              "900": 16.6,
+              "940": 44.2
+            },
+            "before": {
+              "page": 940,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 940,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 75.7
+          },
+          {
+            "name": "late-neighbour-scroll",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 19.6,
+              "904": 66.3
+            },
+            "progress": [
+              904
+            ],
+            "documentMs": 0.8,
+            "geometryMs": 0.9,
+            "renders": 9,
+            "coverageMs": {
+              "900": 19.6,
+              "904": 32.6
+            },
+            "before": {
+              "page": 904,
+              "top": 228,
+              "height": 230500
+            },
+            "after": {
+              "page": 904,
+              "top": 228,
+              "height": 231720
+            },
+            "ms": 66.3
+          },
+          {
+            "name": "late-neighbour-zoom",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 17,
+              "902": 67.9
+            },
+            "progress": [
+              902
+            ],
+            "documentMs": 1,
+            "geometryMs": 1,
+            "renders": 13,
+            "coverageMs": {
+              "900": 17,
+              "902": 25.2
+            },
+            "before": {
+              "page": 902,
+              "top": 203,
+              "height": 663700
+            },
+            "after": {
+              "page": 902,
+              "top": 203.875,
+              "height": 667365
+            },
+            "ms": 67.9
+          }
+        ],
+        "failures": []
+      },
+      {
+        "suite": "late-geometry,zoom-target",
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "dpr": 1.25,
+        "results": [
+          {
+            "name": "zoom-target",
+            "canvasMs": {
+              "903": 794.8
+            },
+            "exactMs": {
+              "900": 676.5,
+              "902": 787,
+              "1200": 420.6
+            },
+            "progress": [
+              902,
+              903
+            ],
+            "documentMs": 14.8,
+            "geometryMs": 15.1,
+            "renders": 48,
+            "coverageMs": {
+              "900": 676.5,
+              "902": 783.2,
+              "1200": 420.4
+            },
+            "zoomTarget": {
+              "page": 902,
+              "scale": 1.457
+            },
+            "distinctAtFirst": 13,
+            "firstRequests": [
+              1200,
+              1198,
+              1199,
+              1196,
+              1197,
+              900,
+              901,
+              902
+            ],
+            "slotsAtFirst": 5,
+            "ms": 795.3
+          },
+          {
+            "name": "late-neighbour-resume",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 45
+            },
+            "progress": [
+              900
+            ],
+            "documentMs": 1,
+            "geometryMs": 1.2,
+            "renders": 7,
+            "coverageMs": {
+              "900": 10.9
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 900,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 45.2
+          },
+          {
+            "name": "late-neighbour-last",
+            "canvasMs": {},
+            "exactMs": {
+              "1200": 50.1
+            },
+            "progress": [
+              1200
+            ],
+            "documentMs": 1.3,
+            "geometryMs": 1.3,
+            "renders": 5,
+            "coverageMs": {
+              "1200": 16.6
+            },
+            "before": {
+              "page": 1200,
+              "top": 380,
+              "height": 230500
+            },
+            "after": {
+              "page": 1200,
+              "top": 380,
+              "height": 231720
+            },
+            "ms": 50.3
+          },
+          {
+            "name": "late-neighbour-jump",
+            "canvasMs": {},
+            "exactMs": {
+              "700": 17.6,
+              "900": 117.1
+            },
+            "progress": [
+              900
+            ],
+            "documentMs": 0.9,
+            "geometryMs": 0.9,
+            "renders": 13,
+            "coverageMs": {
+              "700": 17.6,
+              "900": 90.1
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 900,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 117.1
+          },
+          {
+            "name": "late-neighbour-redirect",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.7,
+              "940": 75.4
+            },
+            "progress": [
+              940
+            ],
+            "documentMs": 1.5,
+            "geometryMs": 1.5,
+            "renders": 11,
+            "coverageMs": {
+              "900": 16.7,
+              "940": 44.2
+            },
+            "before": {
+              "page": 940,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 940,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 75.6
+          },
+          {
+            "name": "late-neighbour-scroll",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.7,
+              "904": 67
+            },
+            "progress": [
+              904
+            ],
+            "documentMs": 1.2,
+            "geometryMs": 1.2,
+            "renders": 8,
+            "coverageMs": {
+              "900": 16.7,
+              "904": 33.3
+            },
+            "before": {
+              "page": 904,
+              "top": 228,
+              "height": 230500
+            },
+            "after": {
+              "page": 904,
+              "top": 228,
+              "height": 231720
+            },
+            "ms": 67
+          },
+          {
+            "name": "late-neighbour-zoom",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 17.7,
+              "902": 67.2
+            },
+            "progress": [
+              902
+            ],
+            "documentMs": 1.6,
+            "geometryMs": 1.7,
+            "renders": 12,
+            "coverageMs": {
+              "900": 17.7,
+              "902": 24.8
+            },
+            "before": {
+              "page": 902,
+              "top": 203.40000915527344,
+              "height": 663700
+            },
+            "after": {
+              "page": 902,
+              "top": 203.5,
+              "height": 667365
+            },
+            "ms": 67.2
+          }
+        ],
+        "failures": []
+      },
+      {
+        "suite": "late-geometry,zoom-target",
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "dpr": 1.5,
+        "results": [
+          {
+            "name": "zoom-target",
+            "canvasMs": {
+              "903": 772.9
+            },
+            "exactMs": {
+              "900": 643.4,
+              "902": 766,
+              "1200": 489.3
+            },
+            "progress": [
+              902,
+              903
+            ],
+            "documentMs": 19.1,
+            "geometryMs": 19.4,
+            "renders": 51,
+            "coverageMs": {
+              "900": 643.4,
+              "902": 763.3,
+              "1200": 489.3
+            },
+            "zoomTarget": {
+              "page": 902,
+              "scale": 1.457
+            },
+            "distinctAtFirst": 13,
+            "firstRequests": [
+              1200,
+              1198,
+              1199,
+              1196,
+              1197,
+              900,
+              901,
+              902
+            ],
+            "slotsAtFirst": 5,
+            "ms": 773.6
+          },
+          {
+            "name": "late-neighbour-resume",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 46.3
+            },
+            "progress": [
+              900
+            ],
+            "documentMs": 1.4,
+            "geometryMs": 1.5,
+            "renders": 7,
+            "coverageMs": {
+              "900": 12.5
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 900,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 46.4
+          },
+          {
+            "name": "late-neighbour-last",
+            "canvasMs": {},
+            "exactMs": {
+              "1200": 50.1
+            },
+            "progress": [
+              1200
+            ],
+            "documentMs": 1,
+            "geometryMs": 1,
+            "renders": 6,
+            "coverageMs": {
+              "1200": 16.6
+            },
+            "before": {
+              "page": 1200,
+              "top": 380,
+              "height": 230500
+            },
+            "after": {
+              "page": 1200,
+              "top": 380,
+              "height": 231720
+            },
+            "ms": 50.1
+          },
+          {
+            "name": "late-neighbour-jump",
+            "canvasMs": {},
+            "exactMs": {
+              "700": 16.8,
+              "900": 117.1
+            },
+            "progress": [
+              900
+            ],
+            "documentMs": 1.3,
+            "geometryMs": 1.4,
+            "renders": 13,
+            "coverageMs": {
+              "700": 16.8,
+              "900": 86.3
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 900,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 117.1
+          },
+          {
+            "name": "late-neighbour-redirect",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.7,
+              "940": 75.8
+            },
+            "progress": [
+              940
+            ],
+            "documentMs": 1.1,
+            "geometryMs": 1.1,
+            "renders": 11,
+            "coverageMs": {
+              "900": 16.7,
+              "940": 43.8
+            },
+            "before": {
+              "page": 940,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 940,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 75.8
+          },
+          {
+            "name": "late-neighbour-scroll",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.9,
+              "904": 67.1
+            },
+            "progress": [
+              904
+            ],
+            "documentMs": 1.2,
+            "geometryMs": 1.2,
+            "renders": 8,
+            "coverageMs": {
+              "900": 16.9,
+              "904": 33.5
+            },
+            "before": {
+              "page": 904,
+              "top": 228,
+              "height": 230500
+            },
+            "after": {
+              "page": 904,
+              "top": 228,
+              "height": 231720
+            },
+            "ms": 67.1
+          },
+          {
+            "name": "late-neighbour-zoom",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 17.6,
+              "902": 75.8
+            },
+            "progress": [
+              902
+            ],
+            "documentMs": 1.3,
+            "geometryMs": 1.3,
+            "renders": 16,
+            "coverageMs": {
+              "900": 17.5,
+              "902": 25.1
+            },
+            "before": {
+              "page": 902,
+              "top": 203.6666717529297,
+              "height": 663700
+            },
+            "after": {
+              "page": 902,
+              "top": 203.20834350585938,
+              "height": 667365
+            },
+            "ms": 75.8
+          }
+        ],
+        "failures": []
+      },
+      {
+        "suite": "late-geometry,zoom-target",
+        "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+        "dpr": 2,
+        "results": [
+          {
+            "name": "zoom-target",
+            "canvasMs": {
+              "903": 853.8
+            },
+            "exactMs": {
+              "900": 727.5,
+              "902": 845.6,
+              "1200": 459.1
+            },
+            "progress": [
+              902,
+              903
+            ],
+            "documentMs": 11.7,
+            "geometryMs": 12,
+            "renders": 64,
+            "coverageMs": {
+              "900": 727.5,
+              "902": 835.7,
+              "1200": 459.1
+            },
+            "zoomTarget": {
+              "page": 902,
+              "scale": 1.457
+            },
+            "distinctAtFirst": 13,
+            "firstRequests": [
+              1200,
+              1198,
+              1199,
+              1196,
+              1197,
+              900,
+              901,
+              902
+            ],
+            "slotsAtFirst": 5,
+            "ms": 854.2
+          },
+          {
+            "name": "late-neighbour-resume",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 46.4
+            },
+            "progress": [
+              900
+            ],
+            "documentMs": 1.5,
+            "geometryMs": 1.6,
+            "renders": 7,
+            "coverageMs": {
+              "900": 18.6
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 900,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 46.6
+          },
+          {
+            "name": "late-neighbour-last",
+            "canvasMs": {},
+            "exactMs": {
+              "1200": 50.1
+            },
+            "progress": [
+              1200
+            ],
+            "documentMs": 1.1,
+            "geometryMs": 1.2,
+            "renders": 5,
+            "coverageMs": {
+              "1200": 16.7
+            },
+            "before": {
+              "page": 1200,
+              "top": 380,
+              "height": 230500
+            },
+            "after": {
+              "page": 1200,
+              "top": 380,
+              "height": 231720
+            },
+            "ms": 50.3
+          },
+          {
+            "name": "late-neighbour-jump",
+            "canvasMs": {},
+            "exactMs": {
+              "700": 17,
+              "900": 124.9
+            },
+            "progress": [
+              900
+            ],
+            "documentMs": 1,
+            "geometryMs": 1,
+            "renders": 13,
+            "coverageMs": {
+              "700": 16.9,
+              "900": 97.3
+            },
+            "before": {
+              "page": 900,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 900,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 124.9
+          },
+          {
+            "name": "late-neighbour-redirect",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.4,
+              "940": 75.5
+            },
+            "progress": [
+              940
+            ],
+            "documentMs": 1,
+            "geometryMs": 1,
+            "renders": 11,
+            "coverageMs": {
+              "900": 16.4,
+              "940": 43.9
+            },
+            "before": {
+              "page": 940,
+              "top": 0,
+              "height": 230500
+            },
+            "after": {
+              "page": 940,
+              "top": 0,
+              "height": 231720
+            },
+            "ms": 75.6
+          },
+          {
+            "name": "late-neighbour-scroll",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.6,
+              "904": 67
+            },
+            "progress": [
+              904
+            ],
+            "documentMs": 1.1,
+            "geometryMs": 1.1,
+            "renders": 8,
+            "coverageMs": {
+              "900": 16.6,
+              "904": 33.3
+            },
+            "before": {
+              "page": 904,
+              "top": 228,
+              "height": 230500
+            },
+            "after": {
+              "page": 904,
+              "top": 228,
+              "height": 231720
+            },
+            "ms": 67
+          },
+          {
+            "name": "late-neighbour-zoom",
+            "canvasMs": {},
+            "exactMs": {
+              "900": 16.6,
+              "902": 67
+            },
+            "progress": [
+              902
+            ],
+            "documentMs": 1.1,
+            "geometryMs": 1.1,
+            "renders": 19,
+            "coverageMs": {
+              "900": 16.5,
+              "902": 25.1
+            },
+            "before": {
+              "page": 902,
+              "top": 203.5,
+              "height": 663700
+            },
+            "after": {
+              "page": 902,
+              "top": 203.375,
+              "height": 667365
+            },
+            "ms": 67.1
+          }
+        ],
+        "failures": []
+      }
+    ]
+  }
+}

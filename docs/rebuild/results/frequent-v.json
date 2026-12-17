@@ -1,0 +1,533 @@
+{
+  "format": 2,
+  "suite": "frequent",
+  "sourceHashes": {
+    "A": "71761108e9b4dc3d4ff58fd2f2d5b835d8d7f44763fd1c0f1fd424087968f106",
+    "B": "4757a044006ef555225c48a883b26e4357950a5669644633eab873d0c7a97dc6"
+  },
+  "fixtures": {
+    "extra/background-12000.pdf": "bd4fc7e1a0921e1087b0cd99ea8c2ac2323126a46dabb2ad9e34154980d5425b"
+  },
+  "node": "v24.24.0",
+  "tools": {
+    "vite": "6.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "pdfjs-dist": "6.5.438"
+  },
+  "cpu": "AMD Ryzen 7 8845H w/ Radeon 780M Graphics",
+  "platform": "win32",
+  "arch": "x64",
+  "viewport": [
+    1000,
+    640
+  ],
+  "sequence": "ABBA",
+  "observations": [
+    {
+      "variant": "A",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "dpr": 1.5,
+      "host": {
+        "startUtc": "2026-12-17T09:27:38.880Z",
+        "endUtc": "2026-12-17T09:28:06.932Z",
+        "busyPercent": 20.5
+      },
+      "records": [
+        {
+          "name": "frequent-12000-pages",
+          "canvasMs": {
+            "1": 658.4
+          },
+          "exactMs": {
+            "1": 23519.7,
+            "59": 23586.9,
+            "60": 23545.2,
+            "61": 23703.1,
+            "12000": 23503.1
+          },
+          "progress": [
+            1,
+            61
+          ],
+          "documentMs": 524.7,
+          "geometryMs": 525.6,
+          "renders": 20,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 659.5,
+            "59": 23586.8,
+            "60": 23545.1,
+            "61": 23703.1,
+            "12000": 23503.1
+          },
+          "search": {
+            "pages": 12000,
+            "expected": 2268000,
+            "perPage": 189,
+            "bytes": {
+              "limit": 4395630592,
+              "openAfterGc": 3729910,
+              "sampledPeak": 232757621,
+              "completed": 206774268,
+              "resultsAfterGc": 145157232,
+              "retainedDelta": 141427322,
+              "dismissedAfterGc": 145035295,
+              "afterTurnGc": 60799520,
+              "closedAfterGc": 4763159,
+              "closedAfterOneSecondGc": 4763327
+            },
+            "navigation": [
+              {
+                "command": "previous",
+                "page": 12000,
+                "ordinal": 2268000,
+                "ms": 31.6
+              },
+              {
+                "command": "next",
+                "page": 1,
+                "ordinal": 1,
+                "ms": 9.3
+              },
+              {
+                "command": "next",
+                "page": 1,
+                "ordinal": 2,
+                "ms": 7.2
+              },
+              {
+                "command": "list",
+                "page": 60,
+                "ordinal": 11152,
+                "ms": 25.4
+              },
+              {
+                "command": "previous",
+                "page": 59,
+                "ordinal": 11151,
+                "ms": 41.8
+              }
+            ],
+            "before": {
+              "size": 44820170,
+              "peak": 262144,
+              "count": 544,
+              "ranges": 544,
+              "bytes": 9152202
+            },
+            "firstMs": 49.5,
+            "completeMs": 22690.6,
+            "final": {
+              "ordinal": 1,
+              "count": 2268000
+            },
+            "applicationPageCalls": 12005,
+            "frames": {
+              "n": 2719,
+              "p50": 8.3,
+              "p95": 8.5,
+              "max": 33.3
+            },
+            "over25ms": 1,
+            "longTasks": {
+              "n": 0
+            },
+            "after": {
+              "size": 44820170,
+              "peak": 262144,
+              "count": 1288,
+              "ranges": 1288,
+              "bytes": 49784522
+            },
+            "readerCollected": true
+          },
+          "ms": 24810
+        }
+      ]
+    },
+    {
+      "variant": "B",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "dpr": 1.5,
+      "host": {
+        "startUtc": "2026-12-17T09:28:06.996Z",
+        "endUtc": "2026-12-17T09:28:35.625Z",
+        "busyPercent": 18.4
+      },
+      "records": [
+        {
+          "name": "frequent-12000-pages",
+          "canvasMs": {
+            "1": 591.8
+          },
+          "exactMs": {
+            "1": 23937.9,
+            "59": 24003.6,
+            "60": 23962.4,
+            "61": 24078.5,
+            "12000": 23920.1
+          },
+          "progress": [
+            1,
+            59,
+            61
+          ],
+          "documentMs": 491.2,
+          "geometryMs": 492.3,
+          "renders": 20,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 594,
+            "59": 24003.5,
+            "60": 23962.4,
+            "61": 24078.5,
+            "12000": 23920.1
+          },
+          "search": {
+            "pages": 12000,
+            "expected": 2268000,
+            "perPage": 189,
+            "bytes": {
+              "limit": 4395630592,
+              "openAfterGc": 3730121,
+              "sampledPeak": 156153837,
+              "completed": 124339820,
+              "resultsAfterGc": 67351768,
+              "retainedDelta": 63621647,
+              "dismissedAfterGc": 67248763,
+              "afterTurnGc": 60796479,
+              "closedAfterGc": 4766042,
+              "closedAfterOneSecondGc": 4766222
+            },
+            "navigation": [
+              {
+                "command": "previous",
+                "page": 12000,
+                "ordinal": 2268000,
+                "ms": 29
+              },
+              {
+                "command": "next",
+                "page": 1,
+                "ordinal": 1,
+                "ms": 8.5
+              },
+              {
+                "command": "next",
+                "page": 1,
+                "ordinal": 2,
+                "ms": 9.3
+              },
+              {
+                "command": "list",
+                "page": 60,
+                "ordinal": 11152,
+                "ms": 24.5
+              },
+              {
+                "command": "previous",
+                "page": 59,
+                "ordinal": 11151,
+                "ms": 41.1
+              }
+            ],
+            "before": {
+              "size": 44820170,
+              "peak": 262144,
+              "count": 544,
+              "ranges": 544,
+              "bytes": 9152202
+            },
+            "firstMs": 45.5,
+            "completeMs": 23215.7,
+            "final": {
+              "ordinal": 1,
+              "count": 2268000
+            },
+            "applicationPageCalls": 12005,
+            "frames": {
+              "n": 2782,
+              "p50": 8.3,
+              "p95": 8.5,
+              "max": 33.7
+            },
+            "over25ms": 1,
+            "longTasks": {
+              "n": 0
+            },
+            "after": {
+              "size": 44820170,
+              "peak": 262144,
+              "count": 1288,
+              "ranges": 1288,
+              "bytes": 49784522
+            },
+            "readerCollected": true
+          },
+          "ms": 25180.5
+        }
+      ]
+    },
+    {
+      "variant": "B",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "dpr": 1.5,
+      "host": {
+        "startUtc": "2026-12-17T09:28:35.682Z",
+        "endUtc": "2026-12-17T09:29:04.592Z",
+        "busyPercent": 17.3
+      },
+      "records": [
+        {
+          "name": "frequent-12000-pages",
+          "canvasMs": {
+            "1": 598.1
+          },
+          "exactMs": {
+            "1": 24361.1,
+            "59": 24427.4,
+            "60": 24385.4,
+            "61": 24502.4,
+            "12000": 24344.1
+          },
+          "progress": [
+            1,
+            61
+          ],
+          "documentMs": 465.7,
+          "geometryMs": 466.6,
+          "renders": 20,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 598.6,
+            "59": 24427.3,
+            "60": 24385.4,
+            "61": 24502.4,
+            "12000": 24344.1
+          },
+          "search": {
+            "pages": 12000,
+            "expected": 2268000,
+            "perPage": 189,
+            "bytes": {
+              "limit": 4395630592,
+              "openAfterGc": 3721569,
+              "sampledPeak": 156739064,
+              "completed": 119913369,
+              "resultsAfterGc": 67359517,
+              "retainedDelta": 63637948,
+              "dismissedAfterGc": 67251452,
+              "afterTurnGc": 60799827,
+              "closedAfterGc": 4763406,
+              "closedAfterOneSecondGc": 4763586
+            },
+            "navigation": [
+              {
+                "command": "previous",
+                "page": 12000,
+                "ordinal": 2268000,
+                "ms": 33.6
+              },
+              {
+                "command": "next",
+                "page": 1,
+                "ordinal": 1,
+                "ms": 8.8
+              },
+              {
+                "command": "next",
+                "page": 1,
+                "ordinal": 2,
+                "ms": 8.1
+              },
+              {
+                "command": "list",
+                "page": 60,
+                "ordinal": 11152,
+                "ms": 24.3
+              },
+              {
+                "command": "previous",
+                "page": 59,
+                "ordinal": 11151,
+                "ms": 42
+              }
+            ],
+            "before": {
+              "size": 44820170,
+              "peak": 262144,
+              "count": 544,
+              "ranges": 544,
+              "bytes": 9152202
+            },
+            "firstMs": 36,
+            "completeMs": 23627,
+            "final": {
+              "ordinal": 1,
+              "count": 2268000
+            },
+            "applicationPageCalls": 12005,
+            "frames": {
+              "n": 2833,
+              "p50": 8.3,
+              "p95": 8.5,
+              "max": 25
+            },
+            "over25ms": 0,
+            "longTasks": {
+              "n": 0
+            },
+            "after": {
+              "size": 44820170,
+              "peak": 262144,
+              "count": 1288,
+              "ranges": 1288,
+              "bytes": 49784522
+            },
+            "readerCollected": true
+          },
+          "ms": 25627.2
+        }
+      ]
+    },
+    {
+      "variant": "A",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+      "dpr": 1.5,
+      "host": {
+        "startUtc": "2026-12-17T09:29:04.658Z",
+        "endUtc": "2026-12-17T09:29:33.367Z",
+        "busyPercent": 18.2
+      },
+      "records": [
+        {
+          "name": "frequent-12000-pages",
+          "canvasMs": {
+            "1": 625.7
+          },
+          "exactMs": {
+            "1": 24124.5,
+            "59": 24191.1,
+            "60": 24149.1,
+            "61": 24307.8,
+            "12000": 24107.6
+          },
+          "progress": [
+            1,
+            61
+          ],
+          "documentMs": 499.5,
+          "geometryMs": 500.2,
+          "renders": 20,
+          "distinctAtFirst": 1,
+          "firstRequests": [
+            1
+          ],
+          "slotsAtFirst": 1,
+          "coverageMs": {
+            "1": 626.4,
+            "59": 24191,
+            "60": 24149,
+            "61": 24307.8,
+            "12000": 24107.6
+          },
+          "search": {
+            "pages": 12000,
+            "expected": 2268000,
+            "perPage": 189,
+            "bytes": {
+              "limit": 4395630592,
+              "openAfterGc": 3727374,
+              "sampledPeak": 224676117,
+              "completed": 210999232,
+              "resultsAfterGc": 145159128,
+              "retainedDelta": 141431754,
+              "dismissedAfterGc": 145041675,
+              "afterTurnGc": 60805720,
+              "closedAfterGc": 4818339,
+              "closedAfterOneSecondGc": 4768987
+            },
+            "navigation": [
+              {
+                "command": "previous",
+                "page": 12000,
+                "ordinal": 2268000,
+                "ms": 29.8
+              },
+              {
+                "command": "next",
+                "page": 1,
+                "ordinal": 1,
+                "ms": 10.3
+              },
+              {
+                "command": "next",
+                "page": 1,
+                "ordinal": 2,
+                "ms": 6.5
+              },
+              {
+                "command": "list",
+                "page": 60,
+                "ordinal": 11152,
+                "ms": 24.6
+              },
+              {
+                "command": "previous",
+                "page": 59,
+                "ordinal": 11151,
+                "ms": 42
+              }
+            ],
+            "before": {
+              "size": 44820170,
+              "peak": 262144,
+              "count": 544,
+              "ranges": 544,
+              "bytes": 9152202
+            },
+            "firstMs": 38.5,
+            "completeMs": 23334.7,
+            "final": {
+              "ordinal": 1,
+              "count": 2268000
+            },
+            "applicationPageCalls": 12005,
+            "frames": {
+              "n": 2796,
+              "p50": 8.3,
+              "p95": 8.5,
+              "max": 25.1
+            },
+            "over25ms": 1,
+            "longTasks": {
+              "n": 0
+            },
+            "after": {
+              "size": 44820170,
+              "peak": 262144,
+              "count": 1288,
+              "ranges": 1288,
+              "bytes": 49784522
+            },
+            "readerCollected": true
+          },
+          "ms": 25414.9
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2054 @@
+{
+  "suite": "navigation,range,prediction",
+  "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+  "dpr": 1,
+  "results": [
+    {
+      "name": "explicit-over-progress",
+      "canvasMs": {
+        "900": 25.4,
+        "901": 50.1
+      },
+      "exactMs": {},
+      "progress": [
+        901
+      ],
+      "selectionMs": 25.7,
+      "ms": 50.4
+    },
+    {
+      "name": "late-progress",
+      "canvasMs": {
+        "42": 25
+      },
+      "exactMs": {},
+      "progress": [
+        42
+      ],
+      "ms": 41.9
+    },
+    {
+      "name": "explicit-before-blocked-progress",
+      "activePage": 901,
+      "mode": "single",
+      "scale": 1.25,
+      "canvasMs": {
+        "901": 16.4
+      },
+      "exactMs": {
+        "901": 41.9
+      },
+      "progress": [
+        901
+      ],
+      "documentMs": 0.7,
+      "geometryMs": 0.7,
+      "renders": 2,
+      "distinctAtFirst": 1,
+      "firstRequests": [
+        901
+      ],
+      "slotsAtFirst": 1,
+      "coverageMs": {
+        "901": 16.4
+      },
+      "ms": 42.2
+    },
+    {
+      "name": "no-progress-and-settings",
+      "canvasMs": {
+        "1": 16.5,
+        "1200": 42
+      },
+      "exactMs": {},
+      "progress": [
+        1200
+      ],
+      "ms": 42.2
+    },
+    {
+      "name": "optional-progress-failure",
+      "canvasMs": {
+        "1": 16.9
+      },
+      "exactMs": {},
+      "progress": [],
+      "ms": 17.1
+    },
+    {
+      "name": "bad-target-retry",
+      "canvasMs": {
+        "900": 33.2,
+        "901": 43.5
+      },
+      "exactMs": {},
+      "progress": [
+        901
+      ],
+      "ms": 43.7
+    },
+    {
+      "name": "bad-target-skip",
+      "canvasMs": {
+        "901": 17.4
+      },
+      "exactMs": {},
+      "progress": [
+        901
+      ],
+      "ms": 17.4
+    },
+    {
+      "name": "hidden-resize",
+      "canvasMs": {
+        "900": 33.1
+      },
+      "exactMs": {},
+      "progress": [
+        900
+      ],
+      "ms": 33.4
+    },
+    {
+      "name": "old-session-A-B-A",
+      "canvasMs": {
+        "12": 15.5,
+        "901": 16.9
+      },
+      "exactMs": {},
+      "progress": [
+        12,
+        901
+      ],
+      "ms": 59.5
+    },
+    {
+      "name": "reopen-with-outstanding-paint",
+      "pending": 1,
+      "canceled": 1,
+      "delivered": 1,
+      "canvasMs": {
+        "900": 16.7
+      },
+      "exactMs": {},
+      "progress": [
+        900,
+        900
+      ],
+      "ms": 76.3
+    },
+    {
+      "name": "selection-pinning",
+      "canvasMs": {
+        "6": 16.9
+      },
+      "exactMs": {},
+      "progress": [
+        1200
+      ],
+      "ms": 75.1
+    },
+    {
+      "name": "range-legacy",
+      "canvasMs": {
+        "900": 169.4
+      },
+      "exactMs": {
+        "900": 169.6
+      },
+      "progress": [
+        900
+      ],
+      "documentMs": 132.9,
+      "geometryMs": 134.3,
+      "renders": 2,
+      "distinctAtFirst": 5,
+      "firstRequests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "slotsAtFirst": 5,
+      "coverageMs": {
+        "900": 169.6
+      },
+      "selectionMs": 169.8,
+      "transport": {
+        "full": 1,
+        "ranges": 2,
+        "count": 3,
+        "peakResponseBytes": 11417829,
+        "responseBytes": 18641354,
+        "browserBodyBytes": 18641354,
+        "requests": [
+          {
+            "status": 200,
+            "start": 0,
+            "end": 11417829,
+            "bytes": 11417829,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 0,
+            "end": 4194304,
+            "bytes": 4194304,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8388608,
+            "end": 11417829,
+            "bytes": 3029221,
+            "aborted": false
+          }
+        ]
+      },
+      "ms": 187.2
+    },
+    {
+      "name": "range-normal",
+      "canvasMs": {
+        "900": 157.2
+      },
+      "exactMs": {
+        "900": 157.3
+      },
+      "progress": [
+        900
+      ],
+      "documentMs": 106.7,
+      "geometryMs": 117.9,
+      "renders": 2,
+      "distinctAtFirst": 5,
+      "firstRequests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "slotsAtFirst": 5,
+      "coverageMs": {
+        "900": 157.3
+      },
+      "selectionMs": 157.4,
+      "transport": {
+        "full": 0,
+        "ranges": 74,
+        "count": 74,
+        "peakResponseBytes": 262144,
+        "responseBytes": 1456357,
+        "browserBodyBytes": 1456357,
+        "requests": [
+          {
+            "status": 206,
+            "start": 0,
+            "end": 262144,
+            "bytes": 262144,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11403264,
+            "end": 11417829,
+            "bytes": 14565,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11354112,
+            "end": 11370496,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11370496,
+            "end": 11386880,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11386880,
+            "end": 11403264,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11124736,
+            "end": 11141120,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 10911744,
+            "end": 10928128,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 10682368,
+            "end": 10698752,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 10452992,
+            "end": 10469376,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 10223616,
+            "end": 10240000,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 9994240,
+            "end": 10010624,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 9764864,
+            "end": 9781248,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 9535488,
+            "end": 9551872,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 9306112,
+            "end": 9322496,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 9093120,
+            "end": 9109504,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8863744,
+            "end": 8880128,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8634368,
+            "end": 8650752,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8404992,
+            "end": 8421376,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8175616,
+            "end": 8192000,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 7946240,
+            "end": 7962624,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 7716864,
+            "end": 7733248,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 7487488,
+            "end": 7503872,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 7274496,
+            "end": 7290880,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 7045120,
+            "end": 7061504,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 6815744,
+            "end": 6832128,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 6586368,
+            "end": 6602752,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 6356992,
+            "end": 6373376,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 6127616,
+            "end": 6144000,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 5898240,
+            "end": 5914624,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 5668864,
+            "end": 5685248,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 5439488,
+            "end": 5455872,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 5226496,
+            "end": 5242880,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 4997120,
+            "end": 5013504,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 4767744,
+            "end": 4784128,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 4538368,
+            "end": 4554752,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 4308992,
+            "end": 4325376,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 4079616,
+            "end": 4096000,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 3850240,
+            "end": 3866624,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 3620864,
+            "end": 3637248,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 3407872,
+            "end": 3424256,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 3178496,
+            "end": 3194880,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 2949120,
+            "end": 2965504,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 2719744,
+            "end": 2736128,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 2490368,
+            "end": 2506752,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 2260992,
+            "end": 2277376,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 2031616,
+            "end": 2048000,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 1818624,
+            "end": 1835008,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 1589248,
+            "end": 1605632,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 1359872,
+            "end": 1376256,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 1130496,
+            "end": 1146880,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 901120,
+            "end": 917504,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 671744,
+            "end": 688128,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 442368,
+            "end": 458752,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11141120,
+            "end": 11157504,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11157504,
+            "end": 11173888,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11173888,
+            "end": 11190272,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11190272,
+            "end": 11206656,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11206656,
+            "end": 11223040,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11223040,
+            "end": 11239424,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11239424,
+            "end": 11255808,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11255808,
+            "end": 11272192,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11272192,
+            "end": 11288576,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11288576,
+            "end": 11304960,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11304960,
+            "end": 11321344,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11321344,
+            "end": 11337728,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11337728,
+            "end": 11354112,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8421376,
+            "end": 8437760,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8437760,
+            "end": 8454144,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8454144,
+            "end": 8470528,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8470528,
+            "end": 8486912,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8486912,
+            "end": 8503296,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8503296,
+            "end": 8519680,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8519680,
+            "end": 8536064,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8536064,
+            "end": 8552448,
+            "bytes": 16384,
+            "aborted": false
+          }
+        ]
+      },
+      "ms": 161.7
+    },
+    {
+      "name": "range-compact",
+      "canvasMs": {
+        "900": 115.4
+      },
+      "exactMs": {
+        "900": 115.5
+      },
+      "progress": [
+        900
+      ],
+      "documentMs": 67.8,
+      "geometryMs": 68.5,
+      "renders": 2,
+      "distinctAtFirst": 5,
+      "firstRequests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "slotsAtFirst": 5,
+      "coverageMs": {
+        "900": 115.5
+      },
+      "selectionMs": 115.7,
+      "transport": {
+        "full": 0,
+        "ranges": 9,
+        "count": 9,
+        "peakResponseBytes": 262144,
+        "responseBytes": 391397,
+        "browserBodyBytes": 391397,
+        "requests": [
+          {
+            "status": 206,
+            "start": 0,
+            "end": 262144,
+            "bytes": 262144,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11403264,
+            "end": 11417829,
+            "bytes": 14565,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11354112,
+            "end": 11370496,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11370496,
+            "end": 11386880,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11386880,
+            "end": 11403264,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8552448,
+            "end": 8568832,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8568832,
+            "end": 8585216,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8536064,
+            "end": 8552448,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8585216,
+            "end": 8601600,
+            "bytes": 16384,
+            "aborted": false
+          }
+        ]
+      },
+      "ms": 131
+    },
+    {
+      "name": "range-first",
+      "canvasMs": {
+        "900": 127.4
+      },
+      "exactMs": {
+        "900": 127.6
+      },
+      "progress": [
+        900
+      ],
+      "documentMs": 90.5,
+      "geometryMs": 91.3,
+      "renders": 2,
+      "distinctAtFirst": 5,
+      "firstRequests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "slotsAtFirst": 5,
+      "coverageMs": {
+        "900": 127.6
+      },
+      "selectionMs": 127.8,
+      "transport": {
+        "full": 1,
+        "ranges": 3,
+        "count": 4,
+        "peakResponseBytes": 11417829,
+        "responseBytes": 18903498,
+        "browserBodyBytes": 18641354,
+        "requests": [
+          {
+            "status": 206,
+            "start": 0,
+            "end": 262144,
+            "bytes": 262144,
+            "aborted": false
+          },
+          {
+            "status": 200,
+            "start": 0,
+            "end": 11417829,
+            "bytes": 11417829,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 0,
+            "end": 4194304,
+            "bytes": 4194304,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8388608,
+            "end": 11417829,
+            "bytes": 3029221,
+            "aborted": false
+          }
+        ]
+      },
+      "ms": 137
+    },
+    {
+      "name": "range-later",
+      "canvasMs": {
+        "900": 182
+      },
+      "exactMs": {
+        "900": 182.1
+      },
+      "progress": [
+        900
+      ],
+      "documentMs": 146.4,
+      "geometryMs": 148.7,
+      "renders": 2,
+      "distinctAtFirst": 5,
+      "firstRequests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "slotsAtFirst": 5,
+      "coverageMs": {
+        "900": 182.1
+      },
+      "selectionMs": 182.3,
+      "transport": {
+        "full": 1,
+        "ranges": 2,
+        "count": 3,
+        "peakResponseBytes": 11417829,
+        "responseBytes": 11694538,
+        "browserBodyBytes": 11694538,
+        "requests": [
+          {
+            "status": 206,
+            "start": 0,
+            "end": 262144,
+            "bytes": 262144,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11403264,
+            "end": 11417829,
+            "bytes": 14565,
+            "aborted": false
+          },
+          {
+            "status": 200,
+            "start": 0,
+            "end": 11417829,
+            "bytes": 11417829,
+            "aborted": false
+          }
+        ]
+      },
+      "ms": 187.4
+    },
+    {
+      "name": "range-weak-tag",
+      "canvasMs": {
+        "900": 156.3
+      },
+      "exactMs": {
+        "900": 156.4
+      },
+      "progress": [
+        900
+      ],
+      "documentMs": 116.9,
+      "geometryMs": 121.6,
+      "renders": 2,
+      "distinctAtFirst": 5,
+      "firstRequests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "slotsAtFirst": 5,
+      "coverageMs": {
+        "900": 156.4
+      },
+      "selectionMs": 156.6,
+      "transport": {
+        "full": 1,
+        "ranges": 3,
+        "count": 4,
+        "peakResponseBytes": 11417829,
+        "responseBytes": 18903498,
+        "browserBodyBytes": 18641354,
+        "requests": [
+          {
+            "status": 206,
+            "start": 0,
+            "end": 262144,
+            "bytes": 262144,
+            "aborted": false
+          },
+          {
+            "status": 200,
+            "start": 0,
+            "end": 11417829,
+            "bytes": 11417829,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 0,
+            "end": 4194304,
+            "bytes": 4194304,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8388608,
+            "end": 11417829,
+            "bytes": 3029221,
+            "aborted": false
+          }
+        ]
+      },
+      "ms": 161.7
+    },
+    {
+      "name": "range-missing-tag",
+      "canvasMs": {
+        "900": 172.7
+      },
+      "exactMs": {
+        "900": 172.9
+      },
+      "progress": [
+        900
+      ],
+      "documentMs": 137.5,
+      "geometryMs": 140.2,
+      "renders": 2,
+      "distinctAtFirst": 5,
+      "firstRequests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "slotsAtFirst": 5,
+      "coverageMs": {
+        "900": 172.9
+      },
+      "selectionMs": 173.1,
+      "transport": {
+        "full": 1,
+        "ranges": 3,
+        "count": 4,
+        "peakResponseBytes": 11417829,
+        "responseBytes": 18903498,
+        "browserBodyBytes": 18641354,
+        "requests": [
+          {
+            "status": 206,
+            "start": 0,
+            "end": 262144,
+            "bytes": 262144,
+            "aborted": false
+          },
+          {
+            "status": 200,
+            "start": 0,
+            "end": 11417829,
+            "bytes": 11417829,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 0,
+            "end": 4194304,
+            "bytes": 4194304,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8388608,
+            "end": 11417829,
+            "bytes": 3029221,
+            "aborted": false
+          }
+        ]
+      },
+      "ms": 177.9
+    },
+    {
+      "name": "range-short-body",
+      "canvasMs": {
+        "900": 148.6
+      },
+      "exactMs": {
+        "900": 148.6
+      },
+      "progress": [
+        900
+      ],
+      "documentMs": 114,
+      "geometryMs": 116.8,
+      "renders": 2,
+      "distinctAtFirst": 5,
+      "firstRequests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "slotsAtFirst": 5,
+      "coverageMs": {
+        "900": 148.6
+      },
+      "selectionMs": 148.8,
+      "transport": {
+        "full": 1,
+        "ranges": 3,
+        "count": 4,
+        "peakResponseBytes": 11417829,
+        "responseBytes": 18903497,
+        "browserBodyBytes": 18641354,
+        "requests": [
+          {
+            "status": 206,
+            "start": 0,
+            "end": 262144,
+            "bytes": 262143,
+            "aborted": false
+          },
+          {
+            "status": 200,
+            "start": 0,
+            "end": 11417829,
+            "bytes": 11417829,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 0,
+            "end": 4194304,
+            "bytes": 4194304,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8388608,
+            "end": 11417829,
+            "bytes": 3029221,
+            "aborted": false
+          }
+        ]
+      },
+      "ms": 152.3
+    },
+    {
+      "name": "range-bad-total",
+      "canvasMs": {
+        "900": 167.2
+      },
+      "exactMs": {
+        "900": 167.3
+      },
+      "progress": [
+        900
+      ],
+      "documentMs": 128.3,
+      "geometryMs": 128.8,
+      "renders": 2,
+      "distinctAtFirst": 5,
+      "firstRequests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "slotsAtFirst": 5,
+      "coverageMs": {
+        "900": 167.3
+      },
+      "selectionMs": 167.4,
+      "transport": {
+        "full": 1,
+        "ranges": 3,
+        "count": 4,
+        "peakResponseBytes": 11417829,
+        "responseBytes": 18903498,
+        "browserBodyBytes": 18641354,
+        "requests": [
+          {
+            "status": 206,
+            "start": 0,
+            "end": 262144,
+            "bytes": 262144,
+            "aborted": false
+          },
+          {
+            "status": 200,
+            "start": 0,
+            "end": 11417829,
+            "bytes": 11417829,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 0,
+            "end": 4194304,
+            "bytes": 4194304,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8388608,
+            "end": 11417829,
+            "bytes": 3029221,
+            "aborted": false
+          }
+        ]
+      },
+      "ms": 176.6
+    },
+    {
+      "name": "range-changed",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "transport": {
+        "full": 0,
+        "ranges": 2,
+        "count": 2,
+        "peakResponseBytes": 262144,
+        "responseBytes": 276709,
+        "browserBodyBytes": 276709,
+        "requests": [
+          {
+            "status": 206,
+            "start": 0,
+            "end": 262144,
+            "bytes": 262144,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11403264,
+            "end": 11417829,
+            "bytes": 14565,
+            "aborted": false
+          }
+        ]
+      },
+      "ms": 61.1
+    },
+    {
+      "name": "range-conflict",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "transport": {
+        "full": 0,
+        "ranges": 0,
+        "count": 1,
+        "peakResponseBytes": 0,
+        "responseBytes": 0,
+        "browserBodyBytes": 0,
+        "requests": [
+          {
+            "status": 409,
+            "start": 0,
+            "end": 262144,
+            "bytes": 0,
+            "aborted": false
+          }
+        ]
+      },
+      "ms": 11.2
+    },
+    {
+      "name": "range-fallback-changed",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "transport": {
+        "full": 1,
+        "ranges": 2,
+        "count": 3,
+        "peakResponseBytes": 11417829,
+        "responseBytes": 11694538,
+        "browserBodyBytes": 262144,
+        "requests": [
+          {
+            "status": 206,
+            "start": 0,
+            "end": 262144,
+            "bytes": 262144,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11403264,
+            "end": 11417829,
+            "bytes": 14565,
+            "aborted": false
+          },
+          {
+            "status": 200,
+            "start": 0,
+            "end": 11417829,
+            "bytes": 11417829,
+            "aborted": false
+          }
+        ]
+      },
+      "ms": 79.4
+    },
+    {
+      "name": "range-abort",
+      "canvasMs": {
+        "3": 81.5
+      },
+      "exactMs": {},
+      "progress": [
+        3
+      ],
+      "transport": {
+        "full": 0,
+        "ranges": 1,
+        "count": 1,
+        "peakResponseBytes": 0,
+        "responseBytes": 0,
+        "browserBodyBytes": 0,
+        "requests": [
+          {
+            "status": 206,
+            "start": 0,
+            "end": 262144,
+            "bytes": 0,
+            "aborted": true
+          }
+        ]
+      },
+      "ms": 93.5
+    },
+    {
+      "name": "range-live-fallback",
+      "canvasMs": {
+        "42": 240.2,
+        "900": 139.7
+      },
+      "exactMs": {
+        "42": 240.3,
+        "900": 139.7
+      },
+      "progress": [
+        42
+      ],
+      "documentMs": 93.5,
+      "geometryMs": 94.3,
+      "renders": 4,
+      "distinctAtFirst": 5,
+      "firstRequests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "slotsAtFirst": 5,
+      "coverageMs": {
+        "42": 240.3,
+        "900": 139.7
+      },
+      "transport": {
+        "full": 1,
+        "ranges": 12,
+        "count": 13,
+        "peakResponseBytes": 11417829,
+        "responseBytes": 11858378,
+        "browserBodyBytes": 11841994,
+        "requests": [
+          {
+            "status": 206,
+            "start": 0,
+            "end": 262144,
+            "bytes": 262144,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11403264,
+            "end": 11417829,
+            "bytes": 14565,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11354112,
+            "end": 11370496,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11370496,
+            "end": 11386880,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11386880,
+            "end": 11403264,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8552448,
+            "end": 8568832,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8536064,
+            "end": 8552448,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8568832,
+            "end": 8585216,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8585216,
+            "end": 8601600,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 557056,
+            "end": 573440,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 540672,
+            "end": 557056,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 573440,
+            "end": 589824,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 200,
+            "start": 0,
+            "end": 11417829,
+            "bytes": 11417829,
+            "aborted": false
+          }
+        ],
+        "advancedAt": 9
+      },
+      "ms": 246.9
+    },
+    {
+      "name": "range-live-abort",
+      "canvasMs": {
+        "3": 89,
+        "900": 129.4
+      },
+      "exactMs": {
+        "900": 129.4
+      },
+      "progress": [
+        42,
+        3
+      ],
+      "documentMs": 82.1,
+      "geometryMs": 83,
+      "renders": 3,
+      "distinctAtFirst": 5,
+      "firstRequests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "slotsAtFirst": 5,
+      "coverageMs": {
+        "900": 129.4
+      },
+      "transport": {
+        "full": 0,
+        "ranges": 12,
+        "count": 12,
+        "peakResponseBytes": 262144,
+        "responseBytes": 391397,
+        "browserBodyBytes": 391397,
+        "requests": [
+          {
+            "status": 206,
+            "start": 0,
+            "end": 262144,
+            "bytes": 262144,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11403264,
+            "end": 11417829,
+            "bytes": 14565,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11354112,
+            "end": 11370496,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11370496,
+            "end": 11386880,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 11386880,
+            "end": 11403264,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8552448,
+            "end": 8568832,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8536064,
+            "end": 8552448,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8568832,
+            "end": 8585216,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 8585216,
+            "end": 8601600,
+            "bytes": 16384,
+            "aborted": false
+          },
+          {
+            "status": 206,
+            "start": 557056,
+            "end": 573440,
+            "bytes": 0,
+            "aborted": true
+          },
+          {
+            "status": 206,
+            "start": 540672,
+            "end": 557056,
+            "bytes": 0,
+            "aborted": true
+          },
+          {
+            "status": 206,
+            "start": 573440,
+            "end": 589824,
+            "bytes": 0,
+            "aborted": true
+          }
+        ],
+        "advancedAt": 9
+      },
+      "ms": 255.2
+    },
+    {
+      "name": "range-live-burst",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "network": {
+        "count": 38,
+        "active": 0,
+        "peak": 8,
+        "bytes": 0,
+        "peakBytes": 131072
+      },
+      "phases": {
+        "pages": 24,
+        "pageErrors": 0,
+        "texts": 24,
+        "textErrors": 0
+      },
+      "settled": 24,
+      "rejected": 0,
+      "serverRequests": 38,
+      "ms": 678.9
+    },
+    {
+      "name": "range-live-burst-abort",
+      "canvasMs": {},
+      "exactMs": {},
+      "progress": [],
+      "network": {
+        "count": 8,
+        "active": 0,
+        "peak": 8,
+        "bytes": 0,
+        "peakBytes": 131072
+      },
+      "phases": {
+        "pages": 24,
+        "pageErrors": 0,
+        "texts": 0,
+        "textErrors": 24
+      },
+      "atClose": {
+        "pages": 24,
+        "pageErrors": 0,
+        "texts": 0,
+        "textErrors": 0
+      },
+      "disposed": true,
+      "serverAborts": 8,
+      "settled": 24,
+      "rejected": 24,
+      "serverRequests": 8,
+      "canceled": 24,
+      "ms": 96.2
+    },
+    {
+      "name": "predict-forward",
+      "canvasMs": {},
+      "exactMs": {
+        "900": 38.2,
+        "901": 121.8,
+        "902": 180.8
+      },
+      "progress": [
+        902
+      ],
+      "documentMs": 1.5,
+      "geometryMs": 2.2,
+      "renders": 10,
+      "coverageMs": {
+        "900": 38.2,
+        "901": 121.8,
+        "902": 180.8
+      },
+      "prediction": {
+        "predicted": 902,
+        "prepared": 1,
+        "bytes": 3760128,
+        "requests": [
+          900,
+          901,
+          902
+        ],
+        "exactMs": 8.2,
+        "visible": 1,
+        "reused": 1
+      },
+      "ms": 268
+    },
+    {
+      "name": "predict-reverse",
+      "canvasMs": {},
+      "exactMs": {
+        "898": 179.4,
+        "899": 120.5,
+        "900": 36.9
+      },
+      "progress": [
+        898
+      ],
+      "documentMs": 2,
+      "geometryMs": 3,
+      "renders": 6,
+      "coverageMs": {
+        "898": 179.4,
+        "899": 120.5,
+        "900": 36.9
+      },
+      "prediction": {
+        "predicted": 898,
+        "prepared": 1,
+        "bytes": 3657728,
+        "requests": [
+          900,
+          899,
+          898
+        ],
+        "exactMs": 8.7,
+        "visible": 1,
+        "reused": 1
+      },
+      "ms": 267
+    },
+    {
+      "name": "predict-geometry",
+      "canvasMs": {},
+      "exactMs": {
+        "900": 16.3,
+        "901": 41.4,
+        "902": 116.6
+      },
+      "progress": [
+        902
+      ],
+      "prediction": {
+        "measurements": 5,
+        "paints": 2,
+        "canceled": 0,
+        "beforeVisible": {
+          "measurements": 1,
+          "paints": 0
+        }
+      },
+      "documentMs": 1,
+      "geometryMs": 1.1,
+      "renders": 11,
+      "coverageMs": {
+        "900": 16.3,
+        "901": 41.3,
+        "902": 116.6
+      },
+      "ms": 116.9
+    },
+    {
+      "name": "predict-paint",
+      "canvasMs": {},
+      "exactMs": {
+        "900": 16.2,
+        "901": 41.3,
+        "902": 100.3
+      },
+      "progress": [
+        902
+      ],
+      "prediction": {
+        "measurements": 5,
+        "paints": 3,
+        "canceled": 0,
+        "beforeVisible": {
+          "measurements": 2,
+          "paints": 1
+        }
+      },
+      "documentMs": 1.3,
+      "geometryMs": 1.4,
+      "renders": 11,
+      "coverageMs": {
+        "900": 16.2,
+        "901": 41.3,
+        "902": 100.3
+      },
+      "ms": 100.4
+    },
+    {
+      "name": "predict-switch",
+      "canvasMs": {},
+      "exactMs": {
+        "42": 117.3,
+        "900": 16.9,
+        "901": 41.6
+      },
+      "progress": [
+        42
+      ],
+      "prediction": {
+        "measurements": 2,
+        "paints": 1,
+        "canceled": 1,
+        "held": 1,
+        "requests": [
+          900,
+          901,
+          902,
+          42
+        ]
+      },
+      "documentMs": 1,
+      "geometryMs": 1,
+      "renders": 11,
+      "coverageMs": {
+        "42": 117.3,
+        "900": 16.9,
+        "901": 41.6
+      },
+      "ms": 175.8
+    }
+  ],
+  "failures": [
+    {
+      "name": "jump-input-ime-and-focus",
+      "canvasMs": {
+        "900": 326.9
+      },
+      "exactMs": {},
+      "progress": [
+        42
+      ],
+      "ms": 565.7,
+      "error": "Composing Enter jumped, dismissed the input or exited the reader",
+      "slots": [
+        42
+      ]
+    },
+    {
+      "name": "unmeasured-jump-origin",
+      "canvasMs": {},
+      "exactMs": {
+        "1": 209,
+        "3": 215.8,
+        "6": 15.7,
+        "901": 65.8
+      },
+      "progress": [
+        1,
+        1,
+        901
+      ],
+      "landings": [
+        {
+          "mode": "single",
+          "page": 3,
+          "visit": "first",
+          "left": 0,
+          "topError": 54
+        },
+        {
+          "mode": "single",
+          "page": 3,
+          "visit": "repeat",
+          "left": 0,
+          "topError": 0
+        },
+        {
+          "mode": "single",
+          "page": 901,
+          "visit": "first",
+          "left": 226,
+          "topError": 0
+        },
+        {
+          "mode": "single",
+          "page": 901,
+          "visit": "repeat",
+          "left": 0,
+          "topError": 0
+        },
+        {
+          "mode": "continuous",
+          "page": 901,
+          "visit": "first",
+          "left": 226,
+          "topError": 46
+        },
+        {
+          "mode": "continuous",
+          "page": 901,
+          "visit": "repeat",
+          "left": 0,
+          "topError": 0
+        }
+      ],
+      "documentMs": 1.9,
+      "geometryMs": 109.3,
+      "renders": 11,
+      "coverageMs": {
+        "1": 145.9,
+        "3": 195.9,
+        "6": 15.7,
+        "901": 263
+      },
+      "scrollError": 0.23040380047504527,
+      "ms": 563.8,
+      "error": "An explicit jump moved away from the top-left after first measurement",
+      "slots": [
+        901
+      ]
+    },
+    {
+      "name": "text-layer-recovery",
+      "canvasMs": {},
+      "exactMs": {
+        "900": 25.2
+      },
+      "progress": [
+        900
+      ],
+      "textAttempts": {
+        "900": 1,
+        "901": 0,
+        "902": 0
+      },
+      "documentMs": 0.9,
+      "geometryMs": 1,
+      "renders": 2,
+      "coverageMs": {
+        "900": 16.4
+      },
+      "ms": 33.4,
+      "error": "Zoom failed to recover selectable text",
+      "slots": [
+        900
+      ]
+    },
+    {
+      "name": "range-live-changed",
+      "canvasMs": {
+        "900": 140.3
+      },
+      "exactMs": {
+        "900": 140.5
+      },
+      "progress": [
+        42
+      ],
+      "documentMs": 89.1,
+      "geometryMs": 90.4,
+      "renders": 3,
+      "distinctAtFirst": 5,
+      "firstRequests": [
+        900,
+        898,
+        899,
+        901,
+        902
+      ],
+      "slotsAtFirst": 5,
+      "coverageMs": {
+        "900": 140.5
+      },
+      "ms": 8175.4,
+      "error": "Re-open a failed document with a fresh URL timed out (page 42, slots 40,41,42,43,44)",
+      "slots": [
+        40,
+        41,
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "name": "predict-burst-budget",
+      "canvasMs": {},
+      "exactMs": {
+        "700": 15.6,
+        "702": 40.3
+      },
+      "progress": [
+        702
+      ],
+      "documentMs": 0.6,
+      "geometryMs": 0.6,
+      "renders": 7,
+      "coverageMs": {
+        "700": 15.5,
+        "702": 40.3
+      },
+      "burst": {
+        "measurements": [
+          700,
+          701,
+          702,
+          703,
+          704,
+          705
+        ],
+        "renders": [
+          700,
+          702,
+          703,
+          704,
+          705
+        ]
+      },
+      "ms": 90.2,
+      "error": "Wrong geometry prediction horizon",
+      "slots": [
+        702
+      ]
+    }
+  ]
+}
