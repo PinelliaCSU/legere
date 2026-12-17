@@ -1,0 +1,48 @@
+diff --git a/src-tauri/Cargo.toml b/src-tauri/Cargo.toml
+--- a/src-tauri/Cargo.toml
++++ b/src-tauri/Cargo.toml
+@@ -36,0 +37 @@ windows = { version = "0.62", features = [
++    "Win32_Storage_FileSystem",
+diff --git a/src-tauri/src/lib.rs b/src-tauri/src/lib.rs
+index e9c2a17..1be773c 100644
+--- a/src-tauri/src/lib.rs
++++ b/src-tauri/src/lib.rs
+@@ -10,0 +11 @@ pub mod index;
++mod isolation;
+@@ -56,0 +58 @@ fn build_main_window(
++    test: Option<&isolation::TestPaths>,
+@@ -66,0 +69,3 @@ fn build_main_window(
++    if let Some(paths) = test {
++        candidates = vec![("isolated".into(), Some(paths.webview.clone()))];
++    }
+@@ -124,0 +130 @@ pub fn run() {
++    let test = isolation::TestPaths::from_env().expect("拒绝启动未隔离的测试实例");
+@@ -126,2 +132,5 @@ pub fn run() {
+-        .setup(|app| {
+-            let candidates = data_dir_candidates(app.handle());
++        .setup(move |app| {
++            let candidates = match &test {
++                Some(paths) => vec![paths.data.clone()],
++                None => data_dir_candidates(app.handle()),
++            };
+@@ -134,0 +144,3 @@ pub fn run() {
++            if let Some(paths) = &test {
++                log_candidates = vec![paths.logs.clone()];
++            }
+@@ -145,0 +158 @@ pub fn run() {
++                    if test.is_some() { return Err(err.into()); }
+@@ -158 +171,2 @@ pub fn run() {
+-                .unwrap_or_else(|| std::env::temp_dir().join("legere"));
++                .or_else(|| test.is_none().then(|| std::env::temp_dir().join("legere")))
++                .ok_or("隔离数据目录不可写")?;
+@@ -171 +185 @@ pub fn run() {
+-            match build_main_window(app.handle(), &data_dir) {
++            match build_main_window(app.handle(), &data_dir, test.as_ref()) {
+@@ -173,0 +188 @@ pub fn run() {
++                    if test.is_some() { return Err(format!("隔离窗口创建失败 {errors:?}").into()); }
+@@ -197,0 +213,3 @@ pub fn run() {
++                    if let Some(paths) = &test {
++                        paths.ready(handle.path(), &app.state::<logging::LogGuard>().log_dir)?;
++                    }
+@@ -208,0 +227 @@ pub fn run() {
++                    if test.is_some() { return Err(format!("隔离数据库打开失败 {err:?}").into()); }
