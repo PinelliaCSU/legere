@@ -13,7 +13,7 @@ const params = new URLSearchParams(location.search)
 const suite = params.get('suite')
 const known = ['all', 'deep', 'mixed', 'navigation', 'find', 'pdfs', 'perf', 'lifetime', 'quality', 'app', 'range',
   'slow', 'continuous', 'long', 'stress', 'burst', 'audit', 'pressure', 'preferences', 'texts', 'frequent', 'modal',
-  'interactions', 'raw', 'prediction', 'turns', 'retirement', 'dense', 'zoom-target']
+  'interactions', 'raw', 'prediction', 'turns', 'retirement', 'dense', 'zoom-target', 'late-geometry']
 if (suite.split(',').some(name => !known.includes(name))) throw Error('Unknown suite ' + suite)
 performance.setResourceTimingBufferSize(1500)
 const report = { suite, browser: navigator.userAgent, dpr: devicePixelRatio, results: [], failures: [] }
@@ -89,6 +89,7 @@ if (requested.includes('prediction')) await (await import('./prediction.mjs')).p
 if (requested.includes('turns')) await (await import('./turns.mjs')).turns(test)
 if (requested.includes('retirement')) await (await import('./turns.mjs')).retirement(test)
 if (requested.includes('dense')) await (await import('./dense.mjs')).dense(test)
+if (requested.includes('late-geometry')) await (await import('./late-geometry.mjs')).lateGeometry(test)
 // This test uses its own browser flags, memory measurements and 12k-page scan.
 if (suite === 'frequent') await (await import('./frequent.mjs')).frequent(test)
 await frame()

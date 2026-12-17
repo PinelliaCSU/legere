@@ -3,7 +3,7 @@
 function check(ok, message) {
   if (!ok) throw new Error(message)
 }
-export function blockedDocument(makeCanvas, pageCount = 1200) {
+export function blockedDocument(makeCanvas, pageCount = 1200, pageSize) {
   const requests=[], rendered=[], texts=[]
   let release
   const held=new Promise(resolve=>{ release=resolve })
@@ -17,8 +17,10 @@ export function blockedDocument(makeCanvas, pageCount = 1200) {
       requests.push(n)
       if(n===2) await held
       open()
-      const widthPt=n===900?842:n===901?1440:595
-      const heightPt=n===900?595:n===901?720:842
+      const { widthPt, heightPt } = pageSize?.(n) ?? {
+        widthPt: n === 900 ? 842 : n === 901 ? 1440 : 595,
+        heightPt: n === 900 ? 595 : n === 901 ? 720 : 842,
+      }
       const token=n===900?'DEEPANCHOR':'PAGE'+n
       return {pageNo:n,geometry:{widthPt,heightPt,rotation:0},
         async getTextContent(){

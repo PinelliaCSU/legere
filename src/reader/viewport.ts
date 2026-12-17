@@ -254,8 +254,13 @@ export class ReaderViewport {
     const oldLeft = host.scrollLeft + this.remainder.x;
     const x = this.pointer?.x ?? width / 2;
     const y = this.pointer?.y ?? hidden + height / 2;
-    const anchor = anchorAt(this.box(this.pageAt(oldTop + y), width), oldLeft, oldTop, x, y);
     const zooming = this.scale !== this.nextScale;
+    // A short destination can leave the centre on an estimated neighbour.
+    // Correct that neighbour around the pinned page, even for a bottom-clamped
+    // last page. A real scroll releases the pin; zoom keeps its own anchor.
+    const anchorPage = this.pinnedNavigation && !zooming && this.geometry.size > 0
+      ? this.current : this.pageAt(oldTop + y);
+    const anchor = anchorAt(this.box(anchorPage, width), oldLeft, oldTop, x, y);
     const correction = zooming || !!this.commit || this.geometry.size > 0 || originY !== this.originY;
     this.pointer = undefined;
     this.originY = originY;
