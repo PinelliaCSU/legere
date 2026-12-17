@@ -17,6 +17,11 @@ export interface PageRenderState {
 
 export type ReadMode = "continuous" | "single";
 
+// Both turn strategies share the same three speculative raster positions.
+export const BURST_PREVIEWS = 3;
+export const PREVIEW_STRIDE = 6;
+export type TurnPreview = WindowPage & { reserved?: true };
+
 /** Only measured pages in the current layout window can reach the rasterizer. */
 export interface WindowPage {
   pageNo: number;
@@ -32,7 +37,7 @@ export type ViewportState = {
   /** Measured neighbour in the last single-page step direction. Never a DOM slot. */
   turnPage?: WindowPage;
   /** During rapid stepping, a bounded pipeline of same-page preview rasters. */
-  turnPreviews?: readonly WindowPage[];
+  turnPreviews?: readonly TurnPreview[];
   /** Content coordinates, relative to .lg-pages, excluding the occluded top. */
   gesture?: boolean;
   onSettled?: (scale: number) => void;
@@ -62,6 +67,8 @@ export interface RenderScheduler {
   setViewport(v: ViewportState): void;
   setBudget(b: Partial<RenderBudget>): void;
   getPageState(pageNo: number): PageRenderState | undefined;
+  /** Has the planned preview finished and stayed resident? Does not touch its LRU age. */
+  previewReady(pageNo: number): boolean;
   /// 单页失败后的显式重试（不做重试风暴：失败页默认不再自动入队）。
   retry(pageNo: number): void;
   subscribe(pageNo: number, cb: () => void): () => void;

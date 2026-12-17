@@ -6,6 +6,67 @@ describe("single page turn prediction", () => {
   const bytes = 528 * 1024 ** 2;
   const previous = { ...planTurn(undefined, 900, 901, 100, 1200, bytes)!, misses: 2 };
 
+  function stalled(to: number, step = 1, source = bytes) {
+    let turn = planTurn(undefined, to - step * 9, to - step * 8, 0, 1200, source)!;
+    turn.misses = 2;
+    for (let i = 1; i <= 8; ++i) {
+      const next = to - step * (8 - i);
+      turn = planTurn(turn, next - step, next, i * 8, 1200, source, false)!;
+      if (i < 8) expect(turn.reserve).toBeUndefined();
+    }
+    return turn;
+  }
+
+  it("keeps three fixed targets across frame jitter without sacrificing current or repeat accuracy", () => {
+    for (const step of [-1, 1]) {
+      let turn = stalled(600, step);
+      for (let i = 0; i < 64; ++i) {
+        const first = (Math.floor(i / 6) + 1) * 6;
+        expect(turn.reserve).toEqual([first, first+6, first+12].map(n => 600 + n * step));
+        expect(turn.empty).toBe(8);
+        const from = 600 + i * step;
+        const elapsed = i % 5 === 0 ? 33 : 8;
+        turn = planTurn(turn, from, from + step, turn.at + elapsed, 1200, bytes, false)!;
+        expect(turn.exact).toBe(elapsed >= 20);
+      }
+    }
+  });
+
+  it("admits no distant targets for ordinary books, reversals, seeks or a 50 ms pause", () => {
+    expect(stalled(600,1,32 * 1024 ** 2).reserve).toBeUndefined();
+    const turn = stalled(600);
+    expect(planTurn(turn,600,599,72,1200,bytes,false)?.reserve).toBeUndefined();
+    expect(planTurn(turn,600,651,72,1200,bytes,false)).toBeUndefined();
+    expect(planTurn(turn,600,601,114,1200,bytes,false)).toMatchObject({ empty:0, previews:false });
+    const withImage = planTurn({ ...previous, empty:7 },901,902,108,1200,bytes,true)!;
+    expect(withImage.empty).toBe(0);
+    expect(withImage.reserve).toBeUndefined();
+  });
+
+  it("drains remaining targets at both book edges even after the warm request is out of bounds", () => {
+    for (const step of [-1, 1]) {
+      const start = step === 1 ? 1187 : 14;
+      let turn = stalled(start, step);
+      for (let i = 0; i < 12; ++i) {
+        const from = start + step * i;
+        expect(turn.reserve).toEqual([6,12].filter(n => n>i).map(n => start+n*step));
+        turn = planTurn(turn, from, from+step, turn.at+8, 1200, bytes, false)!;
+      }
+      expect(turn.reserve).toBeUndefined();
+    }
+  });
+
+  it("returns capacity to neighbours as soon as the far preview is ready two strides early", () => {
+    let turn = stalled(600);
+    for (let i = 1; i <= 18; ++i) {
+      turn = planTurn(turn,599+i,600+i,turn.at+8,1200,bytes,i > 1,i === 1)!;
+      const pending = [606,612,618].filter(n => n > 600+i);
+      expect(turn.reserve ?? []).toEqual(pending);
+    }
+    expect(turn.reserve).toBeUndefined();
+    expect(turn.draining).toBeUndefined();
+  });
+
   it("moves the single resource request ahead of the fourth geometry probe during a burst", () => {
     for (const size of [undefined, 32 * 1024 ** 2, 1200 * 128 * 1024 - 1]) {
       expect(planTurn(previous, 901, 902, 108, 1200, size))

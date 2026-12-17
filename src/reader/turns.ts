@@ -1,4 +1,6 @@
-export const BURST_PREVIEWS = 3;
+import { BURST_PREVIEWS, PREVIEW_STRIDE } from "../render";
+
+const EMPTY_LIMIT = 8;
 
 export interface TurnPlan {
   next: number;
@@ -7,13 +9,16 @@ export interface TurnPlan {
   previews: boolean;
   exact: boolean;
   warm?: { probe: number; page: number };
+  empty: number;
+  reserve?: number[];
+  draining?: boolean;
 }
 
 // A byte-dense book can spend multiple frames fetching a page's resources
-// before the first draw. Geometry still stops at four pages, previews at
-// three. Move the single text request two steps further out during a burst.
+// before the first draw. Normally look four pages ahead for geometry and
+// move the single text request two steps further out during a burst.
 export function planTurn(previous: TurnPlan | undefined, from: number, to: number, at: number,
-  pages: number, sourceBytes = 0): TurnPlan | undefined {
+  pages: number, sourceBytes = 0, hadImage = true, furthestReady = false): TurnPlan | undefined {
   const step = to - from;
   const next = to + step;
   if (Math.abs(step) !== 1 || next < 1 || next > pages) return;
@@ -27,5 +32,30 @@ export function planTurn(previous: TurnPlan | undefined, from: number, to: numbe
   const probe = to + step * (BURST_PREVIEWS + 1);
   const page = burst ? probe + 2 * step : probe;
   const warm = dense && previews && page >= 1 && page <= pages ? { probe, page } : undefined;
-  return { next, at, misses, previews, exact: !burst, warm };
+  const empty = dense && previews && !hadImage ? Math.min(EMPTY_LIMIT, (previous?.empty ?? 0) + 1) : 0;
+  const plan: TurnPlan = { next, at, misses, previews, exact: !burst, warm, empty };
+  if (!dense || !previews) return plan;
+
+  // When every draw is cancelled before it can finish, keep three specific
+  // page numbers instead of replacing all work on each step. A completed
+  // far preview with two full strides to spare means the bottleneck eased.
+  // Let the committed targets arrive while returning slots to near pages.
+  const prior = previous?.reserve;
+  if (!prior && empty < EMPTY_LIMIT) return plan;
+  const reserve = prior?.filter(n => (n - to) * step > 0) ?? [];
+  const far = reserve.at(-1);
+  const draining = previous?.draining || (furthestReady && far !== undefined &&
+    (far - to) * step >= PREVIEW_STRIDE * 2);
+  if (warm && !draining) {
+    while (reserve.length < BURST_PREVIEWS) {
+      const target = (reserve.at(-1) ?? to) + step * PREVIEW_STRIDE;
+      if (target < 1 || target > pages) break;
+      reserve.push(target);
+    }
+  }
+  if (reserve.length) {
+    plan.reserve = reserve;
+    plan.draining = !!draining;
+  }
+  return plan;
 }

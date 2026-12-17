@@ -54,4 +54,16 @@ describe("viewport tiles", () => {
       Math.ceil(t.scale * t.pixelRatio * box.geometry.widthPt) <= 768)).toBe(true);
     expect(plan.filter(t => t.visible)).toEqual(planTiles(viewport, 0, 0).filter(t => t.visible));
   });
+
+  it("limits a reservation to eighteen pages, with the same three rasters and visible tiles", () => {
+    const turnPreviews = [7,13,19,25].map(pageNo => ({ ...box, pageNo, reserved:true as const }));
+    const frame = { ...viewport, turnPreviews };
+    const hints = (v: ViewportState, prefetch = 1) =>
+      planTiles(v,prefetch,0).filter(t => t.preview).map(t => t.pageNo);
+    expect(hints(frame)).toEqual([7,13,19]);
+    expect(hints({ ...viewport, turnPreviews: [turnPreviews[3]!, { ...box, pageNo: 7 }] })).toEqual([]);
+    expect(hints({ ...frame, gesture:true })).toEqual([]);
+    expect(hints(frame,0)).toEqual([]);
+    expect(planTiles(frame,1,0).filter(t=>t.visible)).toEqual(planTiles(viewport,1,0).filter(t=>t.visible));
+  });
 });

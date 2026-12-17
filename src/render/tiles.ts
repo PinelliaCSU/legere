@@ -1,6 +1,6 @@
 import type { RenderRequest } from "../pdf-engine/types";
 import { pageScore, shouldSkipPrefetch } from "./layout";
-import type { ViewportState } from "./types";
+import { BURST_PREVIEWS, PREVIEW_STRIDE, type ViewportState } from "./types";
 
 const TILE_SIZE = 1024; // device pixels
 type Rect = NonNullable<RenderRequest["clipBox"]>;
@@ -92,9 +92,10 @@ export function planTiles(v: ViewportState, prefetch: number, direction: -1 | 0 
   // At most four tiles (16 MiB) compete for the existing, unprotected LRU.
   const next = v.turnPage;
   if (v.turnPreviews && prefetch > 0 && v.mode === "single" && !v.gesture) {
-    for (const p of v.turnPreviews.slice(0, 3)) {
+    for (const p of v.turnPreviews.slice(0, BURST_PREVIEWS)) {
       const distance = Math.abs(p.pageNo-visible.first);
-      if (distance < 1 || distance > 3) continue;
+      const limit = BURST_PREVIEWS * (p.reserved ? PREVIEW_STRIDE : 1);
+      if (distance < 1 || distance > limit) continue;
       const maxSide = Math.max(p.geometry.widthPt, p.geometry.heightPt);
       const scale = Math.min(rasterScale, 768 / (ratio * maxSide));
       result.push({ pageNo:p.pageNo, scale, key:[p.pageNo,scale,ratio].join("/"),

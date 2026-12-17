@@ -148,6 +148,9 @@ export class RenderSchedulerImpl implements RenderScheduler {
   }
 
   getPageState(pageNo: number) { return this.states.get(pageNo); }
+  previewReady(pageNo: number) {
+    return this.wanted.some(tile => tile.pageNo === pageNo && tile.preview && this.bitmaps.peek(tile.key));
+  }
 
   retry(pageNo: number): void {
     this.errors.delete(pageNo);

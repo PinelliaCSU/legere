@@ -1,11 +1,12 @@
 import { flushSync } from "react-dom";
 import type { PageGeometry } from "../pdf-engine/types";
-import { expandForPrefetch, type ReadMode, type RenderScheduler, type WindowPage } from "../render";
+import { BURST_PREVIEWS, expandForPrefetch, type ReadMode, type RenderScheduler,
+  type TurnPreview, type WindowPage } from "../render";
 import { anchorAt, checkGeometry, restoreAnchor, type PagePosition } from "../render/page-index";
 import type { Trace } from "../render/trace";
 import { clampPage, type ReadyBook } from "./session";
 import { ScrollWindow } from "./scroll-window";
-import { BURST_PREVIEWS, planTurn, type TurnPlan } from "./turns";
+import { planTurn, type TurnPlan } from "./turns";
 
 export interface PageSlotLayout extends PagePosition {
   failed: boolean;
@@ -108,8 +109,11 @@ export class ReaderViewport {
 
   jump = (page: number, reveal = false) => {
     const to = clampPage(page, this.book.doc.pageCount);
-    this.turn = this.mode === "single" && !reveal
-      ? planTurn(this.turn, this.current, to, performance.now(), this.book.doc.pageCount, this.book.sourceBytes)
+    const far = this.turn?.reserve?.at(-1);
+    this.turn = this.mode === "single" && !reveal && !this.gesture
+      ? planTurn(this.turn, this.current, to, performance.now(), this.book.doc.pageCount,
+        this.book.sourceBytes, !!this.scheduler.getPageState(this.current)?.tiles.length,
+        far !== undefined && this.scheduler.previewReady(far))
       : undefined;
     this.current = to;
     this.move = this.pinnedNavigation = true;
@@ -357,12 +361,18 @@ export class ReaderViewport {
     // Only predict after a one-page user step. A stalled prediction cannot
     // occupy the last measurement slot or trigger a visible error.
     let turnPage: WindowPage | undefined;
-    let turnPreviews: WindowPage[] | undefined;
+    let turnPreviews: TurnPreview[] | undefined;
     if (single && this.turn && !this.gesture) {
       const step = this.turn.next - this.current;
-      // Allow one extra frame for the worker to resolve page geometry.
-      // Only the nearest three pages may consume preview bitmaps.
-      const { previews, exact } = this.turn;
+      // A long-running preview keeps its position even as it approaches
+      // the user. It shares the usual raster and geometry budgets.
+      const { previews, exact, reserve } = this.turn;
+      if (reserve) for (const n of reserve) {
+        const box = this.box(n, width);
+        if (box.geometry) (turnPreviews ??= []).push({ ...box, geometry: box.geometry, reserved: true });
+        else if (this.pending.size < MEASUREMENT_LIMIT - 1) this.measure(n, true);
+      }
+      // Allow one extra frame for the worker to resolve near geometry.
       const horizon = previews ? BURST_PREVIEWS + 1 : 1;
       for (let i = 1; i <= horizon; i++) {
         const n = this.current + step * i;
@@ -371,7 +381,9 @@ export class ReaderViewport {
         if (box.geometry) {
           if (i > BURST_PREVIEWS) continue;
           const measuredPage = { ...box, geometry: box.geometry };
-          if (previews) (turnPreviews ??= []).push(measuredPage);
+          if (previews && !reserve?.includes(n) && (turnPreviews?.length ?? 0) < BURST_PREVIEWS) {
+            (turnPreviews ??= []).push(measuredPage);
+          }
           if (exact && i === 1) turnPage = measuredPage;
         } else if (this.pending.size < MEASUREMENT_LIMIT - 1) this.measure(n, true);
       }

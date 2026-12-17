@@ -18,7 +18,7 @@ export {
 export type { PageBox, PriorityContext } from "./layout";
 export { createIdleTextPrefetcher } from "./idle-prefetch";
 export type { IdleTextPrefetcher, IdleTextPrefetchOptions } from "./idle-prefetch";
-export { DEFAULT_BUDGET } from "./types";
+export { BURST_PREVIEWS, DEFAULT_BUDGET, PREVIEW_STRIDE } from "./types";
 export type {
   PageRenderState,
   PageState,
@@ -26,6 +26,7 @@ export type {
   RenderBudget,
   RenderScheduler,
   TextPrefetchOptions,
+  TurnPreview,
   ViewportState,
   WindowPage,
 } from "./types";

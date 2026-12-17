@@ -124,6 +124,35 @@ describe("调度器准入与去重（P0-1）", () => {
     } finally { doc.release(); scheduler.dispose(); }
   });
 
+  it("holds a reserved preview across nearer turns and releases it on seek without mounting it", async () => {
+    const doc = new FakeDocument();
+    const scheduler = createRenderScheduler();
+    const boxes = pages(30).map(p => ({ ...p, top:0, width:1190, height:1684 }));
+    const base = { ...viewport(0), mode:"single" as const, scale:2, viewportHeight:640 };
+    const turnPreviews = [{ ...boxes[18]!, reserved:true as const }];
+    try {
+      scheduler.setDocument(doc);
+      doc.hold();
+      scheduler.setViewport({ ...base, currentPage:1, pages:[boxes[0]!], turnPreviews });
+      expect(scheduler.previewReady(19)).toBe(false);
+      expect(scheduler.metrics().inFlight).toBeLessThanOrEqual(3);
+      doc.release();
+      await flush();
+      for (const currentPage of [2,11,16,17,18]) {
+        scheduler.setViewport({ ...base, currentPage, pages:[boxes[currentPage-1]!], turnPreviews });
+        await flush();
+        expect(scheduler.previewReady(19)).toBe(true);
+        expect(scheduler.getPageState(19)).toBeUndefined();
+        expect(scheduler.getPageState(currentPage)?.tiles.every(t => t.pageNo === currentPage)).toBe(true);
+      }
+      expect(doc.renderCalls.filter(n => n === 19)).toHaveLength(1);
+      scheduler.setViewport({ ...base, currentPage:30, pages:[boxes[29]!] });
+      expect(scheduler.previewReady(19)).toBe(false);
+      await flush();
+      expect(scheduler.getPageState(30)?.state).toBe("ready");
+    } finally { doc.release(); scheduler.dispose(); }
+  });
+
   it("releases obsolete previews before they displace retained full quality pages", async () => {
     const doc = new FakeDocument();
     const scheduler = createRenderScheduler();
