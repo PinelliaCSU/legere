@@ -1,0 +1,13 @@
+diff --git a/src/reader/viewport.ts b/src/reader/viewport.ts
+index 5062277..e7a9e7d 100644
+--- a/src/reader/viewport.ts
++++ b/src/reader/viewport.ts
+@@ -174,0 +175 @@ export class ReaderViewport {
++    const direction = speculative && this.burst && this.turnPage ? this.turnPage - this.current : 0;
+@@ -183 +184,5 @@ export class ReaderViewport {
+-      this.schedule();
++      const ahead = (page - this.current) * direction;
++      if (!this.closed && direction && this.mode === "single" && !this.gesture && this.burst &&
++          this.turnPage === this.current + direction && this.geometry.has(page) && ahead >= 0 && ahead <= 3) {
++        flushSync(this.flush);
++      } else this.schedule();

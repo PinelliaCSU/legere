@@ -1,0 +1,14 @@
+diff --git a/src/render/scheduler.ts b/src/render/scheduler.ts
+index 92c423d..3391fd1 100644
+--- a/src/render/scheduler.ts
++++ b/src/render/scheduler.ts
+@@ -200 +200 @@ export class RenderSchedulerImpl implements RenderScheduler {
+-    return this.texts.request(pageNo, async () => {
++    const start = () => this.texts.request(pageNo, async () => {
+@@ -213,0 +214,6 @@ export class RenderSchedulerImpl implements RenderScheduler {
++    if (!request?.layer || !this.viewport?.turnPreviews?.length) return start();
++    return new Promise<void>(resolve => setTimeout(resolve, 12)).then(() => {
++      if (request.signal.aborted) throw request.signal.reason;
++      if (this.docGeneration !== generation || this.disposed) throw engineClosed();
++      return this.textCache.get(pageNo) ?? start();
++    });

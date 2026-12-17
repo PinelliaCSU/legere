@@ -1,0 +1,38 @@
+diff --git a/run.mjs b/run.mjs
+index 9995729..8d64e3a 100644
+--- a/run.mjs
++++ b/run.mjs
+@@ -12,0 +13 @@ import { rangeServer } from './transport-server.mjs'
++import { attachCpu } from './cpu.mjs'
+@@ -18,0 +20 @@ const { values } = parseArgs({ options: {
++  cpu: { type: 'string', default: '1' },
+@@ -56,0 +59 @@ const result = Promise.withResolvers()
++void result.promise.catch(() => {})
+@@ -70,0 +74,4 @@ const server = createServer(async (req, res) => {
++    if (path === '/start/' + token) {
++      res.setHeader('Content-Type', 'text/html;charset=utf-8')
++      return res.end('<!doctype html><title>Legere isolated burst lab</title>')
++    }
+@@ -96,0 +104 @@ let timer
++let debug
+@@ -103,0 +112 @@ try {
++  const start = new URL('/start/' + token, url)
+@@ -108 +117,2 @@ try {
+-    '--window-size=1200,900', '--force-device-scale-factor=' + values.dpr, url.href,
++    '--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
++    '--window-size=1200,900', '--force-device-scale-factor=' + values.dpr, start.href,
+@@ -114,0 +125 @@ try {
++  debug = await attachCpu(profile, start.href, url.href, Number(values.cpu))
+@@ -115,0 +127 @@ try {
++  report.cpuRate = Number(values.cpu)
+@@ -119,0 +132 @@ try {
++  debug?.close()
+diff --git a/spec.jsx b/spec.jsx
+index efb2a30..f8ed2e1 100644
+--- a/spec.jsx
++++ b/spec.jsx
+@@ -16 +16 @@ const known = ['all', 'deep', 'mixed', 'navigation', 'find', 'pdfs', 'perf', 'li
+-  'interactions', 'raw', 'prediction', 'turns', 'retirement', 'dense']
++  'interactions', 'raw', 'prediction', 'turns', 'retirement']
+@@ -90 +89,0 @@ if (requested.includes('retirement')) await (await import('./turns.mjs')).retire
+-if (requested.includes('dense')) await (await import('./dense.mjs')).dense(test)

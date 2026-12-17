@@ -1,0 +1,6 @@
+diff --git a/src/reader/viewport.ts b/src/reader/viewport.ts
+--- a/src/reader/viewport.ts
++++ b/src/reader/viewport.ts
+@@ -112 +112 @@
+-    this.burst = this.turnPage === to && now - this.lastStep < 20;
++    this.burst = this.turnPage === to && now - this.lastStep < 45;

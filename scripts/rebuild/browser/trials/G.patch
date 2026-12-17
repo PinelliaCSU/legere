@@ -1,0 +1,43 @@
+diff --git a/src/pdf-engine/range-source.ts b/src/pdf-engine/range-source.ts
+--- a/src/pdf-engine/range-source.ts
++++ b/src/pdf-engine/range-source.ts
+@@ -41,3 +41,28 @@
+-  readAfterOpen(begin: number, end: number) {
+-    return this.load(begin, end, "opened");
+-  }
++  private lastSpan?: { begin: number; end: number; dir: number };
++  private window?: { begin: number; end: number; data: Promise<Uint8Array>; pending: boolean };
++  private sequential = false;
++
++  enableReadAhead() { this.sequential = true; }
++
++  async readAfterOpen(begin: number, end: number) {
++    this.validate(begin, end);
++    if (!this.sequential || this.fallback || !this.version || end - begin !== RANGE_CHUNK) {
++      this.lastSpan = undefined;
++      return this.load(begin, end, "opened");
++    }
++    const last = this.lastSpan;
++    const dir = last?.end === begin ? 1 : last?.begin === end ? -1 : 0;
++    this.lastSpan = { begin, end, dir };
++    let window = this.window;
++    if (!window || begin < window.begin || end > window.end) {
++      if (window?.pending || !dir || dir !== last?.dir) return this.load(begin, end, "opened");
++      const size = 8 * RANGE_CHUNK;
++      const lo = dir < 0 ? Math.max(0, end - size) : begin;
++      const hi = dir > 0 ? Math.min(this.length, begin + size) : end;
++      window = this.window = { begin: lo, end: hi, data: this.load(lo, hi, "opened"), pending: true };
++    }
++    const block = await window.data;
++    window.pending = false;
++    const captured = window;
++    return this.admit(end - begin, () => block.slice(begin - captured.begin, end - captured.begin));
++  }
+@@ -209,0 +235,2 @@
++    this.window = undefined;
++    this.lastSpan = undefined;
+diff --git a/src/pdf-engine/engine.ts b/src/pdf-engine/engine.ts
+--- a/src/pdf-engine/engine.ts
++++ b/src/pdf-engine/engine.ts
+@@ -456,0 +457 @@
++      source?.enableReadAhead();

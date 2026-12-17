@@ -1,0 +1,45 @@
+diff --git a/src/render/scheduler.ts b/src/render/scheduler.ts
+index 92c423d..17d8b87 100644
+--- a/src/render/scheduler.ts
++++ b/src/render/scheduler.ts
+@@ -48,0 +49 @@ export class RenderSchedulerImpl implements RenderScheduler {
++  private turnDelay?: { page: number; timer?: ReturnType<typeof setTimeout> };
+@@ -51,0 +53,2 @@ export class RenderSchedulerImpl implements RenderScheduler {
++    clearTimeout(this.turnDelay?.timer);
++    this.turnDelay = undefined;
+@@ -240,0 +244,24 @@ export class RenderSchedulerImpl implements RenderScheduler {
++  private deferPreviewExact(): boolean {
++    const v = this.viewport;
++    const page = v?.mode === "single" && v.turnPreviews?.length ? v.currentPage : undefined;
++    const state = page && this.states.get(page);
++    if (!page || !state || state.state !== "rendering" || !state.tiles.length ||
++        !state.tiles.every(tile => tile.preview && tile.scale < this.rasterScale)) {
++      clearTimeout(this.turnDelay?.timer);
++      this.turnDelay = undefined;
++      return false;
++    }
++    if (this.turnDelay?.page === page) return this.turnDelay.timer !== undefined;
++    clearTimeout(this.turnDelay?.timer);
++    this.turnDelay = undefined;
++    if (this.wanted.some(t => t.visible && this.inFlight.has(t.key))) return false;
++    const wait: { page: number; timer?: ReturnType<typeof setTimeout> } = { page };
++    this.turnDelay = wait;
++    wait.timer = setTimeout(() => {
++      if (this.turnDelay !== wait) return;
++      wait.timer = undefined;
++      this.pump();
++    }, 12);
++    return true;
++  }
++
+@@ -243,0 +271 @@ export class RenderSchedulerImpl implements RenderScheduler {
++    const holdExact = this.deferPreviewExact();
+@@ -250 +278 @@ export class RenderSchedulerImpl implements RenderScheduler {
+-      if (first && !this.inFlight.has(first.key)) void this.render(this.doc, first);
++      if (!holdExact && first && !this.inFlight.has(first.key)) void this.render(this.doc, first);
+@@ -268 +296,4 @@ export class RenderSchedulerImpl implements RenderScheduler {
+-      if (tile.visible) awaitingVisible = true;
++      if (tile.visible) {
++        awaitingVisible = true;
++        if (holdExact) continue;
++      }

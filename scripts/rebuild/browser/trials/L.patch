@@ -1,0 +1,21 @@
+diff --git a/src/pdf-engine/index.ts b/src/pdf-engine/index.ts
+--- a/src/pdf-engine/index.ts
++++ b/src/pdf-engine/index.ts
+@@ -4 +4,16 @@
+-export { pdfEngine, PdfEngineError } from "./engine";
++import type { PdfEngine } from "./types";
++import { PdfEngineError } from "./error-map";
++
++export { PdfEngineError };
++
++// Do not parse PDF.js while visiting the shelf, settings or library. The
++// browser shares one module load across calls. A closed session must not
++// claim a new worker when an earlier import finally becomes ready.
++export const pdfEngine: PdfEngine = {
++  async openDocument(source) {
++    if (source.signal?.aborted) throw new PdfEngineError("E_CANCELED");
++    const engine = await import("./engine");
++    if (source.signal?.aborted) throw new PdfEngineError("E_CANCELED");
++    return engine.pdfEngine.openDocument(source);
++  },
++};

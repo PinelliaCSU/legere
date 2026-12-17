@@ -1,0 +1,21 @@
+diff --git a/driver.jsx b/driver.jsx
+index 6ea2809..2e596b6 100644
+--- a/driver.jsx
++++ b/driver.jsx
+@@ -42,0 +43,7 @@ function observeDocument(doc, requests, draws, stats, target, start) {
++      if (page.getTextContent) {
++        const extract = page.getTextContent.bind(page)
++        page.getTextContent = (...args) => {
++          stats.extractions = (stats.extractions ?? 0) + 1
++          return extract(...args)
++        }
++      }
+diff --git a/turns.mjs b/turns.mjs
+index a3583b0..09b775c 100644
+--- a/turns.mjs
++++ b/turns.mjs
+@@ -24,0 +25 @@ async function rapid(d) {
++  const textBefore = d.stats.extractions ?? 0
+@@ -65,0 +67,2 @@ async function rapid(d) {
++  summary.copiedMs = elapsed(last)
++  summary.extracts = (d.stats.extractions ?? 0) - textBefore

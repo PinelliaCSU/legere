@@ -1,0 +1,6 @@
+diff --git a/src/reader/viewport.ts b/src/reader/viewport.ts
+--- a/src/reader/viewport.ts
++++ b/src/reader/viewport.ts
+@@ -340 +340 @@
+-          if (this.burst) (turnPreviews ??= []).push(measuredPage);
++          if (this.burst) (turnPreviews ??= []).unshift(measuredPage);

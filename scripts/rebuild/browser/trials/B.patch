@@ -1,0 +1,9 @@
+diff --git a/src/reader/viewport.ts b/src/reader/viewport.ts
+index 5062277..06772b8 100644
+--- a/src/reader/viewport.ts
++++ b/src/reader/viewport.ts
+@@ -333 +333 @@ export class ReaderViewport {
+-      for (let i = 1; i <= (this.burst ? 3 : 1); i++) {
++      for (let i = 1; i <= (this.burst ? 4 : 1); i++) {
+@@ -337,0 +338 @@ export class ReaderViewport {
++          if (i > 3) continue;
