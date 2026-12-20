@@ -1,6 +1,6 @@
 // Windows release integration. Drive only our own isolated WebView2, with the
 // ephemeral debugging port read from its freshly created user data directory.
-import manifest from '../../package.json' with { type: 'json' }
+import packageInfo from '../../package.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { checkTurns } from './turn-validation.mjs'
 import { spawn, execFile } from 'node:child_process'
@@ -322,13 +322,13 @@ async function verify() {
   result.version = info.version
   result.isolated = true
   if (values['verify-assets']) {
-    assert.equal(info.version,manifest.version)
+    assert.equal(info.version,packageInfo.version)
     const {verifyEmbeddedAssets} = await import('./embedded-assets.mjs')
     result.assets = await verifyEmbeddedAssets(evaluate)
   }
   const pause = paused => invoke('index_pause', { paused, source: 'manual' })
   if (values.standby) {
-    assert.equal(info.version, manifest.version)
+    assert.equal(info.version, packageInfo.version)
     const ownership = await wait('external worker', async () => {
       const status = await invoke('index_status')
       return status.workerOwner === 'external' && status
@@ -375,7 +375,7 @@ async function verify() {
   const preparation = performance.now()
   const initial = await invoke('index_status')
   let owner = initial.workerOwner
-  if (info.version==='1.3.0' || info.version===manifest.version) {
+  if (info.version==='1.3.0' || info.version===packageInfo.version) {
     if (owner==='starting') {
       owner = await wait('initial worker ownership',async()=>{
         const status = await invoke('index_status')
@@ -388,7 +388,7 @@ async function verify() {
   await pause(true)
   assert((await invoke('index_status')).paused)
   if (values.catalog) {
-    assert(['201','2001'].includes(values.catalog) && result.version===manifest.version)
+    assert(['201','2001'].includes(values.catalog) && result.version===packageInfo.version)
     assert(!values.audit && !values.integration && !values.indexing && !values.upgrade && !values.exercise)
     const { runCatalog } = await import('./desktop-catalog.mjs')
     result.catalog = await runCatalog({ invoke, pause, evaluate, wait, root, books:result.booksA })
@@ -428,7 +428,7 @@ async function verify() {
     assert(s.visible>=s.shell && s.shell>0)
   }
   if (values.soak) {
-    assert.equal(info.version,manifest.version)
+    assert.equal(info.version,packageInfo.version)
     const { soak } = await import('./desktop-soak.mjs')
     result.soak = await soak({documentId,evaluate,invoke,send,wait,memory,startMonitor,
       cycles:Number(values.cycles??12),retention:values.retention})
@@ -476,7 +476,7 @@ async function verify() {
     const before = result.before = { page:(await read()).pageNo,bookmarks:await marks(),count:await count() }
     assert.deepEqual(before,{page:900,bookmarks:[900],count:{documents:1,pages:1}})
     assert(await stopApp(),'Cannot close baseline')
-    await restart(values.exe,manifest.version)
+    await restart(values.exe,packageInfo.version)
     await checkPage(900)
     const candidates = (await readdir(data)).filter(f => f.endsWith('.v1.bak'))
     assert.equal(candidates.length,1)
