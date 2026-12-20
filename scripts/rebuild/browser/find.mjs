@@ -63,6 +63,8 @@ export async function find(test) {
     const list = $('.lg-docsearch-list')
     const excerpt = await until('Highlighted excerpt', () => list.querySelector('[aria-current="true"] mark'))
     expect(excerpt.textContent === 'COMMONMARK', 'Excerpt did not highlight the matched word')
+    const selected = getComputedStyle(excerpt.closest('button'))
+    expect(selected.borderLeftWidth === '0px' && selected.boxShadow === 'none', 'Unexpected result accent stripe')
     const reader = $('.lg-reader')
     expect(list.scrollWidth === list.clientWidth &&
       reader.getBoundingClientRect().right <= $('.lg-docsearch').getBoundingClientRect().left + 1,

@@ -56,7 +56,6 @@
   text-align: left; height: 100%; width: 100%; padding: 0 12px; border-radius: 8px;
 }
 .lg-docsearch-list button.is-active, .lg-docsearch-list button.is-active:hover {
-  box-shadow: inset 3px 0 var(--lg-accent);
   background: color-mix(in srgb, var(--lg-accent) 10%, var(--lg-bg-surface));
 }
 .lg-find-page {
