@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 契约一致性检查（docs/05-api-contracts.md §9）。
+// 契约一致性检查。
 // 纯 Node 实现，不依赖 node_modules：CI 与本地都能直接跑。
 //
 // 检查前后端 DTO、事件、命令注册和入参名称、错误码。
@@ -14,7 +14,21 @@ import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
-const docs = read("docs/05-api-contracts.md");
+
+// 保留 v1.3 的公开名称，避免前后端同时改名时漏报兼容性变化。
+const publicCommands = [
+  "ping", "app_info", "library_root_list", "library_root_add", "library_root_remove",
+  "library_root_update", "library_root_replace", "library_pick_folder", "library_scan_start",
+  "library_scan_now", "library_directory", "library_resume", "document_list", "document_get",
+  "document_url", "document_recent", "document_touch_opened", "document_reading_history",
+  "document_record_delete", "index_enqueue", "index_cancel", "index_status", "index_pause",
+  "index_rebuild_all", "search_global", "search_global_count", "bookmark_list", "bookmark_create",
+  "bookmark_update", "bookmark_delete", "progress_get", "progress_save", "settings_get_all",
+  "settings_set", "db_integrity_check",
+];
+const publicEvents = [
+  "app://ready", "index://job-finished", "index://progress", "library://changed", "library://scan-progress",
+];
 
 const snakeToCamel = (s) => s.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
 
@@ -94,8 +108,7 @@ for (const name of rsStructs.keys()) {
 const tsEvtNames = [...tsEvents.matchAll(/^\s{2}[A-Z_]+:\s*"([^"]+)"/gm)].map(m => m[1]).sort();
 const rsEvtNames = [...rsEvents.matchAll(/^pub const E_\w+: &str = "([^"]+)"/gm)].map(m => m[1]).sort();
 const eventMap = [...tsEvents.matchAll(/^\s{2}"([^"]+)":/gm)].map(m => m[1]).sort();
-const documentedEvents = [...docs.matchAll(/^\| `([a-z]+:\/\/[a-z-]+)` \|/gm)].map(m => m[1]).sort();
-for (const names of [rsEvtNames, eventMap, documentedEvents]) {
+for (const names of [rsEvtNames, eventMap, publicEvents]) {
   if (names.join(",") !== tsEvtNames.join(",")) problems.push("事件名不一致: " + names.join(","));
 }
 
@@ -136,9 +149,8 @@ const registered = [...rustRegistry.matchAll(/\b([A-Z_]+)\s*,?/g)].map(m => rsCo
 const handlers = read("src-tauri/src/lib.rs").match(/generate_handler!\s*\[([\s\S]*?)\]/)?.[1] ?? "";
 const invoked = [...handlers.matchAll(/commands::(?:[a-z_]+::)*([a-z_]+)/g)].map(m => m[1]);
 const tsMap = [...read("src/contracts/cmd.ts").matchAll(/^\s{2}([a-z_]+):\s*\{\s*args:/gm)].map(m => m[1]);
-const documented = [...docs.matchAll(/^\| \d+ \| `([a-z_]+)` \|/gm)].map(m => m[1]);
 for (const [label, names] of [
-  ["docs/05", documented],
+  ["v1.3", publicCommands],
   ["CMD", tsCmdValues], ["CommandMap", tsMap], ["Rust constants", rsCmdValues],
   ["Rust COMMAND_NAMES", registered], ["Tauri generate_handler!", invoked],
 ]) {
@@ -173,12 +185,11 @@ if (tsCodes.size !== 12) problems.push(`错误码数量应为 12，实际 ${tsCo
 
 // ── 4) 调度器默认预算。历史修订表曾与代码中的实际默认值不一致。 ──
 const defaults = read("src/render/types.ts").match(/export const DEFAULT_BUDGET[^=]*=\s*\{([^}]+)\}/)?.[1] ?? "";
-for (const field of ["maxConcurrent", "cacheBytes", "prefetchPages"]) {
+const expectedBudget = { maxConcurrent: 3, cacheBytes: 268_435_456, prefetchPages: 1 };
+for (const [field, expected] of Object.entries(expectedBudget)) {
   const value = defaults.match(new RegExp(field + ":\\s*([0-9_]+)"))?.[1]?.replaceAll("_", "");
-  const stated = [...docs.matchAll(new RegExp("\\b" + field + "\\s*=\\s*([0-9_]+)", "g"))]
-    .map(match => match[1].replaceAll("_", ""));
-  if (!value || !stated.length || stated.some(item => item !== value)) {
-    problems.push("渲染默认预算 " + field + " 不一致，TS=" + value + "，docs/05=" + stated);
+  if (Number(value) !== expected) {
+    problems.push("渲染默认预算 " + field + " 不一致，TS=" + value + "，预期=" + expected);
   }
 }
 

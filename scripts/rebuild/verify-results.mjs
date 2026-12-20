@@ -3,8 +3,9 @@
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
-import { fileURLToPath } from 'node:url'
-import { join, relative } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { join, relative, sep } from 'node:path'
+import { evidence } from './v13-archive.mjs'
 import { browserDigest, browserInputs } from './browser-inputs.mjs'
 import { releaseInputs } from './release-inputs.mjs'
 import { windowsTables } from './windows-tables.mjs'
@@ -12,7 +13,8 @@ import { retentionTables } from './retention-tables.mjs'
 import { reportPage } from './report.mjs'
 import { checkTurns, noIntermediate } from './turn-validation.mjs'
 
-const docs = new URL('../../docs/rebuild/', import.meta.url)
+// The manifests and the inputs they describe must come from the same release.
+const docs = pathToFileURL(evidence() + sep)
 const raw = new URL('./results/',docs)
 let files = 0
 for (const dir of [docs,raw]) {

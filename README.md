@@ -23,7 +23,7 @@ Legere 是一款 Windows 本地 PDF 阅读器。把存放 PDF 的文件夹添加
 
 [GitHub Releases](https://github.com/PinelliaCSU/legere/releases) 提供已发布的 Windows x64 安装包。下载前核对版本，EXE 与 MSI 任选一种即可。运行需要 Microsoft Edge WebView2 Runtime。当前源码版本为 1.3.0。
 
-**从 v1.2 升级前请退出全部旧实例，留足备份和迁移空间。** 首次升级会在数据库旁保存经校验的 `.v1.bak`。请保管好备份。若需回退，先按[书库升级与回退](docs/rebuild/index-rollback.md)导出独立副本，避免旧程序直接打开新版数据库。
+**从 v1.2 升级前请退出全部旧实例，留足备份和迁移空间。** 首次升级会在数据库旁保存经校验的 `.v1.bak`。请保管好备份。若需回退，先按[书库升级与回退](https://github.com/PinelliaCSU/legere/blob/v1.3/docs/rebuild/index-rollback.md)导出独立副本，避免旧程序直接打开新版数据库。
 
 首次打开后，进入 **文献库 → 添加文献库**，选择 PDF 所在的文件夹。Legere 会扫描其中的子文件夹，之后即可离线阅读和检索。
 
@@ -40,11 +40,11 @@ cargo build --locked --release --features custom-protocol --manifest-path src-ta
 pnpm exec tauri bundle --bundles msi nsis --ci
 ```
 
-程序与安装包在 `src-tauri/target/release/` 和下级 `bundle/`。回退工具在 `examples/restore_v12.exe`。直接启动桌面程序或双击 `run-release.cmd` 会使用正常数据目录，可能升级日常书库。做开发验证请遵循[隔离复验步骤](docs/19-manual-test.md)。`diagnose.cmd` 只显示本次构建和已有日志的位置，不会启动阅读器。分享错误信息前请隐去个人路径和文献内容。
+程序与安装包在 `src-tauri/target/release/` 和下级 `bundle/`。回退工具在 `examples/restore_v12.exe`。直接启动桌面程序或双击 `run-release.cmd` 会使用正常数据目录，可能升级日常书库。做开发验证请遵循[隔离复验步骤](https://github.com/PinelliaCSU/legere/blob/v1.3/docs/19-manual-test.md)。`diagnose.cmd` 只显示本次构建和已有日志的位置，不会启动阅读器。分享错误信息前请隐去个人路径和文献内容。
 
 如需同时生成带回退工具、操作说明与 SHA-256 清单的交付包，在 PowerShell 7.2 以上且已配置 Python 3 的环境中，将最后一行换成 `./scripts/rebuild/package.ps1`。脚本会解包核对 MSI 与 NSIS 内的程序，再将 ZIP 和校验文件写入 `artifacts/`。若同名交付包已存在，可以追加 `-Suffix rc2` 保留两次输出。
 
-[架构说明](docs/02-system-architecture.md) · [性能对照与已知限制](docs/rebuild/DELIVERY.md) · [工程进度](docs/rebuild/STATUS.md)
+交付包中的两份操作说明取自 [v1.3 存档](#复核-v13)。普通源码构建和生成 MSI、EXE 安装包无需存档。
 
 ## 历史版本
 
@@ -52,4 +52,8 @@ v1.2 新增阅读历史菜单，升级后可以直接使用已有的阅读记录
 
 ## 复核 v1.3
 
-在对应版本的完整源码目录用 Node.js 24 运行 `node scripts/rebuild/verify-results.mjs`，可离线核对归档数据、源码摘要、性能表与交付包清单。这个命令不启动应用，也不访问本机书库。需要重做实测时，参照 [Windows 桌面复测](docs/rebuild/windows.md#一次执行桌面复测)和[浏览器回归](docs/rebuild/browser.md#复跑)生成独立样本。
+代码注释中的 `docs/` 编号对应 [v1.3 文档存档](https://github.com/PinelliaCSU/legere/tree/v1.3/docs)。可直接查阅[架构说明](https://github.com/PinelliaCSU/legere/blob/v1.3/docs/02-system-architecture.md)和[性能对照与已知限制](https://github.com/PinelliaCSU/legere/blob/v1.3/docs/rebuild/DELIVERY.md)。
+
+完整克隆中，复核脚本通过 Git 和 tar 临时解出 v1.3，退出时自动清理。如果使用浅克隆或源码 ZIP，可解压 [v1.3 源码包](https://github.com/PinelliaCSU/legere/archive/refs/tags/v1.3.zip)，将环境变量 `LEGERE_V13_ROOT` 设为解压后包含 `package.json` 的目录。
+
+用 Node.js 24 运行 `node scripts/rebuild/verify-results.mjs` 可离线核对 v1.3 发布时的源码摘要、实测记录、性能表和交付包清单。这个命令不启动应用，也不访问本机书库。要测量当前代码，请按 [Windows 桌面复测](https://github.com/PinelliaCSU/legere/blob/v1.3/docs/rebuild/windows.md#一次执行桌面复测)和[浏览器回归](https://github.com/PinelliaCSU/legere/blob/v1.3/docs/rebuild/browser.md#复跑)生成独立样本。

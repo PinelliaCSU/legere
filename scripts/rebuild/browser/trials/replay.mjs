@@ -7,6 +7,7 @@ import { cp, mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promis
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs, promisify } from 'node:util'
+import { evidence } from '../../v13-archive.mjs'
 
 const { values } = parseArgs({ options: {
   group: { type: 'string' }, subject: { type: 'string', default: '.tmp/rebuild/reader17' },
@@ -17,7 +18,7 @@ if (!['abc', 'ade'].includes(values.group)) throw Error('Choose --group abc or a
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../../..')
 const scratch = join(root, '.tmp/rebuild')
-const archived = JSON.parse(await readFile(join(root, 'docs/rebuild/results/browser-burst-' + values.group + '.json'), 'utf8'))
+const archived = JSON.parse(await readFile(evidence('results', 'browser-burst-' + values.group + '.json'), 'utf8'))
 const abc = values.group === 'abc'
 const key = abc ? 'viewport' : 'scheduler'
 const edited = abc ? 'src/reader/viewport.ts' : 'src/render/scheduler.ts'
@@ -55,7 +56,7 @@ for (const file of ['src', 'public', 'fixtures', 'src-tauri/icons', 'src-tauri/t
 const entries = await readdir(base, { recursive: true, withFileTypes: true })
 const names = entries.filter(e => e.isFile()).map(e => relative(base, join(e.parentPath, e.name)).split(sep).join('/')).sort()
 assert.equal(await digest(base, names), '5aea6437ba6f46a1b70b54b8630d1e3b4db9501b57ee136a78780b3a8108ba5e',
-  'Expected the reader 17 archive from f094f0e, see docs/rebuild/browser.md')
+  'Expected the reader 17 archive from f094f0e, see the v1.3 browser report')
 for (const letter of new Set(data.order)) {
   const target = join(folder, letter)
   if (letter !== 'A') {

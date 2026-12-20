@@ -120,8 +120,10 @@ try {
     Write-Output "Legere $version verified, standalone SHA-256 $hash"
     if ($VerifyOnly) { return }
 
+    node scripts/rebuild/v13-archive.mjs $scratch
+    if ($LASTEXITCODE) { throw 'Could not stage the v1.3 package instructions' }
     New-Item -ItemType Directory -Path $output | Out-Null
-    $sources = @($exe,$restore,$msi,$setup,(Get-Item docs/rebuild/index-rollback.md),(Get-Item docs/rebuild/WINDOWS.txt))
+    $sources = @($exe,$restore,$msi,$setup,(Get-Item -LiteralPath (Join-Path $scratch 'index-rollback.md')),(Get-Item -LiteralPath (Join-Path $scratch 'WINDOWS.txt')))
     $sums = foreach ($file in $sources) {
         $path = Join-Path $output $file.Name
         [IO.File]::Copy($file.FullName, $path, $false)

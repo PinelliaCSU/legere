@@ -2,6 +2,7 @@
 // samples as representative of normal user interactions.
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { evidence } from './v13-archive.mjs'
 
 const modes = ['natural','retention','plates']
 const label = ['混排，自然','混排，诊断','图文，诊断']
@@ -86,6 +87,6 @@ export function retentionTables(reports) {
   return result.join('\n')+'\n'
 }
 if (import.meta.main) {
-  const read = async mode=>JSON.parse(await readFile(new URL('../../docs/rebuild/results/windows-'+mode+'-60.json',import.meta.url),'utf8'))
+  const read = async mode=>JSON.parse(await readFile(evidence('results','windows-'+mode+'-60.json'),'utf8'))
   process.stdout.write(retentionTables(await Promise.all(modes.map(read))))
 }

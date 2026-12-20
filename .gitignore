@@ -9,7 +9,7 @@ logs/
 artifacts/
 .pnpm-store/
 .DS_Store
-# 本机构建绕过与调试目录（见 docs/18 §10）
+# 本机构建与调试目录
 .cargo/
 .cargo-home/
 .tmp/

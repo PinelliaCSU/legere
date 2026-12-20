@@ -3,7 +3,8 @@
 // profiles, scratch trees or the user's library. Works in a source ZIP too.
 import { createHash } from 'node:crypto'
 import { lstat, readFile, readdir } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
+import { v13Root } from './v13-archive.mjs'
 
 const documents = ['WINDOWS.txt','index-rollback.md']
 const files = [
@@ -27,8 +28,10 @@ const trees = ['src','examples','tests','migrations','capabilities','icons']
 const binary = /\.(?:png|ico|icns|pdf)$/i
 const sha = data => createHash('sha256').update(data).digest('hex')
 
-export async function releaseInputs(root) {
+export async function releaseInputs(root, archive = v13Root()) {
   const names = [...files]
+  if (resolve(root) !== resolve(archive)) names.push('scripts/rebuild/v13-archive.mjs')
+  const source = name => name.startsWith('docs/rebuild/') ? archive : root
   const checked = new Set()
   // Check each component before opening a child. Do not follow source links
   // or directory junctions to paths outside the extracted release tree.
@@ -38,7 +41,7 @@ export async function releaseInputs(root) {
     for (const part of parts) {
       relative = relative ? relative+'/'+part : part
       if (checked.has(relative)) continue
-      const path = await lstat(join(root,relative))
+      const path = await lstat(join(source(name),relative))
       const folder = directory || relative!==name
       if (path.isSymbolicLink() || !(folder ? path.isDirectory() : path.isFile())) {
         throw Error('Expected a regular release input')
@@ -60,7 +63,7 @@ export async function releaseInputs(root) {
   const docs = {}
   for (const name of names.sort()) {
     await check(name,false)
-    const raw = await readFile(join(root,name))
+    const raw = await readFile(join(source(name),name))
     // The Git archive has LF. A checkout may have CRLF. Binary files must
     // retain every byte, including incidental CRLF inside PDFs and icons.
     // Map bytes one-to-one so no decoder can silently replace invalid UTF-8.
@@ -76,9 +79,9 @@ export async function releaseInputs(root) {
 
 if (import.meta.main) {
   try {
-    console.log(JSON.stringify(await releaseInputs(process.cwd())))
-  } catch {
-    console.error('Cannot read the expected release sources and recovery instructions')
+    console.log(JSON.stringify(await releaseInputs(process.cwd(), v13Root(process.argv[2]))))
+  } catch (error) {
+    console.error('Cannot read the expected release sources and recovery instructions:', error.message)
     process.exitCode = 1
   }
 }

@@ -44,7 +44,8 @@ try {
     Invoke-LegereCheck inputs node @('scripts/rebuild/browser-inputs.mjs')
     $inputsHash = (Get-Content -Raw -LiteralPath (Join-Path $work 'inputs.log')).Trim()
     if ($inputsHash -cnotmatch '^[0-9a-f]{64}$') { throw 'Missing archived browser input digest' }
-    Invoke-LegereCheck releaseInputs node @('scripts/rebuild/release-inputs.mjs')
+    # The isolated source export has no .git directory. Read v1.3 from the original clone.
+    Invoke-LegereCheck releaseInputs node @('scripts/rebuild/release-inputs.mjs',$root)
     $releaseInputs = Get-Content -Raw -LiteralPath (Join-Path $work 'releaseInputs.log') | ConvertFrom-Json
     if ($releaseInputs.sha256 -cnotmatch '^[0-9a-f]{64}$' -or $releaseInputs.count -lt 1) {
         throw 'Missing archived native and recovery input digest'

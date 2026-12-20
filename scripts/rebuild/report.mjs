@@ -4,8 +4,8 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { windowsTables } from './windows-tables.mjs'
 import { retentionTables } from './retention-tables.mjs'
+import { evidence } from './v13-archive.mjs'
 
-const raw = new URL('../../docs/rebuild/results/',import.meta.url)
 const names = ['windows-final','windows-volume','windows-turns','windows-volume-index','windows-trace',
   'windows-natural-60','windows-retention-60','windows-plates-60']
 const cases = {
@@ -51,7 +51,7 @@ function retention({soak}) {
     atRest:mb(rest.working.webViewBytes),afterGc:mb(collected.working.webViewBytes) }
 }
 export async function reportPage() {
-  const data = await Promise.all(names.map(async key=>JSON.parse(await readFile(new URL(key+'.json',raw),'utf8'))))
+  const data = await Promise.all(names.map(async key=>JSON.parse(await readFile(evidence('results',key+'.json'),'utf8'))))
   const opening = data.slice(0,5)
   const memory = data.slice(5)
   windowsTables(...opening)

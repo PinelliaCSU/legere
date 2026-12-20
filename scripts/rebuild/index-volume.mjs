@@ -5,13 +5,14 @@ import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import { createReadStream } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
+import { evidence } from './v13-archive.mjs'
 import { arch, cpus, platform } from 'node:os'
 import { resolve } from 'node:path'
 
 const [control,subject,directory,output]=process.argv.slice(2)
 assert(output,'Usage: node scripts/rebuild/index-volume.mjs before.exe after.exe fixtures-dir new-report.json')
 assert.equal(platform(),'win32')
-const inputs=JSON.parse(await readFile(new URL('../../docs/rebuild/results/windows-samples.json',import.meta.url),'utf8'))
+const inputs=JSON.parse(await readFile(evidence('results','windows-samples.json'),'utf8'))
 const test=new URL('../../src-tauri/tests/index_volume.rs',import.meta.url)
 async function sha(file) {
   const hash=createHash('sha256')

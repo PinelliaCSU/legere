@@ -3,11 +3,12 @@
 import assert from 'node:assert/strict'
 import { closeSync, fstatSync, openSync, readFileSync, readSync } from 'node:fs'
 import { basename } from 'node:path'
+import { evidence } from './v13-archive.mjs'
 
 const args = process.argv.slice(2)
 const pdf = args.find(a => /\.pdf$/i.test(a)) ?? '.tmp/rebuild/volume-v/extra/plates-1200.pdf'
 const reports = args.filter(a => a !== pdf && a !== '--json')
-if (!reports.length) reports.push('docs/rebuild/results/windows-plate-profile.json')
+if (!reports.length) reports.push(evidence('results','windows-plate-profile.json'))
 const fd = openSync(pdf, 'r')
 const size = fstatSync(fd).size
 assert.equal(size,551608801,'Use the 1,200-page test book from make-fixtures.py --volume')

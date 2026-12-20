@@ -9,6 +9,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs, promisify } from 'node:util'
 import { browserDigest, browserInputs } from '../browser-inputs.mjs'
+import { evidence } from '../v13-archive.mjs'
 
 const { values } = parseArgs({ options: {
   step: { type: 'string' }, run: { type: 'string' }, browser: { type: 'string' },
@@ -20,7 +21,7 @@ assert.ok(['checks', 'abba', 'summary'].includes(values.step), 'Choose --step ch
 assert.match(values.run ?? '', /^[a-zA-Z0-9_-]+$/, 'Choose a fresh --run name')
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '../../..')
-const published = join(root, 'docs/rebuild/results')
+const published = evidence('results')
 const version = values.revision
 assert(['18','20','21','22','23','24','25'].includes(version))
 const folder = join(root, '.tmp/rebuild/browser-' + version + '-' + values.run)

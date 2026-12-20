@@ -8,6 +8,7 @@ import { dirname,join,resolve } from 'node:path'
 import { fileURLToPath,pathToFileURL } from 'node:url'
 import { promisify } from 'node:util'
 import { reportPage } from './report.mjs'
+import { evidence } from './v13-archive.mjs'
 
 const chrome = [process.env.CHROME_BIN,'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -19,7 +20,7 @@ const base = join(root,'.tmp','rebuild')
 await mkdir(base,{recursive:true})
 assert.equal(await realpath(base),resolve(base))
 const folder = await mkdtemp(join(base,'report-'))
-const page = join(root,'docs','rebuild','performance.html')
+const page = evidence('performance.html')
 const body = await readFile(page,'utf8')
 assert.equal(body,await reportPage(),'Report is stale')
 const path = join(folder,'test.html')

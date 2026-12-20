@@ -2,6 +2,7 @@
 // No thresholding on host load, frame duration, timeouts or pass/fail.
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { evidence } from './v13-archive.mjs'
 
 const inputs = ['windows-final','windows-volume','windows-turns','windows-volume-index','windows-trace']
 const labels = {
@@ -112,7 +113,7 @@ export function windowsTables(...reports) {
 
 if (import.meta.main) {
   const files = process.argv.slice(2)
-  const paths = files.length?files:inputs.map(name=>new URL('../../docs/rebuild/results/'+name+'.json',import.meta.url))
+  const paths = files.length?files:inputs.map(name=>evidence('results',name+'.json'))
   assert.equal(paths.length,inputs.length,'Supply the opening, volume, turns, concurrent volume and scroll trace reports')
   const reports = await Promise.all(paths.map(async path=>JSON.parse(await readFile(path,'utf8'))))
   process.stdout.write(windowsTables(...reports))

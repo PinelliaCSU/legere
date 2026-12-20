@@ -7,6 +7,7 @@ import { mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs, promisify } from 'node:util'
+import { evidence } from './v13-archive.mjs'
 
 const { values } = parseArgs({ options:{
   package:{type:'string',default:'artifacts/Legere-v1.3.0-windows-x64'},
@@ -40,7 +41,7 @@ for (const name of names) {
   assert(manifest.includes(files[name].sha256+'  '+name))
 }
 for (const file of ['index-rollback.md','WINDOWS.txt']) {
-  assert.deepEqual(files[file],await digest(join('docs/rebuild',file)))
+  assert.deepEqual(files[file],await digest(evidence(file)))
 }
 // Recheck every archived byte, extract the installers from this exact release,
 // and compare their executables with --payloads before launching any program.
