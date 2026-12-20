@@ -10,7 +10,7 @@ const y = i => 140 + Math.floor(i / columns) * 13
 const layer = () => slot(1)?.querySelector('.lg-highlight-layer')
 const active = () => all('[data-active-hit]', layer())
 const nodes = () => all('*', layer())
-const meter = () => $('.lg-docsearch .lg-muted:last-of-type')?.textContent.trim()
+const meter = () => $('.lg-find-meter')?.textContent.trim()
 
 // Courier advances 600 units per character. All stream and xref offsets
 // are ASCII byte offsets. The browser loads this blob with real PDF.js.

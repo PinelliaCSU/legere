@@ -354,6 +354,17 @@ export async function appCases(test) {
     await until('Directory', () => $('[data-folder-row]'))
     const docs = () => all('.lg-doc-list button')
     await until('First 100', () => docs().length === 100)
+    expect($('.lg-doc-title').textContent === 'book-0001', 'Metadata replaced the filename')
+    const list = $('.lg-doc-list')
+    const fixed = ['.lg-library-toolbar', '.lg-filter', '.lg-roots', '.lg-library-list-head', '.lg-tree-head']
+    const positions = () => fixed.map(selector => $(selector).getBoundingClientRect().top)
+    const beforeScroll = positions()
+    list.scrollTop = list.scrollHeight
+    await frame()
+    expect(list.scrollTop > 0 && !$('.lg-library').scrollTop && !document.scrollingElement.scrollTop,
+      'Library window scrolled instead of the book list')
+    expect(positions().every((top, i) => top === beforeScroll[i] && top >= 0),
+      'Library controls moved while scrolling books')
     // IDs 1 and 2002 share the same relative path in different roots.
     const origins = await until('Library root labels', () => {
       const titles = [1, 2002].map(id => docs().find(el => Number(el.dataset.documentId) === id)?.title)
@@ -365,8 +376,9 @@ export async function appCases(test) {
         'Library cannot distinguish duplicate book names across roots')
     })
     click('nav[aria-label="文献分页"] [aria-label="末页"]')
-    const last = await until('Document 2001', () => docs().find(el => el.textContent.includes('Volume 2001')))
+    const last = await until('Document 2001', () => docs().find(el => el.textContent.includes('book-2001')))
     expect(docs().length === 4, 'Missing final partial page')
+    expect(!$('.lg-doc-list').scrollTop, 'New catalog page did not start at the top')
     click(last)
     await toPage(1)
     click('button[aria-label="下一页"]')
@@ -381,12 +393,19 @@ export async function appCases(test) {
       return result?.querySelector('strong')?.title === title && result.querySelector('button')?.title === title
     }
     await until('Search shows first root', () => originVisible(1, origins[0]))
+    const results = $('.lg-search-results')
+    expect(results.querySelector('mark')?.textContent === 'COMMONMARK', 'Missing library result highlight')
+    const queryTop = globals().getBoundingClientRect().top
+    results.scrollTop = results.scrollHeight
+    await frame()
+    expect(results.scrollTop > 0 && globals().getBoundingClientRect().top === queryTop,
+      'Scrolling search results moved the search bar')
     click(await until('Search pagination', () => $(pages + ' [aria-label="末页"]')))
-    await until('Search final page', () => $('.lg-search-results')?.textContent.includes('Volume 2004'))
+    await until('Search final page', () => $('.lg-search-results')?.textContent.includes('book-0003'))
     await until('Search shows second root', () => originVisible(2002, origins[1]))
     db.state.snapshot = 'snapshot-2'
     click(pages + ' [aria-label="上一页"]')
-    await until('Restart changed snapshot', () => $('.lg-search-results strong')?.textContent === 'Volume 1')
+    await until('Restart changed snapshot', () => $('.lg-search-results strong')?.textContent === 'book-0001')
     expect($('.lg-query-status').textContent.includes('已更新'), 'Missing snapshot change notice')
     return { lastSavedPage: db.saved.get(2001).pageNo, distinctOrigins: new Set(origins).size }
   })
@@ -519,7 +538,7 @@ export async function appCases(test) {
     click(await until('Last shelf', () => folder('shelf-106')))
     await until('Scope by root and shelf', () => docs().length === 6 && docs()[0].dataset.documentId === '1996')
     const filter = $('.lg-filter')
-    enter(filter, 'Volume 2001')
+    enter(filter, 'book-2001')
     await until('Narrow shelf results', () => docs().length === 1 && docs()[0].dataset.documentId === '2001')
     key('Escape', {}, filter)
     await until('Clear shelf filter', () => docs().length === 6)

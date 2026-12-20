@@ -23,7 +23,8 @@ import { BookmarkDrawer } from "./BookmarkDrawer";
 import { OutlineDrawer } from "./OutlineDrawer";
 import { ReadingHistory } from "./ReadingHistory";
 import { createIndexYield } from "./index-yield";
-import { createSearchTextCache, scanFromOrigin, snippetPreview, stepOccurrence, type SearchCursor } from "./search/doc-search";
+import { createSearchTextCache, scanFromOrigin, stepOccurrence, type SearchCursor } from "./search/doc-search";
+import { SearchPanel } from "./search/SearchPanel";
 import { packHit, type PackedHit } from "./search/packed-hits";
 import {
   clampScale,
@@ -58,12 +59,9 @@ interface ReaderViewProps {
 /// 一次双指捏合/滚轮手势结束后，缩放提示气泡保留多久（毫秒）。
 const ZOOM_HINT_MS = 900;
 let sessionId = 0;
-/// 命中页列表一次最多渲染多少条：1200 页的文档可能有上千个命中页，
-/// 全量塞进 DOM 只会让搜索条变成一条几万像素的长条（命中总数仍然如实显示）。
-const MAX_HITS_SHOWN = 60;
 
 function visibleSearchTop(reader: HTMLElement): number {
-  const bar = reader.querySelector(".lg-docsearch");
+  const bar = reader.querySelector(".lg-docsearch.is-compact");
   return Math.max(reader.getBoundingClientRect().top, bar?.getBoundingClientRect().bottom ?? 0);
 }
 
@@ -147,6 +145,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
   }, []);
   const [loading, setLoading] = useState(true);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [compact, setCompact] = useState(false);
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<PackedHit[]>([]);
   const [activeHit, setActiveHit] = useState<SearchCursor | null>(null);
@@ -307,7 +306,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
   }, [book, onInvalidated]);
 
   useLayoutEffect(() => viewport.current?.changeMode(mode), [mode]);
-  useLayoutEffect(() => viewport.current?.schedule(), [searchOpen, hits.length > 0]);
+  useLayoutEffect(() => viewport.current?.schedule(), [searchOpen, compact]);
   const goToPage = useCallback((pageNo: number) => {
     if (pageNo < 1 || !Number.isFinite(pageNo)) return;
     // Button, outline and bookmark jumps use programmatic scrolling, which
@@ -479,9 +478,8 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     let selected = false;
     let lastUpdate = performance.now();
     try {
-      // The list uses only the first excerpts. Keep every page, count and
-      // occurrence navigable without reloading cached text for hidden rows.
-      const scan = scanFromOrigin(doc.pageCount, origin, query, requestText, cancelled, searchTextCache, MAX_HITS_SHOWN);
+      // The result list requests excerpts lazily as pages enter its viewport.
+      const scan = scanFromOrigin(doc.pageCount, origin, query, requestText, cancelled, searchTextCache, 0);
       for await (const { page, firstAhead } of scan) {
         if (cancelled()) return;
         found.push(packHit(page));
@@ -496,8 +494,8 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
         }
       }
       if (cancelled()) return;
-      setHits(found);
       if (!selected && found[0]) showFirst({ pageNo: found[0].pageNo, rangeIndex: 0 });
+      setHits(found.sort((a, b) => a.pageNo - b.pageNo));
     } catch {
       if (!cancelled()) {
         setHits(found);
@@ -511,6 +509,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
   const closeSearch = useCallback(() => {
     resetSearch();
     setSearchOpen(false);
+    setCompact(false);
     scrollRef.current?.focus({ preventScroll: true });
   }, [resetSearch]);
 
@@ -557,6 +556,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
         if (e.key.toLowerCase() === "f") {
           e.preventDefault();
           setSearchOpen(true);
+          scrollRef.current?.querySelector<HTMLInputElement>(".lg-docsearch input")?.select();
           return;
         }
         if (typing) return;
@@ -574,7 +574,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
         else onExit();
         return;
       }
-      if (typing) return;
+      if (typing || target?.closest?.(".lg-docsearch")) return;
       if (["ArrowRight", "ArrowLeft", "PageDown", "PageUp"].includes(e.key)) e.preventDefault();
       if (e.key === "ArrowRight" || e.key === "PageDown") goToPage((viewport.current?.page ?? currentPage) + 1);
       if (e.key === "ArrowLeft" || e.key === "PageUp") goToPage((viewport.current?.page ?? currentPage) - 1);
@@ -613,7 +613,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     if (host === null) return;
     const onContextMenu = (event: MouseEvent): void => {
       const target = event.target;
-      if (target instanceof Element && target.closest("input, textarea, select") !== null) return;
+      if (target instanceof Element && target.closest("input, textarea, select, .lg-docsearch") !== null) return;
       event.preventDefault();
       setMenuPos({ x: event.clientX, y: event.clientY });
       setMenuOpen(true);
@@ -635,6 +635,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
       indexYield.current?.notifyInteraction();
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
+      if (event.target instanceof Element && event.target.closest(".lg-docsearch")) return;
       const r = host.getBoundingClientRect();
       applyScale(scaleFromWheel(scaleRef.current, event.deltaY, event.deltaMode),
         { x: event.clientX - r.left, y: event.clientY - r.top });
@@ -654,7 +655,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
       if (event.button === 1) event.preventDefault();
     };
     const onDown = (event: PointerEvent): void => {
-      if (event.button !== 1) return;
+      if (event.button !== 1 || (event.target instanceof Element && event.target.closest(".lg-docsearch"))) return;
       event.preventDefault();
       pan = { x: event.clientX, y: event.clientY, id: event.pointerId };
       host.classList.add("is-panning");
@@ -733,6 +734,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     <div
       className={
         "lg-reader" +
+        (searchOpen && !compact ? " has-find-panel" : "") +
         // 深色主题下的页面色调（不处理 / 调暗 / 反色）：只改 canvas 的呈现，不动像素数据。
         (readerToneClass(theme, pageTone) === "" ? "" : " " + readerToneClass(theme, pageTone))
       }
@@ -760,52 +762,15 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
         </div>
       ) : null}
 
-      {searchOpen ? (
-        <div className="lg-docsearch">
-          <input
-            autoFocus
-            placeholder="在本文中搜索，回车执行"
-            value={query}
-            onChange={(e) => {
-              resetSearch();
-              setQuery(e.target.value);
-            }}
-            onKeyDown={(e) => {
-              if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
-              e.preventDefault();
-              if (!submitted || searchFailed) void runSearch();
-              else stepHit(e.shiftKey ? -1 : 1);
-            }}
-          />
-          <span className="lg-muted">
-            {searchFailed ? "搜索中断，回车重试" : searching ? "搜索中…" : submitted && !hitCount ? "未找到「" + submitted + "」" : ""}
-          </span>
-          {activeHit ? (
-            <>
-              <button type="button" className="lg-btn" title="上一个命中（Shift+Enter）" onClick={() => stepHit(-1)}>上一处</button>
-              <button type="button" className="lg-btn" title="下一个命中（Enter）" onClick={() => stepHit(1)}>下一处</button>
-              <span className="lg-muted">{ordinal}/{hitCount} 处</span>
-            </>
-          ) : null}
-          <button type="button" className="lg-btn" onClick={closeSearch}>关闭</button>
-          {hits.length > 0 ? (
-            <ul className="lg-docsearch-list">
-              {hits.slice(0, MAX_HITS_SHOWN).map((hit) => (
-                <li key={hit.pageNo}>
-                  <button
-                    type="button"
-                    className={hit.pageNo === activeHit?.pageNo ? "is-active" : ""}
-                    onClick={() => selectHit({ pageNo: hit.pageNo, rangeIndex: 0 })}
-                  >
-                    p{hit.pageNo} · {hit.ranges.length} 处 · {snippetPreview(hit.snippet)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      ) : null}
-
+      {searchOpen && (
+        <SearchPanel
+          query={query} compact={compact} submitted={submitted} searching={searching} failed={searchFailed}
+          hits={hits} active={activeHit} count={hitCount} ordinal={ordinal} scheduler={scheduler}
+          onQuery={value => { resetSearch(); setQuery(value); }}
+          onSubmit={() => void runSearch()} onStep={stepHit} onSelect={selectHit}
+          onToggle={() => setCompact(value => !value)} onClose={closeSearch}
+        />
+      )}
       <div className="lg-pages" ref={pagesRef}>
         {layout.slots.map(slot => (
           <PageSlot key={slot.pageNo} layout={slot} scheduler={scheduler} trace={trace}
@@ -925,6 +890,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
             title="在本文中搜索（Ctrl+F）"
             onClick={() => {
               setSearchOpen(true);
+              scrollRef.current?.querySelector<HTMLInputElement>(".lg-docsearch input")?.select();
               setMenuOpen(false);
             }}
           >

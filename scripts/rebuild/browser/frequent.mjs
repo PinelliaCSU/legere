@@ -11,7 +11,7 @@ const scenario = '?case=frequent'
 const transport = async () => (await fetch('/transport/stats' + scenario)).json()
 const heap = () => performance.memory.usedJSHeapSize
 const meter = () => {
-  const match = $('.lg-docsearch .lg-muted:last-of-type')?.textContent.match(/(\d+)\/(\d+)\s*处/)
+  const match = $('.lg-find-meter')?.textContent.match(/(\d+)\/(\d+)\s*处/)
   return match ? { ordinal: Number(match[1]), count: Number(match[2]) } : null
 }
 const active = page => visible(slot(page)?.querySelector('[data-active-hit]'))
@@ -53,7 +53,7 @@ async function scan(d, sample) {
     await search('e')
     await until('First visible search result', () => meter() && active(1), undefined, 30_000)
     sample.firstMs = elapsed(started)
-    await until('All pages searched', () => !$('.lg-docsearch .lg-muted')?.textContent.includes('搜索中'), undefined, 230_000)
+    await until('All pages searched', () => !$('.lg-find-status')?.textContent.includes('搜索中'), undefined, 230_000)
     sample.completeMs = elapsed(started)
     sample.final = meter()
     sample.bytes.completed = heap()
@@ -87,8 +87,12 @@ async function navigate(d, steps) {
   await visit('previous', pages, expected, () => key('Enter', { shiftKey: true }, input))
   await visit('next', 1, 1, () => key('Enter', {}, input))
   await visit('next', 1, 2, () => key('Enter', {}, input))
-  const list = all('.lg-docsearch-list button')
-  await visit('list', 60, 59 * perPage + 1, () => click(list[59]))
+  const list = $('.lg-docsearch-list')
+  list.scrollTop = list.scrollHeight
+  await until('Last page excerpt', () => list.querySelector('[data-page-no="12000"] mark'))
+  list.scrollTop = 59 * list.scrollHeight / pages
+  const row = await until('Page 60 in scrolled results', () => list.querySelector('[data-page-no="60"]'))
+  await visit('list', 60, 59 * perPage + 1, () => click(row))
   await visit('previous', 59, 59 * perPage, () => key('Enter', { shiftKey: true }, input))
   key('Escape', {}, input)
   await until('Search dismissed', () => !$('.lg-docsearch') && !$('.lg-highlight-layer'))

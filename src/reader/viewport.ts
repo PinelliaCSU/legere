@@ -237,7 +237,7 @@ export class ReaderViewport {
     return this.mode === "single" ? this.current : this.book.index.pageAt(y, this.scale);
   }
   private occlusion() {
-    const bar = this.host.querySelector(".lg-docsearch");
+    const bar = this.host.querySelector(".lg-docsearch.is-compact");
     return bar ? Math.max(0, bar.getBoundingClientRect().bottom - this.host.getBoundingClientRect().top) : 0;
   }
   searchOrigin() {

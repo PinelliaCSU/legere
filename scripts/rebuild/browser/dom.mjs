@@ -60,7 +60,7 @@ function innerRect(el) {
 }
 function viewport() {
   return intersection(innerRect(reader()), {
-    left: 0, right: innerWidth, top: $('.lg-docsearch')?.getBoundingClientRect().bottom ?? 0, bottom: innerHeight,
+    left: 0, right: innerWidth, top: $('.lg-docsearch.is-compact')?.getBoundingClientRect().bottom ?? 0, bottom: innerHeight,
   })
 }
 export function visible(el) {

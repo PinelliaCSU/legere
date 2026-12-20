@@ -1,5 +1,6 @@
 // Keep only aggregate results from the two explicitly isolated Rust runs.
 // Do not publish compiler output, test database paths or machine usernames.
+import manifest from '../../package.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
@@ -33,7 +34,7 @@ assert.equal(catalog.length,1)
 assert.equal(catalog[0].books,100000)
 const [,pages,withText,chars] = raw.match(/real pdf: pages=(\d+) with_text=(\d+) total_chars=(\d+)/)
 assert(+pages===1200 && pages===withText && +chars>0)
-const result = { version:'1.3.0', platform:process.platform, arch:process.arch,
+const result = { version:manifest.version, platform:process.platform, arch:process.arch,
   build:'release --locked'+(offline?' --offline':'')+' --features custom-protocol',
   programSha256:await digest(program),restoreSha256:await digest(recovery),
   main,ignored,realPdf:{pages:+pages,withText:+withText,chars:+chars},index,imports,catalog:catalog[0] }

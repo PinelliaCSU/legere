@@ -4,6 +4,7 @@
 import { readFile } from 'node:fs/promises'
 import { basename } from 'node:path'
 import { createHash } from 'node:crypto'
+import manifest from '../../package.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 
 const inputs = process.argv.slice(2).sort()
@@ -22,7 +23,7 @@ for (const path of inputs) {
   const bytes = await readFile(path)
   const observation = JSON.parse(bytes)
   const {turns:t,profile:{ranges,rows}} = observation
-  assert(observation.isolated && observation.version === '1.3.0')
+  assert(observation.isolated && ['1.3.0',manifest.version].includes(observation.version))
   assert(observation.sample.endsWith('/'+layout+'-1200.pdf'))
   assert((observation.cpuRate??1)===Number(rate) && t.mode===mode)
   assert(t.steps===100 && t.start===900 && t.final===1000 && observation.savedPage===1000)

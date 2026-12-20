@@ -1,0 +1,90 @@
+.lg-reader.has-find-panel {
+  --find-width: min(46vw, clamp(310px, 28vw, 400px));
+  right: var(--find-width);
+}
+.lg-reader.has-find-panel .lg-reader-progress { right: var(--find-width); }
+.lg-reader.has-find-panel .lg-reading-history { right: calc(var(--find-width) + 16px); }
+.lg-reader.has-find-panel .lg-reader-dock,
+.lg-reader.has-find-panel .lg-reader-notice { left: calc((100% - var(--find-width)) / 2); }
+.lg-reader.has-find-panel .lg-reader-menu:not(.at-pointer) {
+  left: clamp(8px, calc((100% - var(--find-width)) / 2 + 38px), calc(100vw - var(--find-width) - 292px));
+}
+
+.lg-docsearch {
+  position: fixed; inset: 0 0 0 auto; z-index: 42; width: var(--find-width);
+  display: flex; flex-direction: column; overflow: hidden; color: var(--lg-fg-primary);
+  border-left: 1px solid var(--lg-border-strong); background: var(--lg-bg-surface);
+}
+.lg-docsearch button {
+  display: inline-flex; flex: none; align-items: center; justify-content: center;
+  width: 32px; height: 32px; border: 0; border-radius: 7px; background: transparent;
+  color: var(--lg-fg-secondary); padding: 0; font-family: inherit; cursor: pointer;
+}
+.lg-docsearch button:hover:enabled { color: var(--lg-accent); background: var(--lg-bg-app); }
+.lg-docsearch button:disabled { opacity: .45; cursor: default; }
+.lg-docsearch svg { width: 18px; height: 18px; }
+.lg-find-header, .lg-find-field, .lg-find-nav, .lg-find-status { display: flex; align-items: center; }
+.lg-find-header { margin: 14px 12px 12px 20px; gap: 2px; }
+.lg-find-header strong { margin-right: auto; font-size: .9375rem; font-weight: 600; }
+.lg-find-field {
+  margin: 0 16px; min-width: 0; gap: 3px; padding: 3px 5px;
+  background: var(--lg-bg-elevated); border: 1px solid var(--lg-border-strong); border-radius: 9px;
+}
+.lg-find-field:focus-within {
+  border-color: var(--lg-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--lg-accent) 14%, transparent);
+}
+.lg-find-field input {
+  flex: 1; min-width: 0; padding: 0; font: inherit; font-size: .9375rem; line-height: 1.4;
+  background: transparent; border: 0; color: inherit;
+}
+.lg-find-field input:focus-visible { outline: none; }
+.lg-find-nav { padding: 9px 12px 9px 20px; gap: 2px; border-bottom: 1px solid var(--lg-border-subtle); }
+.lg-find-status {
+  margin-right: auto; gap: 10px; flex-wrap: wrap; font-size: .8125rem;
+  font-variant-numeric: tabular-nums; line-height: 1.5; white-space: nowrap;
+}
+.lg-find-meter { color: var(--lg-fg-primary); font-weight: 500; }
+.lg-docsearch-list {
+  position: relative; flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; overflow-anchor: none;
+  padding-inline: 10px; scrollbar-width: thin;
+}
+.lg-docsearch-list:focus-visible { outline-offset: -2px; }
+.lg-docsearch-list ul { list-style: none; padding: 0; margin: 6px 0; position: relative; }
+.lg-docsearch-list li { position: absolute; inset-inline: 0; padding-block: 2px; }
+.lg-docsearch-list button {
+  display: flex; flex-direction: column; align-items: stretch; gap: .375rem;
+  text-align: left; height: 100%; width: 100%; padding: 0 12px; border-radius: 8px;
+}
+.lg-docsearch-list button.is-active, .lg-docsearch-list button.is-active:hover {
+  box-shadow: inset 3px 0 var(--lg-accent);
+  background: color-mix(in srgb, var(--lg-accent) 10%, var(--lg-bg-surface));
+}
+.lg-find-page {
+  display: flex; justify-content: space-between; align-items: baseline; line-height: 1.4;
+  color: var(--lg-fg-primary); font-size: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.is-active .lg-find-page { color: var(--lg-accent); }
+.lg-find-page span { font-size: .75rem; color: var(--lg-fg-muted); font-weight: 400; }
+.lg-find-excerpt {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  font-size: .84375rem; line-height: 1.55; height: 3.1em; overflow-wrap: anywhere; color: var(--lg-fg-secondary);
+}
+.lg-find-excerpt mark {
+  background: color-mix(in srgb, var(--lg-hit-bg) 55%, transparent);
+  color: var(--lg-fg-primary); border-radius: 3px; font-weight: 600;
+}
+
+.lg-docsearch.is-compact {
+  inset: 12px auto auto 50%; transform: translateX(-50%); width: min(540px, calc(100vw - 248px));
+  flex-direction: row; align-items: center; padding: 6px; gap: 8px; overflow: visible;
+  border-radius: 13px; border: 1px solid var(--lg-panel-edge);
+  background: var(--lg-panel-fill); box-shadow: var(--lg-panel-shadow);
+}
+.is-compact .lg-find-header { order: 1; margin: 0; padding-left: 6px; border-left: 1px solid var(--lg-border-subtle); }
+.is-compact .lg-find-header strong { display: none; }
+.is-compact .lg-find-field { flex: 1; margin: 0; padding: 1px; }
+.is-compact .lg-find-nav { padding: 0; border: 0; }
+.is-compact .lg-find-status { margin-inline: 4px; }
+@media (max-width: 740px) {
+  .lg-docsearch.is-compact { width: calc(100vw - 18px); top: 6px; }
+}

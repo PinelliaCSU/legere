@@ -84,7 +84,7 @@
   await show(1199)
   await until('visible highlighter',() => {
     const b = $('[data-page="1199"] [data-active-hit]')?.getBoundingClientRect()
-    const top = $('.lg-docsearch')?.getBoundingClientRect().bottom
+    const top = $('.lg-docsearch.is-compact')?.getBoundingClientRect().bottom ?? 0
     return b && b.bottom > top && b.top < innerHeight && b.left < innerWidth && b.right > 0
   })
   key('Escape',false,field)

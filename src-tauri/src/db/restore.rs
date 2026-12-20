@@ -213,7 +213,7 @@ fn verify(c: &Connection) -> Result<(), ApiError> {
     Ok(())
 }
 
-/// Make a new v1 library and an independent v1.3 reading-data export. Failures
+/// Make a new v1 library and an independent reading-data export. Failures
 /// before validation never create a usable legere.db in the new directory.
 pub fn prepare_v12(backup: &Path, current: &Path, out: &Path) -> Result<RestoreReport, ApiError> {
     if out
@@ -248,7 +248,7 @@ pub fn prepare_v12(backup: &Path, current: &Path, out: &Path) -> Result<RestoreR
     std::fs::create_dir(out).map_err(|e| io_err("新建输出目录失败", e))?;
     let archive = out.join("reading-v13.sqlite");
     create(&archive)?;
-    export(&live, &archive).map_err(|e| db_err("导出 v1.3 阅读记录失败", e))?;
+    export(&live, &archive).map_err(|e| db_err("导出新版阅读记录失败", e))?;
     drop(live);
     let pending = out.join("legere-v12.pending");
     create(&pending)?;

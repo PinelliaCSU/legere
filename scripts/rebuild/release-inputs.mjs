@@ -30,7 +30,10 @@ const sha = data => createHash('sha256').update(data).digest('hex')
 
 export async function releaseInputs(root, archive = v13Root()) {
   const names = [...files]
-  if (resolve(root) !== resolve(archive)) names.push('scripts/rebuild/v13-archive.mjs')
+  if (resolve(root) !== resolve(archive)) {
+    names.push('scripts/rebuild/v13-archive.mjs')
+    names[names.indexOf('docs/rebuild/WINDOWS.txt')] = 'scripts/rebuild/WINDOWS.txt'
+  }
   const source = name => name.startsWith('docs/rebuild/') ? archive : root
   const checked = new Set()
   // Check each component before opening a child. Do not follow source links
@@ -70,8 +73,8 @@ export async function releaseInputs(root, archive = v13Root()) {
     const data = binary.test(name) ? raw : Buffer.from(raw.toString('latin1').replaceAll('\r\n','\n'),'latin1')
     const digest = sha(data)
     hash.update(JSON.stringify([name,data.length,digest])+'\n')
-    if (name.startsWith('docs/rebuild/')) {
-      docs[name.slice('docs/rebuild/'.length)] = {bytes:data.length,sha256:digest}
+    if (name.startsWith('docs/rebuild/') || name === 'scripts/rebuild/WINDOWS.txt') {
+      docs[name.split('/').at(-1)] = {bytes:data.length,sha256:digest}
     }
   }
   return {sha256:hash.digest('hex'),count:names.length,documents:docs}

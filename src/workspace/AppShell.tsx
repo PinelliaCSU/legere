@@ -44,8 +44,7 @@ function toHomeBook(doc: DocumentDto): HomeBook {
   return {
     documentId: doc.id,
     fileName: doc.fileName,
-    // 需求 3：文件名只做显示层清洗，pdf 元数据标题是有意义信息，不清洗。
-    title: displayTitle(doc.pdfTitle, doc.fileName),
+    title: displayTitle(doc.fileName),
     author: doc.pdfAuthor,
     spineColor: spineColorFor(doc.id),
     pageCount: doc.pageCount,

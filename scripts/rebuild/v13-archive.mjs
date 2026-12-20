@@ -33,16 +33,16 @@ export function evidence(...parts) {
   return join(v13Root(), 'docs', 'rebuild', ...parts)
 }
 
-// Only copy the two original, checksum-verified inserts into package staging.
+// The v1.2 rollback procedure still applies to the unchanged v1.3 database format.
 if (import.meta.main) {
   const directory = process.argv[2]
   if (!directory) throw new Error('Supply the package staging directory')
-  for (const [name, expected] of [
-    ['WINDOWS.txt', 'f0f7c05276d9e304e0a1f4934b9f11f3f065fd9dbe597fd40234901f1c8619cc'],
-    ['index-rollback.md', '61ee02a3e43e297f1e2ee569569d0514751725bfa1f5d9f040af2984afeb549a'],
-  ]) {
-    const bytes = readFileSync(evidence(name))
-    if (createHash('sha256').update(bytes).digest('hex') !== expected) throw new Error('Unexpected v1.3 file: ' + name)
-    writeFileSync(join(directory, name), bytes, { flag: 'wx' })
-  }
+  const rollback = readFileSync(evidence('index-rollback.md'))
+  const expected = '61ee02a3e43e297f1e2ee569569d0514751725bfa1f5d9f040af2984afeb549a'
+  if (createHash('sha256').update(rollback).digest('hex') !== expected) throw new Error('Unexpected rollback instructions')
+  const guide = readFileSync(new URL('./WINDOWS.txt', import.meta.url), 'utf8').replaceAll('\r\n','\n')
+  const {version} = JSON.parse(readFileSync(join(project, 'package.json'), 'utf8'))
+  if (!guide.startsWith('Legere v' + version + ' · Windows x64')) throw new Error('Stale Windows guide')
+  writeFileSync(join(directory, 'WINDOWS.txt'), guide, { flag: 'wx' })
+  writeFileSync(join(directory, 'index-rollback.md'), rollback, { flag: 'wx' })
 }

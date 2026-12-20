@@ -1,4 +1,4 @@
-# Legere v1.3
+# Legere v1.4
 
 Legere 是一款 Windows 本地 PDF 阅读器。把存放 PDF 的文件夹添加为文献库，就能在弧形书架上翻书，也能凭记得的一句话找回原文所在的那一页。PDF 留在原目录，搜索索引、书签和阅读进度都保存在本机。
 
@@ -13,6 +13,12 @@ Legere 是一款 Windows 本地 PDF 阅读器。把存放 PDF 的文件夹添加
 - **放大看图表和扫描件。** 阅读大幅地图、宽表或高清扫描页时，Legere 会优先绘制视口内的图块。缩放过程中会暂时保留原有画面，再逐块补清细节。
 - **按自己的习惯阅读。** 支持连续阅读和单页阅读，可选浅色、深色或纸感主题。界面字号与 PDF 缩放可分别调整。下次打开时，从主页底部的「上次阅读」就能接着读。
 
+## v1.4 更新
+
+- **文内搜索**　按 `Ctrl+F` 打开右侧结果栏。输入关键词后按回车，点击带高亮的摘要就能跳到原文。按回车查看下一处，按 `Shift+Enter` 返回上一处。右上角可收起结果栏，为正文留出更多空间。
+- **书名显示**　书架、上次阅读、历史、文献库和全库检索都使用原文件名，仅隐藏末尾的 `.pdf`。卷号、序号、下划线和括号都会保留。无需重建索引。
+- **文献库**　滚动书目时，库信息、筛选框和分页控件保持在原位。文件夹与书目可分别滚动。按 `Ctrl+K` 检索全库时，搜索框也会留在顶部。
+
 ## v1.3 更新
 
 - 从深页继续阅读时优先解析目标页。连续模式只挂载附近页面，超长文档也可直接定位到末尾。
@@ -21,7 +27,9 @@ Legere 是一款 Windows 本地 PDF 阅读器。把存放 PDF 的文件夹添加
 
 ## 安装与使用
 
-[GitHub Releases](https://github.com/PinelliaCSU/legere/releases) 提供已发布的 Windows x64 安装包。下载前核对版本，EXE 与 MSI 任选一种即可。运行需要 Microsoft Edge WebView2 Runtime。当前源码版本为 1.3.0。
+[GitHub Releases](https://github.com/PinelliaCSU/legere/releases) 提供已发布的 Windows x64 安装包。下载前核对版本，EXE 与 MSI 任选一种即可。运行需要 Microsoft Edge WebView2 Runtime。当前源码版本为 1.4.0。
+
+从 v1.3 升级时，请先退出已打开的 Legere 窗口，再安装 [v1.4](https://github.com/PinelliaCSU/legere/releases/tag/v1.4)。此版本沿用原来的书库、阅读进度和书签。
 
 **从 v1.2 升级前请退出全部旧实例，留足备份和迁移空间。** 首次升级会在数据库旁保存经校验的 `.v1.bak`。请保管好备份。若需回退，先按[书库升级与回退](https://github.com/PinelliaCSU/legere/blob/v1.3/docs/rebuild/index-rollback.md)导出独立副本，避免旧程序直接打开新版数据库。
 
@@ -44,7 +52,7 @@ pnpm exec tauri bundle --bundles msi nsis --ci
 
 如需同时生成带回退工具、操作说明与 SHA-256 清单的交付包，在 PowerShell 7.2 以上且已配置 Python 3 的环境中，将最后一行换成 `./scripts/rebuild/package.ps1`。脚本会解包核对 MSI 与 NSIS 内的程序，再将 ZIP 和校验文件写入 `artifacts/`。若同名交付包已存在，可以追加 `-Suffix rc2` 保留两次输出。
 
-交付包中的两份操作说明取自 [v1.3 存档](#复核-v13)。普通源码构建和生成 MSI、EXE 安装包无需存档。
+交付包包含 [Windows 使用说明](scripts/rebuild/WINDOWS.txt) 和 [v1.3 存档](#复核-v13) 中的回退说明。普通源码构建和生成 MSI、EXE 安装包无需存档。
 
 ## 历史版本
 

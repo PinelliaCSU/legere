@@ -61,7 +61,7 @@ export function ReadingHistory({ currentId, onOpen }: { currentId: number; onOpe
           {status ? <p role="status">{status}</p> : (
             <ul aria-label="最近阅读的书籍">
               {books.map(book => {
-                const title = displayTitle(book.pdfTitle, book.fileName);
+                const title = displayTitle(book.fileName);
                 return (
                   <li key={book.id}>
                     <button type="button" title={title} onClick={() => onOpen(book.id)}>{title}</button>

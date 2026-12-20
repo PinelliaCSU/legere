@@ -1,5 +1,6 @@
 // Run the exact same release journey for each letter. Do not discard old
 // failures or turn a coarse/partially covered frame into a successful one.
+import manifest from '../../package.json' with { type: 'json' }
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { cpus } from 'node:os'
@@ -118,7 +119,7 @@ for (const scenario of values.scenario.split(',')) {
     const end = hostSample()
     const host = { startUtc:start.utc, endUtc:end.utc,
       busyPercent:Math.round((1-(end.idle-start.idle)/(end.total-start.total))*1000)/10 }
-    assert.equal(result.version,variant === 'A' ? referenceVersion : '1.3.0')
+    assert.equal(result.version,variant === 'A' ? referenceVersion : manifest.version)
     assert(result.isolated)
     if (result.viewportAfter) {
       const { width,height,dpr } = result.environment
@@ -128,7 +129,7 @@ for (const scenario of values.scenario.split(',')) {
     else out.environment = result.environment
     const { protocol, rectangles, layoutMs, memory, environment, ...record } = result
     record.protocolCount = protocol.length
-    if (result.version === '1.3.0') {
+    if (result.version === '1.3.0' || result.version === manifest.version) {
       record.rustUs = stats(protocol.map(p=>p.rustUs))
       const byId = new Map(protocol.map(p => [p.id,p]))
       for (const r of record.transport) {

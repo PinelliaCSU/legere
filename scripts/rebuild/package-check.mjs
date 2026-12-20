@@ -9,14 +9,14 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs, promisify } from 'node:util'
 import { evidence } from './v13-archive.mjs'
 
+const {version} = JSON.parse(await readFile('package.json','utf8'))
 const { values } = parseArgs({ options:{
-  package:{type:'string',default:'artifacts/Legere-v1.3.0-windows-x64'},
+  package:{type:'string',default:'artifacts/Legere-v'+version+'-windows-x64'},
   payloads:{type:'string'}, samples:{type:'string',default:'.tmp/rebuild/desktop-large'},
   baseline:{type:'string',default:'.tmp/rebuild/v12.exe'},
   out:{type:'string',default:'.tmp/rebuild/windows-package.json'},
 } })
 assert(values.payloads,'Set --payloads to the MSI extraction directory printed by package.ps1')
-const {version} = JSON.parse(await readFile('package.json','utf8'))
 const dir = resolve(values.package)
 const standalone = join(dir,'legere.exe')
 const restore = join(dir,'restore_v12.exe')
@@ -40,9 +40,9 @@ for (const name of names) {
   files[name] = await digest(join(dir,name))
   assert(manifest.includes(files[name].sha256+'  '+name))
 }
-for (const file of ['index-rollback.md','WINDOWS.txt']) {
-  assert.deepEqual(files[file],await digest(evidence(file)))
-}
+assert.deepEqual(files['index-rollback.md'],await digest(evidence('index-rollback.md')))
+assert.equal(await readFile(join(dir,'WINDOWS.txt'),'utf8'),
+  (await readFile(program('WINDOWS.txt'),'utf8')).replaceAll('\r\n','\n'))
 // Recheck every archived byte, extract the installers from this exact release,
 // and compare their executables with --payloads before launching any program.
 await run('pwsh',['-NoProfile','-NonInteractive','-File',program('package.ps1'),'-VerifyOnly',

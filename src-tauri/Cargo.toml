@@ -1,6 +1,6 @@
 [package]
 name = "legere"
-version = "1.3.0"
+version = "1.4.0"
 description = "Legere — 个人 PDF 文献库阅读器"
 edition = "2021"
 # Maximum declared by the locked dependency tree, including notify-types 2.3.1.

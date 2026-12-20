@@ -45,7 +45,7 @@ export function library(activeDocumentId, shelfSize = 100) {
     commands.push([cmd, args])
     if (replies[cmd]) return replies[cmd](args)
     switch (cmd) {
-      case 'ping': return { ok: true, version: '1.3.0' }
+      case 'ping': return { ok: true, version: '1.4.0' }
       case 'settings_get_all': return { ...settings }
       case 'settings_set': settings[args.key] = args.value; return
       case 'index_status': return { ...index }

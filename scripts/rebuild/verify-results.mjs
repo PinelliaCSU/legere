@@ -186,7 +186,7 @@ assert.notEqual(checks.inputsSha256,checks24.inputsSha256)
 assert.equal(windowsChecks.version,checks.version)
 assert.equal(checks21.version,'21')
 assert.notEqual(checks.inputsSha256,checks21.inputsSha256)
-assert.equal(await browserDigest(fileURLToPath(new URL('../../',docs))),checks.inputsSha256,
+assert.equal(await browserDigest(sourceRoot,join(sourceRoot,toolFolder)),checks.inputsSha256,
   'Browser evidence does not cover the current source, resources and test drivers')
 assert.equal(checks20.version,'20')
 assert.notEqual(checks.inputsSha256,checks20.inputsSha256)

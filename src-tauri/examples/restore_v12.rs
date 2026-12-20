@@ -7,7 +7,7 @@ fn main() -> ExitCode {
         .map(PathBuf::from)
         .collect::<Vec<_>>();
     let [backup, current, out] = args.as_slice() else {
-        eprintln!("restore_v12 <original.v1.bak> <v1.3-legere.db> <new-directory>");
+        eprintln!("restore_v12 <original.v1.bak> <upgraded-legere.db> <new-directory>");
         return ExitCode::from(2);
     };
     match legere_lib::db::restore::prepare_v12(backup, current, out) {

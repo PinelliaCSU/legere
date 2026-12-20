@@ -210,6 +210,22 @@ export function snippetPreview(text: string): string {
   return text.slice(0, splitsPair(text, limit) ? limit - 1 : limit);
 }
 
+// Use the offsets in the original PDF text. Searching the excerpt a second
+// time would lose matches spanning lines, ligatures or discretionary hyphens.
+export function resultExcerpt(text: string, start: number, end: number) {
+  let from = Math.max(0, start - 14);
+  let to = Math.min(text.length, end + 28);
+  if (splitsPair(text, from)) from--;
+  if (splitsPair(text, to)) to++;
+  const clean = (part: string) => part.replaceAll("\u00ad", "").replace(/\s+/g, " ");
+  const match = snippetPreview(text.slice(start, end));
+  return {
+    before: (from ? "…" : "") + clean(text.slice(from, start)),
+    match: clean(match),
+    after: match.length < end - start ? "…" : clean(text.slice(end, to)) + (to < text.length ? "…" : ""),
+  };
+}
+
 /// 取命中附近的一行上下文。
 export function snippetAt(text: string, start: number, end: number): string {
   let from = Math.max(0, start - SNIPPET_RADIUS);
@@ -245,7 +261,7 @@ export interface SearchCursor {
   rangeIndex: number;
 }
 
-// Page groups are in scan order, which is document order rotated at the origin.
+// Both the in-progress scan and the completed list are in circular document order.
 export function stepOccurrence(
   pages: readonly { pageNo: number; ranges: { length: number } }[], cursor: SearchCursor, delta: 1 | -1,
 ): SearchCursor {

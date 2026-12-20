@@ -6,20 +6,34 @@
   gap: 8px;
 }
 .lg-library-list-head {
-  position: sticky;
-  top: 0;
-  background: var(--lg-bg-app);
+  flex: none;
   padding-block: 4px;
 }
-.lg-library-list-head h2 { overflow-wrap: anywhere; }
+.lg-library-list-head h2 { max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lg-overlay-panel.lg-query { display: flex; flex-direction: column; overflow: hidden; }
+.lg-query input { flex: none; }
 .lg-query-status {
-  padding-block: 8px;
-  position: sticky;
-  top: 0;
-  background: var(--lg-bg-elevated);
+  flex: none;
+  padding-top: 10px;
 }
-.lg-query .lg-search-results { margin-top: 0; overflow-wrap: anywhere; }
-.lg-query .lg-search-results button:hover { color: var(--lg-accent); }
+.lg-search-results, .lg-search-results ul { list-style: none; padding: 0; margin: 0; }
+.lg-search-results { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.lg-search-results > li { padding: 14px 4px 10px; }
+.lg-search-results > li + li { border-top: 1px solid var(--lg-border-subtle); }
+.lg-query-book { display: flex; gap: 12px; align-items: baseline; padding-inline: 8px; margin-bottom: 5px; }
+.lg-query-book strong { font-size: 0.9375rem; font-weight: 600; overflow-wrap: anywhere; white-space: pre-wrap; }
+.lg-query-book .lg-muted { flex: none; margin-left: auto; }
+.lg-search-results button {
+  display: grid; grid-template-columns: 5.2em minmax(0, 1fr); gap: 10px; width: 100%;
+  padding: 8px; line-height: 1.6; font-family: inherit; border: 0; border-radius: 7px;
+  background: transparent; color: var(--lg-fg-secondary); text-align: left; cursor: pointer; overflow-wrap: anywhere;
+}
+.lg-search-results button:is(:hover, :focus-visible) { color: var(--lg-fg-primary); background: var(--lg-bg-app); }
+.lg-search-results mark {
+  background: color-mix(in srgb, var(--lg-hit-bg) 55%, transparent);
+  color: var(--lg-fg-primary); border-radius: 3px; font-weight: 600;
+}
+.lg-query-page { color: var(--lg-accent); font-variant-numeric: tabular-nums; font-size: 0.8125rem; }
 .lg-pagination {
   display: flex;
   align-items: center;

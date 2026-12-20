@@ -1,10 +1,33 @@
 import { describe, expect, it } from "vitest";
 
-import { createSearchTextCache, findInPage, normalizeForKey, scanFromOrigin, searchPages, snippetAt, snippetPreview, stepOccurrence } from "./doc-search";
+import { createSearchTextCache, findInPage, normalizeForKey, resultExcerpt, scanFromOrigin, searchPages, snippetAt, snippetPreview, stepOccurrence } from "./doc-search";
 import { buildTextContent } from "../../pdf-engine/text-content";
 import type { TextItem } from "../../pdf-engine/types";
 
 const item = (str: string): TextItem => ({ str, x: 0, y: 0, width: 10, height: 10, fontSize: 12 });
+
+describe("resultExcerpt", () => {
+  it("使用原文字形和选中处的区间，保留跨行命中", () => {
+    const text = "理论与理\n论";
+    expect(resultExcerpt(text, 3, 6)).toEqual({ before: "理论与", match: "理 论", after: "" });
+    expect(resultExcerpt("re\u00adader", 0, 7).match).toBe("reader");
+  });
+
+  it("截取上下文时保留完整的扩展汉字", () => {
+    const text = "首𠀀" + "前".repeat(13) + "理" + "后".repeat(27) + "𠀀末";
+    const parts = resultExcerpt(text, 16, 17);
+    expect(parts.before).toBe("…𠀀" + "前".repeat(13));
+    expect(parts.after).toBe("后".repeat(27) + "𠀀…");
+    expect(parts.match).toBe("理");
+  });
+
+  it("限制超长命中的展示长度", () => {
+    const text = "文".repeat(39) + "𠀀结尾";
+    const parts = resultExcerpt(text, 0, text.length);
+    expect(parts.match).toBe("文".repeat(39));
+    expect(parts.after).toBe("…");
+  });
+});
 
 describe("normalizeForKey", () => {
   it("全角转半角且等长", () => {

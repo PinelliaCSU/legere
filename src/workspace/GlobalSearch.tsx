@@ -7,6 +7,7 @@ import { call } from "../core/ipc";
 import { affectsSearch, GlobalQuery } from "./global-query";
 import { documentLocation } from "./library-roots";
 import { Pagination } from "./Pagination";
+import { displayTitle } from "./title-clean";
 import { useEvent } from "./use-event";
 import { WorkspaceDialog } from "./WorkspaceDialog";
 
@@ -14,6 +15,15 @@ interface Props {
   open: boolean;
   onClose: () => void;
   onOpenBook: (id: number, pageNo: number) => void;
+}
+
+// Library search can also return tokenized matches. Mark the original text
+// only when the literal query is present in the excerpt.
+function highlightedSnippet(text: string, query: string) {
+  const term = query.trim();
+  const start = term ? text.indexOf(term) : -1;
+  if (start < 0) return text;
+  return <>{text.slice(0, start)}<mark>{term}</mark>{text.slice(start + term.length)}</>;
 }
 
 export function GlobalSearch({ open, onClose, onOpenBook }: Props): ReactElement | null {
@@ -24,7 +34,7 @@ export function GlobalSearch({ open, onClose, onOpenBook }: Props): ReactElement
   const [request] = useState(() => new GlobalQuery());
   const [roots, setRoots] = useState<ReadonlyMap<number, LibraryRootDto>>(() => new Map());
   const showResults = open && Boolean(page?.items.length);
-  const panel = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLUListElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -72,9 +82,9 @@ export function GlobalSearch({ open, onClose, onOpenBook }: Props): ReactElement
   if (!open) return null;
   return (
     <WorkspaceDialog label="检索全部文献" onClose={onClose} search>
-      <div className="lg-overlay-panel lg-query" ref={panel}>
+      <div className="lg-overlay-panel lg-query">
         <input ref={input}
-          placeholder="搜索全部文献（至少 2 个字，回车执行）"
+          aria-label="搜索全部文献" placeholder="搜索全部文献（至少 2 个字，回车执行）"
           value={query}
           onChange={event => {
             request.cancel();
@@ -98,17 +108,20 @@ export function GlobalSearch({ open, onClose, onOpenBook }: Props): ReactElement
           {page && <Pagination label="检索分页" busy={busy} offset={page.offset} limit={page.limit}
             total={page.totalDocuments} onPage={offset => void run(offset, page.snapshot)} />}
         </div>
-        <ul className="lg-search-results" aria-busy={busy}>
+        <ul ref={panel} className="lg-search-results" aria-busy={busy}>
           {page?.items.map(({ document: book, hitCount, hits }) => (
             <li key={book.id} data-document-id={book.id}>
-              <strong title={documentLocation(roots, book)}>{book.pdfTitle ?? book.fileName}</strong>
-              <span className="lg-muted">　{hitCount} 个命中页</span>
+              <div className="lg-query-book">
+                <strong title={documentLocation(roots, book)}>{displayTitle(book.fileName)}</strong>
+                <span className="lg-muted">{hitCount} 个命中页</span>
+              </div>
               <ul>
                 {hits.map(hit => (
                   <li key={hit.pageNo}>
                     <button type="button" title={documentLocation(roots, book)}
                       onClick={() => onOpenBook(book.id, hit.pageNo)}>
-                      p{hit.pageNo} {hit.snippet}
+                      <span className="lg-query-page">第 {hit.pageNo} 页</span>
+                      <span>{highlightedSnippet(hit.snippet, query)}</span>
                     </button>
                   </li>
                 ))}

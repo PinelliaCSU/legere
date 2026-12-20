@@ -69,7 +69,6 @@ export function LibraryBrowser({
   const booksDirty = useRef(false);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
-  const list = useRef<HTMLElement>(null);
   const query = useMemo<DocumentQuery>(() => ({
     text: filter || undefined,
     rootIds: selected ? [selected.rootId] : undefined,
@@ -200,7 +199,7 @@ export function LibraryBrowser({
         <button type="button" className="lg-btn" onClick={onReindex} disabled={busy}>重建索引</button>
         <IndexPauseButton onStatus={onStatus} />
         <button type="button" className="lg-btn" onClick={onRefresh} disabled={busy}>刷新</button>
-        <input className="lg-filter" type="search" value={input} placeholder="按文件名或标题过滤"
+        <input className="lg-filter" type="search" value={input} placeholder="按文件名或标题过滤" aria-label="按文件名或标题过滤"
           onChange={event => setInput(event.target.value)}
           onKeyDown={event => { if (!event.nativeEvent.isComposing && event.key === "Escape") setInput(""); }} />
         <span className="lg-muted">{waiting ? "读取中…" : (filter ? "匹配 " : "") + total + " 本"}</span>
@@ -232,15 +231,12 @@ export function LibraryBrowser({
         <DirectoryTree revision={revision + allRoots} rootVersions={rootVersions} expanded={expanded}
           offsets={directoryOffsets} onPage={changeDirectoryPage}
           selected={selected} onSelect={select} onToggle={row => expand(row, !row.expanded)} />
-        <section ref={list} className="lg-library-list" aria-busy={waiting}>
+        <section className="lg-library-list" aria-busy={waiting}>
           <div className="lg-library-list-head">
             <h2 title={selected?.path}>{selected?.name ?? "全部文献"}</h2>
             <span className="lg-muted">{total} 本</span>
             <Pagination label="文献分页" busy={waiting} offset={offset} limit={BOOKS_PER_PAGE}
-              total={total} onPage={next => {
-                setOffset(next);
-                list.current?.scrollIntoView({ block: "nearest" });
-              }} />
+              total={total} onPage={setOffset} />
           </div>
           {failed && (
             <button type="button" className="lg-doc-action" onClick={() => setBookVersion(v => v + 1)}>
@@ -252,12 +248,13 @@ export function LibraryBrowser({
               {selected || filter ? "这个文件夹里没有匹配的文献" : "还没有文献，先添加文献库"}
             </p>
           ) : (
-            <ul className="lg-doc-list">
+            <ul className="lg-doc-list" aria-label="文献列表"
+              key={JSON.stringify([selected?.key, filter, offset])}>
               {page?.items.map(doc => (
                 <li key={doc.id}>
                   <button type="button" data-document-id={doc.id} onClick={() => onOpen(doc.id)}
                     title={documentLocation(rootById, doc)}>
-                    <span className="lg-doc-title">{displayTitle(doc.pdfTitle, doc.fileName)}</span>
+                    <span className="lg-doc-title">{displayTitle(doc.fileName)}</span>
                     <span className="lg-doc-meta">{doc.pageCount !== null ? doc.pageCount + " 页" : "页数未知"}</span>
                     <span className="lg-doc-meta">{TEXT_STATE_TEXT[doc.textState]}</span>
                   </button>
