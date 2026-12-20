@@ -164,8 +164,11 @@ export async function inspectReader({ send, evaluate, wait, nativeTree }) {
   details.highlight = await evaluate(`(()=>{
     const t=[...document.querySelectorAll('[data-page="900"] .lg-text-layer span')].find(s=>s.textContent==='DEEPANCHOR').getBoundingClientRect()
     const h=document.querySelector('[data-page="900"] [data-active-hit]').getBoundingClientRect()
+    const view=document.querySelector('.lg-reader').getBoundingClientRect()
+    const panel=document.querySelector('.lg-docsearch').getBoundingClientRect()
     return { edgeError:Math.max(...['left','right','top','bottom'].map(k=>Math.abs(t[k]-h[k]))),
-      visible:h.top>=document.querySelector('.lg-docsearch').getBoundingClientRect().bottom && h.bottom<innerHeight }
+      visible:h.top>=view.top && h.bottom<=view.bottom && h.left>=view.left &&
+        h.right<=view.right && view.right<=panel.left+1 }
   })()`)
   const marked = await snap('find')
   // A highlight can match the text geometry yet paint an opaque rectangle

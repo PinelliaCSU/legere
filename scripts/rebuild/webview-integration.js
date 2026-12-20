@@ -39,7 +39,7 @@
     const field = await until('Ctrl+K', () => $('.lg-query input'))
     input(field,token)
     const hit = await until('global hit ' + n, () => all('.lg-search-results button')
-      .find(el => el.textContent.startsWith('p'+n+' ')))
+      .find(el => el.querySelector('.lg-query-page')?.textContent === '第 '+n+' 页'))
     hit.click()
     await show(n)
   }
@@ -85,8 +85,12 @@
   await until('visible highlighter',() => {
     const b = $('[data-page="1199"] [data-active-hit]')?.getBoundingClientRect()
     const top = $('.lg-docsearch.is-compact')?.getBoundingClientRect().bottom ?? 0
-    return b && b.bottom > top && b.top < innerHeight && b.left < innerWidth && b.right > 0
+    const reader = $('.lg-reader').getBoundingClientRect()
+    return b && b.bottom > Math.max(top, reader.top) && b.top < reader.bottom &&
+      b.left < reader.right && b.right > reader.left
   })
+  await until('active result excerpt', () =>
+    $('.lg-docsearch-list [aria-current="true"] mark')?.textContent === 'END1199')
   key('Escape',false,field)
   await until('close search',() => !$('.lg-docsearch') && document.activeElement === $('.lg-reader'))
   mark('found1199')
