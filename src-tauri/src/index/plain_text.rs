@@ -74,7 +74,7 @@ fn split_pages(mut text: &str) -> Vec<String> {
     pages
 }
 
-// Markdown has a soft page size: never break a paragraph or a fenced code block
+// Markdown has a soft page size: keep paragraphs, fenced code and display math together
 // merely to meet the character target. Keep the source intact for indexing.
 fn split_markdown_pages(text: &str) -> Vec<String> {
     let mut pages = Vec::new();
@@ -95,12 +95,21 @@ fn split_markdown_pages(text: &str) -> Vec<String> {
             page_chars = 0;
         }
     };
+    let math_delimiter = |line: &str| {
+        let body = line.trim_start_matches(' ');
+        line.len() - body.len() <= 3 && body.trim_end() == "$$"
+    };
     let mut fence: Option<(u8, usize)> = None;
+    let mut math = false;
     let mut offset = 0;
     let mut block_chars = 0;
-    for line in text.split_inclusive('\n') {
+    let mut lines = text.split_inclusive('\n');
+    while let Some(line) = lines.next() {
         let body = line.trim_start_matches(' ');
-        if line.len() - body.len() <= 3 {
+        if fence.is_none() && math_delimiter(line) {
+            // An unmatched delimiter is ordinary text, not an open block.
+            math = !math && lines.clone().any(math_delimiter);
+        } else if !math && line.len() - body.len() <= 3 {
             if let Some(&marker) = body.as_bytes().first() {
                 if matches!(marker, b'`' | b'~') {
                     let count = body.bytes().take_while(|&b| b == marker).count();
@@ -121,7 +130,7 @@ fn split_markdown_pages(text: &str) -> Vec<String> {
         }
         offset += line.len();
         block_chars += line.chars().count();
-        if fence.is_none() && line.trim().is_empty() {
+        if fence.is_none() && !math && line.trim().is_empty() {
             append_block(offset, block_chars);
             block_chars = 0;
         }
@@ -226,5 +235,13 @@ mod tests {
         assert_eq!(pages, vec![intro, code, end.to_owned()]);
         assert_eq!(pages.concat(), source);
         assert_eq!(split_markdown_pages(""), vec![""]);
+    }
+
+    #[test]
+    fn markdown_pages_keep_display_math_with_blank_lines_intact() {
+        let intro = format!("{}\n\n", "intro ".repeat(650));
+        let math = format!("$$\nx^2\n\n{}y^2\n$$\n\n", " + x".repeat(60));
+        let source = format!("{intro}{math}");
+        assert_eq!(split_markdown_pages(&source), vec![intro, math]);
     }
 }

@@ -23,24 +23,30 @@ export function summarizeHits(hits: readonly PackedHit[], activeHit: SearchCurso
   return { activePage, hitCount, ordinal };
 }
 
-export function packHit({ pageNo, snippet, ranges }: DocSearchHit): PackedHit {
+export function packRanges(read: () => Iterable<readonly [number, number]>): PackedRanges {
   let previous = 0;
   let largest = 0;
-  for (const [start, end] of ranges) {
+  let length = 0;
+  for (const [start, end] of read()) {
     largest = Math.max(largest, start - previous, end - start);
     previous = start;
+    length++;
   }
   const Width = largest <= 255 ? Uint8Array : largest <= 65535 ? Uint16Array : Uint32Array;
-  const pairs = new Width(ranges.length * 2);
+  const pairs = new Width(length * 2);
   previous = 0;
   let i = 0;
-  for (const [start, end] of ranges) {
+  for (const [start, end] of read()) {
     pairs[i++] = start - previous;
     pairs[i++] = end - start;
     previous = start;
   }
+  return { length, pairs };
+}
+
+export function packHit({ pageNo, snippet, ranges }: DocSearchHit): PackedHit {
   // A small substring may otherwise retain the whole original page string.
-  return { pageNo, snippet: Array.from(snippet).join(""), ranges: { length: ranges.length, pairs } };
+  return { pageNo, snippet: Array.from(snippet).join(""), ranges: packRanges(() => ranges) };
 }
 
 // The returned start is the checkpoint for the next block. Callers can

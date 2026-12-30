@@ -10,12 +10,12 @@ import { ReadingHistory } from "./ReadingHistory";
 import { ProgressWriter, type ReadingPosition } from "./progress";
 import type { ReaderViewProps } from "./ReaderView";
 import { clampPage, type TextBook } from "./session";
-import { searchTextPages } from "./plain-text-search";
+import { searchTextPages, textHighlights } from "./plain-text-search";
 import { ReaderBack, ReaderDock, ReaderJump, ReaderMenu, ReaderProgress, ReaderZoom, useReaderMenu } from "./ReaderControls";
 import { useReaderFeedback } from "./reader-feedback";
 import { SearchPanel } from "./search/SearchPanel";
 import { stepOccurrence, type SearchCursor } from "./search/doc-search";
-import { summarizeHits, unpackRanges, type PackedHit } from "./search/packed-hits";
+import { summarizeHits, type PackedHit } from "./search/packed-hits";
 import { formatScale, scaleFromWheel, scaleStep } from "./zoom";
 
 const textScale = (scale: number) => Math.max(0.75, Math.min(2, Number.isFinite(scale) ? scale : 1));
@@ -237,18 +237,18 @@ function TextSession({ source, documentId, initialPage, initialProgress, readPro
   const text = pages?.[page - 1] ?? "";
   const { hitCount, ordinal } = useMemo(() => summarizeHits(hits, hit), [hits, hit]);
   const currentResult = useMemo(() => hits.find(result => result.pageNo === page), [hits, page]);
-  const matches = useMemo(() => currentResult ? unpackRanges(currentResult.ranges) : [], [currentResult]);
+  const activeIndex = hit?.pageNo === page ? hit.rangeIndex : undefined;
   const rendered = useMemo(() => {
-    if (!matches.length) return text;
+    if (!currentResult) return text;
     const items: (string | ReactElement)[] = [];
     let previous = 0;
-    matches.forEach(([start, end], n) => {
-      items.push(text.slice(previous, start), <mark key={start} data-text-current={hit?.pageNo === page && hit.rangeIndex === n ? "" : undefined}>{text.slice(start, end)}</mark>);
+    for (const { start, end, index } of textHighlights(currentResult.ranges, activeIndex)) {
+      items.push(text.slice(previous, start), <mark key={start} data-text-current={activeIndex === index ? "" : undefined}>{text.slice(start, end)}</mark>);
       previous = end;
-    });
+    }
     items.push(text.slice(previous));
     return items;
-  }, [text, matches, hit, page]);
+  }, [text, currentResult, activeIndex]);
   const exit = () => { save(); onExit(); };
 
   return <div ref={host}
