@@ -23,6 +23,7 @@ import { BookmarkDrawer } from "./BookmarkDrawer";
 import { OutlineDrawer } from "./OutlineDrawer";
 import { ReadingHistory } from "./ReadingHistory";
 import { createIndexYield } from "./index-yield";
+import { useReaderFullscreen, type ReaderFullscreen } from "./reader-fullscreen";
 import { createSearchTextCache, scanFromOrigin, stepOccurrence, type SearchCursor } from "./search/doc-search";
 import { SearchPanel } from "./search/SearchPanel";
 import { packHit, type PackedHit } from "./search/packed-hits";
@@ -56,7 +57,7 @@ interface ReaderViewProps {
   onPickComparison?: () => void;
   hasComparison?: boolean;
   onInteraction?: () => void;
-  windowFullscreen?: { active: boolean; set: (active: boolean) => void };
+  windowFullscreen?: ReaderFullscreen;
   onOpenBook: (id: number) => void;
   readProgress?: ReadProgress;
   onProgress: SavePosition;
@@ -104,10 +105,10 @@ function ReaderAttempts(props: ReaderViewProps): ReactElement {
     return () => window.removeEventListener("keydown", escape);
   }, [blocked, props.onExit, props.shortcutsActive]);
   if (blocked !== undefined) return (
-    <div className="lg-reader">
+    <div className="lg-reader" tabIndex={0}>
       <div className="lg-reader-status lg-reader-failed" role="alert">
         <p>PDF 文件已更改或读取失败，请重新打开。</p>
-        <button type="button" className="lg-btn" onClick={retry} autoFocus>重新打开</button>
+        <button type="button" className="lg-btn" onClick={retry} autoFocus={props.shortcutsActive !== false}>重新打开</button>
         <button type="button" className="lg-btn" onClick={props.onExit}>{props.exitLabel ?? "返回主页"}</button>
       </div>
     </div>
@@ -180,10 +181,8 @@ function OpenReader({ documentId, initialPage, onExit, exitLabel, shortcutsActiv
   /// 右键呼出功能面板时的落点（null = 用默认的右下角锚点）。
   const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null);
   /// 全屏阅读（F11 / 面板项）。
-  const [localFullscreen, setLocalFullscreen] = useState(false);
-  const fullscreen = windowFullscreen?.active ?? localFullscreen;
-  const setFullscreen = windowFullscreen?.set ?? setLocalFullscreen;
-  const managesFullscreen = windowFullscreen === undefined;
+  const localFullscreen = useReaderFullscreen(windowFullscreen === undefined);
+  const { active: fullscreen, toggle: toggleWindowFullscreen } = windowFullscreen ?? localFullscreen;
   const menuRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const panel = menuRef.current;
@@ -402,29 +401,16 @@ function OpenReader({ documentId, initialPage, onExit, exitLabel, shortcutsActiv
 
   /// 全屏阅读：用 Tauri 的窗口 API，不改任何后端契约。
   const toggleFullscreen = useCallback(async () => {
-    const next = !fullscreen;
     try {
-      const { getCurrentWindow } = await import("@tauri-apps/api/window");
-      await getCurrentWindow().setFullscreen(next);
-      setFullscreen(next);
+      const next = await toggleWindowFullscreen();
+      if (next === undefined) return;
       showNotice(next ? "已进入全屏，Esc 退出阅读" : "已退出全屏");
     } catch (err) {
       // 全屏失败不该打断阅读：提示一句即可（受限环境/权限不足时会走到这里）。
       console.warn("切换全屏失败", err);
       showNotice("当前环境不支持全屏");
     }
-  }, [fullscreen, setFullscreen, showNotice]);
-
-  // 离开阅读器时一定退出全屏，别把用户锁在全屏窗口里。
-  useEffect(
-    () => () => {
-      if (!managesFullscreen) return;
-      void import("@tauri-apps/api/window")
-        .then(({ getCurrentWindow }) => getCurrentWindow().setFullscreen(false))
-        .catch(() => undefined);
-    },
-    [managesFullscreen],
-  );
+  }, [toggleWindowFullscreen, showNotice]);
 
   // 复制选中文字后给一句「已复制」（docs/16 §6 的第 3 条文案，之前没接）。
   useEffect(() => {
@@ -479,10 +465,11 @@ function OpenReader({ documentId, initialPage, onExit, exitLabel, shortcutsActiv
   }, []);
 
   const selectHit = useCallback((cursor: SearchCursor) => {
+    if (hasComparison && window.matchMedia("(max-width: 700px)").matches) setCompact(true);
     pendingReveal.current = cursor;
     viewport.current?.jump(cursor.pageNo, true);
     setActiveHit(cursor);
-  }, []);
+  }, [hasComparison]);
 
   const runSearch = async () => {
     resetSearch();
@@ -626,7 +613,7 @@ function OpenReader({ documentId, initialPage, onExit, exitLabel, shortcutsActiv
       if (e.key.toLowerCase() === "t" && outline.length > 0) setOutlineOpen((open) => !open);
       if (e.key === "F11") {
         e.preventDefault();
-        void toggleFullscreen();
+        if (!e.repeat) void toggleFullscreen();
       }
       // 不带 Ctrl 的 +/-/0 也能缩放（阅读器里最常用的三个键，和多数阅读软件一致）。
       if (e.key === "+" || e.key === "=") applyScale(scaleStep(scaleRef.current, 1));

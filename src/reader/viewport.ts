@@ -338,10 +338,12 @@ export class ReaderViewport {
       if (n > 0 && n <= book.doc.pageCount && (!single || n === this.current)) pins.set(n, reason);
     };
     const selection = window.getSelection();
-    if (selection && !selection.isCollapsed && pages.contains(selection.anchorNode)) {
-      const a = pageOf(selection.anchorNode), b = pageOf(selection.focusNode);
+    if (selection && !selection.isCollapsed) {
+      // A DOM selection can span two readers whose page numbers are unrelated.
+      const a = pages.contains(selection.anchorNode) ? pageOf(selection.anchorNode) : 0;
+      const b = pages.contains(selection.focusNode) ? pageOf(selection.focusNode) : 0;
       if (a && b) for (let i = Math.min(a, b); i <= Math.max(a, b); i++) pin(i, "selection");
-      else pin(a, "selection");
+      else pin(a || b, "selection");
     }
     if (pages.contains(document.activeElement)) pin(pageOf(document.activeElement), "focus");
     if (this.reveal) pin(this.reveal, "search");

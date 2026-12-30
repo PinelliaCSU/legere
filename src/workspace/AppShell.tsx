@@ -12,6 +12,7 @@ import type { DocumentDto, ReadMode } from "../contracts/types";
 import { call } from "../core/ipc";
 import { ReaderView } from "../reader/ReaderView";
 import { createIndexYield, type IndexYield } from "../reader/index-yield";
+import { useReaderFullscreen } from "../reader/reader-fullscreen";
 import { ProgressTransfers, type ReadingPosition } from "../reader/progress";
 import { useTheme } from "../theme/ThemeProvider";
 import type { ThemeName } from "../theme/tokens";
@@ -87,7 +88,7 @@ export function AppShell(): ReactElement {
   const leftPane = useRef<HTMLDivElement>(null);
   const rightPane = useRef<HTMLDivElement>(null);
   const readerActive = route === "reader";
-  const [fullscreen, setFullscreen] = useState(false);
+  const windowFullscreen = useReaderFullscreen(readerActive);
   const indexYield = useRef<IndexYield | null>(null);
   useEffect(() => {
     if (!readerActive) return;
@@ -96,9 +97,6 @@ export function AppShell(): ReactElement {
     return () => {
       indexYield.current = null;
       controller.dispose();
-      void import("@tauri-apps/api/window")
-        .then(({ getCurrentWindow }) => getCurrentWindow().setFullscreen(false))
-        .catch(() => undefined);
     };
   }, [readerActive]);
   const notifyInteraction = useCallback(() => indexYield.current?.notifyInteraction(), []);
@@ -126,7 +124,6 @@ export function AppShell(): ReactElement {
     setComparison(null);
     setCatalogTarget(null);
     setActivePane("left");
-    setFullscreen(false);
     closeDocument();
     persistSetting(LAST_READ_SETTING_KEY, "");
   }, [closeDocument, persistSetting]);
@@ -165,6 +162,7 @@ export function AppShell(): ReactElement {
     } else {
       setActivePane("left");
       openBook(id, page);
+      window.requestAnimationFrame(() => focusPane(leftPane.current));
     }
   };
 
@@ -387,7 +385,7 @@ export function AppShell(): ReactElement {
               <ReaderView key={readerOpenCount} documentId={activeDocumentId} initialPage={readerStartPage}
                 onExit={leaveReader} onOpenBook={openPrimary} readProgress={progress.read} onProgress={saveProgress}
                 shortcutsActive={!comparison || activePane === "left"} onInteraction={notifyInteraction}
-                windowFullscreen={{ active: fullscreen, set: setFullscreen }}
+                windowFullscreen={windowFullscreen}
                 onOpenLibrary={() => setCatalogTarget("left")}
                 hasComparison={comparison !== null} onPickComparison={() => setCatalogTarget("right")} />
             </div>
@@ -397,7 +395,7 @@ export function AppShell(): ReactElement {
               <ReaderView key={comparison.request} documentId={comparison.id} initialPage={comparison.page} exitLabel="关闭右侧"
                 onExit={closeComparison} onOpenBook={openComparison} readProgress={progress.read} onProgress={saveComparisonProgress}
                 shortcutsActive={activePane === "right"} onInteraction={notifyInteraction}
-                windowFullscreen={{ active: fullscreen, set: setFullscreen }}
+                windowFullscreen={windowFullscreen}
                 onOpenLibrary={() => setCatalogTarget("right")}
                 hasComparison onPickComparison={() => setCatalogTarget("right")} />
             </div>}

@@ -74,3 +74,8 @@
   .lg-overlay-panel.lg-comparison-picker { height: calc(100vh - 16px); max-height: calc(100vh - 16px); margin-block: 8px; padding: 10px; }
   .lg-comparison-catalog .lg-library { padding-block: 8px 0; }
 }
+
+@media (max-height: 400px) {
+  .lg-main > .lg-library { overflow-y: auto; }
+  .lg-main > .lg-library .lg-library-body { min-height: 9rem; }
+}

@@ -378,6 +378,18 @@ export async function appCases(test) {
     key('ArrowRight', {}, document.activeElement)
     await until('Only right reader turns', () => page(right()) === '5')
     expect(page(left()) === '3', 'Right-pane shortcut turned the left document')
+    const leftText = await until('Left page text', () => left().querySelector('.lg-page[data-page="3"] .lg-text-layer span'))
+    const rightText = await until('Right page text', () => right().querySelector('.lg-page[data-page="5"] .lg-text-layer span'))
+    try {
+      window.getSelection().setBaseAndExtent(leftText, 0, rightText, 1)
+      await until('Both local selection endpoints stay mounted', () =>
+        left().querySelector('.lg-page[data-page="3"][data-pin="selection"]') &&
+        right().querySelector('.lg-page[data-page="5"][data-pin="selection"]'))
+      expect(left().querySelectorAll('[data-pin="selection"]').length === 1 &&
+        right().querySelectorAll('[data-pin="selection"]').length === 1, 'Cross-pane selection pinned unrelated pages')
+    } finally {
+      window.getSelection().removeAllRanges()
+    }
     key('f', { ctrlKey: true }, document.activeElement)
     const search = await until('Right search', () => right().querySelector('.lg-docsearch'))
     expect(!left().querySelector('.lg-docsearch') &&
@@ -390,8 +402,39 @@ export async function appCases(test) {
     click(await until('Replace current pane from catalog', () => $('[role="dialog"] [data-document-id="3"]')))
     await until('Right document replaced', () => page(right()) === '1')
     expect(page(left()) === '3', 'Replacing the right document affected the left')
+    right().querySelector('.lg-reader').focus()
+    key('k', { ctrlKey: true }, document.activeElement)
+    enter(await until('Global search from right', globals), 'DEEPANCHOR')
+    click(await until('Result in the left document', () => $('.lg-search-results [data-document-id="1"] button')))
+    await toPage(900)
+    await until('Search destinations get focus', () =>
+      left().contains(document.activeElement) && left().dataset.active === 'true')
+    expect(page(right()) === '1', 'Opening a result in the left document changed the right document')
+    const currentLeftReader = left().querySelector('.lg-reader')
     click(right().querySelector('.lg-reader-back'))
-    await until('Return to one document', () => !right() && left().querySelector('.lg-reader') === leftReader)
+    await until('Return to one document', () => !right() && left().querySelector('.lg-reader') === currentLeftReader)
+  })
+
+  await test('fullscreen-completion-after-exit', async d => {
+    const db = launch(d, 1)
+    const pending = Promise.withResolvers()
+    const calls = []
+    d.cleanup.push(pending.resolve)
+    db.replies['plugin:window|set_fullscreen'] = ({ value }) => {
+      calls.push(value)
+      if (calls.length === 1) return pending.promise
+    }
+    await toPage(3)
+    key('F11')
+    await until('Fullscreen request in flight', () => calls[0] === true)
+    key('Escape')
+    await until('Exit before fullscreen reply', () => !reader() && $('.lg-shelf-title'))
+    click('.lg-shelf-title')
+    await toPage(3)
+    pending.resolve()
+    await until('Native restore runs after the late request', () => calls[1] === false)
+    key('F11')
+    await until('New session is able to enter fullscreen', () => calls[2] === true)
   })
 
   await test('catalog-paging', async d => {
