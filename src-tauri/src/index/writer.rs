@@ -246,7 +246,12 @@ pub(crate) fn index_document(
                     ));
                 }
                 check(page.page_no - 1, batch.total)?;
-                if looks_like_text(&page.text) {
+                let readable = if crate::library::is_text(&job.path) {
+                    page.text.chars().any(char::is_alphanumeric)
+                } else {
+                    looks_like_text(&page.text)
+                };
+                if readable {
                     #[cfg(test)]
                     crate::jobs::gates::reach("segment");
                     check(page.page_no - 1, batch.total)?;

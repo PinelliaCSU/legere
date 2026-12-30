@@ -358,7 +358,16 @@ impl IndexService {
         let mut more = false;
         if !paused {
             if let Some(job) = store::claim(db)? {
-                self.execute(db, &job, &LopdfExtractor, app)?;
+                if let Some(format) = crate::library::text_format(&job.path) {
+                    self.execute(
+                        db,
+                        &job,
+                        &crate::index::plain_text::PlainTextExtractor(format),
+                        app,
+                    )?;
+                } else {
+                    self.execute(db, &job, &LopdfExtractor, app)?;
+                }
                 more = true;
             }
             let (closed, paused, _) = self.snapshot();

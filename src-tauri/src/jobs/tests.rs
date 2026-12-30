@@ -113,6 +113,65 @@ fn visible(c: &Connection, doc: i64) -> Vec<(i64, String)> {
         .unwrap()
 }
 
+#[test]
+fn txt_worker_indexes_the_same_pages_the_reader_loads() {
+    assert_text_worker_pages(
+        "notes.TXT",
+        format!("{}\nlegereanchor", "padding ".repeat(512)),
+    );
+}
+
+#[test]
+fn markdown_worker_indexes_the_same_pages_the_reader_loads() {
+    assert_text_worker_pages(
+        "notes.MD",
+        format!(
+            "# Heading\n\n{}\n\n## legereanchor\n",
+            "padding ".repeat(512)
+        ),
+    );
+}
+
+fn assert_text_worker_pages(name: &str, content: String) {
+    let (state, _, _) = gates::fixture();
+    let db = state.db().unwrap();
+    let dir = state.data_dir.join("text-library");
+    std::fs::create_dir(&dir).unwrap();
+    let path = dir.join(name);
+    std::fs::write(&path, content).unwrap();
+    let root = db
+        .transaction(|c| SqlRepos.add(c, dir.to_str().unwrap(), "text"))
+        .unwrap();
+    let now = crate::library::scan::clock_ms() + 60_000;
+    let scanned = crate::library::scan::scan_root_with_now(&db, root.id, &dir, now).unwrap();
+    assert_eq!(scanned.added, 1);
+    let id = db
+        .with_read(|c| {
+            Ok(c.query_row(
+                "SELECT id FROM documents WHERE library_root_id=?1",
+                [root.id],
+                |r| r.get::<_, i64>(0),
+            )
+            .unwrap())
+        })
+        .unwrap();
+    assert!(IndexService::new().tick(&db, None).unwrap());
+    let pages = crate::commands::library::read_text_document(&db, id).unwrap();
+    assert_eq!(pages.len(), 2);
+    assert_eq!(
+        db.with_read(|c| Ok(visible(c, id))).unwrap(),
+        pages
+            .into_iter()
+            .enumerate()
+            .map(|(i, text)| (i as i64 + 1, text))
+            .collect::<Vec<_>>()
+    );
+    let result = search_global(&db, &query("legereanchor")).unwrap();
+    assert_eq!(result.total_documents, 1);
+    assert_eq!(result.items[0].document.id, id);
+    assert_eq!(result.items[0].hits[0].page_no, 2);
+}
+
 fn assert_version(db: &Db, doc: i64, word: &str) {
     let list = db.with_read(|c| Ok(visible(c, doc))).unwrap();
     let expected = match word {

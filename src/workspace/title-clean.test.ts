@@ -14,9 +14,15 @@ describe("书名与文件名一致", () => {
     ["讲义.pdf.pdf", "讲义.pdf"],
     ["v1.2 综述", "v1.2 综述"],
     ["文档.docx", "文档.docx"],
+    ["学习笔记.TXT", "学习笔记"],
+    ["笔记.pdf.txt", "笔记.pdf"],
+    [".txt", ".txt"],
+    ["README.MD", "README"],
+    ["notes.pdf.md", "notes.pdf"],
+    [".md", ".md"],
     [".pdf", ".pdf"],
     ["", "未命名文献"],
-  ])("仅隐藏最后一个 PDF 扩展名 %s", (file, title) => {
+  ])("仅隐藏最后一个支持的扩展名 %s", (file, title) => {
     expect(displayTitle(file)).toBe(title);
   });
 });

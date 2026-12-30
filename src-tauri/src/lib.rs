@@ -332,6 +332,7 @@ pub fn run() {
             commands::library::document_reading_history,
             commands::library::document_get,
             commands::library::document_url,
+            commands::library::document_text,
             commands::library::document_touch_opened,
             commands::library::document_record_delete,
             commands::library::library_root_update,

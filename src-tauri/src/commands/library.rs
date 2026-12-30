@@ -305,6 +305,47 @@ pub fn document_source(db: &crate::db::Db, id: i64) -> Result<DocumentSourceDto,
     })
 }
 
+/// Read the registered source, not an arbitrary path supplied by the WebView.
+pub(crate) fn read_text_document(db: &Db, id: i64) -> Result<Vec<String>, ApiError> {
+    let lookup = || {
+        db.with_read(|conn| {
+        conn.query_row(
+            "SELECT d.abs_path,d.source_rev,d.file_identity FROM documents d JOIN library_roots r
+             ON d.library_root_id=r.id WHERE d.id=?1 AND d.deleted_at IS NULL AND r.enabled=1",
+            [id],
+            |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?, row.get::<_, Option<String>>(2)?)),
+        ).map_err(|err| match err {
+            rusqlite::Error::QueryReturnedNoRows => ApiError::new(ApiErrorCode::NotFound, "找不到该文献", false),
+            other => db_err("读取文本来源失败", other),
+        })
+    })
+    };
+    let original = lookup()?;
+    let path = Path::new(&original.0);
+    let format = crate::library::text_format(path)
+        .ok_or_else(|| ApiError::new(ApiErrorCode::Unsupported, "该文献不是文本文件", false))?;
+    let changed = || ApiError::new(ApiErrorCode::Busy, "文献已变化，请重新打开", true);
+    let mut file = std::fs::File::open(path).map_err(|e| crate::db::io_err("打开文本失败", e))?;
+    let before = FileVersion::read(&file).map_err(|e| crate::db::io_err("读取文本版本失败", e))?;
+    if !matches_registered_object(original.2.as_deref(), &before.identity) {
+        return Err(changed());
+    }
+    let pages = crate::index::plain_text::read_pages(&mut file, format);
+    let after = FileVersion::read(&file).map_err(|e| crate::db::io_err("校验文本版本失败", e))?;
+    if after != before
+        || FileVersion::at_path(path).ok().as_ref() != Some(&before)
+        || lookup()? != original
+    {
+        return Err(changed());
+    }
+    pages
+}
+
+#[tauri::command]
+pub async fn document_text(state: State<'_, AppState>, id: i64) -> Result<Vec<String>, ApiError> {
+    state.run_db(move |db| read_text_document(db, id)).await
+}
+
 #[tauri::command]
 pub async fn document_touch_opened(state: State<'_, AppState>, id: i64) -> Result<(), ApiError> {
     state

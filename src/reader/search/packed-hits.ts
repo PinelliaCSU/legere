@@ -1,4 +1,4 @@
-import type { DocSearchHit } from "./doc-search";
+import type { DocSearchHit, SearchCursor } from "./doc-search";
 
 // A frequent character can occur millions of times in a long document.
 // Keep UTF-16 start deltas and lengths at the narrowest lossless width on
@@ -9,6 +9,18 @@ export interface PackedHit {
   pageNo: number;
   snippet: string;
   ranges: PackedRanges;
+}
+
+export function summarizeHits(hits: readonly PackedHit[], activeHit: SearchCursor | null) {
+  let ordinal = activeHit ? activeHit.rangeIndex + 1 : 0;
+  let hitCount = 0;
+  let activePage: PackedHit | undefined;
+  for (const page of hits) {
+    hitCount += page.ranges.length;
+    if (page.pageNo === activeHit?.pageNo) activePage = page;
+    if (activeHit && page.pageNo < activeHit.pageNo) ordinal += page.ranges.length;
+  }
+  return { activePage, hitCount, ordinal };
 }
 
 export function packHit({ pageNo, snippet, ranges }: DocSearchHit): PackedHit {

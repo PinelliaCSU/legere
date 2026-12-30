@@ -108,11 +108,7 @@ fn inventory(
                 pending.push(path);
                 continue;
             }
-            if !kind.is_file()
-                || !path
-                    .extension()
-                    .is_some_and(|ext| ext.eq_ignore_ascii_case("pdf"))
-            {
+            if !kind.is_file() || !super::is_supported(&path) {
                 continue;
             }
             let rel_path = path

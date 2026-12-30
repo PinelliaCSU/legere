@@ -1,6 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import type { RenderScheduler } from "../../render";
 import { resultExcerpt, type SearchCursor } from "./doc-search";
 import { visitRanges, type PackedHit } from "./packed-hits";
 import "./search-panel.css";
@@ -8,7 +7,7 @@ import "./search-panel.css";
 type Results = {
   hits: PackedHit[];
   active: SearchCursor | null;
-  scheduler: RenderScheduler;
+  readPageText: (pageNo: number, request: AbortController) => Promise<string>;
   onSelect: (cursor: SearchCursor) => void;
 };
 
@@ -20,6 +19,7 @@ type PanelProps = Results & {
   compact: boolean;
   count: number;
   ordinal: number;
+  placeholder?: string;
   onQuery: (value: string) => void;
   onSubmit: () => void;
   onStep: (delta: 1 | -1) => void;
@@ -40,16 +40,16 @@ function Icon({ name }: { name: keyof typeof paths }) {
     strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]} /></svg>;
 }
 
-const Excerpt = memo(function Excerpt({ hit, range, scheduler }: {
+const Excerpt = memo(function Excerpt({ hit, range, readPageText }: {
   hit: PackedHit;
   range: number;
-  scheduler: RenderScheduler;
+  readPageText: Results["readPageText"];
 }) {
   const [parts, setParts] = useState<ReturnType<typeof resultExcerpt> | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     const request = new AbortController();
-    void scheduler.getTextContent(hit.pageNo, request).then(({ text }) => {
+    void readPageText(hit.pageNo, request).then(text => {
       if (request.signal.aborted) return;
       visitRanges(hit.ranges, 0, range + 1, 0, (start, end, index) => {
         if (index === range) setParts(resultExcerpt(text, start, end));
@@ -58,7 +58,7 @@ const Excerpt = memo(function Excerpt({ hit, range, scheduler }: {
       if (!request.signal.aborted) setFailed(true);
     });
     return () => request.abort();
-  }, [hit, range, scheduler]);
+  }, [hit, range, readPageText]);
   if (!parts) return <span className="lg-muted">{failed ? "点击查看原文" : "正在读取摘要…"}</span>;
   return <>{parts.before}<mark>{parts.match}</mark>{parts.after}</>;
 });
@@ -67,7 +67,7 @@ const Excerpt = memo(function Excerpt({ hit, range, scheduler }: {
 const rowRem = 6;
 const overscan = 3;
 
-function ResultList({ hits, active, scheduler, onSelect }: Results) {
+function ResultList({ hits, active, readPageText, onSelect }: Results) {
   const list = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState({ start: 0, end: 12 });
   const activeIndex = hits.findIndex(hit => hit.pageNo === active?.pageNo);
@@ -110,7 +110,7 @@ function ResultList({ hits, active, scheduler, onSelect }: Results) {
                   <span>{hit.ranges.length} 处</span>
                 </span>
                 <span className="lg-find-excerpt">
-                  <Excerpt key={range} hit={hit} range={range} scheduler={scheduler} />
+                  <Excerpt key={range} hit={hit} range={range} readPageText={readPageText} />
                 </span>
               </button>
             </li>
@@ -141,7 +141,7 @@ export function SearchPanel(props: PanelProps) {
       <div className="lg-find-field">
         <button type="button" title="搜索（Enter）" aria-label="搜索" disabled={!query.trim()}
           onClick={() => { props.onSubmit(); focus(); }}><Icon name="find" /></button>
-        <input ref={input} autoFocus aria-label="在本文中搜索" placeholder="输入关键词" autoComplete="off" spellCheck={false} value={query}
+        <input ref={input} autoFocus aria-label="在本文中搜索" placeholder={props.placeholder ?? "输入关键词"} autoComplete="off" spellCheck={false} value={query}
           onChange={e => props.onQuery(e.target.value)}
           onKeyDown={e => {
             if (e.key !== "Enter" || e.nativeEvent.isComposing || e.keyCode === 229) return;
@@ -161,7 +161,7 @@ export function SearchPanel(props: PanelProps) {
         <button type="button" disabled={!active} title="下一处（Enter）" aria-label="下一处"
           onClick={() => { props.onStep(1); focus(); }}><Icon name="down" /></button>
       </div>
-      {!compact && hits.length > 0 && <ResultList hits={hits} active={active} scheduler={props.scheduler}
+      {!compact && hits.length > 0 && <ResultList hits={hits} active={active} readPageText={props.readPageText}
         onSelect={cursor => { props.onSelect(cursor); focus(); }} />}
     </aside>
   );

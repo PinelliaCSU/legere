@@ -44,6 +44,7 @@ export const CMD = {
   DOCUMENT_LIST: "document_list",
   DOCUMENT_GET: "document_get",
   DOCUMENT_URL: "document_url",
+  DOCUMENT_TEXT: "document_text",
   DOCUMENT_RECENT: "document_recent",
   DOCUMENT_READING_HISTORY: "document_reading_history",
   DOCUMENT_TOUCH_OPENED: "document_touch_opened",
@@ -92,6 +93,7 @@ export interface CommandMap {
   document_list: { args: { query: DocumentQuery }; result: PageDto<DocumentDto> };
   document_get: { args: { id: number }; result: DocumentDetailDto };
   document_url: { args: { id: number }; result: DocumentSourceDto };
+  document_text: { args: { id: number }; result: string[] };
   document_recent: { args: { limit: number }; result: DocumentDto[] };
   document_reading_history: { args: { currentId: number }; result: ReadingHistoryItem[] };
   document_touch_opened: { args: { id: number }; result: void };

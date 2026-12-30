@@ -24,7 +24,7 @@ const publicCommands = [
   "document_record_delete", "index_enqueue", "index_cancel", "index_status", "index_pause",
   "index_rebuild_all", "search_global", "search_global_count", "bookmark_list", "bookmark_create",
   "bookmark_update", "bookmark_delete", "progress_get", "progress_save", "settings_get_all",
-  "settings_set", "db_integrity_check",
+  "settings_set", "db_integrity_check", "document_text",
 ];
 const publicEvents = [
   "app://ready", "index://job-finished", "index://progress", "library://changed", "library://scan-progress",
@@ -143,14 +143,14 @@ const tsCmdSet = new Set(tsCmdValues);
 const rsCmdSet = new Set(rsCmdValues);
 for (const v of tsCmdSet) if (!rsCmdSet.has(v)) problems.push(`Command 仅 TS 有: ${v}`);
 for (const v of rsCmdSet) if (!tsCmdSet.has(v)) problems.push(`Command 仅 Rust 有: ${v}`);
-if (tsCmdSet.size !== 35) problems.push(`Command 数量应为 35，实际 ${tsCmdSet.size}`);
+if (tsCmdSet.size !== publicCommands.length) problems.push(`Command 数量应为 ${publicCommands.length}，实际 ${tsCmdSet.size}`);
 const rustRegistry = rsCmdSource.match(/pub const COMMAND_NAMES[^{=]*=\s*\[([\s\S]*?)\];/)?.[1] ?? "";
 const registered = [...rustRegistry.matchAll(/\b([A-Z_]+)\s*,?/g)].map(m => rsConstants.get(m[1]));
 const handlers = read("src-tauri/src/lib.rs").match(/generate_handler!\s*\[([\s\S]*?)\]/)?.[1] ?? "";
 const invoked = [...handlers.matchAll(/commands::(?:[a-z_]+::)*([a-z_]+)/g)].map(m => m[1]);
 const tsMap = [...read("src/contracts/cmd.ts").matchAll(/^\s{2}([a-z_]+):\s*\{\s*args:/gm)].map(m => m[1]);
 for (const [label, names] of [
-  ["v1.3", publicCommands],
+  ["公开命令", publicCommands],
   ["CMD", tsCmdValues], ["CommandMap", tsMap], ["Rust constants", rsCmdValues],
   ["Rust COMMAND_NAMES", registered], ["Tauri generate_handler!", invoked],
 ]) {

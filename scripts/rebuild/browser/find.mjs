@@ -1,5 +1,5 @@
 import { fixture, progress } from './driver.jsx'
-import { $, all, click, currentPage, elapsed, enter, expect, frame, ink, key, search, slot, text, until, visible } from './dom.mjs'
+import { $, all, click, currentPage, elapsed, enter, expect, frame, ink, jump, key, search, slot, text, until, visible } from './dom.mjs'
 
 async function hit(page, timeout) {
   return until('Active hit on ' + page, () => {
@@ -11,6 +11,44 @@ const searchFinished = () => !$('.lg-docsearch')?.textContent.includes('搜索�
 const finished = () => until('Complete scan', searchFinished, undefined, 20_000)
 
 export async function find(test) {
+  for (const extension of ['md', 'txt']) {
+    await test('shared-reader-controls-' + extension, async d => {
+      const pages = ['# 第一页\n\nCOMMONMARK', '第二页\n\nCOMMONMARK COMMONMARK']
+      d.mount({ ipc: {
+        document_url: () => ({ fileName: 'notes.' + extension, sizeBytes: 100, pageCount: 2 }),
+        document_text: () => pages,
+      } })
+      await until('Text reader is ready', () => currentPage() === 1)
+      expect(d.commands.filter(command => command === 'progress_get').length === 1,
+        'Opening a text document should reuse the initial progress request')
+      const fullWidth = $('.lg-reader').clientWidth
+      const input = await search('COMMONMARK')
+      await until('Shared search panel and highlighted excerpt', () =>
+        $('.lg-reader.has-find-panel').clientWidth < fullWidth &&
+        $('.lg-docsearch-list [aria-current="true"] mark')?.textContent === 'COMMONMARK')
+      const panel = $('.lg-docsearch')
+      expect(panel.getBoundingClientRect().right === innerWidth, 'Text search is not docked to the right')
+      key('Enter', {}, input)
+      await until('Next occurrence advances to page two', () =>
+        currentPage() === 2 && $('.lg-find-meter')?.textContent === '2/3 处' && $('[data-text-current]'))
+      key('Enter', { shiftKey: true }, input)
+      await until('Shift+Enter goes back to page one', () => currentPage() === 1)
+      click('.lg-docsearch [aria-label="收起搜索结果"]')
+      await until('Compact mode restores document width', () =>
+        $('.lg-docsearch.is-compact') && $('.lg-reader').clientWidth === fullWidth)
+      key('Escape', {}, input)
+      await until('Search closes and clears highlights', () => !$('.lg-docsearch') && !$('[data-text-current]'))
+      expect(extension === 'txt' || !!$('.lg-md-preview h1'), 'Closing search did not restore the Markdown preview')
+      await jump(2)
+      await until('Jump uses the common page capsule', () => currentPage() === 2 && !$('.lg-reader-menu'))
+      key('PageUp')
+      await until('PageUp goes back', () => currentPage() === 1)
+      key('b')
+      await until('B opens the shared bookmark drawer', () => $('.lg-drawer'))
+      key('f', { ctrlKey: true })
+      await until('Search replaces the bookmark drawer', () => $('.lg-docsearch') && !$('.lg-drawer'))
+    })
+  }
   await test('offscreen-deep-find', async d => {
     d.mount({ pdf: 'reader/mixed-1200.pdf', progress: progress('continuous', 1, 1.5), observe: true })
     await d.waitForVisibleCanvas(1)

@@ -1,5 +1,6 @@
 import { CMD } from "../contracts/cmd";
 import { call } from "../core/ipc";
+import type { DocumentSourceDto } from "../contracts/types";
 import { pdfEngine } from "../pdf-engine";
 import type { DocumentHandle, PageGeometry } from "../pdf-engine/types";
 import type { ReadMode, RenderScheduler } from "../render";
@@ -11,6 +12,7 @@ import { clampScale, MAX_SCALE, MIN_SCALE } from "./zoom";
 
 export type ReadyBook = { doc: DocumentHandle; index: PageIndex; target: number; mode: ReadMode; scale: number;
   failed: boolean; progressUnavailable: boolean; sourceBytes?: number };
+export type TextBook = { textSource: DocumentSourceDto; progressRequest: ReturnType<ReadProgress> };
 
 const FALLBACK_SIZE: PageGeometry = { widthPt: 595, heightPt: 842, rotation: 0 };
 export const clampPage = (page: number, count: number) =>
@@ -32,10 +34,11 @@ export class ReaderSession {
     this.wake?.();
   }
 
-  async open(initialPage?: number, onSettings?: (value: Record<string, string>) => void): Promise<ReadyBook | undefined> {
+  async open(initialPage?: number, onSettings?: (value: Record<string, string>) => void): Promise<ReadyBook | TextBook | undefined> {
     this.trace("open");
     let readFailed = false;
-    const progress = this.readProgress(this.id).catch(() => {
+    const progressRequest = this.readProgress(this.id);
+    const progress = progressRequest.catch(() => {
       readFailed = true;
       return null;
     });
@@ -44,6 +47,8 @@ export class ReaderSession {
     const source = await call(CMD.DOCUMENT_URL, { id: this.id });
     if (this.closed) return;
     this.trace("source", { size: source.sizeBytes ?? 0 });
+    // Route text formats before allocating a PDF document, keeping PDF opening unchanged.
+    if (/\.(?:txt|md)$/i.test(source.fileName)) return { textSource: source, progressRequest };
     const handle = await pdfEngine.openDocument({
       url: source.url, docId: this.id, sizeBytes: source.sizeBytes, signal: this.abort.signal,
     });

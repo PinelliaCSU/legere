@@ -103,12 +103,7 @@ pub fn start_watcher(app: AppHandle, root_id: i64, root_path: PathBuf) -> Option
                     event.kind,
                     notify::EventKind::Modify(notify::event::ModifyKind::Data(_))
                 );
-                if data
-                    && !event
-                        .paths
-                        .iter()
-                        .any(|p| p.extension().is_some_and(|e| e.eq_ignore_ascii_case("pdf")))
-                {
+                if data && !event.paths.iter().any(|p| super::is_supported(p)) {
                     return;
                 }
                 event

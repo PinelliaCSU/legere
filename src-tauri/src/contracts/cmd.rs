@@ -16,6 +16,7 @@ pub const LIBRARY_RESUME: &str = "library_resume";
 pub const DOCUMENT_LIST: &str = "document_list";
 pub const DOCUMENT_GET: &str = "document_get";
 pub const DOCUMENT_URL: &str = "document_url";
+pub const DOCUMENT_TEXT: &str = "document_text";
 pub const DOCUMENT_RECENT: &str = "document_recent";
 pub const DOCUMENT_READING_HISTORY: &str = "document_reading_history";
 pub const DOCUMENT_TOUCH_OPENED: &str = "document_touch_opened";
@@ -44,7 +45,7 @@ pub const SETTINGS_SET: &str = "settings_set";
 pub const DB_INTEGRITY_CHECK: &str = "db_integrity_check";
 
 /// 注册表全集（数量与顺序以 docs/05 §3 为准）。M02 的比对测试依赖它。
-pub const COMMAND_NAMES: [&str; 35] = [
+pub const COMMAND_NAMES: [&str; 36] = [
     PING,
     APP_INFO,
     LIBRARY_ROOT_LIST,
@@ -60,6 +61,7 @@ pub const COMMAND_NAMES: [&str; 35] = [
     DOCUMENT_LIST,
     DOCUMENT_GET,
     DOCUMENT_URL,
+    DOCUMENT_TEXT,
     DOCUMENT_RECENT,
     DOCUMENT_READING_HISTORY,
     DOCUMENT_TOUCH_OPENED,

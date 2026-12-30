@@ -4,6 +4,7 @@
 
 pub mod extract;
 mod pdf_input;
+pub(crate) mod plain_text;
 pub mod segment;
 pub(crate) mod source;
 pub mod writer;

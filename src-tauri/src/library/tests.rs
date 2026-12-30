@@ -184,7 +184,7 @@ fn scan_end_to_end_add_update_remove_revive() {
 
     write_pdf(&lib, "a.pdf", b"%PDF-1.4 a");
     write_pdf(&lib, "sub/b.pdf", b"%PDF-1.4 b longer");
-    write_pdf(&lib, "notes.txt", b"ignored");
+    write_pdf(&lib, "notes.log", b"ignored");
 
     let first = scan_root_with_now(&db, root_id, &lib, far_future()).expect("首次扫描");
     assert_eq!(first.scanned, 2, "只应收集 .pdf");
@@ -724,4 +724,36 @@ fn overlapping_scans_share_one_transactional_queue_and_retry_failed_inserts() {
         Ok(())
     })
     .unwrap();
+}
+
+#[test]
+fn markdown_inventory_and_read_use_registered_document() {
+    let base = temp_dir("md");
+    let (db, root_id, lib) = scan_fixture(&base);
+    let source = "# 标题\r\n\r\n**中文**\r\n";
+    write_pdf(&lib, "notes.MD", source.as_bytes());
+    write_pdf(&lib, "ignored.html", b"not supported");
+    let result = scan_root_with_now(&db, root_id, &lib, far_future()).unwrap();
+    assert_eq!(result.added, 1);
+    let docs = db.with_read(|conn| SqlRepos.list_recent(conn, 10)).unwrap();
+    assert_eq!(docs.len(), 1);
+    assert_eq!(docs[0].file_name, "notes.MD");
+    let pages = crate::commands::library::read_text_document(&db, docs[0].id).unwrap();
+    assert_eq!(pages, vec!["# 标题\n\n**中文**\n"]);
+}
+
+#[test]
+fn txt_inventory_and_read_use_registered_document() {
+    let base = temp_dir("txt");
+    let (db, root_id, lib) = scan_fixture(&base);
+    let source = "第一行\r\n第二行🙂";
+    write_pdf(&lib, "notes.TXT", source.as_bytes());
+    write_pdf(&lib, "ignored.log", b"not supported");
+    let result = scan_root_with_now(&db, root_id, &lib, far_future()).unwrap();
+    assert_eq!(result.added, 1);
+    let docs = db.with_read(|conn| SqlRepos.list_recent(conn, 10)).unwrap();
+    assert_eq!(docs.len(), 1);
+    assert_eq!(docs[0].file_name, "notes.TXT");
+    let pages = crate::commands::library::read_text_document(&db, docs[0].id).unwrap();
+    assert_eq!(pages, vec!["第一行\n第二行🙂"]);
 }
