@@ -666,6 +666,58 @@ fn document_filter_treats_underscore_as_a_literal_character() {
 }
 
 #[test]
+fn document_file_type_filters_by_suffix_before_paging() {
+    use crate::contracts::dto::{DocumentFileType, DocumentQuery, DocumentSort, SortOrder};
+
+    let (db, _) = open_db("filter-file-type");
+    for name in [
+        "notes/lesson-a.MD",
+        "notes/lesson-b.md",
+        "notes/lesson-c.md.pdf",
+        "notes/lesson-d.TXT",
+        "notes/other.md",
+        "archive/lesson.md",
+    ] {
+        seed_named(&db, name);
+    }
+
+    db.with_read(|conn| {
+        let mut query = DocumentQuery {
+            text: Some("lesson".into()),
+            root_ids: None,
+            folder: Some("notes".into()),
+            file_type: Some(DocumentFileType::Markdown),
+            text_states: None,
+            sort: DocumentSort::Name,
+            order: SortOrder::Asc,
+            offset: 0,
+            limit: 1,
+        };
+        let first = super::catalog::list(conn, &query)?;
+        assert_eq!(first.total, 2);
+        assert_eq!(first.items[0].file_name, "notes/lesson-a.MD");
+        query.offset = 1;
+        let second = super::catalog::list(conn, &query)?;
+        assert_eq!(second.total, 2);
+        assert_eq!(second.items[0].file_name, "notes/lesson-b.md");
+        query.offset = 0;
+        for (file_type, expected) in [
+            (DocumentFileType::Pdf, "notes/lesson-c.md.pdf"),
+            (DocumentFileType::Txt, "notes/lesson-d.TXT"),
+        ] {
+            query.file_type = Some(file_type);
+            let page = super::catalog::list(conn, &query)?;
+            assert_eq!(page.total, 1);
+            assert_eq!(page.items[0].file_name, expected);
+        }
+        query.file_type = None;
+        assert_eq!(super::catalog::list(conn, &query)?.total, 4);
+        Ok(())
+    })
+    .unwrap();
+}
+
+#[test]
 fn readers_are_bounded_when_idle_and_do_not_share_snapshots() {
     let (db, _) = open_db("pooled-read");
     db.with_read(|c| {

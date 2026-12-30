@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 
 import { CMD } from "../contracts/cmd";
 import { EVT } from "../contracts/evt";
-import type { DocumentDto, DocumentQuery, LibraryRootDto, PageDto, TextState } from "../contracts/types";
+import type { DocumentDto, DocumentFileType, DocumentQuery, LibraryRootDto, PageDto, TextState } from "../contracts/types";
 import { call } from "../core/ipc";
 import { DirectoryTree } from "./DirectoryTree";
 import { IndexPauseButton } from "./IndexStatus";
@@ -60,6 +60,7 @@ export function LibraryBrowser({
   const [selected, setSelected] = useState<TreeRow | null>(null);
   const [input, setInput] = useState("");
   const [filter, setFilter] = useState("");
+  const [fileType, setFileType] = useState<DocumentFileType | "">("");
   const [offset, setOffset] = useState(0);
   const [rootVersions, setRootVersions] = useState<ReadonlyMap<number | null, number>>(new Map());
   const [allRoots, setAllRoots] = useState(0);
@@ -73,8 +74,9 @@ export function LibraryBrowser({
     text: filter || undefined,
     rootIds: selected ? [selected.rootId] : undefined,
     folder: selected?.path || undefined,
+    fileType: fileType || undefined,
     sort: "name", order: "asc", offset, limit: BOOKS_PER_PAGE,
-  }), [filter, selected, offset]);
+  }), [filter, selected, fileType, offset]);
   const [result, setResult] = useState<{ query: DocumentQuery; page: PageDto<DocumentDto> }>();
   const page = result?.query === query ? result.page : null;
   const visibleIds = useMemo(() => new Set(page?.items.map(doc => doc.id)), [page]);
@@ -192,6 +194,7 @@ export function LibraryBrowser({
   if (!active) return null;
   const total = page?.total ?? 0;
   const waiting = loading || filter !== input.trim();
+  const filtered = Boolean(filter || fileType);
   return (
     <section className="lg-library">
       <div className="lg-library-toolbar">
@@ -202,7 +205,17 @@ export function LibraryBrowser({
         <input className="lg-filter" type="search" value={input} placeholder="按文件名或标题过滤" aria-label="按文件名或标题过滤"
           onChange={event => setInput(event.target.value)}
           onKeyDown={event => { if (!event.nativeEvent.isComposing && event.key === "Escape") setInput(""); }} />
-        <span className="lg-muted">{waiting ? "读取中…" : (filter ? "匹配 " : "") + total + " 本"}</span>
+        <select className="lg-file-type-filter" aria-label="按文件类型筛选" value={fileType}
+          onChange={event => {
+            setFileType(event.target.value as DocumentFileType | "");
+            setOffset(0);
+          }}>
+          <option value="">全部类型</option>
+          <option value="pdf">PDF</option>
+          <option value="markdown">Markdown</option>
+          <option value="txt">TXT</option>
+        </select>
+        <span className="lg-muted">{waiting ? "读取中…" : (filtered ? "匹配 " : "") + total + " 本"}</span>
       </div>
       <section className="lg-roots" aria-label="文献库">
         <header className="lg-roots-head">
@@ -245,11 +258,11 @@ export function LibraryBrowser({
           )}
           {!waiting && !failed && total === 0 ? (
             <p className="lg-library-empty">
-              {selected || filter ? "这个文件夹里没有匹配的文献" : "还没有文献，先添加文献库"}
+              {filtered ? "没有匹配的文献" : selected ? "这个文件夹里没有文献" : "还没有文献，先添加文献库"}
             </p>
           ) : (
             <ul className="lg-doc-list" aria-label="文献列表"
-              key={JSON.stringify([selected?.key, filter, offset])}>
+              key={JSON.stringify([selected?.key, filter, fileType, offset])}>
               {page?.items.map(doc => (
                 <li key={doc.id}>
                   <button type="button" data-document-id={doc.id} onClick={() => onOpen(doc.id)}

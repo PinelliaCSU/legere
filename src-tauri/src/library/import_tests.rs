@@ -226,6 +226,7 @@ fn run_import(n: usize) {
         text: None,
         root_ids: Some(vec![a_id]),
         folder: None,
+        file_type: None,
         text_states: Some(vec![TextState::Indexed]),
         sort: DocumentSort::Name,
         order: SortOrder::Asc,

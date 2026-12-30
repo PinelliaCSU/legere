@@ -176,12 +176,13 @@ button, input, select, textarea { font-size: 0.833333rem; }
   position: absolute; inset: 0; display: flex; flex-direction: column;
   padding: 20px 24px 12px; overflow: hidden; background: var(--lg-bg-app);
 }
-.lg-library-toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
-.lg-filter {
-  flex: 1; min-width: 140px; max-width: 320px; padding: 6px 10px; font-size: 0.8125rem;
+.lg-library-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.lg-filter, .lg-file-type-filter {
+  padding: 6px 10px; font-size: 0.8125rem;
   border: 1px solid var(--lg-border-strong); border-radius: 6px;
   background: var(--lg-bg-surface); color: var(--lg-fg-primary);
 }
+.lg-filter { flex: 1; min-width: 140px; max-width: 320px; }
 .lg-doc-list, .lg-root-list, .lg-tree > .lg-tree-list {
   min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable;
 }

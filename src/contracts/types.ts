@@ -72,10 +72,13 @@ export interface DocumentDetailDto extends DocumentDto {
   progress: ProgressDto | null;
 }
 
+export type DocumentFileType = "pdf" | "markdown" | "txt";
+
 export interface DocumentQuery {
   text?: string;
   rootIds?: number[];
   folder?: string;
+  fileType?: DocumentFileType;
   textStates?: TextState[];
   sort: "name" | "recent" | "added" | "size";
   order: "asc" | "desc";

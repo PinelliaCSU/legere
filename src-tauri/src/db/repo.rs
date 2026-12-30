@@ -373,6 +373,7 @@ impl DocumentRepo for SqlRepos {
             &DocumentQuery {
                 text: text.map(str::to_owned),
                 root_ids: None,
+                file_type: None,
                 text_states: None,
                 folder: None,
                 sort: match sort {

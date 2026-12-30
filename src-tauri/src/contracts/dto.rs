@@ -135,11 +135,20 @@ pub struct DocumentQuery {
     pub text: Option<String>,
     pub root_ids: Option<Vec<i64>>,
     pub folder: Option<String>,
+    pub file_type: Option<DocumentFileType>,
     pub text_states: Option<Vec<TextState>>,
     pub sort: DocumentSort,
     pub order: SortOrder,
     pub offset: i64,
     pub limit: i64,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum DocumentFileType {
+    Pdf,
+    Markdown,
+    Txt,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

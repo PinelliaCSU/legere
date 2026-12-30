@@ -3,8 +3,8 @@ use rusqlite::{params_from_iter, types::Value, Connection, OptionalExtension, Ro
 
 use super::{db_err, Db};
 use crate::contracts::dto::{
-    DirectoryPageDto, DirectoryQuery, DocumentDto, DocumentQuery, DocumentSort, FolderDto,
-    LibraryResumeDto, MetaState, PageDto, SortOrder, TextState,
+    DirectoryPageDto, DirectoryQuery, DocumentDto, DocumentFileType, DocumentQuery, DocumentSort,
+    FolderDto, LibraryResumeDto, MetaState, PageDto, SortOrder, TextState,
 };
 use crate::error::{ApiError, ApiErrorCode};
 
@@ -142,6 +142,15 @@ pub fn list(conn: &Connection, query: &DocumentQuery) -> Result<PageDto<Document
         filters.push_str(" AND d.rel_path>=? AND d.rel_path<?");
         values.extend([format!("{path}/").into(), format!("{path}0").into()]);
     }
+    if let Some(file_type) = query.file_type {
+        let suffix = match file_type {
+            DocumentFileType::Pdf => ".pdf",
+            DocumentFileType::Markdown => ".md",
+            DocumentFileType::Txt => ".txt",
+        };
+        filters.push_str(" AND substr(d.file_name, -?) COLLATE NOCASE = ?");
+        values.extend([(suffix.len() as i64).into(), suffix.to_owned().into()]);
+    }
     if let Some(text) = query.text.as_ref().filter(|text| !text.is_empty()) {
         let escaped = text
             .replace('\\', "\\\\")
@@ -170,10 +179,11 @@ pub fn list(conn: &Connection, query: &DocumentQuery) -> Result<PageDto<Document
     } else {
         "DESC"
     };
-    // Filename/metadata substring filters have no useful prefix index. Count
+    // Filename suffix and filename/metadata substring filters scan matching scope. Count
     // their matches in the same pass. In the ordinary paging path, keep the
     // count and id scan index-only and join progress only for the current page.
-    let filtered = query.text.as_ref().is_some_and(|text| !text.is_empty());
+    let filtered =
+        query.file_type.is_some() || query.text.as_ref().is_some_and(|text| !text.is_empty());
     let order = format!("{field} {dir}, d.id {dir}");
     let sql = if filtered {
         format!(
