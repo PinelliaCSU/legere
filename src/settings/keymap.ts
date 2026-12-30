@@ -38,6 +38,7 @@ export const KEYMAP: KeymapGroup[] = [
     title: "阅读器",
     entries: [
       { keys: ["Ctrl", "F"], label: "文内搜索" },
+      { keys: ["Ctrl", "O"], label: "打开文献库目录", note: "并排阅读时在当前一侧打开所选文档" },
       { keys: ["←", "→"], label: "上一页 / 下一页", note: "PageUp / PageDown 同效" },
       { keys: ["空格"], label: "下一页" },
       { keys: ["Shift", "空格"], label: "上一页" },

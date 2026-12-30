@@ -220,6 +220,10 @@ function OpenReader({ documentId, initialPage, onExit, exitLabel, shortcutsActiv
     const opener = menuPos ? null : jumpOpener.current;
     (opener ?? scrollRef.current)?.focus({ preventScroll: true });
   }, [menuPos]);
+  const openLibrary = useCallback(() => {
+    if (menuOpen) closeJump();
+    onOpenLibrary?.();
+  }, [closeJump, menuOpen, onOpenLibrary]);
   /// 面板里的「跳页」输入（长文档没有内置目录时，这是唯一能直达的办法）。
   const [jumpInput, setJumpInput] = useState("");
   useEffect(() => {
@@ -569,7 +573,7 @@ function OpenReader({ documentId, initialPage, onExit, exitLabel, shortcutsActiv
     viewport.current?.revealAt(dx, dy);
   }, []);
 
-  // 键盘：Ctrl+F 文内搜索，Ctrl± 缩放，翻页/模式/退出
+  // 键盘：文内搜索、文献库目录、缩放、翻页、模式和退出
   useEffect(() => {
     if (!shortcutsActive) return;
     const onKey = (e: KeyboardEvent) => {
@@ -578,6 +582,11 @@ function OpenReader({ documentId, initialPage, onExit, exitLabel, shortcutsActiv
       const target = e.target as HTMLElement | null;
       const typing = target !== null && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
       if (e.ctrlKey || e.metaKey) {
+        if (onOpenLibrary && e.key.toLowerCase() === "o" && !e.shiftKey && !e.altKey && e.keyCode !== 229) {
+          e.preventDefault();
+          if (!e.repeat) openLibrary();
+          return;
+        }
         if (e.key.toLowerCase() === "f") {
           e.preventDefault();
           setSearchOpen(true);
@@ -626,7 +635,8 @@ function OpenReader({ documentId, initialPage, onExit, exitLabel, shortcutsActiv
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [applyScale, bookmarksOpen, closeSearch, currentPage, goToPage, menuOpen, onExit, outline.length, outlineOpen, searchOpen, toggleFullscreen, shortcutsActive, notifyInteraction]);
+  }, [applyScale, bookmarksOpen, closeSearch, currentPage, goToPage, menuOpen, notifyInteraction, onExit,
+    onOpenLibrary, openLibrary, outline.length, outlineOpen, searchOpen, shortcutsActive, toggleFullscreen]);
 
   // 阅读页的右键 = 呼出本页的功能面板，而不是 WebView 自带的「重新加载/另存为/检查」。
   //
@@ -953,7 +963,7 @@ function OpenReader({ documentId, initialPage, onExit, exitLabel, shortcutsActiv
             <kbd>F11</kbd>
           </button>
           {onOpenLibrary && <button type="button" role="menuitem" className="lg-reader-menu-item"
-            onClick={() => { closeJump(); onOpenLibrary(); }}>文献库目录</button>}
+            aria-keyshortcuts="Control+O" onClick={openLibrary}>文献库目录<kbd>Ctrl O</kbd></button>}
           {onPickComparison && <button type="button" role="menuitem" className="lg-reader-menu-item"
             onClick={() => { closeJump(); onPickComparison(); }}>{hasComparison ? "更换右侧文档" : "左右并排阅读"}</button>}
           <details className="lg-reader-performance">
