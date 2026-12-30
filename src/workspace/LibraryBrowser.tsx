@@ -30,6 +30,8 @@ interface Props {
   active: boolean;
   revision: number;
   busy: boolean;
+  selectOnly?: boolean;
+  disabledDocumentId?: number;
   onAdd: () => void;
   onRefresh: () => void;
   onReindex: () => void;
@@ -39,7 +41,7 @@ interface Props {
 }
 
 export function LibraryBrowser({
-  active, revision, busy, onAdd, onRefresh, onReindex, onDialog, onOpen, onStatus,
+  active, revision, busy, selectOnly, disabledDocumentId, onAdd, onRefresh, onReindex, onDialog, onOpen, onStatus,
 }: Props): ReactElement | null {
   const [roots, setRoots] = useState<LibraryRootDto[]>([]);
   const rootById = useMemo(() => new Map(roots.map(root => [root.id, root])), [roots]);
@@ -195,16 +197,16 @@ export function LibraryBrowser({
   return (
     <section className="lg-library">
       <div className="lg-library-toolbar">
-        <button type="button" data-add-root="" className="lg-btn" onClick={onAdd} disabled={busy}>添加文献库</button>
+        {!selectOnly && <><button type="button" data-add-root="" className="lg-btn" onClick={onAdd} disabled={busy}>添加文献库</button>
         <button type="button" className="lg-btn" onClick={onReindex} disabled={busy}>重建索引</button>
         <IndexPauseButton onStatus={onStatus} />
-        <button type="button" className="lg-btn" onClick={onRefresh} disabled={busy}>刷新</button>
+        <button type="button" className="lg-btn" onClick={onRefresh} disabled={busy}>刷新</button></>}
         <input className="lg-filter" type="search" value={input} placeholder="按文件名或标题过滤" aria-label="按文件名或标题过滤"
-          onChange={event => setInput(event.target.value)}
+          data-initial-focus={selectOnly || undefined} onChange={event => setInput(event.target.value)}
           onKeyDown={event => { if (!event.nativeEvent.isComposing && event.key === "Escape") setInput(""); }} />
         <span className="lg-muted">{waiting ? "读取中…" : (filter ? "匹配 " : "") + total + " 本"}</span>
       </div>
-      <section className="lg-roots" aria-label="文献库">
+      {!selectOnly && <section className="lg-roots" aria-label="文献库">
         <header className="lg-roots-head">
           <h2>文献库</h2>
           <span className="lg-muted">{roots.length} 个</span>
@@ -226,7 +228,7 @@ export function LibraryBrowser({
             ))}
           </ul>
         )}
-      </section>
+      </section>}
       <div className="lg-library-body">
         <DirectoryTree revision={revision + allRoots} rootVersions={rootVersions} expanded={expanded}
           offsets={directoryOffsets} onPage={changeDirectoryPage}
@@ -253,7 +255,8 @@ export function LibraryBrowser({
               {page?.items.map(doc => (
                 <li key={doc.id}>
                   <button type="button" data-document-id={doc.id} onClick={() => onOpen(doc.id)}
-                    title={documentLocation(rootById, doc)}>
+                    disabled={doc.id === disabledDocumentId}
+                    title={doc.id === disabledDocumentId ? "已在另一侧打开" : documentLocation(rootById, doc)}>
                     <span className="lg-doc-title">{displayTitle(doc.fileName)}</span>
                     <span className="lg-doc-meta">{doc.pageCount !== null ? doc.pageCount + " 页" : "页数未知"}</span>
                     <span className="lg-doc-meta">{TEXT_STATE_TEXT[doc.textState]}</span>

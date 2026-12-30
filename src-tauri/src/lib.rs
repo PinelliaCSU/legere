@@ -30,8 +30,8 @@ const WINDOW_LABEL: &str = "main";
 const WINDOW_TITLE: &str = "Legere";
 const WINDOW_WIDTH: f64 = 1280.0;
 const WINDOW_HEIGHT: f64 = 860.0;
-const WINDOW_MIN_WIDTH: f64 = 960.0;
-const WINDOW_MIN_HEIGHT: f64 = 640.0;
+const WINDOW_MIN_WIDTH: f64 = 360.0;
+const WINDOW_MIN_HEIGHT: f64 = 240.0;
 
 /// 数据目录候选：显式覆盖 -> appDataDir -> LOCALAPPDATA\Legere -> 临时目录。
 fn data_dir_candidates(app: &tauri::AppHandle) -> Vec<PathBuf> {

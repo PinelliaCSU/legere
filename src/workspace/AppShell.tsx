@@ -11,6 +11,7 @@ import { EVT } from "../contracts/evt";
 import type { DocumentDto, ReadMode } from "../contracts/types";
 import { call } from "../core/ipc";
 import { ReaderView } from "../reader/ReaderView";
+import { createIndexYield, type IndexYield } from "../reader/index-yield";
 import { ProgressTransfers, type ReadingPosition } from "../reader/progress";
 import { useTheme } from "../theme/ThemeProvider";
 import type { ThemeName } from "../theme/tokens";
@@ -34,9 +35,11 @@ import { LastReadCard } from "./LastReadCard";
 import { LibraryBrowser, type RootDialog } from "./LibraryBrowser";
 import { PICK_FOLDER_TIMEOUT_MS, SCAN_TIMEOUT_MS, scanWarnings } from "./library-roots";
 import { GlobalSearch } from "./GlobalSearch";
+import { WorkspaceDialog } from "./WorkspaceDialog";
 import { IndexStatus, type StatusMessage } from "./IndexStatus";
 import { useEvent } from "./use-event";
 import "./catalog.css";
+import "./reader-workspace.css";
 import { useAppStore } from "./router";
 import { displayTitle } from "./title-clean";
 
@@ -78,6 +81,27 @@ export function AppShell(): ReactElement {
   const [defaultScale, setDefaultScale] = useState(1);
   const [revision, setRevision] = useState(0);
   const [homeVersion, setHomeVersion] = useState(0);
+  const [comparison, setComparison] = useState<{ id: number; page?: number; request: number } | null>(null);
+  const [catalogTarget, setCatalogTarget] = useState<"left" | "right" | null>(null);
+  const [activePane, setActivePane] = useState<"left" | "right">("left");
+  const leftPane = useRef<HTMLDivElement>(null);
+  const rightPane = useRef<HTMLDivElement>(null);
+  const readerActive = route === "reader";
+  const [fullscreen, setFullscreen] = useState(false);
+  const indexYield = useRef<IndexYield | null>(null);
+  useEffect(() => {
+    if (!readerActive) return;
+    const controller = createIndexYield();
+    indexYield.current = controller;
+    return () => {
+      indexYield.current = null;
+      controller.dispose();
+      void import("@tauri-apps/api/window")
+        .then(({ getCurrentWindow }) => getCurrentWindow().setFullscreen(false))
+        .catch(() => undefined);
+    };
+  }, [readerActive]);
+  const notifyInteraction = useCallback(() => indexYield.current?.notifyInteraction(), []);
   const resumeTried = useRef(false);
   const refresh = useCallback(() => setRevision(v => v + 1), []);
   const homeActive = route === "home";
@@ -99,9 +123,50 @@ export function AppShell(): ReactElement {
   }, [openDocument, persistSetting]);
 
   const leaveReader = useCallback(() => {
+    setComparison(null);
+    setCatalogTarget(null);
+    setActivePane("left");
+    setFullscreen(false);
     closeDocument();
     persistSetting(LAST_READ_SETTING_KEY, "");
   }, [closeDocument, persistSetting]);
+
+  const focusPane = (pane: HTMLDivElement | null) =>
+    pane?.querySelector<HTMLElement>(".lg-reader")?.focus({ preventScroll: true });
+
+  const openComparison = (id: number, page?: number) => {
+    setCatalogTarget(null);
+    if (id === activeDocumentId) {
+      focusPane(leftPane.current);
+      return;
+    }
+    setComparison(previous => ({ id, page, request: (previous?.request ?? 0) + 1 }));
+    setActivePane("right");
+    window.requestAnimationFrame(() => focusPane(rightPane.current));
+  };
+  const closeComparison = () => {
+    setComparison(null);
+    setActivePane("left");
+    focusPane(leftPane.current);
+  };
+  const openPrimary = (id: number) => {
+    if (id === comparison?.id) focusPane(rightPane.current);
+    else openBook(id);
+  };
+  const openCatalogDocument = (id: number) => {
+    setCatalogTarget(null);
+    if (catalogTarget === "right") openComparison(id);
+    else if (id !== activeDocumentId) openPrimary(id);
+  };
+  const openSearchResult = (id: number, page: number) => {
+    if (comparison && (activePane === "right" || id === comparison.id) && id !== activeDocumentId) {
+      useAppStore.getState().setGlobalSearchOpen(false);
+      openComparison(id, page);
+    } else {
+      setActivePane("left");
+      openBook(id, page);
+    }
+  };
 
   useEvent(EVT.APP_READY, () => setReady(true));
   useEffect(() => {
@@ -268,6 +333,15 @@ export function AppShell(): ReactElement {
     if (activeDocumentId === null) return;
     return progress.save(activeDocumentId, value).then(refreshHome);
   }, [activeDocumentId, progress, refreshHome]);
+  const comparisonId = comparison?.id;
+  const saveComparisonProgress = useCallback((value: ReadingPosition) => {
+    if (comparisonId === undefined) return;
+    return progress.save(comparisonId, value).then(refreshHome);
+  }, [comparisonId, progress, refreshHome]);
+  const libraryActions = {
+    revision, busy: busy !== "", onAdd: () => void addLibrary(), onRefresh: () => void refreshFromDisk(),
+    onReindex: () => void reindexAll(), onDialog: setRootDialog, onStatus: reportError,
+  };
 
   return (
     <div className="lg-shell">
@@ -303,20 +377,31 @@ export function AppShell(): ReactElement {
           <LastReadCard doc={lastRead} now={nowForLastRead} onContinue={openBook} />
         ) : null}
 
-        <LibraryBrowser active={route === "library"} revision={revision} busy={busy !== ""}
-          onAdd={() => void addLibrary()} onRefresh={() => void refreshFromDisk()}
-          onReindex={() => void reindexAll()} onDialog={setRootDialog} onOpen={openBook} onStatus={reportError} />
+        <LibraryBrowser active={route === "library"} {...libraryActions} onOpen={openBook} />
 
         {route === "reader" && activeDocumentId !== null ? (
-          <ReaderView
-            key={readerOpenCount}
-            documentId={activeDocumentId}
-            initialPage={readerStartPage}
-            onExit={leaveReader}
-            onOpenBook={openBook}
-            readProgress={progress.read}
-            onProgress={saveProgress}
-          />
+          <div className={"lg-reader-workspace" + (comparison ? " is-split" : "")}>
+            <div className="lg-reader-pane" ref={leftPane} role="region" aria-label="左侧文档"
+              data-active={activePane === "left"} onPointerDownCapture={() => setActivePane("left")}
+              onFocusCapture={() => setActivePane("left")}>
+              <ReaderView key={readerOpenCount} documentId={activeDocumentId} initialPage={readerStartPage}
+                onExit={leaveReader} onOpenBook={openPrimary} readProgress={progress.read} onProgress={saveProgress}
+                shortcutsActive={!comparison || activePane === "left"} onInteraction={notifyInteraction}
+                windowFullscreen={{ active: fullscreen, set: setFullscreen }}
+                onOpenLibrary={() => setCatalogTarget("left")}
+                hasComparison={comparison !== null} onPickComparison={() => setCatalogTarget("right")} />
+            </div>
+            {comparison && <div className="lg-reader-pane" ref={rightPane} role="region" aria-label="右侧文档"
+              data-active={activePane === "right"} onPointerDownCapture={() => setActivePane("right")}
+              onFocusCapture={() => setActivePane("right")}>
+              <ReaderView key={comparison.request} documentId={comparison.id} initialPage={comparison.page} exitLabel="关闭右侧"
+                onExit={closeComparison} onOpenBook={openComparison} readProgress={progress.read} onProgress={saveComparisonProgress}
+                shortcutsActive={activePane === "right"} onInteraction={notifyInteraction}
+                windowFullscreen={{ active: fullscreen, set: setFullscreen }}
+                onOpenLibrary={() => setCatalogTarget("right")}
+                hasComparison onPickComparison={() => setCatalogTarget("right")} />
+            </div>}
+          </div>
         ) : null}
 
         {route === "about" && <AboutPage />}
@@ -504,7 +589,20 @@ export function AppShell(): ReactElement {
         />
       ) : null}
 
-      <GlobalSearch open={globalSearchOpen} onOpenBook={openBook}
+      {readerActive && catalogTarget && <WorkspaceDialog label={catalogTarget === "right" ? "选择右侧文档" : "文献库目录"}
+        onClose={() => setCatalogTarget(null)}>
+        <section className="lg-overlay-panel lg-comparison-picker">
+          <header><h2>{catalogTarget === "right" ? "选择右侧文档" : "文献库目录"}</h2>
+            <button type="button" className="lg-btn" onClick={() => setCatalogTarget(null)}>取消</button>
+          </header>
+          <div className="lg-comparison-catalog">
+            <LibraryBrowser active {...libraryActions} selectOnly
+              disabledDocumentId={catalogTarget === "right" ? activeDocumentId ?? undefined : comparison?.id}
+              onOpen={openCatalogDocument} />
+          </div>
+        </section>
+      </WorkspaceDialog>}
+      <GlobalSearch open={globalSearchOpen} onOpenBook={openSearchResult}
         onClose={() => useAppStore.getState().setGlobalSearchOpen(false)} />
     </div>
   );

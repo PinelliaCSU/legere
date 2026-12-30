@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CMD } from "../contracts/cmd";
 import type { ReadingHistoryItem } from "../contracts/types";
 import { call } from "../core/ipc";
@@ -6,6 +6,7 @@ import { displayTitle } from "../workspace/title-clean";
 
 export function ReadingHistory({ currentId, onOpen }: { currentId: number; onOpen: (id: number) => void }) {
   const [open, setOpen] = useState(false);
+  const panelId = useId();
   const [books, setBooks] = useState<ReadingHistoryItem[]>([]);
   const [status, setStatus] = useState("");
   const container = useRef<HTMLDivElement>(null);
@@ -45,7 +46,7 @@ export function ReadingHistory({ currentId, onOpen }: { currentId: number; onOpe
   return (
     <div className="lg-reading-history" ref={container}>
       <button type="button" className="lg-reader-corner" title="阅读历史" aria-label="阅读历史"
-        aria-expanded={open} aria-controls={open ? "reading-history" : undefined} ref={trigger}
+        aria-expanded={open} aria-controls={open ? panelId : undefined} ref={trigger}
         onClick={() => {
           setBooks([]);
           setStatus("正在读取…");
@@ -57,7 +58,7 @@ export function ReadingHistory({ currentId, onOpen }: { currentId: number; onOpe
         </svg>历史
       </button>
       {open && (
-        <div className="lg-history-panel" id="reading-history">
+        <div className="lg-history-panel" id={panelId}>
           {status ? <p role="status">{status}</p> : (
             <ul aria-label="最近阅读的书籍">
               {books.map(book => {
