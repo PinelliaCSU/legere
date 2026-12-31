@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { StrictMode } from 'react'
 import { emit } from '@tauri-apps/api/event'
 import App from '@subject/App'
+import { pdfEngine } from '@subject/pdf-engine'
 import { useAppStore } from '@subject/workspace/router'
 import { $, all, click, currentPage, enter, expect, frame, key, reader, search, slot, until, visible, visibleCanvases } from './dom.mjs'
 import { library } from './library-data.mjs'
@@ -12,7 +13,7 @@ const selectedBook = () => $('.lg-spine.is-focused')?.dataset.documentId
 const toPage = n => until('App reading page ' + n, () => currentPage() === n && visibleCanvases(n).length)
 const globals = () => $('.lg-overlay input')
 const globalResult = () => $('.lg-search-results li button')
-const historyBook = () => $('#reading-history li button')
+const historyBook = () => $('.lg-history-panel li button')
 const folderNamed = name => all('[data-folder-row]').find(row => row.title === name)
 const activeFolder = () => $('.lg-tree-row.is-active')
 const firstBook = () => $('.lg-doc-list button')?.dataset.documentId
@@ -344,6 +345,165 @@ export async function appCases(test) {
     expect($('.lg-shelf-title').dataset.documentId === '2', 'Keyboard focus belongs to a different book')
     expect(db.settings['reader.lastDocumentId'] === '', 'Exit from search did not clear active book')
     return { homeId: Number(selectedBook()), openedId: 1, savedPage: db.saved.get(1).pageNo }
+  })
+
+  await test('reader-catalog-and-comparison', async d => {
+    launch(d)
+    const left = () => $('.lg-reader-pane[aria-label="左侧文档"]')
+    const right = () => $('.lg-reader-pane[aria-label="右侧文档"]')
+    const page = pane => pane?.querySelector('.lg-page-capsule b')?.textContent
+    const dockMenu = async (pane, label) => {
+      click(pane.querySelector('.lg-reader-menu-btn'))
+      click(await until(label, () => [...pane.querySelectorAll('.lg-reader-menu button')]
+        .find(button => button.textContent === label)))
+    }
+    await until('Home book', () => $('.lg-shelf-title'))
+    click('.lg-shelf-title')
+    await until('Left reader opens', () => page(left()) === '3')
+    const leftReader = left().querySelector('.lg-reader')
+    leftReader.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 200, clientY: 180 }))
+    const catalog = await until('Reader context menu', () => left().querySelector('[aria-keyshortcuts="Control+O"]'))
+    click(catalog)
+    await until('Catalog reuses the folder tree', () => $('[role="dialog"] .lg-tree [data-folder-row]'))
+    key('Escape', {}, document.activeElement)
+    await until('Cancel leaves the left document open', () => !$('[role="dialog"]') && left().querySelector('.lg-reader') === leftReader)
+    await dockMenu(left(), '左右并排阅读')
+    const rightBook = await until('Right-side document picker', () => $('[role="dialog"] [data-document-id="2"]'))
+    expect($('[role="dialog"] [data-document-id="1"]').disabled, 'Left document could be opened twice')
+    click(rightBook)
+    await until('Right reader opens at saved page', () => page(right()) === '4')
+    expect(page(left()) === '3' && left().querySelector('.lg-reader') === leftReader, 'Split reloaded the left reader')
+    expect(left().getBoundingClientRect().right <= right().getBoundingClientRect().left, 'Readers overlap')
+    right().querySelector('.lg-reader').focus()
+    await until('Right pane active', () => right().dataset.active === 'true')
+    key('ArrowRight', {}, document.activeElement)
+    await until('Only right reader turns', () => page(right()) === '5')
+    expect(page(left()) === '3', 'Right-pane shortcut turned the left document')
+    const leftText = await until('Left page text', () => left().querySelector('.lg-page[data-page="3"] .lg-text-layer span'))
+    const rightText = await until('Right page text', () => right().querySelector('.lg-page[data-page="5"] .lg-text-layer span'))
+    try {
+      window.getSelection().setBaseAndExtent(leftText, 0, rightText, 1)
+      await until('Both local selection endpoints stay mounted', () =>
+        left().querySelector('.lg-page[data-page="3"][data-pin="selection"]') &&
+        right().querySelector('.lg-page[data-page="5"][data-pin="selection"]'))
+      expect(left().querySelectorAll('[data-pin="selection"]').length === 1 &&
+        right().querySelectorAll('[data-pin="selection"]').length === 1, 'Cross-pane selection pinned unrelated pages')
+    } finally {
+      window.getSelection().removeAllRanges()
+    }
+    key('f', { ctrlKey: true }, document.activeElement)
+    const search = await until('Right search', () => right().querySelector('.lg-docsearch'))
+    expect(!left().querySelector('.lg-docsearch') &&
+      search.getBoundingClientRect().left >= right().getBoundingClientRect().left, 'Search escaped its pane')
+    key('Escape', {}, document.activeElement)
+    await until('Search closes', () => !right().querySelector('.lg-docsearch'))
+    right().querySelector('.lg-reader').focus()
+    key('o', { ctrlKey: true }, document.activeElement)
+    await until('Ctrl+O opens the right-side catalog', () => $('[role="dialog"][aria-label="选择右侧文档"]'))
+    click(await until('Replace current pane from catalog', () => $('[role="dialog"] [data-document-id="3"]')))
+    await until('Right document replaced', () => page(right()) === '1')
+    expect(page(left()) === '3', 'Replacing the right document affected the left')
+    right().querySelector('.lg-reader').focus()
+    key('k', { ctrlKey: true }, document.activeElement)
+    enter(await until('Global search from right', globals), 'DEEPANCHOR')
+    click(await until('Result in the left document', () => $('.lg-search-results [data-document-id="1"] button')))
+    await toPage(900)
+    await until('Search destinations get focus', () =>
+      left().contains(document.activeElement) && left().dataset.active === 'true')
+    expect(page(right()) === '1', 'Opening a result in the left document changed the right document')
+    const currentLeftReader = left().querySelector('.lg-reader')
+    click(right().querySelector('.lg-reader-back'))
+    await until('Return to one document', () => !right() && left().querySelector('.lg-reader') === currentLeftReader)
+  })
+
+  await test('split-search-follows-narrow-layout', async d => {
+    const viewport = new EventTarget()
+    const matchMedia = window.matchMedia
+    const setNarrow = (matches) => {
+      viewport.matches = matches
+      viewport.dispatchEvent(new Event('change'))
+    }
+    window.matchMedia = query => query === '(max-width: 700px)' ? viewport : matchMedia.call(window, query)
+    setNarrow(true)
+
+    const readStarted = Promise.withResolvers()
+    const releaseText = Promise.withResolvers()
+    const openDocument = pdfEngine.openDocument
+    pdfEngine.openDocument = async source => {
+      const doc = await openDocument(source)
+      const getPage = doc.getPage.bind(doc)
+      doc.getPage = async n => {
+        const page = await getPage(n)
+        if (n !== 12) return page
+        const getText = page.getTextContent.bind(page)
+        page.getTextContent = async () => {
+          readStarted.resolve()
+          await releaseText.promise
+          return getText()
+        }
+        return page
+      }
+      return doc
+    }
+    d.cleanup.push(() => {
+      window.matchMedia = matchMedia
+      pdfEngine.openDocument = openDocument
+      releaseText.resolve()
+    })
+
+    launch(d, 2)
+    await toPage(4)
+    const panel = () => $('.lg-reader-pane[aria-label="左侧文档"] .lg-docsearch')
+    const compact = () => panel()?.classList.contains('is-compact')
+    const highlight = () => {
+      const el = $('.lg-reader-pane[aria-label="左侧文档"] [data-active-hit]')
+      return visible(el) && el
+    }
+    key('f', { ctrlKey: true })
+    const input = await until('Single-pane search input', () => panel()?.querySelector('input'))
+    enter(input, 'END0012')
+    let reading = false
+    void readStarted.promise.then(() => { reading = true })
+    await until('Search waiting for the first hit', () => reading && panel()?.textContent.includes('搜索中'))
+    click('.lg-reader-menu-btn')
+    click(await until('Split reading menu', () => button('.lg-reader-menu', '左右并排阅读')))
+    click(await until('Pick right book', () => $('[role="dialog"] [data-document-id="3"]')))
+    await until('Split while searching', () => $('.lg-reader-workspace.is-split') &&
+      panel()?.textContent.includes('搜索中'))
+    expect(!compact() && !highlight(), 'Search showed a hit before its text was released')
+    releaseText.resolve()
+    await until('First hit revealed after switching to split', () => compact() && highlight())
+
+    setNarrow(false)
+    click(panel().querySelector('[aria-label="展开搜索结果"]'))
+    await until('Expanded wide search keeps its selected result', () => !compact() &&
+      panel()?.querySelector('[data-page-no="12"][aria-current="true"]'))
+    setNarrow(true)
+    await until('Selected hit stays visible after narrowing', () => compact() && highlight())
+    expect(panel().querySelector('input') === input && input.value === 'END0012',
+      'Changing layout reset the search')
+  })
+
+  await test('fullscreen-completion-after-exit', async d => {
+    const db = launch(d, 1)
+    const pending = Promise.withResolvers()
+    const calls = []
+    d.cleanup.push(pending.resolve)
+    db.replies['plugin:window|set_fullscreen'] = ({ value }) => {
+      calls.push(value)
+      if (calls.length === 1) return pending.promise
+    }
+    await toPage(3)
+    key('F11')
+    await until('Fullscreen request in flight', () => calls[0] === true)
+    key('Escape')
+    await until('Exit before fullscreen reply', () => !reader() && $('.lg-shelf-title'))
+    click('.lg-shelf-title')
+    await toPage(3)
+    pending.resolve()
+    await until('Native restore runs after the late request', () => calls[1] === false)
+    key('F11')
+    await until('New session is able to enter fullscreen', () => calls[2] === true)
   })
 
   await test('catalog-paging', async d => {

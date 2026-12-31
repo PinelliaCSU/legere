@@ -9,7 +9,7 @@ const shown = n => currentPage() === n && visibleCanvases(n).length > 0
 const toPage = n => until('Visible app page ' + n, () => shown(n))
 const history = async () => {
   click('[aria-label="阅读历史"]')
-  click(await until('Other book in history', () => $('#reading-history li button')))
+  click(await until('Other book in history', () => $('.lg-history-panel li button')))
 }
 
 async function historyRace(test, explicit) {
@@ -18,6 +18,8 @@ async function historyRace(test, explicit) {
     db.saved.set(1, { ...db.saved.get(1), pageNo: 2, mode: 'single' })
     const writes = d.stats.writes = []
     const applied = d.stats.applied = []
+    const delayedSave = Promise.withResolvers()
+    d.cleanup.push(delayedSave.resolve)
     let started
     let settled = false
     db.replies.progress_save = async ({ progress: p }) => {
@@ -25,7 +27,7 @@ async function historyRace(test, explicit) {
       if (id === 1) writes.push(p.pageNo)
       if (id === 1 && p.pageNo === 95 && started === undefined) {
         started = performance.now()
-        await delay(1500)
+        await delayedSave.promise
         settled = true
         d.stats.delayedMs = elapsed(started)
       }
@@ -55,6 +57,7 @@ async function historyRace(test, explicit) {
     d.stats.first = first
     d.stats.returnMs = elapsed(started)
     d.stats.stillPending = !settled
+    delayedSave.resolve()
     await until('Original progress write returned', () => settled)
     await frame()
     await frame()

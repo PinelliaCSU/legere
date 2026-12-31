@@ -21,6 +21,7 @@ describe("快捷键表（设置页展示）", () => {
     const has = (keys: string[]) => all.some((e) => e.keys.join("+") === keys.join("+"));
     // 这些是代码里真实存在的分支（ReaderView / HomeSpace / AppShell 的 keydown）
     expect(has(["Ctrl", "F"])).toBe(true);
+    expect(has(["Ctrl", "O"])).toBe(true);
     expect(has(["Ctrl", "K"])).toBe(true);
     expect(has(["空格"])).toBe(true);
     expect(has(["Shift", "空格"])).toBe(true);

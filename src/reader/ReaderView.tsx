@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from "react";
 
 import { API_ERROR_TEXT, isApiErrorCode } from "../contracts/errors";
 import { CMD } from "../contracts/cmd";
@@ -23,6 +23,7 @@ import { BookmarkDrawer } from "./BookmarkDrawer";
 import { OutlineDrawer } from "./OutlineDrawer";
 import { ReadingHistory } from "./ReadingHistory";
 import { createIndexYield } from "./index-yield";
+import { useReaderFullscreen, type ReaderFullscreen } from "./reader-fullscreen";
 import { createSearchTextCache, scanFromOrigin, stepOccurrence, type SearchCursor } from "./search/doc-search";
 import { SearchPanel } from "./search/SearchPanel";
 import { packHit, type PackedHit } from "./search/packed-hits";
@@ -50,6 +51,13 @@ interface ReaderViewProps {
   documentId: number;
   initialPage?: number;
   onExit: () => void;
+  exitLabel?: string;
+  shortcutsActive?: boolean;
+  onOpenLibrary?: () => void;
+  onPickComparison?: () => void;
+  hasComparison?: boolean;
+  onInteraction?: () => void;
+  windowFullscreen?: ReaderFullscreen;
   onOpenBook: (id: number) => void;
   readProgress?: ReadProgress;
   onProgress: SavePosition;
@@ -89,19 +97,19 @@ function ReaderAttempts(props: ReaderViewProps): ReactElement {
     setAttempt(n => n + 1);
   };
   useEffect(() => {
-    if (blocked === undefined) return;
+    if (blocked === undefined || props.shortcutsActive === false) return;
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape" && !event.isComposing && !event.defaultPrevented) props.onExit();
     };
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
-  }, [blocked, props.onExit]);
+  }, [blocked, props.onExit, props.shortcutsActive]);
   if (blocked !== undefined) return (
-    <div className="lg-reader">
+    <div className="lg-reader" tabIndex={0}>
       <div className="lg-reader-status lg-reader-failed" role="alert">
         <p>PDF 文件已更改或读取失败，请重新打开。</p>
-        <button type="button" className="lg-btn" onClick={retry} autoFocus>重新打开</button>
-        <button type="button" className="lg-btn" onClick={props.onExit}>返回主页</button>
+        <button type="button" className="lg-btn" onClick={retry} autoFocus={props.shortcutsActive !== false}>重新打开</button>
+        <button type="button" className="lg-btn" onClick={props.onExit}>{props.exitLabel ?? "返回主页"}</button>
       </div>
     </div>
   );
@@ -109,12 +117,18 @@ function ReaderAttempts(props: ReaderViewProps): ReactElement {
     onRetry={retry} onInvalidated={setBlocked} />;
 }
 
-function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress, onProgress, onApiReady, onRetry, onInvalidated }:
+function OpenReader({ documentId, initialPage, onExit, exitLabel, shortcutsActive = true, onOpenLibrary, onPickComparison, hasComparison,
+  onInteraction, windowFullscreen, onOpenBook, readProgress, onProgress, onApiReady, onRetry, onInvalidated }:
   ReaderViewProps & { onRetry: () => void; onInvalidated: (page: number) => void }): ReactElement {
   const trace = useMemo(() => createTrace(++sessionId), []);
   const scheduler = useMemo(() => createRenderScheduler(trace), [trace]);
   /// 连续交互暂缓后台索引，空闲后恢复。
   const indexYield = useRef<ReturnType<typeof createIndexYield> | null>(null);
+  const notifyInteraction = useCallback(() => {
+    if (onInteraction) onInteraction();
+    else indexYield.current?.notifyInteraction();
+  }, [onInteraction]);
+  const menuId = useId();
   const navigation = useRef(0);
   /// 空闲文本预取的页数（0 = 关闭，默认）。
   const [idleTextPages, setIdleTextPages] = useState(0);
@@ -149,6 +163,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<PackedHit[]>([]);
   const [activeHit, setActiveHit] = useState<SearchCursor | null>(null);
+  const narrowComparison = useRef(false);
   const pendingReveal = useRef<SearchCursor | null>(null);
   const searchRun = useRef(0);
   const searchRequest = useRef<AbortController | null>(null);
@@ -167,18 +182,23 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
   /// 右键呼出功能面板时的落点（null = 用默认的右下角锚点）。
   const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null);
   /// 全屏阅读（F11 / 面板项）。
-  const [fullscreen, setFullscreen] = useState(false);
+  const localFullscreen = useReaderFullscreen(windowFullscreen === undefined);
+  const { active: fullscreen, toggle: toggleWindowFullscreen } = windowFullscreen ?? localFullscreen;
   const menuRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const panel = menuRef.current;
     if (!menuOpen || !menuPos || !panel) return;
     const position = () => {
-      panel.style.left = Math.max(8, Math.min(menuPos.x, window.innerWidth - panel.offsetWidth - 8)) + "px";
-      panel.style.top = Math.max(8, Math.min(menuPos.y, window.innerHeight - panel.offsetHeight - 8)) + "px";
+      const bounds = panel.closest(".lg-reader-workspace.is-split .lg-reader-pane")?.getBoundingClientRect();
+      const width = bounds?.width ?? window.innerWidth;
+      const height = bounds?.height ?? window.innerHeight;
+      panel.style.left = Math.max(8, Math.min(menuPos.x - (bounds?.left ?? 0), width - panel.offsetWidth - 8)) + "px";
+      panel.style.top = Math.max(8, Math.min(menuPos.y - (bounds?.top ?? 0), height - panel.offsetHeight - 8)) + "px";
     };
     position();
     const observer = new ResizeObserver(position);
     observer.observe(panel);
+    if (panel.parentElement) observer.observe(panel.parentElement);
     window.addEventListener("resize", position);
     return () => {
       observer.disconnect();
@@ -200,6 +220,10 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     const opener = menuPos ? null : jumpOpener.current;
     (opener ?? scrollRef.current)?.focus({ preventScroll: true });
   }, [menuPos]);
+  const openLibrary = useCallback(() => {
+    if (menuOpen) closeJump();
+    onOpenLibrary?.();
+  }, [closeJump, menuOpen, onOpenLibrary]);
   /// 面板里的「跳页」输入（长文档没有内置目录时，这是唯一能直达的办法）。
   const [jumpInput, setJumpInput] = useState("");
   useEffect(() => {
@@ -267,13 +291,14 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
   // StrictMode exercises setup → cleanup → setup. A disposed controller
   // cannot be reused by the second subscription or after a fast reopen.
   useEffect(() => {
+    if (onInteraction) return;
     const controller = createIndexYield();
     indexYield.current = controller;
     return () => {
       indexYield.current = null;
       controller.dispose();
     };
-  }, []);
+  }, [onInteraction]);
 
   useLayoutEffect(() => {
     const host = scrollRef.current, pages = pagesRef.current;
@@ -286,11 +311,11 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     }, () => {
       navigation.current++;
       pendingReveal.current = null;
-      indexYield.current?.notifyInteraction();
+      notifyInteraction();
     }, trace);
     viewport.current = view;
     return () => { view.dispose(); viewport.current = null; };
-  }, [book, scheduler, trace, allowProgress]);
+  }, [book, scheduler, trace, allowProgress, notifyInteraction]);
 
   useLayoutEffect(() => {
     const signal = book?.doc.invalidated;
@@ -307,16 +332,31 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
 
   useLayoutEffect(() => viewport.current?.changeMode(mode), [mode]);
   useLayoutEffect(() => viewport.current?.schedule(), [searchOpen, compact]);
+  useLayoutEffect(() => {
+    if (!hasComparison) {
+      narrowComparison.current = false;
+      return;
+    }
+    const narrowWindow = window.matchMedia("(max-width: 700px)");
+    const sync = () => {
+      narrowComparison.current = narrowWindow.matches;
+      if (narrowWindow.matches && activeHit) setCompact(true);
+    };
+    sync();
+    narrowWindow.addEventListener("change", sync);
+    return () => narrowWindow.removeEventListener("change", sync);
+  }, [hasComparison, activeHit]);
+
   const goToPage = useCallback((pageNo: number) => {
     if (pageNo < 1 || !Number.isFinite(pageNo)) return;
     // Button, outline and bookmark jumps use programmatic scrolling, which
     // the viewport intentionally excludes from its user scroll listener.
-    indexYield.current?.notifyInteraction();
+    notifyInteraction();
     navigation.current++;
     pendingReveal.current = null;
     if (viewport.current) viewport.current.jump(pageNo);
     else session.current?.jump(pageNo);
-  }, []);
+  }, [notifyInteraction]);
   const retryPage = useCallback((n: number) => viewport.current?.retry(n), []);
 
   // Persist the last positioned frame, including fast switches and Escape.
@@ -362,14 +402,14 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
   /// 手势/键盘缩放统一走这里：夹取 + 立刻显示百分比气泡（面板收起时这是唯一的反馈）。
   const applyScale = useCallback(
     (next: number, point?: { x: number; y: number }) => {
-      if (!point) indexYield.current?.notifyInteraction();
+      if (!point) notifyInteraction();
       const clamped = clampScale(next);
       scaleRef.current = clamped;
       viewport.current?.zoom(clamped, point);
       setScale(clamped);
       showNotice(formatScale(clamped));
     },
-    [showNotice],
+    [notifyInteraction, showNotice],
   );
   useEffect(() => {
     if (book && book.target > 1) showNotice("已回到第 " + book.target + " 页");
@@ -377,33 +417,23 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
 
   /// 全屏阅读：用 Tauri 的窗口 API，不改任何后端契约。
   const toggleFullscreen = useCallback(async () => {
-    const next = !fullscreen;
     try {
-      const { getCurrentWindow } = await import("@tauri-apps/api/window");
-      await getCurrentWindow().setFullscreen(next);
-      setFullscreen(next);
+      const next = await toggleWindowFullscreen();
+      if (next === undefined) return;
       showNotice(next ? "已进入全屏，Esc 退出阅读" : "已退出全屏");
     } catch (err) {
       // 全屏失败不该打断阅读：提示一句即可（受限环境/权限不足时会走到这里）。
       console.warn("切换全屏失败", err);
       showNotice("当前环境不支持全屏");
     }
-  }, [fullscreen, showNotice]);
-
-  // 离开阅读器时一定退出全屏，别把用户锁在全屏窗口里。
-  useEffect(
-    () => () => {
-      void import("@tauri-apps/api/window")
-        .then(({ getCurrentWindow }) => getCurrentWindow().setFullscreen(false))
-        .catch(() => undefined);
-    },
-    [],
-  );
+  }, [toggleWindowFullscreen, showNotice]);
 
   // 复制选中文字后给一句「已复制」（docs/16 §6 的第 3 条文案，之前没接）。
   useEffect(() => {
     const onCopy = (): void => {
-      if ((window.getSelection()?.toString() ?? "").length > 0) showNotice("已复制");
+      const selection = window.getSelection();
+      if (selection?.anchorNode && scrollRef.current?.contains(selection.anchorNode) &&
+          selection.toString().length > 0) showNotice("已复制");
     };
     document.addEventListener("copy", onCopy);
     return () => document.removeEventListener("copy", onCopy);
@@ -451,6 +481,8 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
   }, []);
 
   const selectHit = useCallback((cursor: SearchCursor) => {
+    // An in-flight search can select a hit after the workspace changes layout.
+    if (narrowComparison.current) setCompact(true);
     pendingReveal.current = cursor;
     viewport.current?.jump(cursor.pageNo, true);
     setActiveHit(cursor);
@@ -545,14 +577,20 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     viewport.current?.revealAt(dx, dy);
   }, []);
 
-  // 键盘：Ctrl+F 文内搜索，Ctrl± 缩放，翻页/模式/退出
+  // 键盘：文内搜索、文献库目录、缩放、翻页、模式和退出
   useEffect(() => {
+    if (!shortcutsActive) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.isComposing || e.defaultPrevented) return;
-      indexYield.current?.notifyInteraction();
+      notifyInteraction();
       const target = e.target as HTMLElement | null;
       const typing = target !== null && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
       if (e.ctrlKey || e.metaKey) {
+        if (onOpenLibrary && e.key.toLowerCase() === "o" && !e.shiftKey && !e.altKey && e.keyCode !== 229) {
+          e.preventDefault();
+          if (!e.repeat) openLibrary();
+          return;
+        }
         if (e.key.toLowerCase() === "f") {
           e.preventDefault();
           setSearchOpen(true);
@@ -592,7 +630,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
       if (e.key.toLowerCase() === "t" && outline.length > 0) setOutlineOpen((open) => !open);
       if (e.key === "F11") {
         e.preventDefault();
-        void toggleFullscreen();
+        if (!e.repeat) void toggleFullscreen();
       }
       // 不带 Ctrl 的 +/-/0 也能缩放（阅读器里最常用的三个键，和多数阅读软件一致）。
       if (e.key === "+" || e.key === "=") applyScale(scaleStep(scaleRef.current, 1));
@@ -601,7 +639,8 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [applyScale, bookmarksOpen, closeSearch, currentPage, goToPage, menuOpen, onExit, outline.length, outlineOpen, searchOpen, toggleFullscreen]);
+  }, [applyScale, bookmarksOpen, closeSearch, currentPage, goToPage, menuOpen, notifyInteraction, onExit,
+    onOpenLibrary, openLibrary, outline.length, outlineOpen, searchOpen, shortcutsActive, toggleFullscreen]);
 
   // 阅读页的右键 = 呼出本页的功能面板，而不是 WebView 自带的「重新加载/另存为/检查」。
   //
@@ -632,7 +671,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     const host = scrollRef.current;
     if (host === null) return;
     const onWheel = (event: WheelEvent): void => {
-      indexYield.current?.notifyInteraction();
+      notifyInteraction();
       if (!event.ctrlKey && !event.metaKey) return;
       event.preventDefault();
       if (event.target instanceof Element && event.target.closest(".lg-docsearch")) return;
@@ -642,7 +681,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
     };
     host.addEventListener("wheel", onWheel, { passive: false });
     return () => host.removeEventListener("wheel", onWheel);
-  }, [applyScale]);
+  }, [applyScale, notifyInteraction]);
 
   // 放大后没有抓手只能拖滚动条：中键（滚轮键）按住拖动即可平移页面。
   // 为什么不用左键拖动：会抢走文本选择；为什么不用空格+左键：空格已经承担翻页。
@@ -757,7 +796,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
             重试
           </button>
           <button type="button" className="lg-btn" onClick={onExit}>
-            返回主页
+            {exitLabel ?? "返回主页"}
           </button>
         </div>
       ) : null}
@@ -780,8 +819,8 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
         ))}
       </div>
 
-      <button type="button" className="lg-reader-back lg-reader-corner" title="返回主页" onClick={onExit}>
-        <span className="lg-arrow lg-arrow-back" aria-hidden="true" />主页
+      <button type="button" className="lg-reader-back lg-reader-corner" title={exitLabel ?? "返回主页"} onClick={onExit}>
+        <span className="lg-arrow lg-arrow-back" aria-hidden="true" />{exitLabel ?? "主页"}
       </button>
       <ReadingHistory currentId={documentId} onOpen={id => {
         saveCurrentProgress();
@@ -809,7 +848,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
           <span className="lg-arrow lg-arrow-next" aria-hidden="true" />
         </button>
         <button type="button" className="lg-reader-menu-btn" title="阅读选项" aria-label="阅读选项"
-          aria-haspopup="menu" aria-expanded={menuOpen} aria-controls="lg-reader-menu"
+          aria-haspopup="menu" aria-expanded={menuOpen} aria-controls={menuId}
           onClick={event => {
             jumpOpener.current = event.currentTarget;
             setMenuPos(null);
@@ -822,7 +861,7 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
       {menuOpen ? (
         <div
           className={"lg-reader-menu" + (menuPos ? " at-pointer" : "")}
-          id="lg-reader-menu"
+          id={menuId}
           role="menu"
           aria-label="阅读选项"
           ref={menuRef}
@@ -927,6 +966,10 @@ function OpenReader({ documentId, initialPage, onExit, onOpenBook, readProgress,
             {fullscreen ? "退出全屏" : "全屏阅读"}
             <kbd>F11</kbd>
           </button>
+          {onOpenLibrary && <button type="button" role="menuitem" className="lg-reader-menu-item"
+            aria-keyshortcuts="Control+O" onClick={openLibrary}>文献库目录<kbd>Ctrl O</kbd></button>}
+          {onPickComparison && <button type="button" role="menuitem" className="lg-reader-menu-item"
+            onClick={() => { closeJump(); onPickComparison(); }}>{hasComparison ? "更换右侧文档" : "左右并排阅读"}</button>}
           <details className="lg-reader-performance">
             <summary>性能选项</summary>
             <button
