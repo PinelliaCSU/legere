@@ -163,6 +163,7 @@ function OpenReader({ documentId, initialPage, onExit, exitLabel, shortcutsActiv
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<PackedHit[]>([]);
   const [activeHit, setActiveHit] = useState<SearchCursor | null>(null);
+  const narrowComparison = useRef(false);
   const pendingReveal = useRef<SearchCursor | null>(null);
   const searchRun = useRef(0);
   const searchRequest = useRef<AbortController | null>(null);
@@ -331,6 +332,21 @@ function OpenReader({ documentId, initialPage, onExit, exitLabel, shortcutsActiv
 
   useLayoutEffect(() => viewport.current?.changeMode(mode), [mode]);
   useLayoutEffect(() => viewport.current?.schedule(), [searchOpen, compact]);
+  useLayoutEffect(() => {
+    if (!hasComparison) {
+      narrowComparison.current = false;
+      return;
+    }
+    const narrowWindow = window.matchMedia("(max-width: 700px)");
+    const sync = () => {
+      narrowComparison.current = narrowWindow.matches;
+      if (narrowWindow.matches && activeHit) setCompact(true);
+    };
+    sync();
+    narrowWindow.addEventListener("change", sync);
+    return () => narrowWindow.removeEventListener("change", sync);
+  }, [hasComparison, activeHit]);
+
   const goToPage = useCallback((pageNo: number) => {
     if (pageNo < 1 || !Number.isFinite(pageNo)) return;
     // Button, outline and bookmark jumps use programmatic scrolling, which
@@ -465,11 +481,12 @@ function OpenReader({ documentId, initialPage, onExit, exitLabel, shortcutsActiv
   }, []);
 
   const selectHit = useCallback((cursor: SearchCursor) => {
-    if (hasComparison && window.matchMedia("(max-width: 700px)").matches) setCompact(true);
+    // An in-flight search can select a hit after the workspace changes layout.
+    if (narrowComparison.current) setCompact(true);
     pendingReveal.current = cursor;
     viewport.current?.jump(cursor.pageNo, true);
     setActiveHit(cursor);
-  }, [hasComparison]);
+  }, []);
 
   const runSearch = async () => {
     resetSearch();

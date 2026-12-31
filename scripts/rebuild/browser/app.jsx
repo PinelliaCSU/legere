@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { StrictMode } from 'react'
 import { emit } from '@tauri-apps/api/event'
 import App from '@subject/App'
+import { pdfEngine } from '@subject/pdf-engine'
 import { useAppStore } from '@subject/workspace/router'
 import { $, all, click, currentPage, enter, expect, frame, key, reader, search, slot, until, visible, visibleCanvases } from './dom.mjs'
 import { library } from './library-data.mjs'
@@ -413,6 +414,74 @@ export async function appCases(test) {
     const currentLeftReader = left().querySelector('.lg-reader')
     click(right().querySelector('.lg-reader-back'))
     await until('Return to one document', () => !right() && left().querySelector('.lg-reader') === currentLeftReader)
+  })
+
+  await test('split-search-follows-narrow-layout', async d => {
+    const viewport = new EventTarget()
+    const matchMedia = window.matchMedia
+    const setNarrow = (matches) => {
+      viewport.matches = matches
+      viewport.dispatchEvent(new Event('change'))
+    }
+    window.matchMedia = query => query === '(max-width: 700px)' ? viewport : matchMedia.call(window, query)
+    setNarrow(true)
+
+    const readStarted = Promise.withResolvers()
+    const releaseText = Promise.withResolvers()
+    const openDocument = pdfEngine.openDocument
+    pdfEngine.openDocument = async source => {
+      const doc = await openDocument(source)
+      const getPage = doc.getPage.bind(doc)
+      doc.getPage = async n => {
+        const page = await getPage(n)
+        if (n !== 12) return page
+        const getText = page.getTextContent.bind(page)
+        page.getTextContent = async () => {
+          readStarted.resolve()
+          await releaseText.promise
+          return getText()
+        }
+        return page
+      }
+      return doc
+    }
+    d.cleanup.push(() => {
+      window.matchMedia = matchMedia
+      pdfEngine.openDocument = openDocument
+      releaseText.resolve()
+    })
+
+    launch(d, 2)
+    await toPage(4)
+    const panel = () => $('.lg-reader-pane[aria-label="左侧文档"] .lg-docsearch')
+    const compact = () => panel()?.classList.contains('is-compact')
+    const highlight = () => {
+      const el = $('.lg-reader-pane[aria-label="左侧文档"] [data-active-hit]')
+      return visible(el) && el
+    }
+    key('f', { ctrlKey: true })
+    const input = await until('Single-pane search input', () => panel()?.querySelector('input'))
+    enter(input, 'END0012')
+    let reading = false
+    void readStarted.promise.then(() => { reading = true })
+    await until('Search waiting for the first hit', () => reading && panel()?.textContent.includes('搜索中'))
+    click('.lg-reader-menu-btn')
+    click(await until('Split reading menu', () => button('.lg-reader-menu', '左右并排阅读')))
+    click(await until('Pick right book', () => $('[role="dialog"] [data-document-id="3"]')))
+    await until('Split while searching', () => $('.lg-reader-workspace.is-split') &&
+      panel()?.textContent.includes('搜索中'))
+    expect(!compact() && !highlight(), 'Search showed a hit before its text was released')
+    releaseText.resolve()
+    await until('First hit revealed after switching to split', () => compact() && highlight())
+
+    setNarrow(false)
+    click(panel().querySelector('[aria-label="展开搜索结果"]'))
+    await until('Expanded wide search keeps its selected result', () => !compact() &&
+      panel()?.querySelector('[data-page-no="12"][aria-current="true"]'))
+    setNarrow(true)
+    await until('Selected hit stays visible after narrowing', () => compact() && highlight())
+    expect(panel().querySelector('input') === input && input.value === 'END0012',
+      'Changing layout reset the search')
   })
 
   await test('fullscreen-completion-after-exit', async d => {
